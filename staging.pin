@@ -1384,7 +1384,19 @@ STAGE_CHIPLET_FLOW_PATH=chiplet-flow
 # change (tests/test_emit_ready_die.py, tests/test_mixed_gf180_derive_die.py), by added cases,
 # so packaging-flow takes its helpers again at this ref and STAGE_PACKAGING_FLOW_REF moves with it.
 #
-# This ref (3bfe7f4) is chiplet-flow dev after its pull request 10, which merges six commits on
+# This ref (f0a35c9) is chiplet-flow dev after its pull request 11 on 3bfe7f4: no record keeps a
+# file size beside a digest. The core entry, the core annotation, the execution pins, the staged
+# file identities and the receipt's core views record a path and a digest only; the two flow
+# checks that read a pinned size refuse an empty file by its digest. A core observation or a
+# project an earlier version wrote, with sizes, is refused before any output or step, and the
+# content key refuses a size left beside a digest it replaces. tests/test_content_dates.py and
+# tests/test_no_size_beside_digest.py are added and tests/data/direct_goldens.json is written
+# again. No package dependency and no die_errors class moves, pyproject.toml and ci/ do not, and
+# tests/test_view_xor.py does not change, so ci/image-xor-tests.txt does not. None of the files
+# packaging-flow copies or loads from this checkout moves, so STAGE_PACKAGING_FLOW_REF need not
+# move with this ref.
+#
+# An earlier move (3bfe7f4) was chiplet-flow dev after its pull request 10, which merges six commits on
 # 22a09ff: each projected build record row carries its
 # digest map under die-content/v2, a content file that is not a regular file is refused and is
 # opened without waiting, the refusals name what was found and the places as worded, a part
@@ -1437,7 +1449,7 @@ STAGE_CHIPLET_FLOW_PATH=chiplet-flow
 # pins the partner die's four files as they are taken under reader release 1.26.0 (the reader
 # string and two digests). Only that test module moves; packaging-flow does not copy it, so its
 # die-flow helpers stay as taken at 5cb0848.
-STAGE_CHIPLET_FLOW_REF=3bfe7f4f2089754c69b19d41ffda397da5133a79
+STAGE_CHIPLET_FLOW_REF=f0a35c9faa5e266cb669ca747fc119e988a10331
 
 # Co-simulation over the dies a flow emitted: distribution chiplet-cosim, console script
 # `chiplet-cosim` (chiplet_cosim.cli:main: system-top, xschem-sheet, xschem-read, from-run, select,
