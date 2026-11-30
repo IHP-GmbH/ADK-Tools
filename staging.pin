@@ -457,9 +457,9 @@ STAGE_INTERPOSER_PNR_PATH=interposer-pnr
 # moves to reader 1.24.0 from chiplet-spec 9d84e3f, the commit its SOURCE now declares. It moves
 # with STAGE_CHIPLET_SPEC_REF, since step 0b holds the copy to that tree.
 #
-# This ref (c67f239) is interposer-pnr dev after its pull request 22, one commit on c080174: the
+# This ref (d58055d) is interposer-pnr dev after its pull request 22, one commit on c080174: the
 # frozen interposer PDK copy under tests/data/frozen/ takes technology.json at the PDK pin
-# (OpenIntM4TM2 ca108e7, revision 0.8.0), with its MANIFEST.json entry. Tests only: nothing under
+# (OpenIntM4TM2 6f85327, revision 0.8.0), with its MANIFEST.json entry. Tests only: nothing under
 # src/ or _vendor moves, pyproject.toml does not change, no id in ci/ipnr-route-tests.txt moves,
 # and the version stays 0.6.0.dev0. It moves with the interposer PDK gitlink.
 #
@@ -469,7 +469,7 @@ STAGE_INTERPOSER_PNR_PATH=interposer-pnr
 # change, no id in ci/ipnr-route-tests.txt moves, and the version stays 0.6.0.dev0.
 #
 # An earlier move (7e3ed11) was interposer-pnr dev after its pull request 20, one commit on 3adc5f6: _vendor/chiplet_format_io moves to reader 1.27.0
-# from chiplet-spec c2f1f3a, the commit its SOURCE now declares; only __init__.py's version line
+# from chiplet-spec 6a63774, the commit its SOURCE now declares; only __init__.py's version line
 # changes. Nothing else moves, pyproject.toml does not change, and the version stays 0.6.0.dev0. It
 # moves with STAGE_CHIPLET_SPEC_REF, since step 0b holds the copy to that tree.
 #
@@ -496,7 +496,7 @@ STAGE_INTERPOSER_PNR_PATH=interposer-pnr
 # and _vendor/chiplet_format_io moves to reader 1.26.0 from chiplet-spec 4c58de7, the commit its
 # SOURCE now declares. pyproject.toml does not change and the version stays 0.6.0.dev0. It moves
 # with STAGE_CHIPLET_SPEC_REF, since step 0b holds the copy to that tree.
-STAGE_INTERPOSER_PNR_REF=c67f239ae47df7bba086d20b22688bf07fc851d3
+STAGE_INTERPOSER_PNR_REF=d58055d609f30df9e5d519944aa51f2ded1db5fd
 
 # Orchestrator that chains die builds into the interposer flow from one spec: distribution
 # packaging_flow, console script `packaging-flow` (packaging_flow.cli:main). In the image the
@@ -1055,7 +1055,7 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # verification/verify_open.py move. pyproject.toml only keeps the six routed-geometry skips to T2,
 # no file under ci/ moves, and the version stays 0.1.0.
 #
-# This ref (00fd568) is packaging-flow dev after its pull request 55: its host workflow clones
+# This ref (ddcc938) is packaging-flow dev after its pull request 55: its host workflow clones
 # chiplet-spec beside the other siblings, as the host row now exports it, so the case that reads
 # its io_pads schema finds the tree. Only .github/workflows/host-tier.yml moves; nothing under
 # src/, tests/ or ci/ moves, pyproject.toml does not, and the version stays 0.1.0.
@@ -1142,7 +1142,7 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # STAGE_CHIPLET_SPEC_REF holds (its build-record.json, the digest its die-contract.json names and
 # IDENTITY.sha256). Nothing under src/ or ci/ moves, pyproject.toml does not, and the version stays
 # 0.1.0.
-STAGE_PACKAGING_FLOW_REF=00fd568ed5701b0938a71724f4ecf5f911f28b7a
+STAGE_PACKAGING_FLOW_REF=ddcc9380853e54afbf02754af8849d9fcbee1157
 
 # The die flow: one die per command, distribution chiplet-die-flow, console script
 # `chiplet-die-flow` (chiplet_die_flow.die_cli:main). In the image the `chiplet-die-flow` on PATH is
@@ -1384,7 +1384,7 @@ STAGE_CHIPLET_FLOW_PATH=chiplet-flow
 # change (tests/test_emit_ready_die.py, tests/test_mixed_gf180_derive_die.py), by added cases,
 # so packaging-flow takes its helpers again at this ref and STAGE_PACKAGING_FLOW_REF moves with it.
 #
-# This ref (f0a35c9) is chiplet-flow dev after its pull request 11 on 3bfe7f4: no record keeps a
+# This ref (58a6188) is chiplet-flow dev after its pull request 11 on 3bfe7f4: no record keeps a
 # file size beside a digest. The core entry, the core annotation, the execution pins, the staged
 # file identities and the receipt's core views record a path and a digest only; the two flow
 # checks that read a pinned size refuse an empty file by its digest. A core observation or a
@@ -1449,7 +1449,7 @@ STAGE_CHIPLET_FLOW_PATH=chiplet-flow
 # pins the partner die's four files as they are taken under reader release 1.26.0 (the reader
 # string and two digests). Only that test module moves; packaging-flow does not copy it, so its
 # die-flow helpers stay as taken at 5cb0848.
-STAGE_CHIPLET_FLOW_REF=f0a35c9faa5e266cb669ca747fc119e988a10331
+STAGE_CHIPLET_FLOW_REF=58a6188d9d44f600b01b1384d23d8aade14efbba
 
 # Co-simulation over the dies a flow emitted: distribution chiplet-cosim, console script
 # `chiplet-cosim` (chiplet_cosim.cli:main: system-top, xschem-sheet, xschem-read, from-run, select,
@@ -1944,7 +1944,7 @@ STAGE_CHIPLET_COSIM_REF=45c1a5532be3a0916506cf80de1cac4d5a8c43a2
 # STAGE_INTERPOSER_PNR_REF and the tools/chiplet_kicad_plugin, tools/adk and tools/gds_to_kicad
 # gitlinks move with it, each to a dev commit that vendors 1.24.0 from this ref.
 #
-# This ref (c2f1f3a) is chiplet-spec dev after its pull request 28: the die content form moves to
+# This ref (6a63774) is chiplet-spec dev after its pull request 28: the die content form moves to
 # die-content/v2 (reference/python/chiplet_format_io/die_content.py, with
 # reference/python/tests/test_die_content_v2.py): equal builds at the same absolute paths give an
 # equal key, with the times tools write in a GDS, SPEF or SDF taken out, and each projected build
@@ -1987,7 +1987,7 @@ STAGE_CHIPLET_COSIM_REF=45c1a5532be3a0916506cf80de1cac4d5a8c43a2
 # with it. So STAGE_INTERPOSER_PNR_REF and the tools/chiplet_kicad_plugin, tools/adk and
 # tools/gds_to_kicad gitlinks move with it, each to a dev commit that vendors 1.26.0 from this ref.
 STAGE_CHIPLET_SPEC_PATH=chiplet-spec
-STAGE_CHIPLET_SPEC_REF=c2f1f3ae0cf961c6af55378dd8c4f83a9f32fbb7
+STAGE_CHIPLET_SPEC_REF=6a637743073ce25ac28842321467e6ce0147d14f
 
 # ----------------------------------------------------------------------
 # LibreLane
