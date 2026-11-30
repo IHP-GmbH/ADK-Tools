@@ -125,7 +125,7 @@
       "roots": [
         "d22efd3d4e1ba349e7f254bdf2ce280d6a5fc6f1"
       ],
-      "sha": "58a6188d9d44f600b01b1384d23d8aade14efbba",
+      "sha": "571311ad09c62844c339f72a86d5e3f76ee728c4",
       "source": "staged",
       "stage_name": "chiplet-flow"
     },
