@@ -1384,7 +1384,10 @@ STAGE_CHIPLET_FLOW_PATH=chiplet-flow
 # change (tests/test_emit_ready_die.py, tests/test_mixed_gf180_derive_die.py), by added cases,
 # so packaging-flow takes its helpers again at this ref and STAGE_PACKAGING_FLOW_REF moves with it.
 #
-# This ref (58a6188) is chiplet-flow dev after its pull request 11 on 3bfe7f4: no record keeps a
+# This ref (571311a) is chiplet-flow dev after it took release v2026.11.5 back: a merge
+# commit of dev and the release commit 58a6188, whose tree is the release's.
+#
+# An earlier move (58a6188) was chiplet-flow dev after its pull request 11 on 3bfe7f4: no record keeps a
 # file size beside a digest. The core entry, the core annotation, the execution pins, the staged
 # file identities and the receipt's core views record a path and a digest only; the two flow
 # checks that read a pinned size refuse an empty file by its digest. A core observation or a
@@ -1449,7 +1452,7 @@ STAGE_CHIPLET_FLOW_PATH=chiplet-flow
 # pins the partner die's four files as they are taken under reader release 1.26.0 (the reader
 # string and two digests). Only that test module moves; packaging-flow does not copy it, so its
 # die-flow helpers stay as taken at 5cb0848.
-STAGE_CHIPLET_FLOW_REF=58a6188d9d44f600b01b1384d23d8aade14efbba
+STAGE_CHIPLET_FLOW_REF=571311ad09c62844c339f72a86d5e3f76ee728c4
 
 # Co-simulation over the dies a flow emitted: distribution chiplet-cosim, console script
 # `chiplet-cosim` (chiplet_cosim.cli:main: system-top, xschem-sheet, xschem-read, from-run, select,
