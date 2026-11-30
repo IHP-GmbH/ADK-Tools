@@ -31,8 +31,9 @@ Each entry also records its repository's root commits (`roots`) and where an
 export takes it from (`export_from`): the sibling <root>/<id>, or the module
 store of one of this repository's submodules. Both come from
 ci/pin-sources.json. The roots are every root commit of the repository's lines,
-its main and its dev, so a pin on either line holds some of them. They are
-written there by --record-roots from the source each pin comes from, and
+its main and its dev, so a pin on either line holds some of them.
+--record-roots writes the roots of the pinned commit, read in its source, for
+an id that has none; a root of another line is added by hand. And
 export-pins refuses a commit with a root they do not name: another repository
 under the id's name, or a history started again without its new root recorded.
 
@@ -830,11 +831,21 @@ def self_test():
                                       {name: [tip]}),
                      "the roots of %s, %s, are not the roots %s records, %s"
                      % (new, start, SOURCES, first)))
-        # Named mutation: compare the roots as equal lists, and this case reads FAILED.
+        # Named mutation: compare the roots as equal lists again, and this case reads FAILED.
         both = sorted([first, start])
         expect("recording one more root than the pin has passes: the list names every line's",
                gives(lambda: ancestry(at(head), rooted(new, both), sibs, root, {name: [tip]}),
                      [name]))
+        # The rerooted pin merges a history from elsewhere in: its foreign root is not
+        # recorded. Named mutation: compare the roots as sets that meet, and this case
+        # reads FAILED.
+        foreign = git(sib, *cat, tree, "-m", "elsewhere").strip()
+        mixed = git(sib, *cat, tree, "-p", new, "-p", foreign, "-m", "merge").strip()
+        expect("a rerooted pin with a recorded root and a root not recorded fails",
+               fails(lambda: ancestry(at(head), rooted(mixed, [start]), sibs, root,
+                                      {name: [tip]}),
+                     "the roots of %s, %s, are not the roots %s records, %s"
+                     % (mixed, " ".join(sorted([start, foreign])), SOURCES, start)))
         # Named mutation: read the roots on every move, and this case reads FAILED.
         expect("a pin that moves forward leaves its roots to the export",
                gives(lambda: ancestry(at(first), rooted(head, [stray]), sibs, root), [name]))

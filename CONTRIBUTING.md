@@ -45,9 +45,10 @@ exports the trees it names from their local sources, and is what
 `stage-sources.sh` runs for the image. `ci/pin-sources.json` says where each
 source is (the sibling of that name, or for `adk` the module store of the
 `tools/adk` submodule) and records the root commits of each repository's
-lines, its main and its dev; a new repository gets its roots with
-`python3 ci/pin_set.py --record-roots --source-root <dir>`, and the exporter
-refuses a commit with a root the list does not name. The run that follows the branch heads is
+lines, its main and its dev; a new repository gets the roots of its pinned
+commit with `python3 ci/pin_set.py --record-roots --source-root <dir>`, a root
+of its other line is added by hand, and the exporter refuses a commit with a
+root the list does not name. The run that follows the branch heads is
 `integration-floating.yml`, weekly, which never blocks anything and reports
 through one issue.
 

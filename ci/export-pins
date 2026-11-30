@@ -106,7 +106,10 @@ def roots(repo, rev):
     if shallow != "false":
         raise ExportError("%s is shallow, so its roots are a shallow boundary, not the "
                           "repository's" % repo)
-    return sorted(set(git(repo, "rev-list", "--max-parents=0", rev).stdout.split()))
+    got = sorted(set(git(repo, "rev-list", "--max-parents=0", rev).stdout.split()))
+    if not got:
+        raise ExportError("%s has no root commit in %s" % (rev, repo))
+    return got
 
 
 def source_problem(repo, entry, sha):
