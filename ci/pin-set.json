@@ -165,9 +165,10 @@
       "reachable": "remote",
       "remote": "https://github.com/IHP-GmbH/Chiplets-KiCad-Plugin.git",
       "roots": [
-        "8f87581a1d7390f4ce56c14fe583012a97d73614"
+        "8f87581a1d7390f4ce56c14fe583012a97d73614",
+        "da739ab03014debaab92c59d6ab59218a4b908de"
       ],
-      "sha": "90b685b8065583dd4891874120bdc060f859ecd9",
+      "sha": "b4ae3723f178544521b3181f7dbde6d7c6142cc9",
       "source": "gitlink",
       "stage_name": null
     },
