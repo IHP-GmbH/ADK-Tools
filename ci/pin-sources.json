@@ -9,14 +9,16 @@
     "because its pin is that gitlink: an umbrella folder named adk can be an",
     "older clone that lacks the pinned commit.",
     "",
-    "roots: written by python3 ci/pin_set.py --record-roots --source-root DIR,",
-    "read in the source each pin comes from, never in a shallow export. It adds",
-    "the ids that have none and refuses to change one that is recorded, since a",
-    "changed root is another repository. One case is edited by hand: when a",
-    "repository merges another history of itself in, the pinned commit gains a",
-    "root, and the list grows by it. The new pin descends from the old one, which",
-    "pin_set.py checks on the write. export-pins refuses a source whose roots do",
-    "not match the pinned commit's."
+    "roots: every root commit of the repository's lines, its main and its dev.",
+    "Written by python3 ci/pin_set.py --record-roots --source-root DIR, read in",
+    "the source each pin comes from, never in a shallow export. It adds the ids",
+    "that have none and refuses a pin with a root the list does not name, since",
+    "such a root is another repository. One case is edited by hand: when a",
+    "repository merges another history of itself in, its line gains a root, and",
+    "the list grows by it. The new pin descends from the old one, which",
+    "pin_set.py checks on the write. A pin on a line that holds only some of the",
+    "roots passes; export-pins refuses a commit with a root the list does not",
+    "name."
   ],
   "export_from": {
     "adk": "submodule"

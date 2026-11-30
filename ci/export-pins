@@ -30,8 +30,10 @@ A fetch takes a commit, so no uncommitted edit, untracked file or __pycache__
 of the sibling can ride along, and nothing is ever written in a sibling.
 
 Every id is resolved before anything is written: the source is a git
-repository, holds the sha and each extra, each is a full 40-hex sha, and the
-root commits of the sha are the ones the entry records. The roots are read in
+repository, holds the sha and each extra, each is a full 40-hex sha, and every
+root commit of the sha is one the entry records. The entry records the roots of
+all the repository's lines (its main and its dev), so a commit of either line
+passes and a commit with a root outside them does not. The roots are read in
 the source, never in the export: a shallow tree's roots are its shallow
 boundary, so a shallow source is refused too. A folder holding another
 repository under the id's name fails there. DIR has to be absent or empty. A
@@ -104,7 +106,10 @@ def roots(repo, rev):
     if shallow != "false":
         raise ExportError("%s is shallow, so its roots are a shallow boundary, not the "
                           "repository's" % repo)
-    return sorted(set(git(repo, "rev-list", "--max-parents=0", rev).stdout.split()))
+    got = sorted(set(git(repo, "rev-list", "--max-parents=0", rev).stdout.split()))
+    if not got:
+        raise ExportError("%s has no root commit in %s" % (rev, repo))
+    return got
 
 
 def source_problem(repo, entry, sha):
@@ -131,7 +136,7 @@ def source_problem(repo, entry, sha):
     if missing:
         return "%s does not have extra commit %s" % (repo, ", ".join(missing))
     got = roots(repo, sha)
-    if got != want:
+    if not set(got) <= set(want):
         return ("commit %s has roots %s in %s, the pin set records %s"
                 % (sha, " ".join(got), repo, " ".join(want)))
     return None
@@ -409,6 +414,27 @@ def self_test():
                                  overrides={"thing": orphan}, report=quiet),
                      "commit %s has roots %s in %s, the pin set records %s"
                      % (orphan, orphan, sib, old)))
+        # A line that merged the second history in has both roots; the pin holds one.
+        merged = git(sib, "-c", "user.name=t", "-c", "user.email=t@t", "commit-tree",
+                     "%s^{tree}" % pin, "-p", pin, "-p", orphan, "-m", "merge").stdout.strip()
+        git(sib, "update-ref", "refs/heads/merged", merged)
+        two = dict(thing, roots=sorted([old, orphan]))
+        two_set = {"schema": SCHEMA, "repos": {"thing": two}}
+        # Named mutation: compare the roots as equal lists again, and this case reads FAILED.
+        expect("a pin holding one of the two recorded roots passes",
+               source_problem(sib, two, pin) is None)
+        expect("a commit holding both recorded roots passes",
+               source_problem(sib, two, merged) is None)
+        # Named mutation: compare the roots as sets that meet, and this case reads FAILED.
+        expect("a commit with a recorded root and a root not recorded is refused",
+               fails(lambda: run(pin_set, tmp / "o17", src, only=["thing"],
+                                 overrides={"thing": merged}, report=quiet),
+                     "commit %s has roots %s in %s, the pin set records %s"
+                     % (merged, " ".join(sorted([old, orphan])), sib, old)))
+        expect("the two-root entry exports the one-root pin",
+               not fails(lambda: run(two_set, tmp / "o18", src, only=["thing"], report=quiet),
+                         "")
+               and git(tmp / "o18" / "thing", "rev-parse", "HEAD").stdout.strip() == pin)
         shutil.rmtree(out)
 
     width = max(len(name) for name, _ in cases)
