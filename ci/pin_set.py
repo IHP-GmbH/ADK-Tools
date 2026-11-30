@@ -30,9 +30,11 @@ remote and records the commit as not pushed there (`on_remote: false`).
 Each entry also records its repository's root commits (`roots`) and where an
 export takes it from (`export_from`): the sibling <root>/<id>, or the module
 store of one of this repository's submodules. Both come from
-ci/pin-sources.json. The roots are written there by --record-roots from the
-source each pin comes from, and export-pins refuses a source whose roots differ,
-which is a folder holding another repository under the id's name.
+ci/pin-sources.json. The roots are every root commit of the repository's lines,
+its main and its dev, so a pin on either line holds some of them. They are
+written there by --record-roots from the source each pin comes from, and
+export-pins refuses a commit with a root they do not name: another repository
+under the id's name, or a history started again without its new root recorded.
 
 Output is canonical JSON: sorted keys, two-space indent, LF, a final newline.
 The pin-set digest is the sha256 of those bytes.
@@ -56,8 +58,8 @@ Usage:
                                    ancestry's)
     pin_set.py --record-roots --source-root DIR [--superproject DIR]
                                    add the roots of every id ci/pin-sources.json
-                                   has none for, read from its source; a
-                                   recorded root that differs fails
+                                   has none for, read from its source; a pin
+                                   with a root the list does not name fails
     pin_set.py --self-test
 """
 
@@ -385,8 +387,10 @@ def export_pins():
 
 def record_roots(src, source_root, superproject, report=print):
     """Add to ci/pin-sources.json the roots of every id it has none for, read
-    in the source each pin comes from. A recorded root that differs fails: the
-    id names another repository now. Returns the ids added."""
+    in the source each pin comes from. A pin with a root the recorded list does
+    not name fails: the id names another repository now, or a history whose new
+    root is added by hand. A pin holding only some of the recorded roots passes:
+    the list names the roots of every line. Returns the ids added."""
     ep = export_pins()
     pin_set = generate(src, need_roots=False)
     data = json.loads(src.read(SOURCES))
@@ -403,7 +407,7 @@ def record_roots(src, source_root, superproject, report=print):
             roots[rid] = got
             added.append(rid)
             report("  %-26s %s  from %s" % (rid, " ".join(r[:12] for r in got), repo))
-        elif roots[rid] != got:
+        elif not set(got) <= set(roots[rid]):
             bad.append("%s: %s has roots %s, %s records %s" % (
                 rid, repo, " ".join(got), SOURCES, " ".join(roots[rid])))
     if bad:
@@ -435,8 +439,8 @@ def ancestry(old, new, source_root, superproject, rerooted=None):
     refs. A root reached only through a merge's second parent is not on that
     line, and a squash onto a commit outside the old history starts nothing
     unless the entry pins that commit itself, so the export carries it and the
-    pin file says why it is there. The new sha's roots have to be the
-    ones the entry records, as an export reads them; a pin that only moves
+    pin file says why it is there. Every root of the new sha has to be one
+    the entry records, as an export reads them; a pin that only moves
     forward leaves its roots to the export. An id named there that did not
     move fails."""
     rerooted = dict(rerooted or {})
@@ -461,7 +465,7 @@ def ancestry(old, new, source_root, superproject, rerooted=None):
             try:
                 why = backward(repo, before, tips, entry["sha"], entry["extra"])
                 got = ep.roots(repo, entry["sha"]) if tips and not why else None
-                if got is not None and got != entry.get("roots", []):
+                if got is not None and not set(got) <= set(entry.get("roots", [])):
                     why = ("the roots of %s, %s, are not the roots %s records, %s"
                            % (entry["sha"], " ".join(got), SOURCES,
                               " ".join(entry.get("roots", []))))
@@ -699,6 +703,7 @@ def self_test():
         sib = tmp / "sibs" / "interposer-pnr"
         sib.mkdir(parents=True)
         commit = ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q"]
+        commit_tree = ["-c", "user.name=t", "-c", "user.email=t@t", "commit-tree"]
         git(sib, "init", "-q")
         git(sib, *commit, "--allow-empty", "-m", "one")
         first = git(sib, "rev-parse", "HEAD").strip()
@@ -730,6 +735,22 @@ def self_test():
         expect("a recorded root the source contradicts fails, naming both",
                fails(lambda: record_roots(Sources(root), tmp / "sibs", root, report=quiet),
                      "has roots %s, %s records %s" % (first, SOURCES, r1)))
+        (root / SOURCES).write_text(json.dumps({"roots": {"interposer-pnr": sorted([first, r1])}}))
+        # Named mutation: compare the roots as equal lists again, and this case reads FAILED.
+        expect("a pin holding one of two recorded roots passes and adds nothing",
+               gives(lambda: record_roots(Sources(root), tmp / "sibs", root, report=quiet), []))
+        other = git(sib, *commit_tree, "%s^{tree}" % head,
+                    "-m", "another history").strip()
+        two_roots = git(sib, *commit_tree, "%s^{tree}" % head,
+                        "-p", head, "-p", other, "-m", "merge it in").strip()
+        (root / "staging.pin").write_text("STAGE_PNR_PATH=interposer-pnr\n"
+                                          "STAGE_PNR_REF=%s\n" % two_roots)
+        (root / SOURCES).write_text(json.dumps({"roots": {"interposer-pnr": [first]}}))
+        expect("a two-root pin with one root recorded fails, naming both",
+               fails(lambda: record_roots(Sources(root), tmp / "sibs", root, report=quiet),
+                     "has roots %s, %s records %s"
+                     % (" ".join(sorted([first, other])), SOURCES, first)))
+        (root / "staging.pin").write_text(lay_files["staging.pin"])
         (root / SOURCES).write_text("{}")
         expect("an id whose source is missing fails, naming it",
                fails(lambda: record_roots(Sources(root), tmp / "none", root, report=quiet),
@@ -809,13 +830,11 @@ def self_test():
                                       {name: [tip]}),
                      "the roots of %s, %s, are not the roots %s records, %s"
                      % (new, start, SOURCES, first)))
-        # Named mutation: compare the roots as sets that meet, not as equal lists,
-        # and this case reads FAILED.
+        # Named mutation: compare the roots as equal lists, and this case reads FAILED.
         both = sorted([first, start])
-        expect("recording one more root than the pin has fails",
-               fails(lambda: ancestry(at(head), rooted(new, both), sibs, root, {name: [tip]}),
-                     "the roots of %s, %s, are not the roots %s records, %s"
-                     % (new, start, SOURCES, " ".join(both))))
+        expect("recording one more root than the pin has passes: the list names every line's",
+               gives(lambda: ancestry(at(head), rooted(new, both), sibs, root, {name: [tip]}),
+                     [name]))
         # Named mutation: read the roots on every move, and this case reads FAILED.
         expect("a pin that moves forward leaves its roots to the export",
                gives(lambda: ancestry(at(first), rooted(head, [stray]), sibs, root), [name]))
