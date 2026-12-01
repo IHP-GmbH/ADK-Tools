@@ -1604,12 +1604,17 @@ STAGE_CHIPLET_COSIM_PATH=chiplet-cosim
 # parameter points and records each run. pyproject.toml and the version do not change, and no
 # adk-tools check names a cosim module, so nothing else here moves with it.
 #
-# This ref (45c1a55) is chiplet-cosim dev after its pull requests 5 and 6: the texts a user reads
+# This ref (ce1c778) is chiplet-cosim dev after its pull request 7 on top of its take-back of
+# release v2026.11.4: from-run reads packaging-flow manifests of version 6, written for a run with
+# a project's own review texts, as it reads version 5. pyproject.toml and the version do not
+# change, and no adk-tools check names a cosim module, so nothing else here moves with it.
+#
+# An earlier move (45c1a55) was chiplet-cosim dev after its pull requests 5 and 6: the texts a user reads
 # are plain, and the pins readers take their major from the installed reader's
 # SUPPORTED_PINS_VERSION, so its dependency floor moves to chiplet-format-io 1.24.0, which the
 # chiplet-spec entry below satisfies. The version (0.1.0) does not change, and no adk-tools check
 # names a cosim module, so nothing else here moves with it.
-STAGE_CHIPLET_COSIM_REF=45c1a5532be3a0916506cf80de1cac4d5a8c43a2
+STAGE_CHIPLET_COSIM_REF=ce1c77862bf638979efc70cd6e692938a7e0b4ae
 
 # chiplet-spec: the .chiplet reference reader and writer, installed as the distribution
 # chiplet-format-io from reference/python with the `strict` extra, and the system description,
