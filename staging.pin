@@ -677,8 +677,9 @@ STAGE_INTERPOSER_PNR_REF=d58055d609f30df9e5d519944aa51f2ded1db5fd
 # chiplet_flow.verify version 4 and status --json chiplet_flow.status version 1.
 # No version since 2 has an assembly_lvs block: every run that composes the assembly derives its
 # own assembly-LVS input and runs it, and `run` refuses --assembly-lvs-input. ci/resource_guard.py
-# reads the same format and takes legacy and versions 1 to 5; at versions 3 to 5 it reads the
-# LibreLane dispatch from each build row's facts.librelane_command, which this ref writes.
+# reads the same format and takes legacy and versions 1 to 6 (packaging-flow writes 6 for a run
+# with a project's own review texts); at versions 3 to 6 it reads the LibreLane dispatch from each
+# build row's facts.librelane_command, which this ref writes.
 #
 # Its test suite reaches the die flow through one door, the chiplet-flow checkout named by
 # CHIPLET_FLOW_ROOT, at the commit this repository's ci/pin-set.json holds for chiplet-flow, which
