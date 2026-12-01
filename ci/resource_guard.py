@@ -670,7 +670,7 @@ def self_test():
     # guard reads, so each row reads exactly as it does in a version-4
     # manifest: the same failures, or the same NoVerdict, which names the
     # manifest's own version.
-    texts = {"checks": {"texts": [{"id": "a3.1", "rev": 1, "text": "Own text."}]}}
+    texts = {"checks": {"texts": "review-texts.json"}}
 
     def read_as(version, row, **extra):
         m = dict(v4(row), version=version, **extra)
