@@ -1056,7 +1056,13 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # verification/verify_open.py move. pyproject.toml only keeps the six routed-geometry skips to T2,
 # no file under ci/ moves, and the version stays 0.1.0.
 #
-# This ref (f294085) is packaging-flow dev after its pull requests 56 to 68, on top of its take-back
+# This ref (d18206c) is packaging-flow dev after its pull requests 69 and 70: each recorded row of
+# a run gets a key from what it read, and a read-only report says which rows a new run would take
+# from an earlier one (nothing reads either yet); docs/verification.md gains a guide to writing a
+# project's review texts file, with a test that reads its example. Nothing under ci/ moves,
+# pyproject.toml does not, and the version stays 0.1.0.
+#
+# An earlier move (f294085) was packaging-flow dev after its pull requests 56 to 68, on top of its take-back
 # of release v2026.11.5. A project's system.chiplet may name its own review texts file; a run whose
 # file changes a text writes manifest version 6 (the resource guard and chiplet-cosim's from-run
 # read it), run map version 3, and sign request and answers version 2; review-texts --list prints
@@ -1150,7 +1156,7 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # STAGE_CHIPLET_SPEC_REF holds (its build-record.json, the digest its die-contract.json names and
 # IDENTITY.sha256). Nothing under src/ or ci/ moves, pyproject.toml does not, and the version stays
 # 0.1.0.
-STAGE_PACKAGING_FLOW_REF=f2940855cb4b898c98f6556cf42d7652f91eb7d8
+STAGE_PACKAGING_FLOW_REF=d18206c3848b26f49966f9472aef242ae29f72d3
 
 # The die flow: one die per command, distribution chiplet-die-flow, console script
 # `chiplet-die-flow` (chiplet_die_flow.die_cli:main). In the image the `chiplet-die-flow` on PATH is
