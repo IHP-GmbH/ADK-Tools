@@ -27,7 +27,8 @@ command is the build-die argv, which launches LibreLane rather than being it,
 and the LibreLane argv is the row's facts.librelane_command, a JSON-encoded
 list of str. Version 4 keeps version 3's build rows and adds what the guard
 does not read (the cosim select answer and the signed gate). Version 5, written
-for system.chiplet runs, keeps version 4's build rows unchanged. A version this
+for system.chiplet runs, keeps version 4's build rows unchanged, and so does
+version 6, written for a run with a project's own review texts. A version this
 guard does not know is refused, never guessed at.
 
 The RAM half of the floor is not per-stage data: it is a pre-dispatch probe.
@@ -102,7 +103,7 @@ STATE_COMPLETED = "completed"   # chiplet_flow.manifest.STATE_COMPLETED
 # row keeps its LibreLane argv: the top-level command, or a fact.
 MANIFEST_FORMAT = "chiplet_flow.manifest"
 COMMAND_VERSIONS = (1, 2)
-FACT_VERSIONS = (3, 4, 5)
+FACT_VERSIONS = (3, 4, 5, 6)
 LIBRELANE_COMMAND_FACT = "librelane_command"
 
 
@@ -686,9 +687,32 @@ def self_test():
            any("DRT_THREADS=16" in f
                for f in read5(v3_row(json.dumps(["nix-shell", "--run", over])))))
 
+    # Version 6, written for a run with a project's own review texts, keeps
+    # version 5's build rows; the texts it adds (in spec.checks) are not read
+    # here, so each row reads exactly as it does in a version-4 manifest.
+    def read6(row):
+        m = v4(row)
+        m["version"] = 6
+        m["spec"] = {"checks": {"texts": [{"id": "a3.1", "rev": 1, "text": "Own text."}]}}
+        try:
+            return check_manifest(m, 32)
+        except NoVerdict as exc:
+            return ["NoVerdict: %s" % exc]
+
+    for name, row in (
+            ("a fact under the cap", v3_row(json.dumps(build_cmd))),
+            ("a fact over the cap", v3_row(json.dumps(["nix-shell", "--run", over]))),
+            ("no command", v3_row(json.dumps(build_cmd), command=None)),
+            ("no fact and no exit code", v3_row(None))):
+        expect("a version-6 row with %s reads as version 4" % name,
+               read6(row) == [f.replace("version-4", "version-6") for f in read4(row)])
+    expect("a version-6 fact with DRT_THREADS above the cap fails",
+           any("DRT_THREADS=16" in f
+               for f in read6(v3_row(json.dumps(["nix-shell", "--run", over])))))
+
     # A format or version this guard does not know is refused, never guessed.
     for name, keys in (
-            ("version 6", {"format": MANIFEST_FORMAT, "version": 6}),
+            ("version 7", {"format": MANIFEST_FORMAT, "version": 7}),
             ("version 100", {"format": MANIFEST_FORMAT, "version": 100}),
             ("version \"3\" as a string", {"format": MANIFEST_FORMAT, "version": "3"}),
             ("version true", {"format": MANIFEST_FORMAT, "version": True}),
