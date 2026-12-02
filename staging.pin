@@ -677,8 +677,9 @@ STAGE_INTERPOSER_PNR_REF=d58055d609f30df9e5d519944aa51f2ded1db5fd
 # chiplet_flow.verify version 4 and status --json chiplet_flow.status version 1.
 # No version since 2 has an assembly_lvs block: every run that composes the assembly derives its
 # own assembly-LVS input and runs it, and `run` refuses --assembly-lvs-input. ci/resource_guard.py
-# reads the same format and takes legacy and versions 1 to 5; at versions 3 to 5 it reads the
-# LibreLane dispatch from each build row's facts.librelane_command, which this ref writes.
+# reads the same format and takes legacy and versions 1 to 6 (packaging-flow writes 6 for a run
+# with a project's own review texts); at versions 3 to 6 it reads the LibreLane dispatch from each
+# build row's facts.librelane_command, which this ref writes.
 #
 # Its test suite reaches the die flow through one door, the chiplet-flow checkout named by
 # CHIPLET_FLOW_ROOT, at the commit this repository's ci/pin-set.json holds for chiplet-flow, which
@@ -1055,7 +1056,32 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # verification/verify_open.py move. pyproject.toml only keeps the six routed-geometry skips to T2,
 # no file under ci/ moves, and the version stays 0.1.0.
 #
-# This ref (ddcc938) is packaging-flow dev after its pull request 55: its host workflow clones
+# This ref (3ee518c) is packaging-flow dev after its pull request 72: the test that no tracked test
+# file holds a machine's path reads the home folder as a path only when it is a person's (a
+# folder everyone shares, world-writable with the sticky bit, is none), and the two end-gate
+# goldens and one test write the recorded checkout as <repo>. Only files under tests/ move;
+# nothing under src/ or ci/ moves, pyproject.toml does not, and the version stays 0.1.0.
+#
+# An earlier move (94545fb) was packaging-flow dev after its pull request 71: the pad-ring example page
+# places its dies on cupillar_opt1 from the interconnect registry the image ships, with no registry
+# copy of its own, and quotes its counts from a full run; docs/verification.md says which answers
+# carry the gate key. No file under src/ or ci/ moves, pyproject.toml does not, and the version
+# stays 0.1.0.
+#
+# An earlier move (d18206c) was packaging-flow dev after its pull requests 69 and 70: each recorded row of
+# a run gets a key from what it read, and a read-only report says which rows a new run would take
+# from an earlier one (nothing reads either yet); docs/verification.md gains a guide to writing a
+# project's review texts file, with a test that reads its example. Nothing under ci/ moves,
+# pyproject.toml does not, and the version stays 0.1.0.
+#
+# An earlier move (f294085) was packaging-flow dev after its pull requests 56 to 68, on top of its take-back
+# of release v2026.11.5. A project's system.chiplet may name its own review texts file; a run whose
+# file changes a text writes manifest version 6 (the resource guard and chiplet-cosim's from-run
+# read it), run map version 3, and sign request and answers version 2; review-texts --list prints
+# the texts a project can change. Runs also write a summary, a status view and the run's edges.
+# Nothing under ci/ moves, pyproject.toml does not, and the version stays 0.1.0.
+#
+# An earlier move (ddcc938) was packaging-flow dev after its pull request 55: its host workflow clones
 # chiplet-spec beside the other siblings, as the host row now exports it, so the case that reads
 # its io_pads schema finds the tree. Only .github/workflows/host-tier.yml moves; nothing under
 # src/, tests/ or ci/ moves, pyproject.toml does not, and the version stays 0.1.0.
@@ -1142,7 +1168,7 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # STAGE_CHIPLET_SPEC_REF holds (its build-record.json, the digest its die-contract.json names and
 # IDENTITY.sha256). Nothing under src/ or ci/ moves, pyproject.toml does not, and the version stays
 # 0.1.0.
-STAGE_PACKAGING_FLOW_REF=ddcc9380853e54afbf02754af8849d9fcbee1157
+STAGE_PACKAGING_FLOW_REF=3ee518c59c7a305134637c2e94404e548e9c822d
 
 # The die flow: one die per command, distribution chiplet-die-flow, console script
 # `chiplet-die-flow` (chiplet_die_flow.die_cli:main). In the image the `chiplet-die-flow` on PATH is
@@ -1384,7 +1410,10 @@ STAGE_CHIPLET_FLOW_PATH=chiplet-flow
 # change (tests/test_emit_ready_die.py, tests/test_mixed_gf180_derive_die.py), by added cases,
 # so packaging-flow takes its helpers again at this ref and STAGE_PACKAGING_FLOW_REF moves with it.
 #
-# This ref (58a6188) is chiplet-flow dev after its pull request 11 on 3bfe7f4: no record keeps a
+# This ref (58a6188) is chiplet-flow dev after it took release v2026.11.5 back: a merge
+# commit of dev and the release commit 58a6188, whose tree is the release's.
+#
+# An earlier move (58a6188) was chiplet-flow dev after its pull request 11 on 3bfe7f4: no record keeps a
 # file size beside a digest. The core entry, the core annotation, the execution pins, the staged
 # file identities and the receipt's core views record a path and a digest only; the two flow
 # checks that read a pinned size refuse an empty file by its digest. A core observation or a
@@ -1600,12 +1629,17 @@ STAGE_CHIPLET_COSIM_PATH=chiplet-cosim
 # parameter points and records each run. pyproject.toml and the version do not change, and no
 # adk-tools check names a cosim module, so nothing else here moves with it.
 #
-# This ref (45c1a55) is chiplet-cosim dev after its pull requests 5 and 6: the texts a user reads
+# This ref (1b591d3) is chiplet-cosim dev after its pull request 7 on top of its take-back of
+# release v2026.11.4: from-run reads packaging-flow manifests of version 6, written for a run with
+# a project's own review texts, as it reads version 5. pyproject.toml and the version do not
+# change, and no adk-tools check names a cosim module, so nothing else here moves with it.
+#
+# An earlier move (45c1a55) was chiplet-cosim dev after its pull requests 5 and 6: the texts a user reads
 # are plain, and the pins readers take their major from the installed reader's
 # SUPPORTED_PINS_VERSION, so its dependency floor moves to chiplet-format-io 1.24.0, which the
 # chiplet-spec entry below satisfies. The version (0.1.0) does not change, and no adk-tools check
 # names a cosim module, so nothing else here moves with it.
-STAGE_CHIPLET_COSIM_REF=45c1a5532be3a0916506cf80de1cac4d5a8c43a2
+STAGE_CHIPLET_COSIM_REF=1b591d3de9d0aaa147227617246b3f9e6e53fb16
 
 # chiplet-spec: the .chiplet reference reader and writer, installed as the distribution
 # chiplet-format-io from reference/python with the `strict` extra, and the system description,

@@ -27,8 +27,9 @@ command is the build-die argv, which launches LibreLane rather than being it,
 and the LibreLane argv is the row's facts.librelane_command, a JSON-encoded
 list of str. Version 4 keeps version 3's build rows and adds what the guard
 does not read (the cosim select answer and the signed gate). Version 5, written
-for system.chiplet runs, keeps version 4's build rows unchanged. A version this
-guard does not know is refused, never guessed at.
+for system.chiplet runs, and version 6, written for a run with a project's own
+review texts, keep version 4's build rows unchanged. A version this guard does
+not know is refused, never guessed at.
 
 The RAM half of the floor is not per-stage data: it is a pre-dispatch probe.
 Its CI twin is --ram-probe, a job-level check that MemAvailable is at least
@@ -102,7 +103,7 @@ STATE_COMPLETED = "completed"   # chiplet_flow.manifest.STATE_COMPLETED
 # row keeps its LibreLane argv: the top-level command, or a fact.
 MANIFEST_FORMAT = "chiplet_flow.manifest"
 COMMAND_VERSIONS = (1, 2)
-FACT_VERSIONS = (3, 4, 5)
+FACT_VERSIONS = (3, 4, 5, 6)
 LIBRELANE_COMMAND_FACT = "librelane_command"
 
 
@@ -664,31 +665,36 @@ def self_test():
     expect("a version-4 row with no fact and no exit code is NoVerdict",
            "librelane_command" in "".join(read4(v3_row(None))))
 
-    # Version 5 keeps version 4's build rows, so each row reads exactly as it
-    # does in a version-4 manifest: the same failures, or the same NoVerdict,
-    # which names the manifest's own version.
-    def read5(row):
-        m = v4(row)
-        m["version"] = 5
+    # Versions 5 (system.chiplet runs) and 6 (a run with a project's own review
+    # texts, in spec.checks) keep version 4's build rows and add nothing the
+    # guard reads, so each row reads exactly as it does in a version-4
+    # manifest: the same failures, or the same NoVerdict, which names the
+    # manifest's own version.
+    texts = {"checks": {"texts": "review-texts.json"}}
+
+    def read_as(version, row, **extra):
+        m = dict(v4(row), version=version, **extra)
         try:
             return check_manifest(m, 32)
         except NoVerdict as exc:
             return ["NoVerdict: %s" % exc]
 
-    for name, row in (
-            ("a fact under the cap", v3_row(json.dumps(build_cmd))),
-            ("a fact over the cap", v3_row(json.dumps(["nix-shell", "--run", over]))),
-            ("no command", v3_row(json.dumps(build_cmd), command=None)),
-            ("no fact and no exit code", v3_row(None))):
-        expect("a version-5 row with %s reads as version 4" % name,
-               read5(row) == [f.replace("version-4", "version-5") for f in read4(row)])
-    expect("a version-5 fact with DRT_THREADS above the cap fails",
-           any("DRT_THREADS=16" in f
-               for f in read5(v3_row(json.dumps(["nix-shell", "--run", over])))))
+    for version, extra in ((5, {}), (6, {"spec": texts})):
+        for name, row in (
+                ("a fact under the cap", v3_row(json.dumps(build_cmd))),
+                ("a fact over the cap", v3_row(json.dumps(["nix-shell", "--run", over]))),
+                ("no command", v3_row(json.dumps(build_cmd), command=None)),
+                ("no fact and no exit code", v3_row(None))):
+            expect("a version-%d row with %s reads as version 4" % (version, name),
+                   read_as(version, row, **extra)
+                   == [f.replace("version-4", "version-%d" % version) for f in read4(row)])
+        expect("a version-%d fact with DRT_THREADS above the cap fails" % version,
+               any("DRT_THREADS=16" in f for f in read_as(
+                   version, v3_row(json.dumps(["nix-shell", "--run", over])), **extra)))
 
     # A format or version this guard does not know is refused, never guessed.
     for name, keys in (
-            ("version 6", {"format": MANIFEST_FORMAT, "version": 6}),
+            ("version 7", {"format": MANIFEST_FORMAT, "version": 7}),
             ("version 100", {"format": MANIFEST_FORMAT, "version": 100}),
             ("version \"3\" as a string", {"format": MANIFEST_FORMAT, "version": "3"}),
             ("version true", {"format": MANIFEST_FORMAT, "version": True}),
