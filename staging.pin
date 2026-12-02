@@ -1056,7 +1056,13 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # verification/verify_open.py move. pyproject.toml only keeps the six routed-geometry skips to T2,
 # no file under ci/ moves, and the version stays 0.1.0.
 #
-# This ref (94545fb) is packaging-flow dev after its pull request 71: the pad-ring example page
+# This ref (f78f71d) is packaging-flow dev after its pull request 72: the test that no tracked test
+# file holds a machine's path reads the home folder as a path only when it is a person's (a
+# folder everyone shares, world-writable with the sticky bit, is none), and the two end-gate
+# goldens and one test write the recorded checkout as <repo>. Only files under tests/ move;
+# nothing under src/ or ci/ moves, pyproject.toml does not, and the version stays 0.1.0.
+#
+# An earlier move (94545fb) was packaging-flow dev after its pull request 71: the pad-ring example page
 # places its dies on cupillar_opt1 from the interconnect registry the image ships, with no registry
 # copy of its own, and quotes its counts from a full run; docs/verification.md says which answers
 # carry the gate key. No file under src/ or ci/ moves, pyproject.toml does not, and the version
@@ -1162,7 +1168,7 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # STAGE_CHIPLET_SPEC_REF holds (its build-record.json, the digest its die-contract.json names and
 # IDENTITY.sha256). Nothing under src/ or ci/ moves, pyproject.toml does not, and the version stays
 # 0.1.0.
-STAGE_PACKAGING_FLOW_REF=94545fbb5f3445171bdd7f168075647b82f5a557
+STAGE_PACKAGING_FLOW_REF=f78f71d744f5634c1575f0c1542226a9ed0b722e
 
 # The die flow: one die per command, distribution chiplet-die-flow, console script
 # `chiplet-die-flow` (chiplet_die_flow.die_cli:main). In the image the `chiplet-die-flow` on PATH is
