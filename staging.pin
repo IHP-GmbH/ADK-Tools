@@ -457,7 +457,17 @@ STAGE_INTERPOSER_PNR_PATH=interposer-pnr
 # moves to reader 1.24.0 from chiplet-spec 9d84e3f, the commit its SOURCE now declares. It moves
 # with STAGE_CHIPLET_SPEC_REF, since step 0b holds the copy to that tree.
 #
-# This ref (e17bc86) is interposer-pnr dev after it took release v2026.11.5 back and its pull
+# This ref (3da01d6) is interposer-pnr dev after its pull requests 26 to 28. _vendor/chiplet_format_io
+# moves to reader 1.28.0 from chiplet-spec e7eae6c, the commit its SOURCE now declares: the version
+# line of __init__.py changes, and ready_die_names.py and schemas/die_abstract.schema.json are
+# added, the schema where chiplet-spec's package build stages it. The router draws a die's macro
+# from its die abstract (die_macro.py, lef_macro.py, lefdef_gen.py, router.py, cli_route.py); power
+# pins are given to the detailed router as signal pins, and a pad shape is drawn only where a
+# landing exists. pyproject.toml adds package data only, no id in ci/ipnr-route-tests.txt moves,
+# and the version stays 0.6.0.dev0. It moves with STAGE_CHIPLET_SPEC_REF, since step 0b holds the
+# copy to that tree.
+#
+# An earlier move (e17bc86) was interposer-pnr dev after it took release v2026.11.5 back and its pull
 # requests 23 to 25. The frozen interposer PDK copy under tests/data/frozen/ takes
 # interposer_template.kicad_dru and technology.json at the PDK pin (OpenIntM4TM2 4503715, revision
 # 0.9.0; the copy records 9085bfa, whose tree it shares), with their MANIFEST.json entries; the
@@ -509,7 +519,7 @@ STAGE_INTERPOSER_PNR_PATH=interposer-pnr
 # and _vendor/chiplet_format_io moves to reader 1.26.0 from chiplet-spec 4c58de7, the commit its
 # SOURCE now declares. pyproject.toml does not change and the version stays 0.6.0.dev0. It moves
 # with STAGE_CHIPLET_SPEC_REF, since step 0b holds the copy to that tree.
-STAGE_INTERPOSER_PNR_REF=e17bc86a501d620bf27f112e4ce5c3b2649b0dcb
+STAGE_INTERPOSER_PNR_REF=3da01d6c976fdba13c3dbfb5396e4aae8ce411de
 
 # Orchestrator that chains die builds into the interposer flow from one spec: distribution
 # packaging_flow, console script `packaging-flow` (packaging_flow.cli:main). In the image the
@@ -1069,7 +1079,16 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # verification/verify_open.py move. pyproject.toml only keeps the six routed-geometry skips to T2,
 # no file under ci/ moves, and the version stays 0.1.0.
 #
-# This ref (0b65db8) is packaging-flow dev after it took release v2026.12 back and its pull
+# This ref (664aecc) is packaging-flow dev after its pull requests 74 to 79: the run map moves to
+# version 4, with its schema, and the sheet and the panel read it; the sheet form is read at 1.2
+# to 1.4 on the shared version policy; message ids with the COS prefix are admitted and the die
+# flow's door-library refusal is known by name; tests/fixtures/dies/partner_die is frozen again
+# under reader release 1.28.0, the reader STAGE_CHIPLET_SPEC_REF holds. Nothing under ci/ moves,
+# pyproject.toml does not, and the version stays 0.1.0. It moves with STAGE_CHIPLET_SPEC_REF and
+# STAGE_CHIPLET_FLOW_REF, since the partner die is regenerated through chiplet-flow under that
+# reader.
+#
+# An earlier move (0b65db8) was packaging-flow dev after it took release v2026.12 back and its pull
 # request 73: the interposer PDK stand-in files under tests/fixtures/interposer_pdk/ take
 # interposer_template.kicad_dru and technology.json at the PDK pin (OpenIntM4TM2 4503715, revision
 # 0.9.0; the copy records 9085bfa, whose tree it shares), with PROVENANCE.md. Only files under
@@ -1189,7 +1208,7 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # STAGE_CHIPLET_SPEC_REF holds (its build-record.json, the digest its die-contract.json names and
 # IDENTITY.sha256). Nothing under src/ or ci/ moves, pyproject.toml does not, and the version stays
 # 0.1.0.
-STAGE_PACKAGING_FLOW_REF=0b65db89f18c3d8d7400583eb598f52c06b00459
+STAGE_PACKAGING_FLOW_REF=664aecccdbdf30ff2ee6c2b344c10421caa76177
 
 # The die flow: one die per command, distribution chiplet-die-flow, console script
 # `chiplet-die-flow` (chiplet_die_flow.die_cli:main). In the image the `chiplet-die-flow` on PATH is
@@ -1431,7 +1450,15 @@ STAGE_CHIPLET_FLOW_PATH=chiplet-flow
 # change (tests/test_emit_ready_die.py, tests/test_mixed_gf180_derive_die.py), by added cases,
 # so packaging-flow takes its helpers again at this ref and STAGE_PACKAGING_FLOW_REF moves with it.
 #
-# This ref (58a6188) is chiplet-flow dev after it took release v2026.11.5 back: a merge
+# This ref (b9d6486) is chiplet-flow dev after it took release v2026.11.5 back (571311a) and its
+# pull requests 12 and 13: a door-library command writes ready dies as a library the Door project
+# editor opens (door_library.py, DoorLibraryRefused in errors.py), which no engine reads; and
+# tests/partner_die_pins.py pins the partner die as taken under reader release 1.28.0. No package
+# dependency moves, pyproject.toml and ci/ do not, and tests/test_view_xor.py does not change, so
+# ci/image-xor-tests.txt does not. None of the test modules packaging-flow copies moves; its
+# partner die is frozen again under the same reader, so STAGE_PACKAGING_FLOW_REF moves with it.
+#
+# An earlier move (58a6188) was chiplet-flow dev after it took release v2026.11.5 back: a merge
 # commit of dev and the release commit 58a6188, whose tree is the release's.
 #
 # An earlier move (58a6188) was chiplet-flow dev after its pull request 11 on 3bfe7f4: no record keeps a
@@ -1499,7 +1526,7 @@ STAGE_CHIPLET_FLOW_PATH=chiplet-flow
 # pins the partner die's four files as they are taken under reader release 1.26.0 (the reader
 # string and two digests). Only that test module moves; packaging-flow does not copy it, so its
 # die-flow helpers stay as taken at 5cb0848.
-STAGE_CHIPLET_FLOW_REF=58a6188d9d44f600b01b1384d23d8aade14efbba
+STAGE_CHIPLET_FLOW_REF=b9d6486e7132e5a29aed0fdaed281733bf3babae
 
 # Co-simulation over the dies a flow emitted: distribution chiplet-cosim, console script
 # `chiplet-cosim` (chiplet_cosim.cli:main: system-top, xschem-sheet, xschem-read, from-run, select,
@@ -1914,24 +1941,25 @@ STAGE_CHIPLET_COSIM_REF=1b591d3de9d0aaa147227617246b3f9e6e53fb16
 # through their own copies and select no revision. Measured at the refs this file and the
 # adk-tools gitlinks name; re-measure when any of them moves:
 #
-#   - installed from this entry: 1.27.0, strict, revision 4; what the strict consumers import.
+#   - installed from this entry: 1.28.0, strict, revision 4; what the strict consumers import.
 #   - the system description, description/src/chiplet_system_description/_vendor (a private
-#     name, never on sys.path): 1.27.0, from this ref, since it sits in this tree: __init__.py,
+#     name, never on sys.path): 1.28.0, from this ref, since it sits in this tree: __init__.py,
 #     die_contract.py, pad_numbers.py, sheet_names.py, supply_domains.py and technology.py,
 #     byte-identical to this tree's reference/python ones (step 0b checks it).
 #     Its emit, which packaging-flow calls, writes .chiplet documents through it.
 #   - packaging-flow, chiplet-flow and chiplet-cosim carry no copy; they import the installed one.
-#   - interposer-pnr, src/interposer_pnr/_vendor/chiplet_format_io (a private name): 1.27.0,
-#     __init__.py and footprint_ids.py, byte-identical to this ref's, the commit its
-#     _vendor/chiplet_format_io.SOURCE declares. Its form export names footprints through it.
+#   - interposer-pnr, src/interposer_pnr/_vendor/chiplet_format_io (a private name): 1.28.0,
+#     __init__.py, footprint_ids.py, pins.py, ready_die_names.py and schemas/die_abstract.schema.json,
+#     byte-identical to this ref's (the schema to this tree's schemas/), copied from e7eae6c, the
+#     commit its _vendor/chiplet_format_io.SOURCE declares, whose files are the same. Its form export names footprints through it.
 #     interposer-pnr's own test_sheet_form holds the copy to its SOURCE, and step 0b holds it to
 #     this tree.
-#   - tools/adk, vendor/: 1.27.0, __init__.py only, byte-identical to this ref's (its
+#   - tools/adk, vendor/: 1.28.0, __init__.py only, byte-identical to this ref's (its
 #     vendor/README.md declares this ref, and the ADK's tests/test_chiplet2dbx.py compares the
 #     copy with this ref's blob in the staged tree, and its tests/fixtures/mount_plane with this
 #     ref's cases). The contract registry compares it with this
 #     entry's reader byte for byte (a mirror of cfio_python_reader).
-#   - tools/chiplet_kicad_plugin, plugins/chiplet_export/vendor: 1.27.0, __init__.py only,
+#   - tools/chiplet_kicad_plugin, plugins/chiplet_export/vendor: 1.28.0, __init__.py only,
 #     byte-identical to this ref's (its vendor/chiplet_format_io.SOURCE names this ref, and its
 #     tests hold the copy and their oracle fixture to it; its Apache-2.0 text is
 #     LICENSES/Apache-2.0.txt at the plugin root). Step 0b does not pass this copy to
@@ -1939,7 +1967,7 @@ STAGE_CHIPLET_COSIM_REF=1b591d3de9d0aaa147227617246b3f9e6e53fb16
 #     format_version through it.
 #     The contract registry compares it with this entry's reader byte for byte (a mirror of
 #     cfio_python_reader).
-#   - tools/gds_to_kicad, _vendor/chiplet_format_io (a private name): 1.27.0, __init__.py,
+#   - tools/gds_to_kicad, _vendor/chiplet_format_io (a private name): 1.28.0, __init__.py,
 #     die_contract.py, footprint_ids.py, pad_numbers.py, pins.py, sheet_names.py, supply_domains.py
 #     and technology.py, byte-identical to this tree's reference/python ones (step 0b checks it),
 #     copied from this ref, the commit its _vendor/chiplet_format_io.SOURCE declares. Its
@@ -1963,9 +1991,9 @@ STAGE_CHIPLET_COSIM_REF=1b591d3de9d0aaa147227617246b3f9e6e53fb16
 # resolves the commit its vendor/README.md names in the staged tree, so the
 # tools/chiplet_kicad_plugin and tools/adk gitlinks move with this ref.
 #
-# Strict admission, the export path and the ADK's own copy all read with 1.27.0. The ADK's
+# Strict admission, the export path and the ADK's own copy all read with 1.28.0. The ADK's
 # admission tests build their documents from the pin list in examples/two_die_interposer, not from
-# that example's .chiplet, so nothing in them checks that document against the 1.27.0 reader, and
+# that example's .chiplet, so nothing in them checks that document against the 1.28.0 reader, and
 # this file does not assert it.
 #
 # Every commit the ADK and the plugin declare for their copies is this ref, the HEAD of the
@@ -2000,7 +2028,18 @@ STAGE_CHIPLET_COSIM_REF=1b591d3de9d0aaa147227617246b3f9e6e53fb16
 # STAGE_INTERPOSER_PNR_REF and the tools/chiplet_kicad_plugin, tools/adk and tools/gds_to_kicad
 # gitlinks move with it, each to a dev commit that vendors 1.24.0 from this ref.
 #
-# This ref (6a63774) is chiplet-spec dev after its pull request 28: the die content form moves to
+# This ref (6236891) is chiplet-spec dev after it took release v2026.11.5 back (9bd8a9e) and its
+# pull request 31: the die abstract gets a schema (schemas/die_abstract.schema.json, with
+# conformance/test_die_abstract.py) and reference/python/chiplet_format_io/ready_die_names.py, and
+# the package build ships the schema. The reader release moves to 1.28.0: in __init__.py, and in
+# the C++ reader, only the version line changes. conformance/fixtures/mount_plane is unchanged.
+# Every copy above moves to 1.28.0 with this ref and stays byte-equal; interposer-pnr's copy also
+# takes ready_die_names.py and the schema. adk's two declared pins (the vendored reader and the
+# mount-plane cases) and the plugin's copy name this ref, the HEAD of the staged clone, so no
+# extra commit is fetched. So STAGE_INTERPOSER_PNR_REF and the tools/chiplet_kicad_plugin,
+# tools/adk and tools/gds_to_kicad gitlinks move with it, each to a commit that vendors 1.28.0.
+#
+# An earlier move (6a63774) was chiplet-spec dev after its pull request 28: the die content form moves to
 # die-content/v2 (reference/python/chiplet_format_io/die_content.py, with
 # reference/python/tests/test_die_content_v2.py): equal builds at the same absolute paths give an
 # equal key, with the times tools write in a GDS, SPEF or SDF taken out, and each projected build
@@ -2043,7 +2082,7 @@ STAGE_CHIPLET_COSIM_REF=1b591d3de9d0aaa147227617246b3f9e6e53fb16
 # with it. So STAGE_INTERPOSER_PNR_REF and the tools/chiplet_kicad_plugin, tools/adk and
 # tools/gds_to_kicad gitlinks move with it, each to a dev commit that vendors 1.26.0 from this ref.
 STAGE_CHIPLET_SPEC_PATH=chiplet-spec
-STAGE_CHIPLET_SPEC_REF=6a637743073ce25ac28842321467e6ce0147d14f
+STAGE_CHIPLET_SPEC_REF=6236891bbcd894c3690096f2f95848b0bd38c783
 
 # ----------------------------------------------------------------------
 # LibreLane
