@@ -457,7 +457,20 @@ STAGE_INTERPOSER_PNR_PATH=interposer-pnr
 # moves to reader 1.24.0 from chiplet-spec 9d84e3f, the commit its SOURCE now declares. It moves
 # with STAGE_CHIPLET_SPEC_REF, since step 0b holds the copy to that tree.
 #
-# This ref (d58055d) is interposer-pnr dev after its pull request 22, one commit on c080174: the
+# This ref (e17bc86) is interposer-pnr dev after it took release v2026.11.5 back and its pull
+# requests 23 to 25. The frozen interposer PDK copy under tests/data/frozen/ takes
+# interposer_template.kicad_dru and technology.json at the PDK pin (OpenIntM4TM2 4503715, revision
+# 0.9.0; the copy records 9085bfa, whose tree it shares), with their MANIFEST.json entries; the
+# rule set moves to 1.9 with eleven KLayout-only keys, so the KiCad rule file changes in its header
+# only and no expected value in its tests moves. The classic form reads 1.2 to 1.4 on the shared
+# version policy, and a later 1.x with one warning; a form whose symbols have no KiCad key is
+# refused by name; and a net on a component of unknown type is refused instead of being drawn as a
+# die. Nothing under _vendor moves, pyproject.toml does not change, no id in
+# ci/ipnr-route-tests.txt moves, and the version stays 0.6.0.dev0. It moves with the
+# tools/OpenIntM4TM2 gitlink, since step 0c's check_kicad_templates.py holds the copy's KiCad rule
+# pair to the PDK's bytes.
+#
+# An earlier move (d58055d) was interposer-pnr dev after its pull request 22, one commit on c080174: the
 # frozen interposer PDK copy under tests/data/frozen/ takes technology.json at the PDK pin
 # (OpenIntM4TM2 6f85327, revision 0.8.0), with its MANIFEST.json entry. Tests only: nothing under
 # src/ or _vendor moves, pyproject.toml does not change, no id in ci/ipnr-route-tests.txt moves,
@@ -496,7 +509,7 @@ STAGE_INTERPOSER_PNR_PATH=interposer-pnr
 # and _vendor/chiplet_format_io moves to reader 1.26.0 from chiplet-spec 4c58de7, the commit its
 # SOURCE now declares. pyproject.toml does not change and the version stays 0.6.0.dev0. It moves
 # with STAGE_CHIPLET_SPEC_REF, since step 0b holds the copy to that tree.
-STAGE_INTERPOSER_PNR_REF=d58055d609f30df9e5d519944aa51f2ded1db5fd
+STAGE_INTERPOSER_PNR_REF=e17bc86a501d620bf27f112e4ce5c3b2649b0dcb
 
 # Orchestrator that chains die builds into the interposer flow from one spec: distribution
 # packaging_flow, console script `packaging-flow` (packaging_flow.cli:main). In the image the
@@ -1056,7 +1069,15 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # verification/verify_open.py move. pyproject.toml only keeps the six routed-geometry skips to T2,
 # no file under ci/ moves, and the version stays 0.1.0.
 #
-# This ref (3ee518c) is packaging-flow dev after its pull request 72: the test that no tracked test
+# This ref (0b65db8) is packaging-flow dev after it took release v2026.12 back and its pull
+# request 73: the interposer PDK stand-in files under tests/fixtures/interposer_pdk/ take
+# interposer_template.kicad_dru and technology.json at the PDK pin (OpenIntM4TM2 4503715, revision
+# 0.9.0; the copy records 9085bfa, whose tree it shares), with PROVENANCE.md. Only files under
+# tests/ move; nothing under src/ or ci/ moves, pyproject.toml does not, and the version stays
+# 0.1.0. It moves with the tools/OpenIntM4TM2 gitlink, since step 0c's check_kicad_templates.py
+# holds the copy's KiCad rule pair to the PDK's bytes.
+#
+# An earlier move (3ee518c) was packaging-flow dev after its pull request 72: the test that no tracked test
 # file holds a machine's path reads the home folder as a path only when it is a person's (a
 # folder everyone shares, world-writable with the sticky bit, is none), and the two end-gate
 # goldens and one test write the recorded checkout as <repo>. Only files under tests/ move;
@@ -1168,7 +1189,7 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # STAGE_CHIPLET_SPEC_REF holds (its build-record.json, the digest its die-contract.json names and
 # IDENTITY.sha256). Nothing under src/ or ci/ moves, pyproject.toml does not, and the version stays
 # 0.1.0.
-STAGE_PACKAGING_FLOW_REF=3ee518c59c7a305134637c2e94404e548e9c822d
+STAGE_PACKAGING_FLOW_REF=0b65db89f18c3d8d7400583eb598f52c06b00459
 
 # The die flow: one die per command, distribution chiplet-die-flow, console script
 # `chiplet-die-flow` (chiplet_die_flow.die_cli:main). In the image the `chiplet-die-flow` on PATH is
