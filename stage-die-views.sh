@@ -72,12 +72,11 @@ if [ -n "$SHIPPED" ]; then
 fi
 
 check() {
-    python3 -B ci/check_die_views.py --listing "$LISTING" --expect-sha256 "$PIN" --root "$1"
+    python3 -B ci/check_die_views.py --listing "$LISTING" --expect-sha256 "$PIN" --root "$@"
 }
 check "$SRC/records" || fail "the records in $SRC are not the ones $LISTING pins"
 if [ -n "$SHIPPED" ]; then
-    python3 -B ci/check_die_views.py --listing "$LISTING" --expect-sha256 "$PIN" \
-        --root "$SRC/records" --shipped "$SHIPPED" || \
+    check "$SRC/records" --shipped "$SHIPPED" || \
         fail "the records in $SRC are not bound to the build records of the dies $SHIPPED ships"
 fi
 
