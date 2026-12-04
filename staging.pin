@@ -1954,8 +1954,9 @@ STAGE_CHIPLET_COSIM_REF=1b591d3de9d0aaa147227617246b3f9e6e53fb16
 # verify stage checks that the installed reader resolves inside this staged tree and that the
 # tree's HEAD is the commit manifest.json records for chiplet-spec. Its step 0b
 # (ci/check_vendored_reader.py) holds the description's and interposer-pnr's copies and, with
-# --root, gds_to_kicad's byte-equal to this tree's reference/python/chiplet_format_io, so those
-# three lines above are checked at every build, not only measured. The description's copy sits
+# --root, gds_to_kicad's byte-equal to this tree's reference/python/chiplet_format_io (a copy's
+# schemas/ files to this tree's schemas/, which the package build stages there), so those three
+# lines above are checked at every build, not only measured. The description's copy sits
 # in this tree and moves with this one ref; interposer-pnr's moves with STAGE_INTERPOSER_PNR_REF
 # and gds_to_kicad's with the tools/gds_to_kicad gitlink, so both move together with this ref.
 # The plugin's tests require the staged ref to be the commit its copy names, and the ADK's oracle
