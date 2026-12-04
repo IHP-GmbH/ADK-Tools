@@ -2315,4 +2315,4 @@ NIX_VAMS_DEVSHELL_OUTPATH="/nix/store/1dlfq2bbq2db4dc3bx897zxacf7jbkga-vams-devs
 # for the same reason. The runtime stage puts them under /opt/adk-tools/die-views/<layout
 # sha256>/, checks them there against the listing and the manifest's die_views entry, and sets
 # ADK_DIE_VIEWS to that directory. A die whose layout sha256 has no directory there has no views.
-STAGE_DIE_VIEWS_SHA256="8b080b8dc5e075f68f7a9a83b7cf16978267fde28936e35315798b9ed2abddd2"
+STAGE_DIE_VIEWS_SHA256="f90bec09dbf1a0d6e9fe1846ef2d4fcf4f65b87dbfe251e20ba1325256e474ec"

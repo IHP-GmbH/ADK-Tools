@@ -40,7 +40,7 @@
       "NIX_VAMS_DEVSHELL_OUTPATH": "/nix/store/1dlfq2bbq2db4dc3bx897zxacf7jbkga-vams-devshell",
       "NIX_VAMS_GNUCAP_OUTPATH": "/nix/store/yawvmxraq2bapnsapsb5c2j6j0c856b4-gnucap-b6678fe-modelgen-verilog-100e746",
       "NIX_XSCHEM_OUTPATH": "/nix/store/af01dvh78hfmxljwq4v4lm56apxp25hh-xschem-3.4.8RC-8d2088e",
-      "STAGE_DIE_VIEWS_SHA256": "8b080b8dc5e075f68f7a9a83b7cf16978267fde28936e35315798b9ed2abddd2"
+      "STAGE_DIE_VIEWS_SHA256": "f90bec09dbf1a0d6e9fe1846ef2d4fcf4f65b87dbfe251e20ba1325256e474ec"
     }
   },
   "pip": {
