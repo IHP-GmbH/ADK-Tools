@@ -99,11 +99,12 @@ def _absolute(path):
     return pathlib.Path(os.path.abspath(path))
 
 
-def compare_copy(root, label, ref_files, reference, schema_files=None, schemas=None):
+def compare_copy(root, label, ref_files, reference, schema_files=None,
+                 schema_reference=None):
     """([difference], number of files compared) of root against the reference.
 
     With schema_files, a file at schemas/<name> is compared with that folder's
-    <name> instead (schemas names the folder in messages): the spec's package
+    <name> instead (schema_reference names the folder in messages): the spec's package
     build copies its root schemas/ into the package there."""
     failures = []
     files, odd = files_under(root)
@@ -115,8 +116,9 @@ def compare_copy(root, label, ref_files, reference, schema_files=None, schemas=N
     for rel, path in sorted(files.items()):
         if schema_files is not None and rel.startswith(SCHEMAS_PREFIX):
             name = rel[len(SCHEMAS_PREFIX):]
-            ref, place = schema_files.get(name), "%s/%s" % (schemas, name)
-            missing = "the reference schema folder %s has no such file" % schemas
+            ref, place = schema_files.get(name), "%s/%s" % (schema_reference, name)
+            missing = ("the reference schema folder %s has no such file"
+                       % schema_reference)
         else:
             ref, place = ref_files.get(rel), "%s/%s" % (reference, rel)
             missing = "the reference %s has no such file" % reference
@@ -127,7 +129,7 @@ def compare_copy(root, label, ref_files, reference, schema_files=None, schemas=N
     return failures, len(files)
 
 
-def check(staging, reference, copies, roots=(), exempt=(), schemas=None):
+def check(staging, reference, copies, roots=(), exempt=(), schema_reference=None):
     """[failure] and [(copy, files compared)] for the declared layout.
 
     A copy is relative to staging, or absolute. Every path is made absolute and
@@ -161,11 +163,11 @@ def check(staging, reference, copies, roots=(), exempt=(), schemas=None):
         return failures + ["the reference %s holds no __init__.py" % reference], compared
     ref_files, _ = files_under(ref_root)
     schema_files = None
-    if schemas is not None:
-        schema_root = _absolute(staging / schemas)
+    if schema_reference is not None:
+        schema_root = _absolute(staging / schema_reference)
         if not schema_root.is_dir():
             return failures + ["the reference schema folder %s is not a directory"
-                               % schemas], compared
+                               % schema_reference], compared
         schema_files, _ = files_under(schema_root)
 
     declared = {ref_root}
@@ -180,7 +182,7 @@ def check(staging, reference, copies, roots=(), exempt=(), schemas=None):
             failures.append("%s: not a directory" % copy)
             continue
         differences, count = compare_copy(root, copy, ref_files, reference,
-                                          schema_files, schemas)
+                                          schema_files, schema_reference)
         failures.extend(differences)
         compared.append((copy, count))
 
@@ -203,7 +205,7 @@ def check(staging, reference, copies, roots=(), exempt=(), schemas=None):
                             "renamed or mistyped)" % (path, PACKAGE))
         else:
             differences, _ = compare_copy(root, path, ref_files, reference,
-                                          schema_files, schemas)
+                                          schema_files, schema_reference)
             if not differences:
                 failures.append("%s: an exemption that would pass as a copy of the "
                                 "reference, so it is stale: declare it a --copy"
@@ -238,8 +240,8 @@ def self_test():
     outside = "outside/_vendor/chiplet_format_io"
     reader = {"__init__.py": b"__version__ = '1.10.0'\n", "pins.py": b"PINS = 1\n"}
     # The spec's schema folder, which its package build copies in as schemas/.
-    schemas = "spec/schemas"
-    schema = {"die.schema.json": b"{}\n"}
+    schema_dir = "spec/schemas"
+    schema_data = {"die.schema.json": b"{}\n"}
 
     def run(extra=None, copies=(full, init_only), roots=(), outside_copy=False,
             exempt=(), with_schemas=False):
@@ -253,14 +255,14 @@ def self_test():
             tree(stg, {"spec/reference/cpp/include/chiplet_format_io/reader.hpp": b"//\n"})
             if outside_copy:
                 tree(top, {"%s/__init__.py" % outside: reader["__init__.py"]})
+            tree(stg, {"%s/%s" % (schema_dir, k): v for k, v in schema_data.items()})
             if extra:
                 extra(top, stg)
-            tree(stg, {"%s/%s" % (schemas, k): v for k, v in schema.items()})
             failures, compared = check(
                 stg, ref, [c.replace("<top>", tmp) for c in copies],
                 [r.replace("<top>", tmp) for r in roots],
                 [(e.replace("<top>", tmp), why) for e, why in exempt],
-                schemas=schemas if with_schemas else None)
+                schema_reference=schema_dir if with_schemas else None)
             return [f.replace(tmp, "<top>") for f in failures], compared
 
     failures, compared = run()
@@ -382,25 +384,37 @@ def self_test():
     def staged_schema(data):
         return lambda t, s: tree(s, {"%s/schemas/die.schema.json" % full: data})
 
-    failures, compared = run(staged_schema(schema["die.schema.json"]), with_schemas=True)
+    failures, compared = run(staged_schema(schema_data["die.schema.json"]), with_schemas=True)
     expect("a copy's schemas/ file equal to the schema folder's passes",
            not failures and compared == [(full, 3), (init_only, 1)])
 
     failures, _ = run(staged_schema(b"{\"x\": 1}\n"), with_schemas=True)
     expect("a copy's schemas/ file that differs from the schema folder's fails",
            any(f == "%s/schemas/die.schema.json: differs from %s/die.schema.json"
-               % (full, schemas) for f in failures))
+               % (full, schema_dir) for f in failures))
 
     failures, _ = run(lambda t, s: tree(s, {"%s/schemas/gone.schema.json" % full: b"{}\n"}),
                       with_schemas=True)
     expect("a copy's schemas/ file the schema folder lacks fails",
            any(f == "%s/schemas/gone.schema.json: the reference schema folder %s has no "
-               "such file" % (full, schemas) for f in failures))
+               "such file" % (full, schema_dir) for f in failures))
 
-    failures, _ = run(staged_schema(schema["die.schema.json"]))
+    failures, _ = run(staged_schema(schema_data["die.schema.json"]))
     expect("a copy's schemas/ file without --reference-schemas fails by name",
            any(f.startswith("%s/schemas/die.schema.json: the reference %s has no such file"
                             % (full, ref)) for f in failures))
+
+    failures, _ = run(lambda t, s: (s / schema_dir / "die.schema.json").unlink()
+                      or (s / schema_dir).rmdir(), with_schemas=True)
+    expect("a --reference-schemas that is not a directory fails",
+           failures == ["the reference schema folder %s is not a directory" % schema_dir])
+
+    def faithful_with_schema(t, s):
+        tree(s, {"%s/__init__.py" % frozen: reader["__init__.py"],
+                 "%s/schemas/die.schema.json" % frozen: schema_data["die.schema.json"]})
+    failures, _ = run(faithful_with_schema, exempt=((frozen, "a"),), with_schemas=True)
+    expect("an exemption carrying the schema folder's files fails as stale",
+           any("would pass as a copy" in f for f in failures))
 
     ok = True
     for name, passing in cases:
@@ -437,7 +451,7 @@ def main():
             ap.error("--exempt takes PATH=REASON, not %r" % spec)
         exempt.append((path, reason))
     failures, compared = check(args.staging, args.reference, args.copy, args.root, exempt,
-                               schemas=args.reference_schemas)
+                               schema_reference=args.reference_schemas)
     for copy, count in compared:
         print("%s: %d file%s compared with %s" % (
             copy, count, "" if count == 1 else "s", args.reference))
