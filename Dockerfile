@@ -965,9 +965,8 @@ RUN --network=none echo "${MANIFEST_B64}" | base64 -d > /opt/adk-tools/manifest.
 # here, where users get them: exactly the listed files with the listed bytes and
 # no symlink, each record bound to its directory's layout sha256, the
 # manifest's die_views entry naming this listing and these directories, and each
-# record whose layout a staged packaging-flow example ships bound to the build
-# record that example ships beside it, which co-simulation's from-run holds it
-# to. Outside
+# record whose layout a die of the staged packaging-flow's examples carries
+# bound to the build record that die ships beside its contract. Outside
 # staging/ and every example's inputs, so no staged tree's identity moves. A
 # run finds a die's views at $ADK_DIE_VIEWS/<layout sha256>/ and copies them;
 # a die with no directory there has none.

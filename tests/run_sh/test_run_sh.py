@@ -3313,8 +3313,11 @@ class StageDieViewsTests(unittest.TestCase):
                         else None))
         return out
 
-    def stage(self, *args, src="SRC", path=None):
-        env = {k: v for k, v in os.environ.items() if k != "STAGE_DIE_VIEWS_DIR"}
+    def stage(self, *args, src="SRC", path=None, shipped=None):
+        env = {k: v for k, v in os.environ.items()
+               if k not in ("STAGE_DIE_VIEWS_DIR", "STAGE_DIE_VIEWS_SHIPPED")}
+        if shipped is not None:
+            env["STAGE_DIE_VIEWS_SHIPPED"] = shipped
         if src == "SRC":
             env["STAGE_DIE_VIEWS_DIR"] = str(self.src)
         elif src is not None:
@@ -3406,6 +3409,48 @@ class StageDieViewsTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1, result.stderr)
         self.assertIn("is a symlink", result.stderr)
         self.assertIn("the copy in die-views is not what", result.stderr)
+
+    def shipped_tree(self, moved=False):
+        """Records bound to build records, and a tree of examples whose dies ship
+        them (or, MOVED, ship another one for B)."""
+        tree = self.outer / "examples"
+        for layout in (self.A, self.B):
+            build = ("build record of %s\n" % layout[:4]).encode()
+            (self.src / "records" / layout / "eda-views.json").write_text(json.dumps(
+                {"bound_to": {"layout_sha256": layout,
+                              "build_record_sha256": hashlib.sha256(build).hexdigest()}}))
+            die = tree / "ex" / "inputs" / "dies" / ("D" + layout[0])
+            die.mkdir(parents=True)
+            (die / "build-record.json").write_bytes(
+                b"emitted again\n" if moved and layout == self.B else build)
+            (die / "die-contract.json").write_text(json.dumps({"die": {"layout_sha256": layout}}))
+        self.write_listing()
+        return tree
+
+    def test_a_second_tree_whose_dies_ship_the_bound_build_records_stages(self):
+        tree = self.shipped_tree()
+        result = self.stage(shipped=str(tree))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("2 of them held to the build records %s ships, 0 of its dies have no "
+                      "record here" % tree, result.stdout)
+        self.assertTrue((self.repo / "die-views").is_dir())
+
+    def test_a_second_tree_with_another_build_record_refuses_check_included(self):
+        tree = self.shipped_tree(moved=True)
+        for args in ((), ("--check",)):
+            result = self.stage(*args, shipped=str(tree))
+            self.assertRefused(result, "is bound to build record")
+            self.assertIn("are not bound to the build records of the dies %s ships" % tree,
+                          result.stderr)
+
+    def test_the_second_tree_relative_or_a_link_refuses(self):
+        tree = self.shipped_tree()
+        self.assertRefused(self.stage(shipped="examples"),
+                           "STAGE_DIE_VIEWS_SHIPPED must be an absolute path, not examples")
+        link = self.outer / "link"
+        link.symlink_to(tree)
+        self.assertRefused(self.stage(shipped=str(link)),
+                           "is not a directory (a link is not accepted)")
 
 if __name__ == "__main__":
     unittest.main()

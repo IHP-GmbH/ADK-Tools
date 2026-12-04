@@ -25,18 +25,19 @@ This checks a ROOT that holds the <layout sha256> directories:
     bound_to.layout_sha256, so a record cannot sit under another die's key;
   - with --manifest, the manifest's die_views entry names this listing's
     sha256 and these directories;
-  - with --shipped, the staged packaging-flow tree: each example die contract
-    (examples/*/inputs/dies/*/die-contract.json) whose die.layout_sha256 names
-    a record directory holds that record's bound_to.build_record_sha256 to the
-    sha256 of the build-record.json beside the contract, the bytes
-    co-simulation's from-run hashes. A record bound to a build record the
-    example no longer ships reads in no run of that example.
+  - with --shipped, given once per tree of examples: each die contract the
+    tree ships, found by its folder form inputs/dies/<die>/die-contract.json at
+    any depth, whose die.layout_sha256 names a record directory holds that
+    record's bound_to.build_record_sha256 to the sha256 of the
+    build-record.json beside the contract. A record is checked here only once
+    ROOT's checks above have passed it. Dies whose layout has no record are
+    counted in the summary, not refused.
 
 With no --root only the listing is checked: CI holds no records.
 
 Usage:
     check_die_views.py --listing FILE [--root DIR] [--expect-sha256 HEX] [--manifest FILE]
-                       [--shipped DIR]
+                       [--shipped DIR]...
     check_die_views.py --self-test
 """
 
@@ -46,6 +47,7 @@ import json
 import os
 import pathlib
 import re
+import shutil
 import sys
 import tempfile
 
@@ -122,10 +124,13 @@ def walk(root):
 
 
 def check_root(root, entries):
-    """Failures of ROOT against the listing's entries."""
+    """(failures, records) of ROOT against the listing's entries. records maps
+    each layout whose eda-views.json has the listed bytes and names its own
+    directory to that record, parsed; nothing else reads the records."""
     files, dirs, failures = walk(root)
+    records = {}
     if failures and not files and not dirs:
-        return failures
+        return failures, records
     wanted_dirs = set()
     for rel in entries:
         parts = rel.split("/")
@@ -145,14 +150,17 @@ def check_root(root, entries):
         if record not in files or sha256_file(files[record]) != entries.get(record):
             continue
         try:
-            bound = json.loads(files[record].read_text())["bound_to"]["layout_sha256"]
+            document = json.loads(files[record].read_text())
+            bound = document["bound_to"]["layout_sha256"]
         except (ValueError, KeyError, TypeError) as e:
             failures.append("%s/%s has no bound_to.layout_sha256 (%s)" % (root, record, e))
             continue
         if bound != layout:
             failures.append("%s/%s/ holds a record bound to %s, not to its own name"
                             % (root, layout, bound))
-    return failures
+            continue
+        records[layout] = document
+    return failures, records
 
 
 def check_manifest(manifest, digest, layouts):
@@ -174,89 +182,100 @@ CONTRACT = "die-contract.json"
 BUILD_RECORD = "build-record.json"
 
 
-def shipped_dies(shipped):
-    """([(folder rel to shipped, layout sha256, build record sha256 or None)], failures).
+def die_contracts(tree):
+    """Every die contract under TREE in the folder form inputs/dies/<die>/,
+    at any depth, so a tree with examples at its top and one with them under
+    examples/ read alike. .git is not entered and links are not followed."""
+    found = []
+    for folder, subdirs, names in os.walk(tree):
+        subdirs[:] = sorted(d for d in subdirs if d != ".git")
+        here = pathlib.Path(folder)
+        if (CONTRACT in names and here.parent.name == "dies"
+                and here.parent.parent.name == "inputs"):
+            found.append(here / CONTRACT)
+    return sorted(found)
 
-    None: the contract has no build-record.json beside it."""
-    shipped = pathlib.Path(shipped)
-    dies, failures = [], []
-    contracts = sorted(shipped.glob("examples/*/inputs/dies/*/" + CONTRACT))
+
+def shipped_dies(tree):
+    """({layout sha256: [die folder]}, failures) of the die contracts TREE ships."""
+    tree = pathlib.Path(tree)
+    contracts = die_contracts(tree)
     if not contracts:
-        return dies, ["%s holds no examples/*/inputs/dies/*/%s; --shipped takes the staged "
-                      "packaging-flow tree" % (shipped, CONTRACT)]
+        return {}, ["%s holds no %s in an inputs/dies/<die>/ folder at any depth, so it ships "
+                    "no die the records could be held to. --shipped takes a tree of examples, "
+                    "such as the staged packaging-flow checkout."
+                    % (tree, CONTRACT)]
+    dies, failures = {}, []
     for contract in contracts:
-        folder = contract.parent
-        rel = folder.relative_to(shipped).as_posix()
         try:
             layout = json.loads(contract.read_text())["die"]["layout_sha256"]
-            build = sha256_file(folder / BUILD_RECORD) if (folder / BUILD_RECORD).is_file() else None
         except (OSError, ValueError, KeyError, TypeError) as e:
-            failures.append("%s/%s/%s does not read as a die contract (%s)"
-                            % (shipped, rel, CONTRACT, e))
+            failures.append("%s/%s does not read as a die contract (%s)"
+                            % (tree, contract.relative_to(tree).as_posix(), e))
             continue
-        dies.append((rel, layout, build))
+        dies.setdefault(layout, []).append(contract.parent)
     return dies, failures
 
 
-def check_shipped(root, layouts, shipped):
-    """(failures, records held, shipped dies with no record) of ROOT's records
-    against SHIPPED. A shipped die whose layout names no record is counted, not
-    refused: nothing in the tree says which dies a page co-simulates."""
-    dies, failures = shipped_dies(shipped)
+def check_shipped(records, tree):
+    """(failures, records held, shipped dies with no record) of RECORDS against
+    the die contracts TREE ships. A shipped die whose layout has no record is
+    counted, not refused: nothing in a tree says which dies a page co-simulates."""
+    dies, failures = shipped_dies(tree)
     held = 0
-    unmatched = sum(1 for d in dies if d[1] not in layouts)
-    for layout in layouts:
-        matching = [d for d in dies if d[1] == layout]
-        if not matching:
-            continue
-        record = pathlib.Path(root) / layout / RECORD
-        try:
-            document = json.loads(record.read_text())
-            bound = document["bound_to"]["build_record_sha256"]
-        except (OSError, ValueError, KeyError, TypeError) as e:
+    unmatched = sum(len(folders) for layout, folders in dies.items() if layout not in records)
+    for layout in sorted(set(dies) & set(records)):
+        bound = records[layout].get("bound_to", {}).get("build_record_sha256")
+        if not isinstance(bound, str) or not SHA256.match(bound):
             failures.append("records/%s/%s does not state the build record it is bound to "
-                            "(bound_to.build_record_sha256: %s), so it cannot be compared "
-                            "with the one %s ships" % (layout, RECORD, e, shipped))
+                            "(bound_to.build_record_sha256: %r), so it cannot be compared "
+                            "with the one %s ships" % (layout, RECORD, bound, tree))
             continue
         held += 1
-        for rel, _, build in matching:
-            if build is None:
+        for folder in dies[layout]:
+            rel = folder.relative_to(tree).as_posix()
+            build_record = folder / BUILD_RECORD
+            if not build_record.is_file():
                 failures.append("%s/%s ships the layout of records/%s but has no %s beside its "
                                 "%s, so the record cannot be held to the build record that "
-                                "die ships" % (shipped, rel, layout, BUILD_RECORD, CONTRACT))
-            elif bound != build:
+                                "die ships" % (tree, rel, layout, BUILD_RECORD, CONTRACT))
+                continue
+            build = sha256_file(build_record)
+            if bound != build:
                 failures.append(
                     "records/%s/%s (%s) is bound to build record %s, and %s/%s ships that "
                     "layout with build record %s. Co-simulation from that example refuses "
                     "this record (view_bound_elsewhere); re-emit the record against that "
                     "die's contract and pin the new listing."
-                    % (layout, RECORD, document.get("design"), bound, shipped, rel, build))
+                    % (layout, RECORD, records[layout].get("design"), bound, tree, rel, build))
     return failures, held, unmatched
 
 
-def check(listing, root=None, expect=None, manifest=None, shipped=None):
-    """(failures, summary)."""
+def check(listing, root=None, expect=None, manifest=None, shipped=()):
+    """(failures, summary). SHIPPED: the trees of examples the records are held to."""
+    if shipped and root is None:
+        raise ValueError("shipped trees need root: the records are read from it")
     if expect is not None and not SHA256.match(expect):
         return ["--expect-sha256 %r is not 64 lowercase hex" % expect], None
     digest, entries, failures = read_listing(listing, expect)
     layouts = sorted({rel.split("/", 1)[0] for rel in entries})
     if failures:
         return failures, None
+    records = {}
     if root is not None:
-        failures += check_root(root, entries)
+        more, records = check_root(root, entries)
+        failures += more
     if manifest is not None:
         failures += check_manifest(manifest, digest, layouts)
-    held = None
-    if shipped is not None and root is not None:
-        more, held, unmatched = check_shipped(root, layouts, shipped)
-        failures += more
     where = "the listing" if root is None else str(root)
     summary = ("die views: %s holds %d files in %d records (%s), the bytes listing %s names"
                % (where, len(entries), len(layouts),
                   ", ".join(l[:8] for l in layouts), digest[:12]))
-    if held is not None:
-        summary += (", %d of them held to the build records %s ships, %d shipped dies have no "
-                    "record here" % (held, shipped, unmatched))
+    for tree in shipped:
+        more, held, unmatched = check_shipped(records, tree)
+        failures += more
+        summary += (", %d of them held to the build records %s ships, %d of its dies have no "
+                    "record here" % (held, tree, unmatched))
     return failures, summary
 
 
@@ -280,15 +299,33 @@ def _build_bytes(layout):
     return ("build record of %s\n" % layout[:4]).encode()
 
 
-def _shipped(base, layouts=("a" * 64, "b" * 64)):
-    """A packaging-flow tree whose one example ships one die per layout."""
-    shipped = base / "packaging-flow"
+def _die(base, die, tree="pf"):
+    """A shipped die folder. Tree "pf" keeps its examples under examples/;
+    tree "ex" keeps them at its top."""
+    top = base / tree / ("examples/ex" if tree == "pf" else "ex")
+    return top / "inputs" / "dies" / die
+
+
+def _shipped(base, tree="pf", layouts=("a" * 64, "b" * 64)):
+    """A tree whose one example ships one die per layout, each with the build
+    record the record of that layout is bound to."""
     for layout in layouts:
-        d = shipped / "examples" / "ex" / "inputs" / "dies" / ("D" + layout[0])
+        d = _die(base, "D" + layout[0], tree)
         d.mkdir(parents=True)
         (d / BUILD_RECORD).write_bytes(_build_bytes(layout))
         (d / CONTRACT).write_text(json.dumps({"die": {"layout_sha256": layout}}))
-    return shipped
+    return base / tree
+
+
+def _relist(root, listing, layout):
+    """The listing with LAYOUT's record line set to the record's bytes now."""
+    lines = []
+    for line in listing.read_text().splitlines():
+        sha, path = line.split("  ", 1)
+        if path == "records/%s/%s" % (layout, RECORD):
+            sha = sha256_file(root / layout / RECORD)
+        lines.append("%s  %s\n" % (sha, path))
+    listing.write_text("".join(lines))
 
 
 def _listing(base, root):
@@ -308,9 +345,13 @@ def self_test():
     # pin: the --expect-sha256 given. "after" is the listing as mutated, so a
     # case that edits the listing is held to its own rule and not to the pin;
     # "before" is the listing as written, the pin a stager holds.
+    # shipped: the trees built beside the records, in the order given to the
+    # check ("pf", "ex"). summary: a piece the summary of a passing case says.
     def case(name, mutate, expect_fail, pin="after", use_root=True, manifest=None,
-             shipped=False, summary=None):
-        cases.append((name, mutate, expect_fail, pin, use_root, manifest, shipped, summary))
+             shipped=(), summary=None):
+        cases.append(dict(name=name, mutate=mutate, expect_fail=expect_fail, pin=pin,
+                          use_root=use_root, manifest=manifest, shipped=shipped,
+                          summary=summary))
 
     def nothing(base, root, listing):
         pass
@@ -336,13 +377,7 @@ def self_test():
         # b's record moved under a's name: the bytes are listed there, so only
         # the binding can tell.
         (root / a / RECORD).write_text((root / b / RECORD).read_text())
-        lines = []
-        for line in listing.read_text().splitlines():
-            sha, path = line.split("  ", 1)
-            if path == "records/%s/%s" % (a, RECORD):
-                sha = sha256_file(root / a / RECORD)
-            lines.append("%s  %s\n" % (sha, path))
-        listing.write_text("".join(lines))
+        _relist(root, listing, a)
 
     def file_symlink(base, root, listing):
         p = root / a / "netlist" / "core.nl.v"
@@ -411,92 +446,131 @@ def self_test():
     case("a manifest with no die_views", nothing, "has no die_views entry", manifest="none")
 
     def shipped_moved(base, root, listing):
-        # the example re-emitted b's build record; the record still binds the old one
-        (base / "packaging-flow" / "examples" / "ex" / "inputs" / "dies" / "Db"
-         / BUILD_RECORD).write_text("build record of b, emitted again\n")
+        # the example emitted b's build record again; the record still binds the old one
+        (_die(base, "Db") / BUILD_RECORD).write_text("build record of b, emitted again\n")
 
-    def shipped_other_layout(base, root, listing):
-        # an example die at a layout no record holds is not this check's business
-        d = base / "packaging-flow" / "examples" / "ex" / "inputs" / "dies" / "Dc"
+    def shipped_die_without_record(base, root, listing):
+        d = _die(base, "Dc")
         d.mkdir()
         (d / BUILD_RECORD).write_text("x\n")
         (d / CONTRACT).write_text(json.dumps({"die": {"layout_sha256": "c" * 64}}))
 
     def shipped_bad_contract(base, root, listing):
-        (base / "packaging-flow" / "examples" / "ex" / "inputs" / "dies" / "Da"
-         / CONTRACT).write_text("{")
+        (_die(base, "Da") / CONTRACT).write_text("{")
 
     def shipped_empty(base, root, listing):
-        import shutil
-        shutil.rmtree(base / "packaging-flow" / "examples")
+        shutil.rmtree(base / "pf" / "examples")
+
+    def shipped_contract_outside_the_form(base, root, listing):
+        # a contract not in an inputs/dies/<die>/ folder is not a shipped die
+        shutil.rmtree(base / "pf" / "examples")
+        d = base / "pf" / "examples" / "ex" / "dies" / "Da"
+        d.mkdir(parents=True)
+        (d / CONTRACT).write_text(json.dumps({"die": {"layout_sha256": a}}))
+
+    def shipped_contract_under_git(base, root, listing):
+        shutil.rmtree(base / "pf" / "examples")
+        d = base / "pf" / ".git" / "inputs" / "dies" / "Da"
+        d.mkdir(parents=True)
+        (d / CONTRACT).write_text(json.dumps({"die": {"layout_sha256": a}}))
+
+    def shipped_no_build_record(base, root, listing):
+        (_die(base, "Da") / BUILD_RECORD).unlink()
 
     def record_without_build(base, root, listing):
         (root / a / RECORD).write_text(json.dumps({"bound_to": {"layout_sha256": a}}))
-        lines = []
-        for line in listing.read_text().splitlines():
-            sha, path = line.split("  ", 1)
-            if path == "records/%s/%s" % (a, RECORD):
-                sha = sha256_file(root / a / RECORD)
-            lines.append("%s  %s\n" % (sha, path))
-        listing.write_text("".join(lines))
+        _relist(root, listing, a)
 
-    case("records bound to the build records the examples ship", nothing, None, shipped=True)
+    def record_with_null_build(base, root, listing):
+        (root / a / RECORD).write_text(json.dumps(
+            {"bound_to": {"layout_sha256": a, "build_record_sha256": None}}))
+        _relist(root, listing, a)
+
+    def record_bytes_off(base, root, listing):
+        # the listing is not rewritten: the record is refused on its bytes, and
+        # the shipped check does not read it a second time
+        (root / a / RECORD).write_text(json.dumps(
+            {"bound_to": {"layout_sha256": a, "build_record_sha256": "f" * 64}}))
+
+    def second_tree_moved(base, root, listing):
+        (_die(base, "Db", "ex") / BUILD_RECORD).write_text("another build record of b\n")
+
+    case("records bound to the build records the examples ship", nothing, None,
+         shipped=("pf",),
+         summary=", 2 of them held to the build records %s ships, 0 of its dies have no "
+                 "record here")
     case("an example that ships another build record for a record's layout", shipped_moved,
-         "is bound to build record", shipped=True)
-    case("an example die at a layout no record holds", shipped_other_layout, None, shipped=True)
-    case("an example die contract that does not read", shipped_bad_contract,
-         "does not read as a die contract", shipped=True)
-    case("a shipped tree with no example die", shipped_empty, "holds no examples/", shipped=True)
-    def shipped_no_build_record(base, root, listing):
-        (base / "packaging-flow" / "examples" / "ex" / "inputs" / "dies" / "Da"
-         / BUILD_RECORD).unlink()
-
-    case("a record with no bound build record, held to a shipped die", record_without_build,
-         "does not state the build record it is bound to", shipped=True)
-    def shipped_die_without_record(base, root, listing):
-        d = base / "packaging-flow" / "examples" / "ex" / "inputs" / "dies" / "Dc"
-        d.mkdir(parents=True)
-        (d / CONTRACT).write_text(json.dumps({"die": {"layout_sha256": "c" * 64}}))
-
-    case("shipped dies all held, none without a record", nothing, None, shipped=True,
-         summary=", 0 shipped dies have no record here")
+         "is bound to build record", shipped=("pf",))
     case("a shipped die whose layout has no record is counted, not refused",
-         shipped_die_without_record, None, shipped=True,
-         summary=", 1 shipped dies have no record here")
+         shipped_die_without_record, None, shipped=("pf",),
+         summary=", 2 of them held to the build records %s ships, 1 of its dies have no "
+                 "record here")
+    case("an example die contract that does not read", shipped_bad_contract,
+         "does not read as a die contract", shipped=("pf",))
+    case("a shipped tree with no example die", shipped_empty,
+         "in an inputs/dies/<die>/ folder at any depth", shipped=("pf",))
+    case("a contract outside the inputs/dies/<die>/ form", shipped_contract_outside_the_form,
+         "in an inputs/dies/<die>/ folder at any depth", shipped=("pf",))
+    case("a contract under .git", shipped_contract_under_git,
+         "in an inputs/dies/<die>/ folder at any depth", shipped=("pf",))
     case("a shipped die at a record's layout with no build record beside it",
-         shipped_no_build_record, "has no build-record.json beside", shipped=True)
+         shipped_no_build_record, "has no build-record.json beside", shipped=("pf",))
+    case("a record with no bound build record, held to a shipped die", record_without_build,
+         "does not state the build record it is bound to", shipped=("pf",))
+    case("a record bound to a null build record", record_with_null_build,
+         "(bound_to.build_record_sha256: None)", shipped=("pf",))
+    case("a record off its listed bytes is refused once, on its bytes", record_bytes_off,
+         "the listing says", shipped=("pf",))
+    case("examples at the top of the tree", nothing, None, shipped=("ex",),
+         summary=", 2 of them held to the build records %s ships, 0 of its dies have no "
+                 "record here")
+    case("two trees that agree, each in the summary", nothing, None, shipped=("pf", "ex"),
+         summary=", 0 of its dies have no record here, 2 of them held to the build records "
+                 "%s ships")
+    case("the second of two trees ships another build record", second_tree_moved,
+         "is bound to build record", shipped=("pf", "ex"))
 
     failed = []
-    for name, mutate, expect_fail, pin, use_root, manifest, shipped, want in cases:
+    for c in cases:
+        name = c["name"]
         with tempfile.TemporaryDirectory() as tmp:
             base = pathlib.Path(tmp)
             root = _tree(base)
-            spath = _shipped(base) if shipped else None
+            trees = [_shipped(base, tree) for tree in c["shipped"]]
             listing, digest = _listing(base, root)
-            mutate(base, root, listing)
+            c["mutate"](base, root, listing)
             mpath = None
-            if manifest is not None:
+            if c["manifest"] is not None:
                 entry = {"listing_sha256": hashlib.sha256(listing.read_bytes()).hexdigest(),
                          "layouts": [a, b]}
-                if manifest == "digest":
+                if c["manifest"] == "digest":
                     entry["listing_sha256"] = "c" * 64
-                elif manifest == "layouts":
+                elif c["manifest"] == "layouts":
                     entry["layouts"] = [a]
                 mpath = base / "manifest.json"
-                mpath.write_text(json.dumps({} if manifest == "none" else {"die_views": entry}))
+                mpath.write_text(json.dumps({} if c["manifest"] == "none"
+                                            else {"die_views": entry}))
             after = hashlib.sha256(listing.read_bytes()).hexdigest()
-            failures, summary = check(listing, root if use_root else None,
-                                {"after": after, "before": digest, None: None}[pin], mpath,
-                                spath)
-            joined = "\n".join(failures)
-            ok = (not failures) if expect_fail is None else (expect_fail in joined)
-            if ok and want is not None and want not in summary:
-                failed.append("%s: expected the summary to say %r, got %r" % (name, want, summary))
-                continue
+            pin = {"after": after, "before": digest, None: None}[c["pin"]]
+            failures, said = check(listing, root if c["use_root"] else None, pin, mpath, trees)
+            if c["expect_fail"] is None:
+                ok = not failures
+            else:
+                ok = c["expect_fail"] in "\n".join(failures)
+                if c["expect_fail"] == "the listing says":
+                    # refused on its bytes only, not read again by the shipped check
+                    ok = ok and not any("build record" in f for f in failures)
             if not ok:
                 failed.append("%s: expected %s, got %s" % (
-                    name, "a pass" if expect_fail is None else repr(expect_fail),
+                    name, "a pass" if c["expect_fail"] is None else repr(c["expect_fail"]),
                     failures or "a pass"))
+                continue
+            want = c["summary"]
+            if want is not None:
+                want = want.replace("%s", str(trees[-1]) if want.count("%s") else "")
+                if want not in said:
+                    failed.append("%s: expected the summary to say %r, got %r"
+                                  % (name, want, said))
     for f in failed:
         print("FAIL: %s" % f)
     print("%d/%d self-test cases passed" % (len(cases) - len(failed), len(cases)))
@@ -509,7 +583,9 @@ def main():
     ap.add_argument("--root")
     ap.add_argument("--expect-sha256")
     ap.add_argument("--manifest")
-    ap.add_argument("--shipped", help="the staged packaging-flow tree (needs --root)")
+    ap.add_argument("--shipped", action="append", default=[],
+                    help="a tree of examples whose die contracts the records are held to; "
+                         "may be given more than once (needs --root)")
     ap.add_argument("--self-test", action="store_true")
     args = ap.parse_args()
     if args.self_test:

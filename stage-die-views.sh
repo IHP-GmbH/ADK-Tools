@@ -1,9 +1,15 @@
 #!/bin/bash
 # Stage the die view records die-views.sha256 lists into die-views/.
 #
-# Usage: STAGE_DIE_VIEWS_DIR=<absolute dir> ./stage-die-views.sh [--check]
+# Usage: STAGE_DIE_VIEWS_DIR=<absolute dir> [STAGE_DIE_VIEWS_SHIPPED=<absolute dir>]
+#        ./stage-die-views.sh [--check]
 #
 #   --check   check the source only; write nothing.
+#
+# STAGE_DIE_VIEWS_SHIPPED, optional: a second tree of examples whose die
+# contracts the records must be bound to; the stager runs the die views check on
+# it, --check included. Unset, no second tree is checked; nothing defaults it.
+# The check against the staged packaging-flow's examples runs in the image build.
 #
 # Run by build.sh after stage-sources.sh. Safe to run by hand.
 #
@@ -55,10 +61,25 @@ case "$SRC" in
 esac
 [ -d "$SRC" ] && [ ! -L "$SRC" ] || fail "STAGE_DIE_VIEWS_DIR $SRC is not a directory"
 
+SHIPPED="${STAGE_DIE_VIEWS_SHIPPED-}"
+if [ -n "$SHIPPED" ]; then
+    case "$SHIPPED" in
+        /*) ;;
+        *) fail "STAGE_DIE_VIEWS_SHIPPED must be an absolute path, not $SHIPPED" ;;
+    esac
+    [ -d "$SHIPPED" ] && [ ! -L "$SHIPPED" ] || \
+        fail "STAGE_DIE_VIEWS_SHIPPED $SHIPPED is not a directory (a link is not accepted)"
+fi
+
 check() {
     python3 -B ci/check_die_views.py --listing "$LISTING" --expect-sha256 "$PIN" --root "$1"
 }
 check "$SRC/records" || fail "the records in $SRC are not the ones $LISTING pins"
+if [ -n "$SHIPPED" ]; then
+    python3 -B ci/check_die_views.py --listing "$LISTING" --expect-sha256 "$PIN" \
+        --root "$SRC/records" --shipped "$SHIPPED" || \
+        fail "the records in $SRC are not bound to the build records of the dies $SHIPPED ships"
+fi
 
 if [ "$CHECK_ONLY" -eq 1 ]; then
     echo "stage die views: --check only, nothing written"
