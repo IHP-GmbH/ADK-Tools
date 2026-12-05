@@ -1450,7 +1450,17 @@ STAGE_CHIPLET_FLOW_PATH=chiplet-flow
 # change (tests/test_emit_ready_die.py, tests/test_mixed_gf180_derive_die.py), by added cases,
 # so packaging-flow takes its helpers again at this ref and STAGE_PACKAGING_FLOW_REF moves with it.
 #
-# This ref (b9d6486) is chiplet-flow dev after it took release v2026.11.5 back (571311a) and its
+# This ref (19c8c60) is chiplet-flow dev after its pull requests 14 and 15, tests and one comment:
+# tests/test_partner_die_pins.py checks that the distribution's floor on the reader is not above
+# the reader release the partner die is pinned under (a pre-release, post-release, dev or epoch
+# floor is refused by name), and tests/partner_die_pins.py says in one sentence how to re-pin; the
+# partner die tests take that sentence. The pins and digests do not move. pyproject.toml changes
+# in a comment only. No package dependency and no die_errors class moves, ci/ does not, and
+# tests/test_view_xor.py does not change, so ci/image-xor-tests.txt does not. None of the files
+# packaging-flow copies or loads from this checkout moves, so STAGE_PACKAGING_FLOW_REF need not
+# move with this ref.
+#
+# An earlier move (b9d6486) was chiplet-flow dev after it took release v2026.11.5 back (571311a) and its
 # pull requests 12 and 13: a door-library command writes ready dies as a library the Door project
 # editor opens (door_library.py, DoorLibraryRefused in errors.py), which no engine reads; and
 # tests/partner_die_pins.py pins the partner die as taken under reader release 1.28.0. No package
@@ -1526,7 +1536,7 @@ STAGE_CHIPLET_FLOW_PATH=chiplet-flow
 # pins the partner die's four files as they are taken under reader release 1.26.0 (the reader
 # string and two digests). Only that test module moves; packaging-flow does not copy it, so its
 # die-flow helpers stay as taken at 5cb0848.
-STAGE_CHIPLET_FLOW_REF=b9d6486e7132e5a29aed0fdaed281733bf3babae
+STAGE_CHIPLET_FLOW_REF=19c8c604788da76dbd8c9dadfee033148e4f7646
 
 # Co-simulation over the dies a flow emitted: distribution chiplet-cosim, console script
 # `chiplet-cosim` (chiplet_cosim.cli:main: system-top, xschem-sheet, xschem-read, from-run, select,
