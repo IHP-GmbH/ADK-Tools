@@ -12,8 +12,8 @@ root the image sets. Three frames, each printed line by line:
          table that keys as content (key.tool_resolved);
   exec   the argv[0] of each run_here kind, built by the kind's own argv
          builder from key.tool_paths over the table, as the executor builds
-         it, answers its version flag in an empty environment (env -i) but for
-         PYTHONDONTWRITEBYTECODE, so no tree gains a __pycache__; when
+         it, answers its version flag in an environment holding only
+         TOOL_ENV (env -i plus that one variable; see TOOL_ENV); when
          the kind names klayout-python, the interpreter argv[0] runs in also
          imports klayout.db in that environment, which no version flag does.
          argv[0] is a tool's binary, or the venv's python as the python row's
@@ -58,6 +58,11 @@ VERSION_FLAGS = {"adk-drc": "--help", "adk-verify-carrier-drc": "--help",
                  "intm4tm2-run-drc": "--help", "klayout": "-v", "python": "-V"}
 STAND_IN = Path("/nonexistent")
 TIMEOUT_S = 60
+# The one variable the exec frame gives a tool, where the executor gives none:
+# without it a Python tool writes __pycache__ beside the modules it imports,
+# into the checkouts under test, and a Nix shell evidence entry then refuses
+# those trees as edited. It changes no import and no answer.
+TOOL_ENV = {"PYTHONDONTWRITEBYTECODE": "1"}
 # A kind that names this tool runs klayout.db inside argv[0]'s interpreter.
 KLAYOUT_PYTHON = "klayout-python"
 # The row whose tree is the venv, and the venv's interpreter below it.
@@ -113,11 +118,9 @@ def last_line(text):
 
 def answer(argv, pick=first_line):
     """rc and one output line of argv (the first, or what pick takes), run with
-    no environment but PYTHONDONTWRITEBYTECODE: a Python tool would otherwise
-    leave __pycache__ in the tree it runs from, which an evidence entry of the
-    Nix shell refuses."""
+    TOOL_ENV as its whole environment."""
     try:
-        done = subprocess.run(argv, env={"PYTHONDONTWRITEBYTECODE": "1"}, cwd="/", stdin=subprocess.DEVNULL,
+        done = subprocess.run(argv, env=TOOL_ENV, cwd="/", stdin=subprocess.DEVNULL,
                               capture_output=True, text=True, errors="replace",
                               timeout=TIMEOUT_S)
     except OSError as exc:

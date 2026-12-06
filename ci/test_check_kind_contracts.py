@@ -92,6 +92,12 @@ def kind(tools, argv):
     return types.SimpleNamespace(ENTRY=entry)
 
 
+class Answer(unittest.TestCase):
+    def test_a_tool_gets_tool_env_as_its_whole_environment(self):
+        self.assertEqual(ckc.TOOL_ENV, {"PYTHONDONTWRITEBYTECODE": "1"})
+        self.assertEqual(ckc.answer(["/usr/bin/env"]), (0, "PYTHONDONTWRITEBYTECODE=1"))
+
+
 class ExecFrame(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -179,14 +185,6 @@ class ExecFrame(unittest.TestCase):
             ("python", "intm4tm2-run-drc"), [self.python, self.script])})
         self.assertEqual(red, 1, out)
         self.assertIn(f"intm4tm2-run-drc {self.python} {self.script} --help: rc 3", out)
-
-
-class Answer(unittest.TestCase):
-    def test_a_tool_runs_with_no_bytecode_and_nothing_else(self):
-        """Python tools the frame starts leave no __pycache__ in the trees
-        they run from, which an evidence entry would refuse."""
-        self.assertEqual(ckc.answer(["/bin/sh", "-c", "echo ${PYTHONDONTWRITEBYTECODE-unset} ${HOME-unset}"]),
-                         (0, "1 unset"))
 
 
 class OlderPackagingFlow(unittest.TestCase):
