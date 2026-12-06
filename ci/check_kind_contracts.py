@@ -5,8 +5,9 @@
 
 packaging-flow's verify-run keys each kind's tools from this image's tool
 identity table, runs a run_here kind's tool at the path that table gives it,
-in an environment it builds from nothing, and runs DRC decks found below a PDK
-root the image sets. Three frames, each printed line by line:
+in an environment it builds from nothing (a few fixed variables, PYTHONDONTWRITEBYTECODE=1
+among them, and the attempt's own folders; never the caller's), and runs DRC decks
+found below a PDK root the image sets. Three frames, each printed line by line:
 
   rows   every tool a shipped kind names (its ENTRY.tools) has a row in the
          table that keys as content (key.tool_resolved);
@@ -58,10 +59,10 @@ VERSION_FLAGS = {"adk-drc": "--help", "adk-verify-carrier-drc": "--help",
                  "intm4tm2-run-drc": "--help", "klayout": "-v", "python": "-V"}
 STAND_IN = Path("/nonexistent")
 TIMEOUT_S = 60
-# The one variable the exec frame gives a tool, where the executor gives none:
-# without it a Python tool writes __pycache__ beside the modules it imports,
-# into the checkouts under test, and a Nix shell evidence entry then refuses
-# those trees as edited. It changes no import and no answer.
+# The one variable the exec frame gives a tool, which the executor also sets
+# among its fixed ones; so it changes no answer. Without it a Python tool writes
+# __pycache__ beside the modules it imports, into the checkouts under test, and
+# a Nix shell evidence entry then refuses those trees as edited.
 TOOL_ENV = {"PYTHONDONTWRITEBYTECODE": "1"}
 # A kind that names this tool runs klayout.db inside argv[0]'s interpreter.
 KLAYOUT_PYTHON = "klayout-python"
