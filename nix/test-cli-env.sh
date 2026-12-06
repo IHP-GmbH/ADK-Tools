@@ -816,9 +816,9 @@ expect_eq "main: a dev cli entry names git, klayout, klayout-python and python" 
 # the image's version form; adk-drc names a checkout, so a dev entry leaves it out.
 ENTER_TAIL=1 enter "$work/main-ok"
 expect_eq "tail: a dev entry succeeds" "$(cat "$work/main.rc")" 0
-expect_eq "tail: adk-verify-carrier-drc is a row, by its wrapper and its script's sha256" \
+expect_eq "tail: adk-verify-carrier-drc is a row, by the script its wrapper runs and its sha256" \
     "$(rows_of "$work/main.table-args" | grep '^adk-verify-carrier-drc=')" \
-    "adk-verify-carrier-drc=sha256 $carrier_sha:$s_wrap/bin/adk-verify-carrier-drc"
+    "adk-verify-carrier-drc=sha256 $carrier_sha:$s_carrier"
 expect_eq "tail: a dev entry adds only the carrier DRC gate" \
     "$(names_of "$work/main.table-args")" "adk-verify-carrier-drc git klayout klayout-python python"
 ENTER_TAIL=1 ENTER_TAIL_PATH="$work/hostbin" enter "$work/main-ok"

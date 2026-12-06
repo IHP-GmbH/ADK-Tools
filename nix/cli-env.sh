@@ -602,7 +602,7 @@ adk_nix_check_pinned_paths() {
 # as the image does), and the tools no pin names, in the image's form
 # (nix/tool-identity-image.sh): git, KLayout and its Python module, each by its
 # store file, which must be in the closure; the venv's python; and in the tail
-# shell the carrier DRC gate, by the shell's own wrapper. A row that names a
+# shell the carrier DRC gate, by the script its wrapper runs. A row that names a
 # checkout is written in evidence mode only: chiplet-cosim and assembly-lvs by
 # their console scripts and their staged checkouts' commit and tracked digest,
 # the interposer PDK's deck runner by its commit, and in the tail shell adk-drc
@@ -660,8 +660,10 @@ print(klayout.__version__, m.__file__, os.path.dirname(klayout.__file__))')" || 
         [ -n "$script" ] && [ "$(wc -l <<< "$script")" = 1 ] || \
             adk_nix_die "adk-verify-carrier-drc: $wrapper does not name one script to run"
         script="$(adk_nix_in_closure adk-verify-carrier-drc "$script")" || exit 1
+        # The row names the script, as the image's does: a run starts it under
+        # the python row, in its own environment, never through the wrapper.
         adk_nix_tool_row adk-verify-carrier-drc \
-            "sha256 $(sha256sum < "$script" | cut -d' ' -f1)" "$wrapper"
+            "sha256 $(sha256sum < "$script" | cut -d' ' -f1)" "$script"
         if [ "$ADK_NIX_MODE" = evidence ]; then
             commit="$(adk_nix_git -C "$ADK_ROOT" rev-parse HEAD)" || \
                 adk_nix_die "adk-drc: cannot read the commit of $ADK_ROOT"
