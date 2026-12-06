@@ -30,8 +30,9 @@ the written file to it byte for byte, and to the schema.
 A pin whose name an image tool takes is the Nix lane's, not the image's: the
 image's `python` is its venv, the lane's is the pinned interpreter env. Such a
 pin is exactly IMAGE_DROP. `facts` leaves it out, so the build host never asks
-its store for it, and `image` passes over it if a facts file has it. Host mode
-keeps every pin.
+its store for it, `image` passes over it if a facts file has it, and `lane`
+leaves it out too, since the Nix shell gives its venv's python as the image
+does. Host mode keeps every pin.
 
 Usage:
   python3 nix/tool_identity.py nar PATH
@@ -634,10 +635,15 @@ def requisites_in(info: dict[str, tuple[str, tuple[str, ...]]], path: str) -> di
 
 def lane_table(info_dir: Path, pin_file: Path, extra: list[str],
                tracked: list[str] = ()) -> bytes:
-    """The table for the Nix lane's shell, from its closureInfo alone."""
+    """The table for the Nix lane's shell, from its closureInfo alone. Like the
+    image, it leaves out the pins IMAGE_DROP names, whose rows the shell gives in
+    the image's form (python: the venv, not the interpreter env); a pin file
+    that names none of the image tools drops nothing."""
     info = closure_info(info_dir)
+    pinned = pins(pin_file)
+    drop = image_drop(pinned) if set(IMAGE_TOOLS) & set(pinned) else frozenset()
     tools = [nix_entry(name, path, "host-store", requisites_in(info, path))
-             for name, path in sorted(pins(pin_file).items()) if path in info]
+             for name, path in sorted(pinned.items()) if path in info and name not in drop]
     tools += [image_entry(*tool_spec(spec)) for spec in extra]
     tools += [tracked_entry(*tracked_spec(spec)) for spec in tracked]
     return table_bytes(tools, closure_sha256(nar for nar, _ in info.values()))

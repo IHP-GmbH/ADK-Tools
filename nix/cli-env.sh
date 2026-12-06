@@ -598,25 +598,75 @@ adk_nix_check_pinned_paths() {
 # tool_identity.py lane from this shell's closureInfo (no store query), and the
 # pair packaging-flow reads: ADK_TOOLS_TABLE, the table's absolute path, and
 # ADK_TOOLS_CLOSURE, sha256:<its closure digest>. Its rows: each staging.pin
-# store path in the closure; git, the one on PATH by its realpath, which must be
-# in the closure too; and in evidence mode chiplet-cosim, by its console script
-# and its staged checkout's commit and tracked digest. A dev tree can hold any
-# edit, so dev leaves that row out: a kind that keys it reads UNRESOLVED, and
-# the entry goes on.
+# store path in the closure but the python pin (tool_identity.py leaves it out,
+# as the image does), and the tools no pin names, in the image's form
+# (nix/tool-identity-image.sh): git, KLayout and its Python module, each by its
+# store file, which must be in the closure; the venv's python; and in the tail
+# shell the carrier DRC gate, by the shell's own wrapper. A row that names a
+# checkout is written in evidence mode only: chiplet-cosim and assembly-lvs by
+# their console scripts and their staged checkouts' commit and tracked digest,
+# the interposer PDK's deck runner by its commit, and in the tail shell adk-drc
+# by the ADK's commit and tree. A dev tree can hold any edit, so dev leaves
+# those rows out: a kind that keys one reads UNRESOLVED, and the entry goes on.
 adk_nix_tool_table() {
-    local venv="$1" trees="$2" git_bin git_version cosim table closure args=()
+    local venv="$1" trees="$2" git_bin git_version cosim lvs drc kl_bin kl_version kpy
+    local kpy_version kpy_bin kpy_dir commit script wrapper table closure args=()
     git_bin="$(command -v git)" || adk_nix_die "git: not on PATH"
     git_bin="$(adk_nix_in_closure git "$git_bin")" || exit 1
     git_version="$("$git_bin" --version)" || adk_nix_die "git: $git_bin --version failed"
     args+=(--tool "git=$git_version:$git_bin")
     if [ "$ADK_NIX_MODE" = evidence ]; then
         cosim="$(awk -F'|' '$1 == "chiplet-cosim" { print $2 }' <<< "$trees")"
+        lvs="$(awk -F'|' '$1 == "assembly-lvs" { print $2 }' <<< "$trees")"
         # tool_identity.py splits the spec at ':'.
-        case "$venv$cosim" in
-            *:*) adk_nix_die "chiplet-cosim: $venv or $cosim holds a ':', which the table's spec cannot carry" ;;
+        case "$venv$cosim$lvs" in
+            *:*) adk_nix_die "chiplet-cosim, assembly-lvs: $venv, $cosim or $lvs holds a ':', which the table's spec cannot carry" ;;
         esac
         args+=(--tracked-tool "chiplet-cosim=$venv/bin/chiplet-cosim:$cosim")
+        args+=(--tracked-tool "assembly-lvs=$venv/bin/assembly-lvs:$lvs")
     fi
+
+    kl_bin="$(adk_nix_in_closure klayout "$ADK_NIX_KLAYOUT/bin/klayout")" || exit 1
+    kl_version="$("$kl_bin" -v)" || adk_nix_die "klayout: $kl_bin -v failed"
+    adk_nix_tool_row klayout "$kl_version" "$kl_bin" "$(dirname "$kl_bin")"
+    kpy="$("$venv/bin/python" -I -B -c '
+import os, klayout, klayout.dbcore as m
+print(klayout.__version__, m.__file__, os.path.dirname(klayout.__file__))')" || \
+        adk_nix_die "klayout-python: the venv's python cannot import klayout.dbcore"
+    read -r kpy_version kpy_bin kpy_dir <<< "$kpy"
+    kpy_bin="$(adk_nix_in_closure klayout-python "$kpy_bin")" || exit 1
+    kpy_dir="$(adk_nix_in_closure klayout-python "$kpy_dir")" || exit 1
+    adk_nix_tool_row klayout-python "$kpy_version" "$kpy_bin" "$kpy_dir"
+    adk_nix_in_closure python "$venv/bin/python3" >/dev/null || exit 1
+    adk_nix_tool_row python "$("$venv/bin/python3" -V)" "$venv/bin/python3" "$venv"
+
+    if [ "$ADK_NIX_MODE" = evidence ]; then
+        # The deck runner itself, with its drc folder, neither one a link:
+        # packaging-flow runs <folder>/run_drc.py and keys the folder's tree.
+        drc="$(realpath -e -- "$INTERPOSER_PDK_ROOT/libs.tech/klayout/tech/drc")" || \
+            adk_nix_die "intm4tm2-run-drc: $INTERPOSER_PDK_ROOT has no libs.tech/klayout/tech/drc"
+        [ -f "$drc/run_drc.py" ] && [ ! -L "$drc/run_drc.py" ] || \
+            adk_nix_die "intm4tm2-run-drc: $drc/run_drc.py is not a file of the checkout"
+        commit="$(adk_nix_git -C "$INTERPOSER_PDK_ROOT" rev-parse HEAD)" || \
+            adk_nix_die "intm4tm2-run-drc: cannot read the commit of $INTERPOSER_PDK_ROOT"
+        adk_nix_tool_row intm4tm2-run-drc "commit $commit" "$drc/run_drc.py" "$drc"
+    fi
+
+    if [ -n "${ADK_NIX_TAIL_WRAPPERS:-}" ]; then
+        [ -n "${ADK_NIX_CARRIER_DRC:-}" ] || \
+            adk_nix_die "ADK_NIX_CARRIER_DRC is not set; enter through devShells.tail"
+        script="$(adk_nix_in_closure adk-verify-carrier-drc "$ADK_NIX_CARRIER_DRC")" || exit 1
+        wrapper="$(adk_nix_tail_wrapper adk-verify-carrier-drc)" || exit 1
+        adk_nix_tool_row adk-verify-carrier-drc \
+            "sha256 $(sha256sum < "$script" | cut -d' ' -f1)" "$wrapper"
+        if [ "$ADK_NIX_MODE" = evidence ]; then
+            commit="$(adk_nix_git -C "$ADK_ROOT" rev-parse HEAD)" || \
+                adk_nix_die "adk-drc: cannot read the commit of $ADK_ROOT"
+            wrapper="$(adk_nix_tail_wrapper adk-drc)" || exit 1
+            adk_nix_tool_row adk-drc "commit $commit" "$wrapper" "$ADK_ROOT"
+        fi
+    fi
+
     table="$ADK_NIX_TMP/tool-identity.json"
     "$ADK_NIX_PYTHON" -I -B "$ADK_NIX_LIB/tool_identity.py" lane \
         --closure-info "$ADK_NIX_CLOSURE_INFO" --pin "$ADK_NIX_STAGING_PIN" "${args[@]}" \
@@ -625,6 +675,26 @@ adk_nix_tool_table() {
         "$table")" || adk_nix_die "cannot read the closure digest of $table"
     [[ "$closure" =~ ^[0-9a-f]{64}$ ]] || adk_nix_die "$table's closure digest is not a sha256: $closure"
     export ADK_TOOLS_TABLE="$table" ADK_TOOLS_CLOSURE="sha256:$closure"
+}
+
+# adk_nix_tool_row <name> <version> <binary> [<folder>]: one --tool row, added
+# to the caller's args. tool_identity.py splits the spec at ':'.
+adk_nix_tool_row() {
+    local name="$1" version="$2" binary="$3" dir="${4:-}"
+    case "$version$binary$dir" in
+        *:*) adk_nix_die "$name: its version, binary or folder holds a ':', which the table's spec cannot carry" ;;
+    esac
+    args+=(--tool "$name=$version:$binary${dir:+:$dir}")
+}
+
+# The tail shell's own wrapper for <name>, the one first on PATH, in the closure.
+# Another program of that name ahead of it would be what a run starts. The
+# words are nix-tail/tail-env.sh's, which checks the same after this hook.
+adk_nix_tail_wrapper() {
+    local name="$1" want="$ADK_NIX_TAIL_WRAPPERS/bin/$1" found
+    found="$(type -P "$name")" || adk_nix_die "$name is not on PATH"
+    [ "$found" = "$want" ] || adk_nix_die "$name resolves to $found, not $want"
+    adk_nix_in_closure "$name" "$found"
 }
 
 # The stamp that decides whether the editable install is current: the
