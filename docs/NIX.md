@@ -60,7 +60,7 @@ An evidence entry adds the rows of the staged checkouts: chiplet-cosim and assem
 console scripts, commits and tracked digests, and the interposer PDK's DRC runner by the checkout's
 commit. A development tree can hold any edit, so a development entry leaves those rows out, and
 assembly.lvs, assembly.sim at gate level and system.drc read UNRESOLVED there. An evidence entry
-of the tail shell also adds `adk-drc`, by the ADK checkout's commit and tracked digest. A run starts
+of the tail shell also adds `adk-drc`, by the ADK checkout's commit, as the image keys it. A run starts
 it in an emptied environment, where the tail shell's wrapper finds neither the venv nor the ADK, so
 the entry writes a launcher with both written in, `<venv>/adk-nix-tools/adk-drc`, and the row names
 it. The launcher is on no `PATH`; the wrapper stays the `adk-drc` a person types.

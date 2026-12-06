@@ -916,6 +916,11 @@ expect_eq "main: a table whose closure digest is not a sha256 refuses" "$(cat "$
     echo "# ADK DRC runner" > "$ADK_ROOT/klayout/drc/run_drc.py"
     git -C "$ADK_ROOT" add -A
     git -C "$ADK_ROOT" commit -q -m drc
+    adk_sha="$(git -C "$ADK_ROOT" rev-parse HEAD)"
+    # Shaped as a submodule is: .git a file naming the repository.
+    mv "$ADK_ROOT/.git" "$work/ev-adk.git"
+    echo "gitdir: ../ev-adk.git" > "$ADK_ROOT/.git"
+    git -C "$ADK_ROOT" config core.worktree "$ADK_ROOT"
     INTERPOSER_PDK_ROOT="$work/ev-pdk"
     drc="$INTERPOSER_PDK_ROOT/libs.tech/klayout/tech/drc"
     mkrepo "$INTERPOSER_PDK_ROOT" >/dev/null
@@ -956,8 +961,10 @@ print(" ".join(sorted(set(t.IMAGE_TOOLS) - {"chiplet-studio", "kicad-cli", "adk-
         "$("$test_python" -I -B -c 'import sys; sys.path.insert(0, sys.argv[1]); import tool_identity as t
 print(" ".join(sorted(set(t.IMAGE_TOOLS) - {"chiplet-studio", "kicad-cli"})))' "$here")"
     launcher="$work/venv-x/adk-nix-tools/adk-drc"
-    expect_eq "table: adk-drc is a row, by the launcher and the ADK checkout" \
-        "$(rows_of "$work/table.args" | grep '^adk-drc=')" "adk-drc=$launcher:$ADK_ROOT"
+    # By the ADK checkout's commit, as the image keys it: the ADK is a submodule
+    # here, whose .git is a file, so it has no tracked digest.
+    expect_eq "table: adk-drc is a row, by the ADK's commit, the launcher and the checkout" \
+        "$(rows_of "$work/table.args" | grep '^adk-drc=')" "adk-drc=commit $adk_sha:$launcher:$ADK_ROOT"
     expect_eq "table: the launcher names the venv's python3 and the ADK's run_drc.py" \
         "$(cat "$launcher")" \
         "#!/bin/sh

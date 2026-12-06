@@ -606,8 +606,7 @@ adk_nix_check_pinned_paths() {
 # checkout is written in evidence mode only: chiplet-cosim and assembly-lvs by
 # their console scripts and their staged checkouts' commit and tracked digest,
 # the interposer PDK's deck runner by its commit, and in the tail shell adk-drc
-# by a launcher this entry writes and the ADK checkout's commit and tracked
-# digest. A dev tree can hold any edit, so dev leaves
+# by a launcher this entry writes and the ADK checkout's commit. A dev tree can hold any edit, so dev leaves
 # those rows out: a kind that keys one reads UNRESOLVED, and the entry goes on.
 adk_nix_tool_table() {
     local venv="$1" trees="$2" git_bin git_version cosim lvs drc kl_bin kl_version kpy
@@ -686,7 +685,11 @@ print(klayout.__version__, m.__file__, os.path.dirname(klayout.__file__))')" || 
                 chmod 0755 "$launcher.tmp" && mv -f "$launcher.tmp" "$launcher"
             } 2>/dev/null || \
                 adk_nix_die "adk-drc: cannot write the launcher $launcher. A verification run starts adk-drc through it, with the venv's python3 and the ADK's run_drc.py written in. Check that $venv can be written."
-            args+=(--tracked-tool "adk-drc=$launcher:$ADK_ROOT")
+            # By the ADK's commit, as the image keys it: a dev checkout's ADK
+            # is a submodule, whose .git is a file, so it has no tracked digest.
+            commit="$(adk_nix_git -C "$ADK_ROOT" rev-parse HEAD)" || \
+                adk_nix_die "adk-drc: cannot read the commit of $ADK_ROOT"
+            adk_nix_tool_row adk-drc "commit $commit" "$launcher" "$ADK_ROOT"
         fi
     fi
 
