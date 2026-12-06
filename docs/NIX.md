@@ -48,10 +48,9 @@ tool identity table from that closureInfo (`nix/tool_identity.py lane`): a row p
 closure (the lane's Python pin left out, as the image leaves it out), and git by its realpath and
 `--version`. Every row the image's table also has is written in the image's form: KLayout by its
 binary and `-v`, its Python module by version and package folder, and `python` as the venv's
-interpreter with the venv as its tree. The tail shell adds `adk-verify-carrier-drc` as the image does: the
-script its wrapper runs, by that file and its sha256, since a verification run starts it under the
-`python` row in an emptied environment, never through the wrapper. Each wrapper must resolve on
-`PATH` to the shell's own, in the shell's closure. The table is exported as `ADK_TOOLS_TABLE`, with `ADK_TOOLS_CLOSURE` set to `sha256:`
+interpreter with the venv as its tree. The tail shell adds `adk-verify-carrier-drc`, named by the
+sha256 of the script its wrapper runs; each wrapper must resolve on `PATH` to the shell's own, in
+the shell's closure. The table is exported as `ADK_TOOLS_TABLE`, with `ADK_TOOLS_CLOSURE` set to `sha256:`
 and the table's closure digest; that pair is how packaging-flow tells a run in this shell from one
 in the image.
 
