@@ -1079,7 +1079,14 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # verification/verify_open.py move. pyproject.toml only keeps the six routed-geometry skips to T2,
 # no file under ci/ moves, and the version stays 0.1.0.
 #
-# This ref (e066c68) is packaging-flow dev after its pull requests 80 and 81: interposer.drc
+# This ref (fffc0fe) is packaging-flow after one change to tests/die_flow/PROVENANCE.md: the
+# die flow's tests/test_die_cli.py is named at chiplet-flow 659187b, where it takes two process
+# helpers from tests/procs.py, so its source sha256 moves; the names the copy tests/die_flow/cli.py
+# takes from it (plan_of, unbound, viewed) do not, and nor does the copy. It moves with
+# STAGE_CHIPLET_FLOW_REF, since the suite checks each helper's source at that pin. Nothing under
+# src/ or ci/ moves, and the version stays 0.1.0.
+#
+# An earlier move (e066c68) was packaging-flow dev after its pull requests 80 and 81: interposer.drc
 # starts the carrier DRC wrapper under bin/python3 below the python row's tree, as system.drc
 # starts its runner, instead of under the python row's binary, the interpreter outside the venv.
 # Its argv template moves, so every interposer.drc key moves once and results keyed on the earlier
@@ -1216,7 +1223,7 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # STAGE_CHIPLET_SPEC_REF holds (its build-record.json, the digest its die-contract.json names and
 # IDENTITY.sha256). Nothing under src/ or ci/ moves, pyproject.toml does not, and the version stays
 # 0.1.0.
-STAGE_PACKAGING_FLOW_REF=e066c688aabbf7401df8072f778a8859f3bbf475
+STAGE_PACKAGING_FLOW_REF=fffc0fe763abc2a0bbcc3581635c5a4d50856ce1
 
 # The die flow: one die per command, distribution chiplet-die-flow, console script
 # `chiplet-die-flow` (chiplet_die_flow.die_cli:main). In the image the `chiplet-die-flow` on PATH is
@@ -1458,7 +1465,15 @@ STAGE_CHIPLET_FLOW_PATH=chiplet-flow
 # change (tests/test_emit_ready_die.py, tests/test_mixed_gf180_derive_die.py), by added cases,
 # so packaging-flow takes its helpers again at this ref and STAGE_PACKAGING_FLOW_REF moves with it.
 #
-# This ref (19c8c60) is chiplet-flow dev after its pull requests 14 and 15, tests and one comment:
+# This ref (659187b) is chiplet-flow dev after its pull request 16, tests only: the stop tests
+# read a process being reaped as ended, and tests/procs.py holds the two helpers that say so
+# (alive, gone), which tests/test_die_cli.py and tests/test_eda_views_openroad_die.py now import.
+# No package, dependency, die_errors class or file under ci/ moves, and tests/test_view_xor.py
+# does not change, so ci/image-xor-tests.txt does not. Of the files packaging-flow copies or loads
+# from this checkout, only the source digest of tests/test_die_cli.py moves, so
+# STAGE_PACKAGING_FLOW_REF moves with this ref.
+#
+# An earlier move (19c8c60) was chiplet-flow dev after its pull requests 14 and 15, tests and one comment:
 # tests/test_partner_die_pins.py checks that the distribution's floor on the reader is not above
 # the reader release the partner die is pinned under (a pre-release, post-release, dev or epoch
 # floor is refused by name), and tests/partner_die_pins.py says in one sentence how to re-pin; the
@@ -1544,7 +1559,7 @@ STAGE_CHIPLET_FLOW_PATH=chiplet-flow
 # pins the partner die's four files as they are taken under reader release 1.26.0 (the reader
 # string and two digests). Only that test module moves; packaging-flow does not copy it, so its
 # die-flow helpers stay as taken at 5cb0848.
-STAGE_CHIPLET_FLOW_REF=19c8c604788da76dbd8c9dadfee033148e4f7646
+STAGE_CHIPLET_FLOW_REF=659187b2902db5de800d3f1e25b0acc21bb1f14a
 
 # Co-simulation over the dies a flow emitted: distribution chiplet-cosim, console script
 # `chiplet-cosim` (chiplet_cosim.cli:main: system-top, xschem-sheet, xschem-read, from-run, select,
