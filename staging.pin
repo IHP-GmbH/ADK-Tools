@@ -1091,13 +1091,14 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # and external pads wired, the pins of the links left free), and a handout folder holding both
 # libraries is read back as classic; one with the die library only is still read as a blank handout,
 # for one more release. It reads the view through chiplet_system_description.classic_view, which
-# chiplet-spec has from b8d20a4 (STAGE_CHIPLET_SPEC_REF), and draws it with chiplet_to_kicad_sch.py
-# --view, which the tools/gds_to_kicad gitlink has from 5089e00c. Neither moves here, but neither
-# may go below those commits while this pin stands. Its sheet-first tests read and write the sheet
-# through gds_to_kicad's sexpr_io and keep a blank handout under tests/fixtures/blank_handout. Under
-# src/ only cli.py, edit.py, errors.py, padmap_python.py and sheet_handout.py move. Its manifests
-# stay at version 6. tests/fixtures/interposer_pdk and tests/die_flow are unchanged, no file under
-# ci/ moves, pyproject.toml does not change, and the version stays 0.1.0.
+# chiplet-spec has from b8d20a4 (STAGE_CHIPLET_SPEC_REF is at or above it), and draws it with
+# chiplet_to_kicad_sch.py --view, which the tools/gds_to_kicad gitlink has from 5089e00c. Neither
+# moves here, but neither may go below those commits while this pin stands. Its sheet-first tests
+# read and write the sheet through gds_to_kicad's sexpr_io and keep a blank handout under
+# tests/fixtures/blank_handout. Under src/ only cli.py, edit.py, errors.py, padmap_python.py and
+# sheet_handout.py move. Its manifests stay at version 6. tests/fixtures/interposer_pdk and
+# tests/die_flow are unchanged, no file under ci/ moves, pyproject.toml does not change, and the
+# version stays 0.1.0.
 #
 # An earlier move (7896507) was packaging-flow dev after its pull requests 88 and 89: the die flow's
 # build digests are typed in the digest index and its rows appended at the end of the table, and a
@@ -2116,14 +2117,15 @@ STAGE_CHIPLET_COSIM_REF=fd07d4bb50623d17f460eb0ce696935aced4f802
 # This ref (82933be) is chiplet-spec dev after its pull request 37: a classic re-import keeps what
 # the file already says. A pad the file puts on an edge keeps that edge whatever the sheet's Edge
 # field says; a die the sheet still draws under its id keeps its place, rotation and admission from
-# any folder, and what the file leaves open on it stays open; each kept value comes back to the
-# caller as a note (a new note argument on schematic_edits and classic_edits). The classic view's
-# refusal of an alone port now says to move it first. Only the description package, its README and
-# its tests move; reference/python/chiplet_format_io and schemas/ do not, so the reader release
-# stays 1.28.0 and no declared copy changes bytes. STAGE_CHIPLET_SPEC_EXTRA_REFS keeps fetching
-# 6236891 for adk's two declared pins, and the tools/adk gitlink does not move. The plugin's copy
-# has to name the staged HEAD itself, so the tools/chiplet_kicad_plugin gitlink moves to plugin dev
-# after its pull request 54, whose SOURCE and VENDORED.md name this ref, the bytes unchanged.
+# any folder, and what the file leaves open on it stays open; a new note argument on schematic_edits
+# and classic_edits tells the caller when a pad's edge differs from the sheet's and when a placed
+# die keeps its place under a new folder. The classic view's refusal of an alone port now says to
+# move it first. Only the description package, its README and its tests move;
+# reference/python/chiplet_format_io and schemas/ do not, so the reader release stays 1.28.0 and no
+# declared copy changes bytes. STAGE_CHIPLET_SPEC_EXTRA_REFS keeps fetching 6236891 for adk's two
+# declared pins, and the tools/adk gitlink does not move. The plugin's copy has to name the staged
+# HEAD itself, so the tools/chiplet_kicad_plugin gitlink moves to plugin dev after its pull request
+# 54, whose SOURCE and VENDORED.md name this ref, the bytes unchanged.
 #
 # An earlier move (b8d20a4) was chiplet-spec dev after its pull requests 34 to 36: a digest of what
 # a source's sheet carries, connectivity form 1.4 with a symbol's instance_id, and a project file's
