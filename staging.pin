@@ -1086,7 +1086,15 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # verification/verify_open.py move. pyproject.toml only keeps the six routed-geometry skips to T2,
 # no file under ci/ moves, and the version stays 0.1.0.
 #
-# This ref (eb16b83) is packaging-flow dev after its pull request 90: the handout beside a
+# This ref (a15ada4) is packaging-flow dev after its pull request 91: edit passes the classic
+# import's notes on as notes, so a sheet that moves a pad's edge or a placed die's folder is told
+# what the file kept. It calls schematic_edits with the note argument, which chiplet-spec has from
+# 82933be (STAGE_CHIPLET_SPEC_REF is at or above it), so that ref may not go below it while this pin
+# stands. Under src/ only edit.py moves, with docs/reference.md and tests/test_classic_edit.py. Its
+# manifests stay at version 6. tests/fixtures/interposer_pdk and tests/die_flow are unchanged, no
+# file under ci/ moves, pyproject.toml does not change, and the version stays 0.1.0.
+#
+# An earlier move (eb16b83) was packaging-flow dev after its pull request 90: the handout beside a
 # system.chiplet is the classic sheet drawn from the file's classic view (the dies placed, the rails
 # and external pads wired, the pins of the links left free), and a handout folder holding both
 # libraries is read back as classic; one with the die library only is still read as a blank handout,
@@ -1265,7 +1273,7 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # STAGE_CHIPLET_SPEC_REF holds (its build-record.json, the digest its die-contract.json names and
 # IDENTITY.sha256). Nothing under src/ or ci/ moves, pyproject.toml does not, and the version stays
 # 0.1.0.
-STAGE_PACKAGING_FLOW_REF=eb16b831b14cb5e1349df41524ee6d92c42e52b3
+STAGE_PACKAGING_FLOW_REF=a15ada4c1ea7ec2e237fd8df317f3f8265a2a3db
 
 # The die flow: one die per command, distribution chiplet-die-flow, console script
 # `chiplet-die-flow` (chiplet_die_flow.die_cli:main). In the image the `chiplet-die-flow` on PATH is
