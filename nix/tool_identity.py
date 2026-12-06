@@ -50,7 +50,7 @@ Usage:
           [--tool ...] [--tracked-tool ...] --out FILE
       the table for the Nix lane's shell, from the closureInfo it names and
       nothing else: no store query, no nix on PATH. Each pin the closure
-      lists, with the narHash and references its registration records; a pin
+      lists but IMAGE_DROP's, with the narHash and references its registration records; a pin
       outside it is no tool of that shell and is left out. The table's
       closure digest is the whole closure's
   python3 nix/tool_identity.py facts [--pin FILE] --out FILE

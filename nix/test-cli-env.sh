@@ -648,8 +648,8 @@ arg_after() {
 # An assembly-lvs on the caller's PATH, which lvs-verify must not reach.
 mkdir -p "$work/hostbin"
 printf '#!/bin/sh\n' > "$work/hostbin/assembly-lvs"
-# And the two DRC gates' wrappers, as bin/ of an adk-tools checkout or the tail
-# shell puts them on PATH: no entry gives either a row.
+# And the two DRC gates' wrappers, as bin/ of an adk-tools checkout puts them on
+# a caller's PATH: no entry gives either a row.
 for name in assembly-lvs adk-drc adk-verify-carrier-drc; do
     printf '#!/bin/sh\n' > "$work/hostbin/$name"
 done
@@ -855,7 +855,8 @@ expect_eq "main: a table whose closure digest is not a sha256 refuses" "$(cat "$
     PATH="$s_git/bin:$PATH"
     trees="chiplet-flow|$src/chiplet-flow|."$'\n'"chiplet-cosim|$work/clone-a|."
     trees+=$'\n'"assembly-lvs|$work/clone-lvs|."
-    expect 0 "table: an evidence entry writes it" adk_nix_tool_table "$work/venv-x" "$trees"
+    expect 0 "table: an evidence entry writes it" \
+        with_env PATH="$work/hostbin:$PATH" adk_nix_tool_table "$work/venv-x" "$trees"
     expect_eq "table: evidence adds chiplet-cosim by its console script and staged checkout" \
         "$(arg_after "$work/table.args" --tracked-tool)" \
         "chiplet-cosim=$work/venv-x/bin/chiplet-cosim:$work/clone-a"
@@ -865,15 +866,13 @@ expect_eq "main: a table whose closure digest is not a sha256 refuses" "$(cat "$
     expect_eq "table: and the PDK's deck runner, by its commit, the file and its drc folder" \
         "$(rows_of "$work/table.args" | grep '^intm4tm2-run-drc=')" \
         "intm4tm2-run-drc=commit $pdk_sha:$drc/run_drc.py:$drc"
-    # The tail shell in evidence, its wrappers first on PATH: the names are the
-    # image's less chiplet-studio and kicad-cli, which no kind that runs here
-    # keys, and less adk-drc and adk-verify-carrier-drc, which a run cannot
-    # start from this shell yet (a row would resolve a command that gives no
-    # result). A row for either turns this red.
-    expect 0 "table: an evidence tail entry writes it" \
-        with_env ADK_NIX_TAIL_WRAPPERS="$work/hostbin" with_env PATH="$work/hostbin:$PATH" \
-        adk_nix_tool_table "$work/venv-x" "$trees"
-    expect_eq "table: an evidence tail entry names the image's tools a run can start here" \
+    # Every shell writes its table here, before the tail shell adds its own
+    # variables, so this is the tail shell's evidence table too. Its names are
+    # the image's less chiplet-studio and kicad-cli, which no kind that runs
+    # here keys, and less adk-drc and adk-verify-carrier-drc, which a run cannot
+    # start from these shells yet (a row would resolve a command that gives no
+    # result), though both wrappers are on PATH. A row for either turns this red.
+    expect_eq "table: an evidence entry names the image's tools a run can start here" \
         "$(names_of "$work/table.args")" \
         "$("$test_python" -I -B -c 'import sys; sys.path.insert(0, sys.argv[1]); import tool_identity as t
 print(" ".join(sorted(set(t.IMAGE_TOOLS) - {"chiplet-studio", "kicad-cli", "adk-drc",
@@ -884,6 +883,12 @@ print(" ".join(sorted(set(t.IMAGE_TOOLS) - {"chiplet-studio", "kicad-cli", "adk-
         adk_nix_tool_table "$work/venv-x" "$trees"
     rm "$drc/run_drc.py"
     mv "$drc/run_drc.real" "$drc/run_drc.py"
+    mv "$drc" "$work/drc-elsewhere"
+    ln -s "$work/drc-elsewhere" "$drc"
+    expect 1 "table: a drc folder that leads outside the checkout refuses" \
+        adk_nix_tool_table "$work/venv-x" "$trees"
+    rm "$drc"
+    mv "$work/drc-elsewhere" "$drc"
     expect_eq "table: and keeps git" "$(arg_after "$work/table.args" --tool)" \
         "git=$("$host_git" --version):$s_git/bin/git"
     expect 1 "table: a ':' in the venv's path refuses" adk_nix_tool_table "$work/venv:x" "$trees"
