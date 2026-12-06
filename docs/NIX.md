@@ -45,11 +45,20 @@ The interpreter environment is staging.pin's `NIX_PYTHON_OUTPATH` and `COSIM_DEV
 than the other, and a git on `PATH` outside the store. Each of the three must be in the shell's
 closure, read from its closureInfo's `store-paths`, with no store query. Every entry then writes the
 tool identity table from that closureInfo (`nix/tool_identity.py lane`): a row per pin in the
-closure, and git by its realpath and `--version`. It is exported as `ADK_TOOLS_TABLE`, with
-`ADK_TOOLS_CLOSURE` set to `sha256:` and the table's closure digest; that pair is how packaging-flow
-tells a run in this shell from one in the image. An evidence entry adds chiplet-cosim's row, its
-console script and the staged checkout's commit and tracked digest. A development tree can hold any
-edit, so a development entry leaves that row out, and what keys chiplet-cosim reads UNRESOLVED.
+closure (the lane's Python pin left out, as the image leaves it out), and git by its realpath and
+`--version`. Every row the image's table also has is written in the image's form: KLayout by its
+binary and `-v`, its Python module by version and package folder, and `python` by the store
+interpreter the venv's `python3` resolves to, with the venv as its tree. The table is exported as
+`ADK_TOOLS_TABLE`, with `ADK_TOOLS_CLOSURE` set to `sha256:` and the table's closure digest; that
+pair is how packaging-flow tells a run in this shell from one in the image.
+
+An evidence entry adds the rows of the staged checkouts: chiplet-cosim and assembly-lvs by their
+console scripts, commits and tracked digests, and the interposer PDK's DRC runner by the checkout's
+commit. A development tree can hold any edit, so a development entry leaves those rows out, and
+assembly.lvs, assembly.sim at gate level and system.drc read UNRESOLVED there. interposer.drc and
+assembly.drc read UNRESOLVED in every shell (cli, build and tail) and in both modes: the table has
+no row for `adk-verify-carrier-drc` or `adk-drc`, since a verification run cannot start either from
+these shells yet. chiplet.drc and system.terminal_map resolve in every entry.
 
 ## What it is not
 
