@@ -2113,8 +2113,20 @@ STAGE_CHIPLET_COSIM_REF=fd07d4bb50623d17f460eb0ce696935aced4f802
 # STAGE_INTERPOSER_PNR_REF and the tools/chiplet_kicad_plugin, tools/adk and tools/gds_to_kicad
 # gitlinks move with it, each to a dev commit that vendors 1.24.0 from this ref.
 #
-# This ref (b8d20a4) is chiplet-spec dev after its pull requests 34 to 36: a digest of what a
-# source's sheet carries, connectivity form 1.4 with a symbol's instance_id, and a project file's
+# This ref (82933be) is chiplet-spec dev after its pull request 37: a classic re-import keeps what
+# the file already says. A pad the file puts on an edge keeps that edge whatever the sheet's Edge
+# field says; a die the sheet still draws under its id keeps its place, rotation and admission from
+# any folder, and what the file leaves open on it stays open; each kept value comes back to the
+# caller as a note (a new note argument on schematic_edits and classic_edits). The classic view's
+# refusal of an alone port now says to move it first. Only the description package, its README and
+# its tests move; reference/python/chiplet_format_io and schemas/ do not, so the reader release
+# stays 1.28.0 and no declared copy changes bytes. STAGE_CHIPLET_SPEC_EXTRA_REFS keeps fetching
+# 6236891 for adk's two declared pins, and the tools/adk gitlink does not move. The plugin's copy
+# has to name the staged HEAD itself, so the tools/chiplet_kicad_plugin gitlink moves to the plugin
+# commit whose SOURCE and VENDORED.md name this ref, the bytes unchanged.
+#
+# An earlier move (b8d20a4) was chiplet-spec dev after its pull requests 34 to 36: a digest of what
+# a source's sheet carries, connectivity form 1.4 with a symbol's instance_id, and a project file's
 # classic view. The description package and its tests move, with a note in docs/VERSION_POLICY.md;
 # reference/python/chiplet_format_io and schemas/ do not, so the reader release stays 1.28.0 and no
 # declared copy changes bytes. The 1.4 form's tests run a frozen 1.3 reader from
@@ -2190,7 +2202,7 @@ STAGE_CHIPLET_COSIM_REF=fd07d4bb50623d17f460eb0ce696935aced4f802
 # with it. So STAGE_INTERPOSER_PNR_REF and the tools/chiplet_kicad_plugin, tools/adk and
 # tools/gds_to_kicad gitlinks move with it, each to a dev commit that vendors 1.26.0 from this ref.
 STAGE_CHIPLET_SPEC_PATH=chiplet-spec
-STAGE_CHIPLET_SPEC_REF=b8d20a4a8e269700f8bcb3d1adb2da730e181d0e
+STAGE_CHIPLET_SPEC_REF=82933be2b72161aa548d7700397de29bf0283243
 STAGE_CHIPLET_SPEC_EXTRA_REFS="6236891bbcd894c3690096f2f95848b0bd38c783"
 
 # ----------------------------------------------------------------------
