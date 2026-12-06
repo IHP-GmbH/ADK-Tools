@@ -2044,10 +2044,11 @@ STAGE_CHIPLET_COSIM_REF=fd07d4bb50623d17f460eb0ce696935aced4f802
 #     copied from this ref, the commit its _vendor/chiplet_format_io.SOURCE declares. Its
 #     die-folder handout (die_handout.py) reads die contracts and names footprints through it.
 #
-# The tree also carries description/tests/fixtures/reader_1_2, the description's format 1.2 reader
-# kept for its 1.2 test, with its own _vendor/chiplet_format_io. It is deliberately not this ref's
-# reader and nothing imports it outside that test, which holds it to its own SHA256SUMS; it is not
-# counted among the copies above, and step 0b names it with --exempt.
+# The tree also carries description/tests/fixtures/reader_1_2 and reader_1_3, the description's
+# format 1.2 reader kept for its 1.2 test and its connectivity form 1.3 reader kept for its 1.4 form
+# test, each with its own _vendor/chiplet_format_io. They are deliberately not this ref's reader and
+# nothing imports them outside those tests, which hold each to its own SHA256SUMS; they are not
+# counted among the copies above, and step 0b names each with --exempt.
 #
 # A copy is not redundancy to clean up here: each tool decides which reader it imports. The
 # verify stage checks that the installed reader resolves inside this staged tree and that the
@@ -2101,12 +2102,16 @@ STAGE_CHIPLET_COSIM_REF=fd07d4bb50623d17f460eb0ce696935aced4f802
 #
 # This ref (b8d20a4) is chiplet-spec dev after its pull requests 34 to 36: a digest of what a
 # source's sheet carries, connectivity form 1.4 with a symbol's instance_id, and a project file's
-# classic view. Only the description package and its tests move; reference/python/chiplet_format_io
-# and schemas/ do not, so the reader release stays 1.28.0 and no declared copy changes bytes. The
-# 1.4 form's tests run a frozen 1.3 reader from description/tests/fixtures/reader_1_3 with its own
-# chiplet_format_io 1.23.0, held to its own SHA256SUMS; the image's vendored-reader check exempts it
-# by name, as it does the 1.2 one. adk's two declared pins still name 6236891, so
-# STAGE_CHIPLET_SPEC_EXTRA_REFS keeps fetching it and the tools/adk gitlink does not move.
+# classic view. The description package and its tests move, with a note in docs/VERSION_POLICY.md;
+# reference/python/chiplet_format_io and schemas/ do not, so the reader release stays 1.28.0 and no
+# declared copy changes bytes. The 1.4 form's tests run a frozen 1.3 reader from
+# description/tests/fixtures/reader_1_3 with its own chiplet_format_io 1.23.0, held to its own
+# SHA256SUMS; the image's vendored-reader check exempts it by name, as it does the 1.2 one. adk's
+# two declared pins still name 6236891, which a one-commit export of this ref does not hold, so
+# STAGE_CHIPLET_SPEC_EXTRA_REFS keeps fetching it and the tools/adk gitlink does not move. The
+# plugin's copy has to name the staged HEAD itself, so the tools/chiplet_kicad_plugin gitlink moves
+# to plugin dev after its pull request 53, whose SOURCE and VENDORED.md name this ref, the bytes
+# unchanged.
 #
 # An earlier move (3cf81cf) was chiplet-spec dev after its pull requests 32 and 33: the classic
 # import lifts a source once (description/src/chiplet_system_description/source/lift.py), and edit
