@@ -601,16 +601,16 @@ adk_nix_check_pinned_paths() {
 # store path in the closure but the python pin (tool_identity.py leaves it out,
 # as the image does), and the tools no pin names, in the image's form
 # (nix/tool-identity-image.sh): git, KLayout and its Python module, each by its
-# store file, which must be in the closure; the venv's python; and in the tail
-# shell the carrier DRC gate, by the shell's own wrapper. A row that names a
-# checkout is written in evidence mode only: chiplet-cosim and assembly-lvs by
-# their console scripts and their staged checkouts' commit and tracked digest,
-# the interposer PDK's deck runner by its commit, and in the tail shell adk-drc
-# by the ADK's commit and tree. A dev tree can hold any edit, so dev leaves
+# store file, which must be in the closure; and the venv's python. A row that
+# names a checkout is written in evidence mode only: chiplet-cosim and
+# assembly-lvs by their console scripts and their staged checkouts' commit and
+# tracked digest, and the interposer PDK's deck runner by its commit. No row is
+# written for the carrier DRC gate or adk-drc: a run cannot start either from
+# this shell yet, so their kinds read UNRESOLVED. A dev tree can hold any edit, so dev leaves
 # those rows out: a kind that keys one reads UNRESOLVED, and the entry goes on.
 adk_nix_tool_table() {
     local venv="$1" trees="$2" git_bin git_version cosim lvs drc kl_bin kl_version kpy
-    local kpy_version kpy_bin kpy_dir commit script wrapper table closure args=()
+    local kpy_version kpy_bin kpy_dir commit table closure args=()
     git_bin="$(command -v git)" || adk_nix_die "git: not on PATH"
     git_bin="$(adk_nix_in_closure git "$git_bin")" || exit 1
     git_version="$("$git_bin" --version)" || adk_nix_die "git: $git_bin --version failed"
@@ -652,24 +652,6 @@ print(klayout.__version__, m.__file__, os.path.dirname(klayout.__file__))')" || 
         adk_nix_tool_row intm4tm2-run-drc "commit $commit" "$drc/run_drc.py" "$drc"
     fi
 
-    if [ -n "${ADK_NIX_TAIL_WRAPPERS:-}" ]; then
-        # The gate is keyed by the script its wrapper runs: the one store path
-        # on the wrapper's exec line, as nix-tail/adk-verify-carrier-drc.in has it.
-        wrapper="$(adk_nix_tail_wrapper adk-verify-carrier-drc)" || exit 1
-        script="$(sed -n "s|^exec \"\\\$ADK_NIX_VENV/bin/python\" '\\(/[^']*\\)' \"\\\$@\"\$|\\1|p" "$wrapper")"
-        [ -n "$script" ] && [ "$(wc -l <<< "$script")" = 1 ] || \
-            adk_nix_die "adk-verify-carrier-drc: $wrapper does not name one script to run"
-        script="$(adk_nix_in_closure adk-verify-carrier-drc "$script")" || exit 1
-        adk_nix_tool_row adk-verify-carrier-drc \
-            "sha256 $(sha256sum < "$script" | cut -d' ' -f1)" "$wrapper"
-        if [ "$ADK_NIX_MODE" = evidence ]; then
-            commit="$(adk_nix_git -C "$ADK_ROOT" rev-parse HEAD)" || \
-                adk_nix_die "adk-drc: cannot read the commit of $ADK_ROOT"
-            wrapper="$(adk_nix_tail_wrapper adk-drc)" || exit 1
-            adk_nix_tool_row adk-drc "commit $commit" "$wrapper" "$ADK_ROOT"
-        fi
-    fi
-
     table="$ADK_NIX_TMP/tool-identity.json"
     "$ADK_NIX_PYTHON" -I -B "$ADK_NIX_LIB/tool_identity.py" lane \
         --closure-info "$ADK_NIX_CLOSURE_INFO" --pin "$ADK_NIX_STAGING_PIN" "${args[@]}" \
@@ -688,16 +670,6 @@ adk_nix_tool_row() {
         *:*) adk_nix_die "$name: its version, binary or folder holds a ':', which the table's spec cannot carry" ;;
     esac
     args+=(--tool "$name=$version:$binary${dir:+:$dir}")
-}
-
-# The tail shell's own wrapper for <name>, the one first on PATH, in the closure.
-# Another program of that name ahead of it would be what a run starts. The
-# words are nix-tail/tail-env.sh's, which checks the same after this hook.
-adk_nix_tail_wrapper() {
-    local name="$1" want="$ADK_NIX_TAIL_WRAPPERS/bin/$1" found
-    found="$(type -P "$name")" || adk_nix_die "$name is not on PATH"
-    [ "$found" = "$want" ] || adk_nix_die "$name resolves to $found, not $want"
-    adk_nix_in_closure "$name" "$found"
 }
 
 # The stamp that decides whether the editable install is current: the

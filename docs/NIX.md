@@ -48,19 +48,17 @@ tool identity table from that closureInfo (`nix/tool_identity.py lane`): a row p
 closure (the lane's Python pin left out, as the image leaves it out), and git by its realpath and
 `--version`. Every row the image's table also has is written in the image's form: KLayout by its
 binary and `-v`, its Python module by version and package folder, and `python` as the venv's
-interpreter with the venv as its tree. The tail shell adds `adk-verify-carrier-drc`, named by the
-sha256 of the script its wrapper runs; each wrapper must resolve on `PATH` to the shell's own, in
-the shell's closure. The table is exported as `ADK_TOOLS_TABLE`, with `ADK_TOOLS_CLOSURE` set to `sha256:`
-and the table's closure digest; that pair is how packaging-flow tells a run in this shell from one
-in the image.
+interpreter with the venv as its tree. The table is exported as `ADK_TOOLS_TABLE`, with
+`ADK_TOOLS_CLOSURE` set to `sha256:` and the table's closure digest; that pair is how packaging-flow
+tells a run in this shell from one in the image.
 
 An evidence entry adds the rows of the staged checkouts: chiplet-cosim and assembly-lvs by their
-console scripts, commits and tracked digests, the interposer PDK's DRC runner by the checkout's
-commit, and in the tail shell `adk-drc` by the ADK checkout's commit. A development tree can hold
-any edit, so a development entry leaves those rows out, and a kind keyed on one of them reads
-UNRESOLVED there: assembly.drc, assembly.lvs, assembly.sim at gate level and system.drc in both
-shells, interposer.drc outside the tail shell. chiplet.drc and system.terminal_map resolve in
-every entry.
+console scripts, commits and tracked digests, and the interposer PDK's DRC runner by the checkout's
+commit. A development tree can hold any edit, so a development entry leaves those rows out, and
+assembly.lvs, assembly.sim at gate level and system.drc read UNRESOLVED there. interposer.drc and
+assembly.drc read UNRESOLVED in every shell (cli, build and tail) and in both modes: the table has
+no row for `adk-verify-carrier-drc` or `adk-drc`, since a verification run cannot start either from
+these shells yet. chiplet.drc and system.terminal_map resolve in every entry.
 
 ## What it is not
 
