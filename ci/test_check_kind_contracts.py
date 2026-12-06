@@ -203,6 +203,31 @@ class OlderPackagingFlow(unittest.TestCase):
             "exec frame hands argv builders by; pin a packaging-flow ref that carries it"])
 
 
+class Shebang(unittest.TestCase):
+    """A console script whose interpreter path is over the #! limit starts as
+    pip writes it: /bin/sh, then a line that execs the interpreter."""
+    TRAMPOLINE = "'''exec' {} \"$0\" \"$@\""
+
+    def script(self, second):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        path = Path(folder.name) / "assembly-lvs"
+        path.write_text(f"#!/bin/sh\n{second}\n' '''\nimport sys\n")
+        return path
+
+    def test_pips_trampoline_names_the_interpreter_it_execs(self):
+        python = "/x/" + "long/" * 40 + "venv/bin/python"
+        self.assertEqual(ckc.shebang(self.script(self.TRAMPOLINE.format(python))),
+                         ([python], None))
+
+    def test_a_quoted_interpreter_is_read_unquoted(self):
+        self.assertEqual(ckc.shebang(self.script(self.TRAMPOLINE.format('"/a b/python"'))),
+                         (["/a b/python"], None))
+
+    def test_a_plain_sh_script_keeps_sh(self):
+        self.assertEqual(ckc.shebang(self.script("echo hi")), (["/bin/sh"], None))
+
+
 class Wrapper(unittest.TestCase):
     def test_every_drc_row_has_a_version_flag(self):
         for tool in ("adk-drc", "adk-verify-carrier-drc", "intm4tm2-run-drc", "python"):

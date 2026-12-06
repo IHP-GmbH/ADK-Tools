@@ -74,6 +74,10 @@ VENV_WRAPPERS = frozenset({"adk-drc"})
 IMPORT = "import klayout.db"
 # The most of a #! line the kernel reads (BINPRM_BUF_SIZE).
 SHEBANG_MAX = 256
+# How pip starts a console script whose interpreter path is over that limit:
+# #!/bin/sh, then this line, which execs the interpreter (bare or quoted).
+TRAMPOLINE = re.compile(rb"'''exec' (\"[^\"]+\"|[^ \t\"]+) \"\$0\" \"\$@\"\n")
+TRAMPOLINE_MAX = 4096
 
 
 class StandIn(Mapping):
@@ -132,18 +136,23 @@ def answer(argv, pick=first_line):
 
 def shebang(path):
     """The interpreter and its one optional argument the kernel runs path with,
-    read from its #! line as the kernel reads it, or None and why there are none."""
+    read from its #! line as the kernel reads it, or None and why there are none.
+    A pip trampoline under #!/bin/sh gives the interpreter it execs instead."""
     try:
         with open(path, "rb") as handle:
-            head = handle.read(SHEBANG_MAX)
+            whole = handle.read(TRAMPOLINE_MAX)
     except OSError as exc:
         return None, f"unread: {exc.strerror}"
+    head = whole[:SHEBANG_MAX]
     if not head.startswith(b"#!"):
         return None, "no #! line"
     line = head[2:].split(b"\n", 1)[0].strip(b" \t")
     if not line:
         return None, "an empty #! line"
     words = re.split(rb"[ \t]+", line, maxsplit=1)
+    found = TRAMPOLINE.match(whole.partition(b"\n")[2])
+    if words == [b"/bin/sh"] and found:
+        return [os.fsdecode(found.group(1).strip(b'"'))], None
     return [os.fsdecode(word) for word in words], None
 
 
