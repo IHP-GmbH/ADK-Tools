@@ -1089,14 +1089,15 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # This ref (eb16b83) is packaging-flow dev after its pull request 90: the handout beside a
 # system.chiplet is the classic sheet drawn from the file's classic view (the dies placed, the rails
 # and external pads wired, the pins of the links left free), and a handout folder holding both
-# libraries is read back as classic; one with the die library only is still read as a blank handout.
-# It reads the view through chiplet_system_description.classic_view at STAGE_CHIPLET_SPEC_REF and
-# draws it with chiplet_to_kicad_sch.py --view, which the tools/gds_to_kicad gitlink takes from
-# 5089e00c on, so this pin moves with both. Its sheet-first tests read and write the sheet through
-# gds_to_kicad's sexpr_io and keep a blank handout under tests/fixtures/blank_handout. Under src/
-# only cli.py, edit.py, errors.py, padmap_python.py and sheet_handout.py move. Its manifests stay at
-# version 6. tests/fixtures/interposer_pdk and tests/die_flow are unchanged, no file under ci/
-# moves, pyproject.toml does not change, and the version stays 0.1.0.
+# libraries is read back as classic; one with the die library only is still read as a blank handout,
+# for one more release. It reads the view through chiplet_system_description.classic_view, which
+# chiplet-spec has from b8d20a4 (STAGE_CHIPLET_SPEC_REF), and draws it with chiplet_to_kicad_sch.py
+# --view, which the tools/gds_to_kicad gitlink has from 5089e00c. Neither moves here, but neither
+# may go below those commits while this pin stands. Its sheet-first tests read and write the sheet
+# through gds_to_kicad's sexpr_io and keep a blank handout under tests/fixtures/blank_handout. Under
+# src/ only cli.py, edit.py, errors.py, padmap_python.py and sheet_handout.py move. Its manifests
+# stay at version 6. tests/fixtures/interposer_pdk and tests/die_flow are unchanged, no file under
+# ci/ moves, pyproject.toml does not change, and the version stays 0.1.0.
 #
 # An earlier move (7896507) was packaging-flow dev after its pull requests 88 and 89: the die flow's
 # build digests are typed in the digest index and its rows appended at the end of the table, and a
