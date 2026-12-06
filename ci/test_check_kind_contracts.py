@@ -154,9 +154,16 @@ class ExecFrame(unittest.TestCase):
         self.script.write_text("# no #! line, no exec bit\n")
         self.wrapper = executable(base / "bin" / "adk-drc",
                                   f'#!/bin/sh\nexec "{self.python}" run_drc.py "$@"\n')
+        # The carrier DRC gate: a script the venv's python runs, which starts
+        # the PDK's KLayout runners under the interpreter it runs in.
+        self.carrier = base / "store" / "adk-verify-carrier-drc"
+        self.carrier.parent.mkdir(parents=True)
+        self.carrier.write_text("# run under python\n")
         self.table = {"tools": [
             row("adk-drc", self.wrapper, base / "adk"),
+            row("adk-verify-carrier-drc", self.carrier),
             row("intm4tm2-run-drc", self.script, self.drc),
+            row("klayout", executable(base / "kl" / "klayout", "#!/bin/sh\necho KLayout 0.30.6\n")),
             row("klayout-python", base / "dbcore.so", base / "klayout"),
             row("python", self.system_python, self.venv),
         ]}
@@ -226,6 +233,28 @@ class ExecFrame(unittest.TestCase):
             ("python", "intm4tm2-run-drc"), [self.python, self.script])})
         self.assertEqual(red, 1, out)
         self.assertIn(f"intm4tm2-run-drc {self.python} {self.script} --help: rc 3", out)
+
+
+    def carrier_kind(self):
+        """interposer.drc keys no klayout-python; its script's runners need klayout.db."""
+        return {("interposer.drc", "run_here"): kind(
+            ("adk-verify-carrier-drc", "klayout", "python"),
+            [self.python, self.carrier, "--gds", "x"])}
+
+    def test_a_carrier_script_starts_its_runners_under_an_interpreter_that_imports_klayout(self):
+        red, out = self.frame(self.carrier_kind())
+        self.assertEqual(red, 0, out)
+        self.assertIn(f"exec: interposer.drc adk-verify-carrier-drc starts its KLayout runners "
+                      f"under {self.python}: {self.python} -c \"import klayout.db\": rc 0", out)
+
+    def test_a_carrier_script_under_an_interpreter_without_klayout_is_red(self):
+        executable(self.python, PYTHON.replace(
+            '-c) [ -n "$FAIL_IMPORT" ] && exit 1; exit 0 ;;',
+            "-c) echo \"ModuleNotFoundError: No module named 'klayout'\"; exit 1 ;;"))
+        red, out = self.frame(self.carrier_kind())
+        self.assertEqual(red, 1, out)
+        self.assertIn("-c \"import klayout.db\": rc 1: ModuleNotFoundError: "
+                      "No module named 'klayout' -> red", out)
 
 
 class OlderPackagingFlow(unittest.TestCase):

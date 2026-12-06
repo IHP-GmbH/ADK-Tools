@@ -48,17 +48,26 @@ tool identity table from that closureInfo (`nix/tool_identity.py lane`): a row p
 closure (the lane's Python pin left out, as the image leaves it out), and git by its realpath and
 `--version`. Every row the image's table also has is written in the image's form: KLayout by its
 binary and `-v`, its Python module by version and package folder, and `python` by the store
-interpreter the venv's `python3` resolves to, with the venv as its tree. The table is exported as
+interpreter the venv's `python3` resolves to, with the venv as its tree. The tail shell adds
+`adk-verify-carrier-drc` as the image names it: the script its wrapper runs, by that file and its
+sha256, since a verification run starts it under the venv's `python3` in an emptied environment,
+never through the wrapper. The wrapper must be the one first on `PATH` and in the shell's closure,
+and its exec line must name exactly one script in the store. The table is exported as
 `ADK_TOOLS_TABLE`, with `ADK_TOOLS_CLOSURE` set to `sha256:` and the table's closure digest; that
 pair is how packaging-flow tells a run in this shell from one in the image.
 
 An evidence entry adds the rows of the staged checkouts: chiplet-cosim and assembly-lvs by their
 console scripts, commits and tracked digests, and the interposer PDK's DRC runner by the checkout's
 commit. A development tree can hold any edit, so a development entry leaves those rows out, and
-assembly.lvs, assembly.sim at gate level and system.drc read UNRESOLVED there. interposer.drc and
-assembly.drc read UNRESOLVED in every shell (cli, build and tail) and in both modes: the table has
-no row for `adk-verify-carrier-drc` or `adk-drc`, since a verification run cannot start either from
-these shells yet. chiplet.drc and system.terminal_map resolve in every entry.
+assembly.lvs, assembly.sim at gate level and system.drc read UNRESOLVED there. An evidence entry
+of the tail shell also adds `adk-drc`, by the ADK checkout's commit, as the image keys it. A run starts
+it in an emptied environment, where the tail shell's wrapper finds neither the venv nor the ADK, so
+the entry writes a launcher with both written in, `<venv>/adk-nix-tools/adk-drc`, and the row names
+it. The launcher is on no `PATH`; the wrapper stays the `adk-drc` a person types.
+
+So interposer.drc resolves in the tail shell in both modes, and assembly.drc in its evidence
+entries. In the cli and build shells both read UNRESOLVED, since those shells have neither row.
+chiplet.drc and system.terminal_map resolve in every entry.
 
 ## What it is not
 
@@ -272,9 +281,12 @@ drc) run. The `cli` and build shells are unchanged by it. It adds these packages
   and passes its arguments on whole:
   - `chiplet-export`: the plugin's `plugins/chiplet_export/chiplet_export_cli.py` under
     `tail-export-python`;
-  - `adk-drc`: `$ADK_ROOT/klayout/drc/run_drc.py` under the `cli` shell's venv interpreter;
+  - `adk-drc`: `$ADK_ROOT/klayout/drc/run_drc.py` under the `cli` shell's venv interpreter. A
+    verification run starts the evidence entry's launcher instead (see above);
   - `adk-verify-carrier-drc`: the store copy of this revision's `bin/adk-verify-carrier-drc` under
-    that interpreter, with `ADK_PYTHON` naming the same one for the deck runner it starts. Its
+    that interpreter, with `ADK_PYTHON` naming the same one for the deck runner it starts. A
+    verification run starts the script itself, with no `ADK_PYTHON`, and the script then starts
+    the deck runner under the interpreter it runs in. Its
     defaults for an argument not given are the image's `/opt/adk-tools` paths; packaging-flow gives
     every path the stage needs.
 

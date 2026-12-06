@@ -21,7 +21,10 @@ found below a PDK root the image sets. Three frames, each printed line by line:
          tree names it (bin/python3 below it, never resolved: the row's binary
          is the system interpreter the venv links to). Then argv[1], when it
          is a tool's binary, is a script that interpreter runs, and answers
-         its own flag there too, as it does after the python row's binary;
+         its own flag there too, as it does after the python row's binary.
+         When that script starts KLayout runners under the interpreter it
+         runs in (RUNNER_STARTERS), that interpreter imports klayout.db too,
+         whether or not the kind names klayout-python;
   decks  every deck a shipped kind names resolves to its file set, by the
          kind's own deck_files, below the PDK root variable the kind reads.
 
@@ -73,6 +76,10 @@ VENV_PYTHON = Path("bin", "python3")
 # interpreter is no #! line's: bin/adk-drc, on run_drc.py.
 VENV_WRAPPERS = frozenset({"adk-drc"})
 IMPORT = "import klayout.db"
+# Scripts that start the PDK's KLayout runners under the interpreter they run
+# in, when a run gives them no other: bin/adk-verify-carrier-drc, whose kind
+# keys no klayout-python.
+RUNNER_STARTERS = frozenset({"adk-verify-carrier-drc"})
 # The most of a #! line the kernel reads (BINPRM_BUF_SIZE).
 SHEBANG_MAX = 256
 # How pip (distlib's _build_shebang) and uv start a console script whose #!
@@ -213,6 +220,17 @@ def imports_klayout(kind, tool, argv0, venv):
     return int(not ok)
 
 
+def runners_import_klayout(kind, script, interpreter):
+    """Print whether the interpreter a script starts its KLayout runners under
+    imports klayout.db; 1 when it does not."""
+    rc, line = answer([interpreter, "-c", IMPORT], pick=last_line)
+    ok = rc == 0
+    print(f"exec: {kind} {script} starts its KLayout runners under {interpreter}: "
+          f"{interpreter} -c \"{IMPORT}\": rc {rc}: {line or '(no output)'}"
+          f"{'' if ok else ' -> red'}")
+    return int(not ok)
+
+
 def version_answer(kind, tool, argv):
     """Print argv's answer to tool's version flag; 1 when it gives none."""
     flag = VERSION_FLAGS.get(tool)
@@ -262,6 +280,8 @@ def exec_frame(shipped, table):
         red += version_answer(kind, tool, argv[:1])
         if script is not None:
             red += version_answer(kind, script, argv[:2])
+            if script in RUNNER_STARTERS:
+                red += runners_import_klayout(kind, script, argv[0])
         if KLAYOUT_PYTHON in entry.tools:
             red += imports_klayout(kind, tool, argv[0], venv)
     return red
