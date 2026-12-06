@@ -6,7 +6,8 @@
 packaging-flow's key module is stood in for by the few functions the frame
 calls, so the frame's own reading of argv[0] is what is under test: a tool's
 binary, the venv's python as the python row's tree names it with a script
-row's binary after it, and a sh wrapper that runs the venv's python. The
+row's binary after it, a sh wrapper that runs the venv's python, and a
+console script that pip or uv starts through #!/bin/sh. The
 tools are sh scripts that answer as the real ones do.
 
 Usage: python3 -B ci/test_check_kind_contracts.py [-v]
@@ -96,6 +97,46 @@ class Answer(unittest.TestCase):
     def test_a_tool_gets_tool_env_as_its_whole_environment(self):
         self.assertEqual(ckc.TOOL_ENV, {"PYTHONDONTWRITEBYTECODE": "1"})
         self.assertEqual(ckc.answer(["/usr/bin/env"]), (0, "PYTHONDONTWRITEBYTECODE=1"))
+
+
+class Shebang(unittest.TestCase):
+    """A console script whose #! line would be over 127 bytes, or whose
+    interpreter path holds a space, starts as pip and uv write it: #!/bin/sh,
+    then a line that execs the interpreter."""
+    EXEC_LINE = "'''exec' {} \"$0\" \"$@\""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = Path(folder.name)
+
+    def script(self, second_line, first_line="#!/bin/sh"):
+        path = self.folder / "assembly-lvs"
+        path.write_text(f"{first_line}\n{second_line}\n' '''\nimport sys\n")
+        return path
+
+    def test_a_long_path_is_read_bare(self):
+        python = "/x/" + "long/" * 30 + "venv/bin/python"
+        self.assertGreater(len(python), 127)
+        self.assertEqual(ckc.shebang(self.script(self.EXEC_LINE.format(python))),
+                         ([python], None))
+
+    def test_a_path_with_a_space_is_read_unquoted(self):
+        for quoted in ('"/a b/python"', "'/a b/python'"):
+            with self.subTest(quoted=quoted):
+                self.assertEqual(ckc.shebang(self.script(self.EXEC_LINE.format(quoted))),
+                                 (["/a b/python"], None))
+
+    def test_anything_else_keeps_the_hash_bang_line(self):
+        cases = {"a plain sh script": ("echo hi", "#!/bin/sh"),
+                 "another interpreter": (self.EXEC_LINE.format("/py"), "#!/bin/bash"),
+                 "sh with an argument": (self.EXEC_LINE.format("/py"), "#!/bin/sh -e"),
+                 "a relative interpreter": (self.EXEC_LINE.format("python3"), "#!/bin/sh"),
+                 "interpreter options": ("'''exec' /py -s \"$0\" \"$@\"", "#!/bin/sh")}
+        for what, (second, first) in cases.items():
+            with self.subTest(what=what):
+                words = first[2:].split(" ", 1)
+                self.assertEqual(ckc.shebang(self.script(second, first)), (words, None))
 
 
 class ExecFrame(unittest.TestCase):
@@ -201,31 +242,6 @@ class OlderPackagingFlow(unittest.TestCase):
         self.assertEqual(out.getvalue().splitlines(), [
             "kind contracts: FAIL, packaging-flow has no key.builder_keywords, which the "
             "exec frame hands argv builders by; pin a packaging-flow ref that carries it"])
-
-
-class Shebang(unittest.TestCase):
-    """A console script whose interpreter path is over the #! limit starts as
-    pip writes it: /bin/sh, then a line that execs the interpreter."""
-    TRAMPOLINE = "'''exec' {} \"$0\" \"$@\""
-
-    def script(self, second):
-        folder = tempfile.TemporaryDirectory()
-        self.addCleanup(folder.cleanup)
-        path = Path(folder.name) / "assembly-lvs"
-        path.write_text(f"#!/bin/sh\n{second}\n' '''\nimport sys\n")
-        return path
-
-    def test_pips_trampoline_names_the_interpreter_it_execs(self):
-        python = "/x/" + "long/" * 40 + "venv/bin/python"
-        self.assertEqual(ckc.shebang(self.script(self.TRAMPOLINE.format(python))),
-                         ([python], None))
-
-    def test_a_quoted_interpreter_is_read_unquoted(self):
-        self.assertEqual(ckc.shebang(self.script(self.TRAMPOLINE.format('"/a b/python"'))),
-                         (["/a b/python"], None))
-
-    def test_a_plain_sh_script_keeps_sh(self):
-        self.assertEqual(ckc.shebang(self.script("echo hi")), (["/bin/sh"], None))
 
 
 class Wrapper(unittest.TestCase):
