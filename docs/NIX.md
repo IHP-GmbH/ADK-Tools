@@ -59,11 +59,15 @@ pair is how packaging-flow tells a run in this shell from one in the image.
 An evidence entry adds the rows of the staged checkouts: chiplet-cosim and assembly-lvs by their
 console scripts, commits and tracked digests, and the interposer PDK's DRC runner by the checkout's
 commit. A development tree can hold any edit, so a development entry leaves those rows out, and
-assembly.lvs, assembly.sim at gate level and system.drc read UNRESOLVED there. interposer.drc
-resolves in the tail shell; in the cli and build shells it reads UNRESOLVED, since they have no
-carrier DRC row. assembly.drc reads UNRESOLVED in every shell and in both modes: the table has no
-row for `adk-drc`, since a verification run cannot start it from these shells yet. chiplet.drc and
-system.terminal_map resolve in every entry.
+assembly.lvs, assembly.sim at gate level and system.drc read UNRESOLVED there. An evidence entry
+of the tail shell also adds `adk-drc`, by the ADK checkout's commit and tracked digest. A run starts
+it in an emptied environment, where the tail shell's wrapper finds neither the venv nor the ADK, so
+the entry writes a launcher with both written in, `<venv>/adk-nix-tools/adk-drc`, and the row names
+it. The launcher is on no `PATH`; the wrapper stays the `adk-drc` a person types.
+
+So interposer.drc resolves in the tail shell in both modes, and assembly.drc in its evidence
+entries. In the cli and build shells both read UNRESOLVED, since those shells have neither row.
+chiplet.drc and system.terminal_map resolve in every entry.
 
 ## What it is not
 
@@ -277,7 +281,8 @@ drc) run. The `cli` and build shells are unchanged by it. It adds these packages
   and passes its arguments on whole:
   - `chiplet-export`: the plugin's `plugins/chiplet_export/chiplet_export_cli.py` under
     `tail-export-python`;
-  - `adk-drc`: `$ADK_ROOT/klayout/drc/run_drc.py` under the `cli` shell's venv interpreter;
+  - `adk-drc`: `$ADK_ROOT/klayout/drc/run_drc.py` under the `cli` shell's venv interpreter. A
+    verification run starts the evidence entry's launcher instead (see above);
   - `adk-verify-carrier-drc`: the store copy of this revision's `bin/adk-verify-carrier-drc` under
     that interpreter, with `ADK_PYTHON` naming the same one for the deck runner it starts. A
     verification run starts the script itself, with no `ADK_PYTHON`, and the script then starts

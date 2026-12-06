@@ -605,13 +605,14 @@ adk_nix_check_pinned_paths() {
 # shell the carrier DRC gate, by the script its wrapper runs. A row that names a
 # checkout is written in evidence mode only: chiplet-cosim and assembly-lvs by
 # their console scripts and their staged checkouts' commit and tracked digest,
-# and the interposer PDK's deck runner by its commit. No row is written for
-# adk-drc: a run cannot start it from this shell yet, so its kind reads
-# UNRESOLVED. A dev tree can hold any edit, so dev leaves
+# the interposer PDK's deck runner by its commit, and in the tail shell adk-drc
+# by a launcher this entry writes and the ADK checkout's commit and tracked
+# digest. A dev tree can hold any edit, so dev leaves
 # those rows out: a kind that keys one reads UNRESOLVED, and the entry goes on.
 adk_nix_tool_table() {
     local venv="$1" trees="$2" git_bin git_version cosim lvs drc kl_bin kl_version kpy
-    local kpy_version kpy_bin kpy_dir commit script wrapper table closure args=()
+    local kpy_version kpy_bin kpy_dir commit script wrapper runner launcher table closure
+    local args=()
     git_bin="$(command -v git)" || adk_nix_die "git: not on PATH"
     git_bin="$(adk_nix_in_closure git "$git_bin")" || exit 1
     git_version="$("$git_bin" --version)" || adk_nix_die "git: $git_bin --version failed"
@@ -667,6 +668,26 @@ print(klayout.__version__, m.__file__, os.path.dirname(klayout.__file__))')" || 
         script="$(adk_nix_in_closure adk-verify-carrier-drc "$script")" || exit 1
         adk_nix_tool_row adk-verify-carrier-drc \
             "sha256 $(sha256sum < "$script" | cut -d' ' -f1)" "$script"
+        if [ "$ADK_NIX_MODE" = evidence ]; then
+            # A run starts adk-drc in an emptied environment, where the tail
+            # wrapper finds neither the venv nor the ADK. So the entry writes a
+            # launcher with both written in, as the image's bin/adk-drc names
+            # its own. It sits on no PATH: the venv's bin/ is first on the tail
+            # shell's PATH, and nix-tail/tail-env.sh refuses an adk-drc there
+            # that is not the wrapper, which stays the one a person types.
+            runner="$ADK_ROOT/klayout/drc/run_drc.py"
+            [ -f "$runner" ] && [ ! -L "$runner" ] || \
+                adk_nix_die "adk-drc: $runner is not a file of the checkout. The adk-drc row names the checkout's commit, so the runner it starts must be the checkout's own file."
+            launcher="$venv/adk-nix-tools/adk-drc"
+            {
+                mkdir -p "$venv/adk-nix-tools" &&
+                printf '#!/bin/sh\nexec %s %s "$@"\n' "$(adk_nix_sh_quote "$venv/bin/python3")" \
+                    "$(adk_nix_sh_quote "$runner")" > "$launcher.tmp" &&
+                chmod 0755 "$launcher.tmp" && mv -f "$launcher.tmp" "$launcher"
+            } 2>/dev/null || \
+                adk_nix_die "adk-drc: cannot write the launcher $launcher. A verification run starts adk-drc through it, with the venv's python3 and the ADK's run_drc.py written in. Check that $venv can be written."
+            args+=(--tracked-tool "adk-drc=$launcher:$ADK_ROOT")
+        fi
     fi
 
     table="$ADK_NIX_TMP/tool-identity.json"
@@ -687,6 +708,11 @@ adk_nix_tool_row() {
         *:*) adk_nix_die "$name: its version, binary or folder holds a ':', which the table's spec cannot carry" ;;
     esac
     args+=(--tool "$name=$version:$binary${dir:+:$dir}")
+}
+
+# <word>, single-quoted for sh: every ' closed, escaped and opened again.
+adk_nix_sh_quote() {
+    printf "'%s'" "${1//\'/\'\\\'\'}"
 }
 
 # The tail shell's own wrapper for <name>, the one first on PATH, in the closure.

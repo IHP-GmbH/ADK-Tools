@@ -908,7 +908,14 @@ expect_eq "main: a table whose closure digest is not a sha256 refuses" "$(cat "$
     mkdir -p "$ADK_NIX_TMP" "$KLAYOUT_HOME" "$work/venv-x/bin"
     cp "$stub/venv-python" "$work/venv-x/bin/python"
     ln -s "$s_env/bin/python3.13" "$work/venv-x/bin/python3"
-    # The root a row names: the interposer PDK, with its deck runner.
+    # The roots a row names: the interposer PDK, with its deck runner, and in
+    # the tail shell the ADK, with its DRC runner.
+    ADK_ROOT="$work/ev-adk"
+    mkrepo "$ADK_ROOT" >/dev/null
+    mkdir -p "$ADK_ROOT/klayout/drc"
+    echo "# ADK DRC runner" > "$ADK_ROOT/klayout/drc/run_drc.py"
+    git -C "$ADK_ROOT" add -A
+    git -C "$ADK_ROOT" commit -q -m drc
     INTERPOSER_PDK_ROOT="$work/ev-pdk"
     drc="$INTERPOSER_PDK_ROOT/libs.tech/klayout/tech/drc"
     mkrepo "$INTERPOSER_PDK_ROOT" >/dev/null
@@ -939,16 +946,45 @@ expect_eq "main: a table whose closure digest is not a sha256 refuses" "$(cat "$
         "$("$test_python" -I -B -c 'import sys; sys.path.insert(0, sys.argv[1]); import tool_identity as t
 print(" ".join(sorted(set(t.IMAGE_TOOLS) - {"chiplet-studio", "kicad-cli", "adk-drc",
                                              "adk-verify-carrier-drc"})))' "$here")"
-    # The tail shell's are the image's less chiplet-studio and kicad-cli, and
-    # less adk-drc, which a run cannot start from this shell yet (a row would
-    # resolve a command that gives no result). A row for it turns this red.
+    # The tail shell's are the image's less chiplet-studio and kicad-cli, which
+    # no kind that runs here keys: adk-drc joins, by a launcher the entry writes.
     expect 0 "table: an evidence tail entry writes it" \
         with_env ADK_NIX_TAIL_WRAPPERS="$s_wrap" with_env PATH="$s_wrap/bin:$work/hostbin:$PATH" \
         adk_nix_tool_table "$work/venv-x" "$trees"
-    expect_eq "table: an evidence tail entry names the image's tools a run can start here" \
+    expect_eq "table: an evidence tail entry names the image's tools a kind run here keys" \
         "$(names_of "$work/table.args")" \
         "$("$test_python" -I -B -c 'import sys; sys.path.insert(0, sys.argv[1]); import tool_identity as t
-print(" ".join(sorted(set(t.IMAGE_TOOLS) - {"chiplet-studio", "kicad-cli", "adk-drc"})))' "$here")"
+print(" ".join(sorted(set(t.IMAGE_TOOLS) - {"chiplet-studio", "kicad-cli"})))' "$here")"
+    launcher="$work/venv-x/adk-nix-tools/adk-drc"
+    expect_eq "table: adk-drc is a row, by the launcher and the ADK checkout" \
+        "$(rows_of "$work/table.args" | grep '^adk-drc=')" "adk-drc=$launcher:$ADK_ROOT"
+    expect_eq "table: the launcher names the venv's python3 and the ADK's run_drc.py" \
+        "$(cat "$launcher")" \
+        "#!/bin/sh
+exec '$work/venv-x/bin/python3' '$ADK_ROOT/klayout/drc/run_drc.py' \"\$@\""
+    # It needs nothing from the environment: the venv's python3 (the stub
+    # interpreter here) is handed run_drc.py and the arguments whole.
+    expect_eq "table: the launcher runs in an emptied environment" \
+        "$(env -i "$launcher" --help 'a b' 2>&1)" \
+        "stub venv python: $ADK_ROOT/klayout/drc/run_drc.py --help a b"
+    # The tail shell puts the venv's bin/ first on PATH and then refuses an
+    # adk-drc that is not its wrapper (nix-tail/tail-env.sh), so the launcher
+    # must not be in bin/.
+    expect_eq "table: with the launcher written, adk-drc on the tail shell's PATH is still the wrapper" \
+        "$(PATH="$work/venv-x/bin:$s_wrap/bin:$PATH" type -P adk-drc)" "$s_wrap/bin/adk-drc"
+    mv "$ADK_ROOT/klayout/drc/run_drc.py" "$work/adk-run_drc.py"
+    expect_eq "table: an ADK checkout without run_drc.py refuses, saying why" \
+        "$( (with_env ADK_NIX_TAIL_WRAPPERS="$s_wrap" with_env PATH="$s_wrap/bin:$PATH" \
+            adk_nix_tool_table "$work/venv-x" "$trees") 2>&1 >/dev/null)" \
+        "adk-nix: adk-drc: $ADK_ROOT/klayout/drc/run_drc.py is not a file of the checkout. The adk-drc row names the checkout's commit, so the runner it starts must be the checkout's own file."
+    mv "$work/adk-run_drc.py" "$ADK_ROOT/klayout/drc/run_drc.py"
+    rm -r "$work/venv-x/adk-nix-tools"
+    chmod a-w "$work/venv-x"
+    expect_eq "table: a venv where the launcher cannot be written refuses, saying why" \
+        "$( (with_env ADK_NIX_TAIL_WRAPPERS="$s_wrap" with_env PATH="$s_wrap/bin:$PATH" \
+            adk_nix_tool_table "$work/venv-x" "$trees") 2>&1 >/dev/null)" \
+        "adk-nix: adk-drc: cannot write the launcher $launcher. A verification run starts adk-drc through it, with the venv's python3 and the ADK's run_drc.py written in. Check that $work/venv-x can be written."
+    chmod u+w "$work/venv-x"
     mv "$drc/run_drc.py" "$drc/run_drc.real"
     ln -s run_drc.real "$drc/run_drc.py"
     expect 1 "table: a deck runner that is a link refuses" \
