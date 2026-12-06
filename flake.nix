@@ -1333,9 +1333,6 @@
                 ADK_NIX_STAGING_PIN
                 ;
               ADK_NIX_TAIL_WRAPPERS = "${tail-wrappers}";
-              # The script the carrier DRC wrapper runs, the same store copy:
-              # the cli hook keys the gate by its sha256, as the image does.
-              ADK_NIX_CARRIER_DRC = "${./bin/adk-verify-carrier-drc}";
               ADK_NIX_TAIL_EXPORT_PYTHON = "${tail-export-python}";
               ADK_NIX_KICAD_FORK_BASE = "${kicad-fork-base}";
               ADK_NIX_SG13G2_PDK = "${sg13g2-pdk}";

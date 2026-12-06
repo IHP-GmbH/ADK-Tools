@@ -653,10 +653,13 @@ print(klayout.__version__, m.__file__, os.path.dirname(klayout.__file__))')" || 
     fi
 
     if [ -n "${ADK_NIX_TAIL_WRAPPERS:-}" ]; then
-        [ -n "${ADK_NIX_CARRIER_DRC:-}" ] || \
-            adk_nix_die "ADK_NIX_CARRIER_DRC is not set; enter through devShells.tail"
-        script="$(adk_nix_in_closure adk-verify-carrier-drc "$ADK_NIX_CARRIER_DRC")" || exit 1
+        # The gate is keyed by the script its wrapper runs: the one store path
+        # on the wrapper's exec line, as nix-tail/adk-verify-carrier-drc.in has it.
         wrapper="$(adk_nix_tail_wrapper adk-verify-carrier-drc)" || exit 1
+        script="$(sed -n "s|^exec \"\\\$ADK_NIX_VENV/bin/python\" '\\(/[^']*\\)' \"\\\$@\"\$|\\1|p" "$wrapper")"
+        [ -n "$script" ] && [ "$(wc -l <<< "$script")" = 1 ] || \
+            adk_nix_die "adk-verify-carrier-drc: $wrapper does not name one script to run"
+        script="$(adk_nix_in_closure adk-verify-carrier-drc "$script")" || exit 1
         adk_nix_tool_row adk-verify-carrier-drc \
             "sha256 $(sha256sum < "$script" | cut -d' ' -f1)" "$wrapper"
         if [ "$ADK_NIX_MODE" = evidence ]; then

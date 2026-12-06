@@ -629,9 +629,17 @@ cp "$stub/klayout/bin/klayout" "$s_kl/bin/klayout"
 touch "$kpy/__init__.py" "$kpy/dbcore.so"
 cp "$stub/venv-python" "$s_env/bin/python3.13"
 printf 'carrier drc\n' > "$s_carrier"
-for name in adk-verify-carrier-drc adk-drc; do
-    printf '#!/bin/sh\n' > "$s_wrap/bin/$name"
-done
+printf '#!/bin/sh\n' > "$s_wrap/bin/adk-drc"
+# The carrier wrapper's exec line, as nix-tail/adk-verify-carrier-drc.in has it.
+printf '#!/bin/sh\nexec "$ADK_NIX_VENV/bin/python" '"'%s'"' "$@"\n' "$s_carrier" \
+    > "$s_wrap/bin/adk-verify-carrier-drc"
+# The same wrappers, but the carrier's names no script.
+s_wrap2="$ADK_NIX_STORE/0000000000000000000000000000000v-adk-tail-wrappers"
+mkdir -p "$s_wrap2/bin"
+printf '#!/bin/sh\n' > "$s_wrap2/bin/adk-drc"
+printf '#!/bin/sh\nexec "$ADK_NIX_VENV/bin/python" "$@"\n' > "$s_wrap2/bin/adk-verify-carrier-drc"
+chmod +x "$s_wrap2"/bin/*
+echo "$s_wrap2" >> "$closure/store-paths"
 chmod +x "$s_kl/bin/klayout" "$s_env/bin/python3.13" "$s_wrap"/bin/*
 closure_nowrap="$work/closure-nowrap"
 closure_nokl="$work/closure-nokl"
@@ -685,8 +693,8 @@ names_of() {
 # closureInfo; ENTER_GIT the directory first on PATH, where the shell's git is;
 # ENTER_TABLE_FAILS and ENTER_TABLE_CLOSURE make the table writer refuse or
 # write that closure digest. ENTER_TAIL enters as devShells.tail does, its
-# wrappers first on PATH (ENTER_TAIL_PATH replaces them there) and the carrier
-# script named (ENTER_CARRIER replaces it). TMPDIR ends in a slash, as a
+# wrappers first on PATH (ENTER_WRAPPERS replaces the wrappers, ENTER_TAIL_PATH
+# them on PATH only). TMPDIR ends in a slash, as a
 # caller's may.
 enter() {
     (
@@ -702,10 +710,10 @@ enter() {
         export ADK_NIX_OPENROAD="$stub/openroad" ADK_NIX_CLOSURE_INFO="${ENTER_CLOSURE-$closure}"
         export ADK_NIX_KLAYOUT="${ENTER_KLAYOUT-$s_kl}" ADK_NIX_KLAYOUT_IMAGE_VERSION=0.30.5
         export STUB_KPY="$kpy" STUB_PYTHON3="$s_env/bin/python3.13"
-        unset ADK_NIX_TAIL_WRAPPERS ADK_NIX_CARRIER_DRC
+        unset ADK_NIX_TAIL_WRAPPERS
         if [ -n "${ENTER_TAIL:-}" ]; then
-            export ADK_NIX_TAIL_WRAPPERS="$s_wrap" ADK_NIX_CARRIER_DRC="${ENTER_CARRIER-$s_carrier}"
-            export PATH="${ENTER_TAIL_PATH-$s_wrap/bin}:$PATH"
+            export ADK_NIX_TAIL_WRAPPERS="${ENTER_WRAPPERS-$s_wrap}"
+            export PATH="${ENTER_TAIL_PATH-$ADK_NIX_TAIL_WRAPPERS/bin}:$PATH"
         fi
         export ADK_NIX_FLAKE_REV=dev ADK_NIX_FLAKE_LOCK="$stub/flake.lock" ADK_NIX_LIB="$stub"
         export ADK_NIX_COSIM_DEVSHELL="${ENTER_DEVSHELL-$s_dev}" ADK_NIX_STAGING_PIN="${ENTER_PIN-$pinned}"
@@ -822,10 +830,10 @@ ENTER_TAIL=1 ENTER_CLOSURE="$closure_nowrap" enter "$work/main-ok"
 expect_eq "tail: wrappers the closure does not list refuse" "$(cat "$work/main.rc")" 1
 expect 0 "tail: that refusal names the store path" \
     grep -qF "adk-verify-carrier-drc: $s_wrap is not in this shell's closure" "$work/main.err"
-ENTER_TAIL=1 ENTER_CARRIER= enter "$work/main-ok"
-expect_eq "tail: no ADK_NIX_CARRIER_DRC refuses" "$(cat "$work/main.rc")" 1
-expect 0 "tail: that refusal says how to enter" grep -qF \
-    "ADK_NIX_CARRIER_DRC is not set; enter through devShells.tail" \
+ENTER_TAIL=1 ENTER_WRAPPERS="$s_wrap2" enter "$work/main-ok"
+expect_eq "tail: a carrier wrapper that names no script refuses" "$(cat "$work/main.rc")" 1
+expect 0 "tail: that refusal names the wrapper" grep -qF \
+    "adk-verify-carrier-drc: $s_wrap2/bin/adk-verify-carrier-drc does not name one script to run" \
     "$work/main.err"
 ENTER_CLOSURE="$closure_nokl" enter "$work/main-ok"
 expect_eq "main: a KLayout the closure does not list refuses" "$(cat "$work/main.rc")" 1
@@ -915,8 +923,7 @@ expect_eq "main: a table whose closure digest is not a sha256 refuses" "$(cat "$
     # and the ADK tree; the names are the image's, less the two tools no kind
     # that runs here keys (chiplet-studio, kicad-cli).
     expect 0 "table: an evidence tail entry writes it" \
-        with_env ADK_NIX_TAIL_WRAPPERS="$s_wrap" with_env ADK_NIX_CARRIER_DRC="$s_carrier" \
-        with_env PATH="$s_wrap/bin:$PATH" adk_nix_tool_table "$work/venv-x" "$trees"
+        with_env ADK_NIX_TAIL_WRAPPERS="$s_wrap" with_env PATH="$s_wrap/bin:$PATH" adk_nix_tool_table "$work/venv-x" "$trees"
     expect_eq "table: adk-drc is a row, by its wrapper, the ADK's commit and the ADK tree" \
         "$(rows_of "$work/table.args" | grep '^adk-drc=')" \
         "adk-drc=commit $adk_sha:$s_wrap/bin/adk-drc:$ADK_ROOT"
