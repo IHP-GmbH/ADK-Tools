@@ -462,17 +462,17 @@ STAGE_INTERPOSER_PNR_PATH=interposer-pnr
 # PDK pin (OpenIntM4TM2 79b103c, revision 0.9.1), and its MANIFEST.json entry names that commit;
 # interposer_template.kicad_dru's bytes do not change, and its entry still names 9085bfa. Tests
 # only: nothing under src/ or ci/ moves, and the version stays 0.6.0.dev0. It moves with the
-# tools/OpenIntM4TM2 gitlink, since the image build holds the copy to the PDK's bytes.
+# tools/OpenIntM4TM2 gitlink, so the copy stays at the PDK commit it records.
 #
-# An earlier move (3da01d6) was interposer-pnr dev after its pull requests 26 to 28. _vendor/chiplet_format_io
-# moves to reader 1.28.0 from chiplet-spec e7eae6c, the commit its SOURCE now declares: the version
-# line of __init__.py changes, and ready_die_names.py and schemas/die_abstract.schema.json are
-# added, the schema where chiplet-spec's package build stages it. The router draws a die's macro
-# from its die abstract (die_macro.py, lef_macro.py, lefdef_gen.py, router.py, cli_route.py); power
-# pins are given to the detailed router as signal pins, and a pad shape is drawn only where a
-# landing exists. pyproject.toml adds package data only, no id in ci/ipnr-route-tests.txt moves,
-# and the version stays 0.6.0.dev0. It moves with STAGE_CHIPLET_SPEC_REF, since step 0b holds the
-# copy to that tree.
+# An earlier move (3da01d6) was interposer-pnr dev after its pull requests 26 to 28.
+# _vendor/chiplet_format_io moves to reader 1.28.0 from chiplet-spec e7eae6c, the commit its SOURCE
+# now declares: the version line of __init__.py changes, and ready_die_names.py and
+# schemas/die_abstract.schema.json are added, the schema where chiplet-spec's package build stages
+# it. The router draws a die's macro from its die abstract (die_macro.py, lef_macro.py,
+# lefdef_gen.py, router.py, cli_route.py); power pins are given to the detailed router as signal
+# pins, and a pad shape is drawn only where a landing exists. pyproject.toml adds package data only,
+# no id in ci/ipnr-route-tests.txt moves, and the version stays 0.6.0.dev0. It moves with
+# STAGE_CHIPLET_SPEC_REF, since step 0b holds the copy to that tree.
 #
 # An earlier move (e17bc86) was interposer-pnr dev after it took release v2026.11.5 back and its pull
 # requests 23 to 25. The frozen interposer PDK copy under tests/data/frozen/ takes
@@ -1091,7 +1091,7 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # technology.json at the PDK pin (OpenIntM4TM2 79b103c, revision 0.9.1), with PROVENANCE.md; the
 # other stand-in files are byte-identical at that pin. Only files under tests/ move; nothing under
 # src/ or ci/ moves, and the version stays 0.1.0. It moves with the tools/OpenIntM4TM2 gitlink,
-# since step 0c's check_kicad_templates.py holds the copy's KiCad rule pair to the PDK's bytes.
+# so the copy stays at the PDK commit it records.
 #
 # An earlier move (ae69814) was packaging-flow dev after its pull request 82, one change to
 # tests/die_flow/PROVENANCE.md: the die flow's tests/test_die_cli.py is named at chiplet-flow
