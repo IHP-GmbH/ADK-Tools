@@ -111,7 +111,7 @@
       "roots": [
         "49bc22e80acf1af35bf767a28eab9fcb19bec2c9"
       ],
-      "sha": "1b591d3de9d0aaa147227617246b3f9e6e53fb16",
+      "sha": "fd07d4bb50623d17f460eb0ce696935aced4f802",
       "source": "staged",
       "stage_name": "chiplet-cosim"
     },
@@ -133,13 +133,15 @@
       "export_from": {
         "kind": "sibling"
       },
-      "extra": [],
+      "extra": [
+        "6236891bbcd894c3690096f2f95848b0bd38c783"
+      ],
       "reachable": "remote",
       "remote": "https://github.com/IHP-GmbH/chiplet-system-spec.git",
       "roots": [
         "8a782eb10dfea9c351320308c69010239838eb95"
       ],
-      "sha": "6236891bbcd894c3690096f2f95848b0bd38c783",
+      "sha": "3cf81cf45b32904399c65885bb9f2f8680289c22",
       "source": "staged",
       "stage_name": "chiplet-spec"
     },
@@ -168,7 +170,7 @@
         "8f87581a1d7390f4ce56c14fe583012a97d73614",
         "da739ab03014debaab92c59d6ab59218a4b908de"
       ],
-      "sha": "90c57fa0b42515fcbc60ea931f6f3e5d33365b1f",
+      "sha": "b137a23e5569ec665c2fac5125aed64c8bb639a4",
       "source": "gitlink",
       "stage_name": null
     },
@@ -253,7 +255,7 @@
       "roots": [
         "7e0160f4c889583ebb018c66a171f41eaf4dae3a"
       ],
-      "sha": "23f03753b5b157098ec4763e83ff8719622b0e28",
+      "sha": "816e89ac1d3057337a6bbc7295ebea727b102911",
       "source": "staged",
       "stage_name": "packaging-flow"
     }
