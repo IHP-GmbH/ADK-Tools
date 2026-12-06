@@ -50,7 +50,14 @@ import tempfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-PY = os.environ.get("ADK_PYTHON", "/opt/adk-tools/venv/bin/python3")
+# The interpreter the PDK's runners start under: ADK_PYTHON when set, else the
+# image's venv where there is one, else the interpreter running this script. A
+# verification run sets no ADK_PYTHON and starts this script under the venv's
+# python3, so outside the image the runners get the same venv.
+_IMAGE_PY = "/opt/adk-tools/venv/bin/python3"
+PY = os.environ.get("ADK_PYTHON")
+if PY is None:
+    PY = _IMAGE_PY if os.path.exists(_IMAGE_PY) else sys.executable
 
 # Image paths first, then the checkout the script is running from, so the same
 # gate is runnable on a host while working the baseline down.
