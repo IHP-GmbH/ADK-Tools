@@ -141,7 +141,7 @@
       "roots": [
         "8a782eb10dfea9c351320308c69010239838eb95"
       ],
-      "sha": "b8d20a4a8e269700f8bcb3d1adb2da730e181d0e",
+      "sha": "82933be2b72161aa548d7700397de29bf0283243",
       "source": "staged",
       "stage_name": "chiplet-spec"
     },
@@ -170,7 +170,7 @@
         "8f87581a1d7390f4ce56c14fe583012a97d73614",
         "da739ab03014debaab92c59d6ab59218a4b908de"
       ],
-      "sha": "dccdd5f76055502c1f7c6d09f079c092b5cdbb1c",
+      "sha": "a06f36d3534ba0221c0451775939b1ad18cddb08",
       "source": "gitlink",
       "stage_name": null
     },
