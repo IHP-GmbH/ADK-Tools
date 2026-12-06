@@ -5,14 +5,16 @@
 
 packaging-flow's verify-run keys each kind's tools from this image's tool
 identity table, runs a run_here kind's tool at the path that table gives it,
-in an environment it builds from nothing, and runs DRC decks found below a PDK
-root the image sets. Three frames, each printed line by line:
+in an environment it builds from nothing (a few fixed variables, PYTHONDONTWRITEBYTECODE=1
+among them, and the attempt's own folders; never the caller's), and runs DRC decks
+found below a PDK root the image sets. Three frames, each printed line by line:
 
   rows   every tool a shipped kind names (its ENTRY.tools) has a row in the
          table that keys as content (key.tool_resolved);
   exec   the argv[0] of each run_here kind, built by the kind's own argv
          builder from key.tool_paths over the table, as the executor builds
-         it, answers its version flag in an empty environment (env -i); when
+         it, answers its version flag in an environment holding only
+         TOOL_ENV (env -i plus that one variable; see TOOL_ENV); when
          the kind names klayout-python, the interpreter argv[0] runs in also
          imports klayout.db in that environment, which no version flag does.
          argv[0] is a tool's binary, or the venv's python as the python row's
@@ -57,6 +59,11 @@ VERSION_FLAGS = {"adk-drc": "--help", "adk-verify-carrier-drc": "--help",
                  "intm4tm2-run-drc": "--help", "klayout": "-v", "python": "-V"}
 STAND_IN = Path("/nonexistent")
 TIMEOUT_S = 60
+# The one variable the exec frame gives a tool, which the executor also sets
+# among its fixed ones; so it changes no answer. Without it a Python tool writes
+# __pycache__ beside the modules it imports, into the checkouts under test, and
+# a Nix shell evidence entry then refuses those trees as edited.
+TOOL_ENV = {"PYTHONDONTWRITEBYTECODE": "1"}
 # A kind that names this tool runs klayout.db inside argv[0]'s interpreter.
 KLAYOUT_PYTHON = "klayout-python"
 # The row whose tree is the venv, and the venv's interpreter below it.
@@ -68,6 +75,14 @@ VENV_WRAPPERS = frozenset({"adk-drc"})
 IMPORT = "import klayout.db"
 # The most of a #! line the kernel reads (BINPRM_BUF_SIZE).
 SHEBANG_MAX = 256
+# How pip (distlib's _build_shebang) and uv start a console script whose #!
+# line would be over 127 bytes or whose interpreter path holds a space:
+# #!/bin/sh, then a line that execs the interpreter, an absolute path, bare
+# (pip, no space), double-quoted (pip, with a space) or single-quoted (uv).
+TRAMPOLINE_EXEC = re.compile(
+    rb"'''exec' (\"/[^\"\n]+\"|'/[^'\n]+'|/[^ \t\n\"']+) \"\$0\" \"\$@\"\n")
+# The second line follows a #!/bin/sh line; a page holds any path it names.
+TRAMPOLINE_MAX = 4096
 
 
 class StandIn(Mapping):
@@ -112,9 +127,9 @@ def last_line(text):
 
 def answer(argv, pick=first_line):
     """rc and one output line of argv (the first, or what pick takes), run with
-    no environment at all."""
+    TOOL_ENV as its whole environment."""
     try:
-        done = subprocess.run(argv, env={}, cwd="/", stdin=subprocess.DEVNULL,
+        done = subprocess.run(argv, env=TOOL_ENV, cwd="/", stdin=subprocess.DEVNULL,
                               capture_output=True, text=True, errors="replace",
                               timeout=TIMEOUT_S)
     except OSError as exc:
@@ -125,19 +140,28 @@ def answer(argv, pick=first_line):
 
 
 def shebang(path):
-    """The interpreter and its one optional argument the kernel runs path with,
-    read from its #! line as the kernel reads it, or None and why there are none."""
+    """The interpreter that ends up running path, and its one optional argument:
+    its #! line, read as the kernel reads it, or, when that line is #!/bin/sh
+    and the next is a console-script trampoline, the interpreter that line
+    execs. None and why when there is none."""
     try:
         with open(path, "rb") as handle:
-            head = handle.read(SHEBANG_MAX)
+            whole = handle.read(TRAMPOLINE_MAX)
     except OSError as exc:
         return None, f"unread: {exc.strerror}"
-    if not head.startswith(b"#!"):
+    first, _, rest = whole.partition(b"\n")
+    first = first[:SHEBANG_MAX]
+    if not first.startswith(b"#!"):
         return None, "no #! line"
-    line = head[2:].split(b"\n", 1)[0].strip(b" \t")
+    line = first[2:].strip(b" \t")
     if not line:
         return None, "an empty #! line"
     words = re.split(rb"[ \t]+", line, maxsplit=1)
+    if words == [b"/bin/sh"]:
+        found = TRAMPOLINE_EXEC.match(rest)
+        if found:
+            return [os.fsdecode(found.group(1)[1:-1] if found.group(1)[:1] in b"\"'"
+                                else found.group(1))], None
     return [os.fsdecode(word) for word in words], None
 
 
