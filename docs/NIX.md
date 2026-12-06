@@ -366,7 +366,9 @@ from the readers exists, so run them after any change under `nix/` as well.
 
 ## Tests
 
-These run without Nix and write only under a temporary directory.
+These run without Nix and write only under a temporary directory. CI runs
+`nix/test-cli-env.sh`, `nix/test_tool_identity.py` and `nix/test_tracked_tree.py`; run the rest
+by hand.
 
 ```sh
 nix/test-cli-env.sh                 # the hook's refusals, against throwaway git repositories

@@ -35,6 +35,20 @@ failed=0
 
 # expect <0|1> <description> <command...>: the command's exit status, run in a
 # subshell because the checks exit rather than return.
+# take_counts: the counts a ( ... ) block of cases left as its last act, then
+# none. A block that stopped before that line (a refusal outside expect, an
+# unset variable) leaves no file, and that is one failure, never the previous
+# block's counts read again.
+take_counts() {
+    if [ -f "$work/counts" ]; then
+        read -r passed failed < "$work/counts"
+        rm -f "$work/counts"
+    else
+        failed=$((failed + 1))
+        echo "FAIL: a block of cases stopped before it wrote its counts"
+    fi
+}
+
 expect() {
     local want="$1" what="$2" got
     shift 2
@@ -280,7 +294,7 @@ $src/chiplet-spec|description"
         "$(adk_nix_trees | awk -F'|' '$1 == "chiplet-flow" { print $2 }')" "$work/at/staging/chiplet-flow"
     echo "$passed $failed" > "$work/counts"
 )
-read -r passed failed < "$work/counts"
+take_counts
 
 # One line per tree, a tree's install directories together; the rows of one
 # tree must name one ref variable.
@@ -456,7 +470,7 @@ expect 0 "evidence: restored" adk_nix_check_evidence
     expect 1 "no state directory refuses" adk_nix_venv_dir "some trees"
     echo "$passed $failed" > "$work/counts"
 )
-read -r passed failed < "$work/counts"
+take_counts
 
 # ---------------------------------------------------------------- closure
 
@@ -553,7 +567,7 @@ grep '^STAGE_' "$at/staging.pin" >> "$pinned"
         with_env ADK_NIX_STAGING_PIN="$work/absent.pin" adk_nix_check_pinned_paths
     echo "$passed $failed" > "$work/counts"
 )
-read -r passed failed < "$work/counts"
+take_counts
 
 # ---------------------------------------------------------------- main (dev)
 
@@ -906,7 +920,7 @@ print(" ".join(sorted(set(t.IMAGE_TOOLS) - {"chiplet-studio", "kicad-cli", "adk-
         with_env PATH="$work/hostgit:$PATH" adk_nix_tool_table "$work/venv-x" "$trees"
     echo "$passed $failed" > "$work/counts"
 )
-read -r passed failed < "$work/counts"
+take_counts
 
 ENTER_PDK="$work/roots/pdk-bare" enter "$work/main-ok"
 expect_eq "main: an interposer root without libs.tech/klayout refuses" "$(cat "$work/main.rc")" 1

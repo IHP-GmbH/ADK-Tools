@@ -204,8 +204,7 @@ jobs:
       - name: Test the tracked-tree digest against packaging-flow's recorded answers
         run: python3 -B nix/test_tracked_tree.py -v
 
-      - name: Test the Nix shells' entry and tool table against stub stores
-        # Stubs stand in for the store, KLayout and the venv; no Nix runs here.
+      - name: Test the Nix shell hook's refusals and tool table against throwaway git repos
         run: bash nix/test-cli-env.sh
 
       - name: Check out the submodules the build addresses by path
