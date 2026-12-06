@@ -141,7 +141,7 @@
       "roots": [
         "8a782eb10dfea9c351320308c69010239838eb95"
       ],
-      "sha": "3cf81cf45b32904399c65885bb9f2f8680289c22",
+      "sha": "b8d20a4a8e269700f8bcb3d1adb2da730e181d0e",
       "source": "staged",
       "stage_name": "chiplet-spec"
     },
@@ -170,7 +170,7 @@
         "8f87581a1d7390f4ce56c14fe583012a97d73614",
         "da739ab03014debaab92c59d6ab59218a4b908de"
       ],
-      "sha": "b137a23e5569ec665c2fac5125aed64c8bb639a4",
+      "sha": "dccdd5f76055502c1f7c6d09f079c092b5cdbb1c",
       "source": "gitlink",
       "stage_name": null
     },
@@ -255,7 +255,7 @@
       "roots": [
         "7e0160f4c889583ebb018c66a171f41eaf4dae3a"
       ],
-      "sha": "816e89ac1d3057337a6bbc7295ebea727b102911",
+      "sha": "78965070163ba938a3899111e203ea3607f8f9ec",
       "source": "staged",
       "stage_name": "packaging-flow"
     }
