@@ -6,7 +6,8 @@
 packaging-flow's key module is stood in for by the few functions the frame
 calls, so the frame's own reading of argv[0] is what is under test: a tool's
 binary, the venv's python as the python row's tree names it with a script
-row's binary after it, and a sh wrapper that runs the venv's python. The
+row's binary after it, a sh wrapper that runs the venv's python, and a
+console script that pip or uv starts through #!/bin/sh. The
 tools are sh scripts that answer as the real ones do.
 
 Usage: python3 -B ci/test_check_kind_contracts.py [-v]
@@ -92,6 +93,52 @@ def kind(tools, argv):
     return types.SimpleNamespace(ENTRY=entry)
 
 
+class Answer(unittest.TestCase):
+    def test_a_tool_gets_tool_env_as_its_whole_environment(self):
+        self.assertEqual(ckc.TOOL_ENV, {"PYTHONDONTWRITEBYTECODE": "1"})
+        self.assertEqual(ckc.answer(["/usr/bin/env"]), (0, "PYTHONDONTWRITEBYTECODE=1"))
+
+
+class Shebang(unittest.TestCase):
+    """A console script whose #! line would be over 127 bytes, or whose
+    interpreter path holds a space, starts as pip and uv write it: #!/bin/sh,
+    then a line that execs the interpreter."""
+    EXEC_LINE = "'''exec' {} \"$0\" \"$@\""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = Path(folder.name)
+
+    def script(self, second_line, first_line="#!/bin/sh"):
+        path = self.folder / "assembly-lvs"
+        path.write_text(f"{first_line}\n{second_line}\n' '''\nimport sys\n")
+        return path
+
+    def test_a_long_path_is_read_bare(self):
+        python = "/x/" + "long/" * 30 + "venv/bin/python"
+        self.assertGreater(len(python), 127)
+        self.assertEqual(ckc.shebang(self.script(self.EXEC_LINE.format(python))),
+                         ([python], None))
+
+    def test_a_path_with_a_space_is_read_unquoted(self):
+        for quoted in ('"/a b/python"', "'/a b/python'"):
+            with self.subTest(quoted=quoted):
+                self.assertEqual(ckc.shebang(self.script(self.EXEC_LINE.format(quoted))),
+                                 (["/a b/python"], None))
+
+    def test_anything_else_keeps_the_hash_bang_line(self):
+        cases = {"a plain sh script": ("echo hi", "#!/bin/sh"),
+                 "another interpreter": (self.EXEC_LINE.format("/py"), "#!/bin/bash"),
+                 "sh with an argument": (self.EXEC_LINE.format("/py"), "#!/bin/sh -e"),
+                 "a relative interpreter": (self.EXEC_LINE.format("python3"), "#!/bin/sh"),
+                 "interpreter options": ("'''exec' /py -s \"$0\" \"$@\"", "#!/bin/sh")}
+        for what, (second, first) in cases.items():
+            with self.subTest(what=what):
+                words = first[2:].split(" ", 1)
+                self.assertEqual(ckc.shebang(self.script(second, first)), (words, None))
+
+
 class ExecFrame(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -107,9 +154,16 @@ class ExecFrame(unittest.TestCase):
         self.script.write_text("# no #! line, no exec bit\n")
         self.wrapper = executable(base / "bin" / "adk-drc",
                                   f'#!/bin/sh\nexec "{self.python}" run_drc.py "$@"\n')
+        # The carrier DRC gate: a script the venv's python runs, which starts
+        # the PDK's KLayout runners under the interpreter it runs in.
+        self.carrier = base / "store" / "adk-verify-carrier-drc"
+        self.carrier.parent.mkdir(parents=True)
+        self.carrier.write_text("# run under python\n")
         self.table = {"tools": [
             row("adk-drc", self.wrapper, base / "adk"),
+            row("adk-verify-carrier-drc", self.carrier),
             row("intm4tm2-run-drc", self.script, self.drc),
+            row("klayout", executable(base / "kl" / "klayout", "#!/bin/sh\necho KLayout 0.30.6\n")),
             row("klayout-python", base / "dbcore.so", base / "klayout"),
             row("python", self.system_python, self.venv),
         ]}
@@ -179,6 +233,28 @@ class ExecFrame(unittest.TestCase):
             ("python", "intm4tm2-run-drc"), [self.python, self.script])})
         self.assertEqual(red, 1, out)
         self.assertIn(f"intm4tm2-run-drc {self.python} {self.script} --help: rc 3", out)
+
+
+    def carrier_kind(self):
+        """interposer.drc keys no klayout-python; its script's runners need klayout.db."""
+        return {("interposer.drc", "run_here"): kind(
+            ("adk-verify-carrier-drc", "klayout", "python"),
+            [self.python, self.carrier, "--gds", "x"])}
+
+    def test_a_carrier_script_starts_its_runners_under_an_interpreter_that_imports_klayout(self):
+        red, out = self.frame(self.carrier_kind())
+        self.assertEqual(red, 0, out)
+        self.assertIn(f"exec: interposer.drc adk-verify-carrier-drc starts its KLayout runners "
+                      f"under {self.python}: {self.python} -c \"import klayout.db\": rc 0", out)
+
+    def test_a_carrier_script_under_an_interpreter_without_klayout_is_red(self):
+        executable(self.python, PYTHON.replace(
+            '-c) [ -n "$FAIL_IMPORT" ] && exit 1; exit 0 ;;',
+            "-c) echo \"ModuleNotFoundError: No module named 'klayout'\"; exit 1 ;;"))
+        red, out = self.frame(self.carrier_kind())
+        self.assertEqual(red, 1, out)
+        self.assertIn("-c \"import klayout.db\": rc 1: ModuleNotFoundError: "
+                      "No module named 'klayout' -> red", out)
 
 
 class OlderPackagingFlow(unittest.TestCase):

@@ -404,6 +404,36 @@ class LaneTable(Store):
         self.assertEqual(tools["git"], ti.image_entry("git", "git version 2", str(git), None))
         self.assertEqual(tools["tool"], ti.tracked_entry("tool", str(script), str(repo)))
 
+    def add_pin(self, name, letter):
+        """A pin NIX_<NAME>_OUTPATH on a store path in the lane's closure."""
+        path = f"/nix/store/{letter * 32}-{name.lower()}"
+        self.nar[path] = hashlib.sha256(path.encode()).hexdigest()
+        self.pin.write_text(self.pin.read_text() + f'NIX_{name}_OUTPATH="{path}"\n')
+        self.write_info([(self.paths["engine"], [self.paths["lib"]]), (self.paths["lib"], []),
+                         (path, [])])
+        return path
+
+    def test_the_venv_is_the_lanes_only_python(self):
+        """The lane's python pin is the interpreter env, not the venv the shell
+        installs the flow into; the lane leaves it out as the image does, so the
+        venv's row is the table's one python."""
+        self.add_pin("PYTHON", "e")
+        venv = self.base / "venv"
+        (venv / "bin").mkdir(parents=True)
+        interpreter = venv / "bin" / "python3"
+        interpreter.write_bytes(b"\x7fELF")
+        record = json.loads(ti.lane_table(self.info, self.pin,
+                                          [f"python=Python 3.13.9:{interpreter}:{venv}"]))
+        self.assertEqual(cf.check(json.loads(SCHEMA.read_text()), record), [])
+        self.assertEqual([t for t in record["tools"] if t["name"] == "python"],
+                         [ti.image_entry("python", "Python 3.13.9", str(interpreter), str(venv))])
+
+    def test_a_lane_pin_named_like_another_image_tool_is_refused(self):
+        self.add_pin("KLAYOUT", "f")
+        with self.assertRaisesRegex(ValueError, r"the pins named like an image tool are "
+                                                r"\['klayout'\]"):
+            ti.lane_table(self.info, self.pin, [])
+
     def test_a_closure_info_that_does_not_fit_is_refused(self):
         engine, lib, router = self.paths["engine"], self.paths["lib"], self.paths["router"]
         reg = self.info / "registration"

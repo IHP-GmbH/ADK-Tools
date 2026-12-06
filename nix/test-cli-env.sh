@@ -33,6 +33,20 @@ export GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.invalid
 passed=0
 failed=0
 
+# take_counts: the counts a ( ... ) block of cases left as its last act, then
+# none. A block that stopped before that line (a refusal outside expect, an
+# unset variable) leaves no file, and that is one failure, never the previous
+# block's counts read again.
+take_counts() {
+    if [ -f "$work/counts" ]; then
+        read -r passed failed < "$work/counts"
+        rm -f "$work/counts"
+    else
+        failed=$((failed + 1))
+        echo "FAIL: a block of cases stopped before it wrote its counts"
+    fi
+}
+
 # expect <0|1> <description> <command...>: the command's exit status, run in a
 # subshell because the checks exit rather than return.
 expect() {
@@ -280,7 +294,7 @@ $src/chiplet-spec|description"
         "$(adk_nix_trees | awk -F'|' '$1 == "chiplet-flow" { print $2 }')" "$work/at/staging/chiplet-flow"
     echo "$passed $failed" > "$work/counts"
 )
-read -r passed failed < "$work/counts"
+take_counts
 
 # One line per tree, a tree's install directories together; the rows of one
 # tree must name one ref variable.
@@ -456,7 +470,7 @@ expect 0 "evidence: restored" adk_nix_check_evidence
     expect 1 "no state directory refuses" adk_nix_venv_dir "some trees"
     echo "$passed $failed" > "$work/counts"
 )
-read -r passed failed < "$work/counts"
+take_counts
 
 # ---------------------------------------------------------------- closure
 
@@ -470,6 +484,12 @@ s_env="$ADK_NIX_STORE/0000000000000000000000000000000e-python3-3.13.9-env"
 s_git="$ADK_NIX_STORE/0000000000000000000000000000000g-git-2.51.0"
 s_dev="$ADK_NIX_STORE/0000000000000000000000000000000c-cosim-devshell"
 s_dev2="$ADK_NIX_STORE/0000000000000000000000000000000d-cosim-devshell"
+# KLayout, its Python module, the tail shell's wrappers and the carrier DRC
+# script the wrapper runs, each its own store path.
+s_kl="$ADK_NIX_STORE/0000000000000000000000000000000k-klayout-0.30.6"
+s_kpy="$ADK_NIX_STORE/0000000000000000000000000000000p-python3.13-klayout-0.30.6"
+s_wrap="$ADK_NIX_STORE/0000000000000000000000000000000w-adk-tail-wrappers"
+s_carrier="$ADK_NIX_STORE/0000000000000000000000000000000s-adk-verify-carrier-drc"
 mkdir -p "$s_env/lib/python3.13/site-packages" "$s_env-x/lib" "$s_git/bin" "$s_dev/bin" \
     "$s_dev2/bin" "$ADK_NIX_STORE/short-git/bin" "$work/hostgit"
 printf '#!/bin/sh\nexec "%s" "$@"\n' "$host_git" > "$s_git/bin/git"
@@ -478,7 +498,8 @@ chmod +x "$s_git/bin/git" "$work/hostgit/git"
 closure="$work/closure"
 mkdir -p "$closure" "$work/closure-nogit" "$work/closure-noenv" "$work/closure-nodev" \
     "$work/closure-longer" "$work/closure-wide"
-printf '%s\n' "$s_dev" "$s_env" "$s_git" > "$closure/store-paths"
+printf '%s\n' "$s_dev" "$s_env" "$s_git" "$s_kl" "$s_kpy" "$s_wrap" "$s_carrier" \
+    > "$closure/store-paths"
 printf '%s\n' "$s_dev" "$s_env" > "$work/closure-nogit/store-paths"
 printf '%s\n' "$s_dev" "$s_git" > "$work/closure-noenv/store-paths"
 printf '%s\n' "$s_env" "$s_git" > "$work/closure-nodev/store-paths"
@@ -550,7 +571,7 @@ grep '^STAGE_' "$at/staging.pin" >> "$pinned"
         with_env ADK_NIX_STAGING_PIN="$work/absent.pin" adk_nix_check_pinned_paths
     echo "$passed $failed" > "$work/counts"
 )
-read -r passed failed < "$work/counts"
+take_counts
 
 # ---------------------------------------------------------------- main (dev)
 
@@ -567,7 +588,8 @@ cat > "$stub/python" <<'EOF'
 # The interpreter, as the hook calls it: `-m venv --without-pip <dir>` here;
 # the tool table's writer (-I -B) and its reader (-I -c) through a real python3.
 case "$1 ${2:-} ${3:-}" in
-    "-m venv --without-pip") mkdir -p "$4/bin" && cp "$(dirname "$0")/venv-python" "$4/bin/python" ;;
+    "-m venv --without-pip") mkdir -p "$4/bin" && cp "$(dirname "$0")/venv-python" "$4/bin/python" &&
+                             ln -s "$STUB_PYTHON3" "$4/bin/python3" ;;
     "-I -B "*|"-I -c "*) exec "$STUB_REAL_PYTHON" "$@" ;;
     *) echo "stub python: $*" >&2; exit 2 ;;
 esac
@@ -591,6 +613,9 @@ cat > "$stub/venv-python" <<'EOF'
 # pip check. Each answers on stdout, as pip does.
 case "$1 ${2:-} ${3:-}" in
     "-c "*) d="$(cd "$(dirname "$0")/.." && pwd)/lib/site"; mkdir -p "$d"; echo "$d" ;;
+    "-V "*) echo "Python 3.13.9" ;;
+    # klayout's version, klayout.dbcore's file and the package's folder.
+    "-I -B -c") echo "0.30.6 $STUB_KPY/dbcore.so $STUB_KPY" ;;
     "-m pip install")
         # The console script an editable install of assembly-lvs writes.
         case "$*" in
@@ -610,6 +635,32 @@ EOF
 printf '#!/usr/bin/env bash\necho stub-openroad\n' > "$stub/openroad/bin/openroad"
 printf '#!/usr/bin/env bash\necho KLayout 0.30.6\n' > "$stub/klayout/bin/klayout"
 chmod +x "$stub/python" "$stub/venv-python" "$stub/openroad/bin/openroad" "$stub/klayout/bin/klayout"
+# The same KLayout inside the stand-in store, which the closure lists; the venv's
+# python3 links to the interpreter there, as a venv's does.
+kpy="$s_kpy/lib/python3.13/site-packages/klayout"
+mkdir -p "$s_kl/bin" "$kpy" "$s_wrap/bin" "$s_env/bin"
+cp "$stub/klayout/bin/klayout" "$s_kl/bin/klayout"
+touch "$kpy/__init__.py" "$kpy/dbcore.so"
+cp "$stub/venv-python" "$s_env/bin/python3.13"
+printf 'carrier drc\n' > "$s_carrier"
+printf '#!/bin/sh\n' > "$s_wrap/bin/adk-drc"
+# The carrier wrapper's exec line, as nix-tail/adk-verify-carrier-drc.in has it.
+printf '#!/bin/sh\nexec "$ADK_NIX_VENV/bin/python" '"'%s'"' "$@"\n' "$s_carrier" \
+    > "$s_wrap/bin/adk-verify-carrier-drc"
+# The same wrappers, but the carrier's names no script.
+s_wrap2="$ADK_NIX_STORE/0000000000000000000000000000000v-adk-tail-wrappers"
+mkdir -p "$s_wrap2/bin"
+printf '#!/bin/sh\n' > "$s_wrap2/bin/adk-drc"
+printf '#!/bin/sh\nexec "$ADK_NIX_VENV/bin/python" "$@"\n' > "$s_wrap2/bin/adk-verify-carrier-drc"
+chmod +x "$s_wrap2"/bin/*
+echo "$s_wrap2" >> "$closure/store-paths"
+chmod +x "$s_kl/bin/klayout" "$s_env/bin/python3.13" "$s_wrap"/bin/*
+closure_nowrap="$work/closure-nowrap"
+closure_nokl="$work/closure-nokl"
+mkdir -p "$closure_nowrap" "$closure_nokl"
+grep -vxF "$s_wrap" "$closure/store-paths" > "$closure_nowrap/store-paths"
+grep -vxF "$s_kl" "$closure/store-paths" > "$closure_nokl/store-paths"
+carrier_sha="$(sha256sum < "$s_carrier" | cut -d' ' -f1)"
 
 # What KLayout would read if the hook left it, and CHIPLET_FLOW_ASSEMBLY_LVS,
 # which lvs-verify runs ahead of PATH: each is set before the entry and must be
@@ -630,7 +681,21 @@ arg_after() {
 # An assembly-lvs on the caller's PATH, which lvs-verify must not reach.
 mkdir -p "$work/hostbin"
 printf '#!/bin/sh\n' > "$work/hostbin/assembly-lvs"
-chmod +x "$work/hostbin/assembly-lvs"
+# And the two DRC gates' wrappers, as bin/ of an adk-tools checkout puts them on
+# a caller's PATH: the cli shell ignores them, the tail shell refuses them.
+for name in assembly-lvs adk-drc adk-verify-carrier-drc; do
+    printf '#!/bin/sh\n' > "$work/hostbin/$name"
+done
+chmod +x "$work/hostbin"/*
+
+# rows_of <file>: the --tool and --tracked-tool specs the table writer was given.
+rows_of() {
+    awk 'prev == "--tool" || prev == "--tracked-tool" { print } { prev = $0 }' "$1"
+}
+# names_of <file>: their names, sorted, on one line.
+names_of() {
+    rows_of "$1" | cut -d= -f1 | sort | paste -sd' ' -
+}
 
 # enter <state dir> [fail]: one dev entry, in a subshell because the hook exits
 # on a refusal. stdout, stderr and the exit status go to $work/main.*, and the
@@ -641,7 +706,9 @@ chmod +x "$work/hostbin/assembly-lvs"
 # the interpreter env's site-packages, the devshell, the pin file and the
 # closureInfo; ENTER_GIT the directory first on PATH, where the shell's git is;
 # ENTER_TABLE_FAILS and ENTER_TABLE_CLOSURE make the table writer refuse or
-# write that closure digest. TMPDIR ends in a slash, as a caller's may.
+# write that closure digest. ENTER_TAIL enters as devShells.tail does, its
+# wrappers first on PATH (ENTER_WRAPPERS replaces the wrappers, ENTER_TAIL_PATH
+# them on PATH only). TMPDIR ends in a slash, as a caller's may.
 enter() {
     (
         unset ADK_NIX_SRC_CHIPLET_FLOW ADK_NIX_SRC_PACKAGING_FLOW \
@@ -654,7 +721,13 @@ enter() {
         export ADK_NIX_PYTHON="$stub/python"
         export ADK_NIX_SITE_PACKAGES="${ENTER_SITE-$s_env/lib/python3.13/site-packages}"
         export ADK_NIX_OPENROAD="$stub/openroad" ADK_NIX_CLOSURE_INFO="${ENTER_CLOSURE-$closure}"
-        export ADK_NIX_KLAYOUT="${ENTER_KLAYOUT-$stub/klayout}" ADK_NIX_KLAYOUT_IMAGE_VERSION=0.30.5
+        export ADK_NIX_KLAYOUT="${ENTER_KLAYOUT-$s_kl}" ADK_NIX_KLAYOUT_IMAGE_VERSION=0.30.5
+        export STUB_KPY="$kpy" STUB_PYTHON3="$s_env/bin/python3.13"
+        unset ADK_NIX_TAIL_WRAPPERS
+        if [ -n "${ENTER_TAIL:-}" ]; then
+            export ADK_NIX_TAIL_WRAPPERS="${ENTER_WRAPPERS-$s_wrap}"
+            export PATH="${ENTER_TAIL_PATH-$ADK_NIX_TAIL_WRAPPERS/bin}:$PATH"
+        fi
         export ADK_NIX_FLAKE_REV=dev ADK_NIX_FLAKE_LOCK="$stub/flake.lock" ADK_NIX_LIB="$stub"
         export ADK_NIX_COSIM_DEVSHELL="${ENTER_DEVSHELL-$s_dev}" ADK_NIX_STAGING_PIN="${ENTER_PIN-$pinned}"
         export ADK_ROOT="$work/roots/adk" INTERPOSER_PDK_ROOT="${ENTER_PDK:-$work/roots/pdk}" \
@@ -707,7 +780,7 @@ expect_eq "main: KLAYOUT_PATH is the home, then the interposer tree" "$(entered 
     "$kl_home:$(realpath "$work/roots/pdk")/libs.tech/klayout"
 expect_eq "main: the klayout.db interpreter is the venv's" "$(entered CHIPLET_FLOW_PADMAP_PYTHON)" \
     "$(entered ADK_NIX_VENV)/bin/python"
-expect 0 "main: the ready line names KLayout" grep -q "KLayout $stub/klayout" "$work/main.err"
+expect 0 "main: the ready line names KLayout" grep -q "KLayout $s_kl" "$work/main.err"
 # lvs-verify runs CHIPLET_FLOW_ASSEMBLY_LVS if set, else `assembly-lvs` from PATH.
 expect_eq "main: CHIPLET_FLOW_ASSEMBLY_LVS is scrubbed" "$(entered CHIPLET_FLOW_ASSEMBLY_LVS)" "<unset>"
 expect_eq "main: assembly-lvs on PATH is the venv's, not the caller's" "$(entered ASSEMBLY_LVS)" \
@@ -736,6 +809,51 @@ expect_eq "main: git is a row, by its store file and --version" \
     "$(arg_after "$work/main.table-args" --tool)" "git=$("$host_git" --version):$s_git/bin/git"
 expect_eq "main: dev leaves chiplet-cosim's row out" \
     "$(grep -cx -- --tracked-tool "$work/main.table-args")" 0
+# The rows in the image's form: KLayout by its store file, its -v line and its
+# folder; its Python module by klayout.dbcore's file and the package folder; the
+# venv's python by its python3 and the venv. The DRC gates' wrappers on the
+# caller's PATH give no row and no refusal.
+expect_eq "main: klayout is a row, by its store file, -v and its folder" \
+    "$(rows_of "$work/main.table-args" | grep '^klayout=')" \
+    "klayout=KLayout 0.30.6:$s_kl/bin/klayout:$s_kl/bin"
+expect_eq "main: klayout-python is a row, by klayout.dbcore and its package folder" \
+    "$(rows_of "$work/main.table-args" | grep '^klayout-python=')" \
+    "klayout-python=0.30.6:$kpy/dbcore.so:$kpy"
+expect_eq "main: python is the venv's, by its python3 and the venv" \
+    "$(rows_of "$work/main.table-args" | grep '^python=')" \
+    "python=Python 3.13.9:$venv_ok/bin/python3:$venv_ok"
+expect_eq "main: a dev cli entry names git, klayout, klayout-python and python" \
+    "$(names_of "$work/main.table-args")" "git klayout klayout-python python"
+
+# The tail shell: the carrier DRC gate by the script its wrapper runs and its
+# sha256, as the image names it, since a run starts the script under the venv's
+# python3 and never through the wrapper.
+ENTER_TAIL=1 enter "$work/main-ok"
+expect_eq "tail: a dev entry succeeds" "$(cat "$work/main.rc")" 0
+expect_eq "tail: adk-verify-carrier-drc is a row, by the script its wrapper runs and its sha256" \
+    "$(rows_of "$work/main.table-args" | grep '^adk-verify-carrier-drc=')" \
+    "adk-verify-carrier-drc=sha256 $carrier_sha:$s_carrier"
+expect_eq "tail: a dev entry adds only the carrier DRC gate" \
+    "$(names_of "$work/main.table-args")" "adk-verify-carrier-drc git klayout klayout-python python"
+ENTER_TAIL=1 ENTER_TAIL_PATH="$work/hostbin" enter "$work/main-ok"
+expect_eq "tail: another adk-verify-carrier-drc ahead on PATH refuses" "$(cat "$work/main.rc")" 1
+expect 0 "tail: that refusal names both" grep -qF \
+    "adk-verify-carrier-drc resolves to $work/hostbin/adk-verify-carrier-drc, not $s_wrap/bin/adk-verify-carrier-drc" \
+    "$work/main.err"
+ENTER_TAIL=1 ENTER_CLOSURE="$closure_nowrap" enter "$work/main-ok"
+expect_eq "tail: wrappers the closure does not list refuse" "$(cat "$work/main.rc")" 1
+expect 0 "tail: that refusal names the store path" \
+    grep -qF "adk-verify-carrier-drc: $s_wrap is not in this shell's closure" "$work/main.err"
+ENTER_TAIL=1 ENTER_WRAPPERS="$s_wrap2" enter "$work/main-ok"
+expect_eq "tail: a carrier wrapper that names no script refuses" "$(cat "$work/main.rc")" 1
+expect_eq "tail: that refusal says how many it names and why it matters" \
+    "$(grep -F 'must exec exactly one script' "$work/main.err")" \
+    "adk-nix: adk-verify-carrier-drc: $s_wrap2/bin/adk-verify-carrier-drc must exec exactly one script in the store, but names 0, so the tool table cannot name the carrier DRC script a run starts."
+
+ENTER_CLOSURE="$closure_nokl" enter "$work/main-ok"
+expect_eq "main: a KLayout the closure does not list refuses" "$(cat "$work/main.rc")" 1
+expect 0 "main: that refusal names klayout" \
+    grep -qF "klayout: $s_kl is not in this shell's closure" "$work/main.err"
 expect_eq "main: ADK_TOOLS_IMAGE is scrubbed" "$(entered ADK_TOOLS_IMAGE)" "<unset>"
 expect_eq "main: COSIM_DEVSHELL is the shell's devshell" "$(entered COSIM_DEVSHELL)" "$s_dev"
 ln -s main-ok "$work/state-link"
@@ -785,13 +903,117 @@ expect_eq "main: a table whose closure digest is not a sha256 refuses" "$(cat "$
     ADK_NIX_CLOSURE_INFO="$closure" ADK_NIX_STAGING_PIN="$pinned" ADK_NIX_TMP="$work/table-tmp"
     export STUB_REAL_PYTHON="$test_python" STUB_TABLE_ARGS="$work/table.args" STUB_TABLE_FAILS= \
            STUB_TABLE_CLOSURE=
-    mkdir -p "$ADK_NIX_TMP"
+    ADK_NIX_KLAYOUT="$s_kl" KLAYOUT_HOME="$work/table-tmp/klayout"
+    export STUB_KPY="$kpy"
+    mkdir -p "$ADK_NIX_TMP" "$KLAYOUT_HOME" "$work/venv-x/bin"
+    cp "$stub/venv-python" "$work/venv-x/bin/python"
+    ln -s "$s_env/bin/python3.13" "$work/venv-x/bin/python3"
+    # The roots a row names: the interposer PDK, with its deck runner, and in
+    # the tail shell the ADK, with its DRC runner.
+    ADK_ROOT="$work/ev-adk"
+    mkrepo "$ADK_ROOT" >/dev/null
+    mkdir -p "$ADK_ROOT/klayout/drc"
+    echo "# ADK DRC runner" > "$ADK_ROOT/klayout/drc/run_drc.py"
+    git -C "$ADK_ROOT" add -A
+    git -C "$ADK_ROOT" commit -q -m drc
+    adk_sha="$(git -C "$ADK_ROOT" rev-parse HEAD)"
+    # Shaped as a submodule is: .git a file naming the repository.
+    mv "$ADK_ROOT/.git" "$work/ev-adk.git"
+    echo "gitdir: ../ev-adk.git" > "$ADK_ROOT/.git"
+    git -C "$ADK_ROOT" config core.worktree "$ADK_ROOT"
+    INTERPOSER_PDK_ROOT="$work/ev-pdk"
+    drc="$INTERPOSER_PDK_ROOT/libs.tech/klayout/tech/drc"
+    mkrepo "$INTERPOSER_PDK_ROOT" >/dev/null
+    mkdir -p "$drc"
+    echo "# deck runner" > "$drc/run_drc.py"
+    git -C "$INTERPOSER_PDK_ROOT" add -A
+    git -C "$INTERPOSER_PDK_ROOT" commit -q -m drc
+    pdk_sha="$(git -C "$INTERPOSER_PDK_ROOT" rev-parse HEAD)"
     PATH="$s_git/bin:$PATH"
     trees="chiplet-flow|$src/chiplet-flow|."$'\n'"chiplet-cosim|$work/clone-a|."
-    expect 0 "table: an evidence entry writes it" adk_nix_tool_table "$work/venv-x" "$trees"
+    trees+=$'\n'"assembly-lvs|$work/clone-lvs|."
+    expect 0 "table: an evidence entry writes it" \
+        with_env PATH="$work/hostbin:$PATH" adk_nix_tool_table "$work/venv-x" "$trees"
     expect_eq "table: evidence adds chiplet-cosim by its console script and staged checkout" \
         "$(arg_after "$work/table.args" --tracked-tool)" \
         "chiplet-cosim=$work/venv-x/bin/chiplet-cosim:$work/clone-a"
+    expect_eq "table: and assembly-lvs the same way" \
+        "$(rows_of "$work/table.args" | grep '^assembly-lvs=')" \
+        "assembly-lvs=$work/venv-x/bin/assembly-lvs:$work/clone-lvs"
+    expect_eq "table: and the PDK's deck runner, by its commit, the file and its drc folder" \
+        "$(rows_of "$work/table.args" | grep '^intm4tm2-run-drc=')" \
+        "intm4tm2-run-drc=commit $pdk_sha:$drc/run_drc.py:$drc"
+    # The cli shell's names are the image's less chiplet-studio and kicad-cli,
+    # which no kind that runs here keys, and less the two DRC gates, which only
+    # the tail shell starts; their wrappers on the caller's PATH give no row.
+    expect_eq "table: an evidence cli entry names the image's tools a run can start here" \
+        "$(names_of "$work/table.args")" \
+        "$("$test_python" -I -B -c 'import sys; sys.path.insert(0, sys.argv[1]); import tool_identity as t
+print(" ".join(sorted(set(t.IMAGE_TOOLS) - {"chiplet-studio", "kicad-cli", "adk-drc",
+                                             "adk-verify-carrier-drc"})))' "$here")"
+    # The tail shell's are the image's less chiplet-studio and kicad-cli, which
+    # no kind that runs here keys: adk-drc joins, by a launcher the entry writes.
+    expect 0 "table: an evidence tail entry writes it" \
+        with_env ADK_NIX_TAIL_WRAPPERS="$s_wrap" with_env PATH="$s_wrap/bin:$work/hostbin:$PATH" \
+        adk_nix_tool_table "$work/venv-x" "$trees"
+    expect_eq "table: an evidence tail entry names the image's tools a kind run here keys" \
+        "$(names_of "$work/table.args")" \
+        "$("$test_python" -I -B -c 'import sys; sys.path.insert(0, sys.argv[1]); import tool_identity as t
+print(" ".join(sorted(set(t.IMAGE_TOOLS) - {"chiplet-studio", "kicad-cli"})))' "$here")"
+    launcher="$work/venv-x/adk-nix-tools/adk-drc"
+    # By the ADK checkout's commit, as the image keys it: the ADK is a submodule
+    # here, whose .git is a file, so it has no tracked digest.
+    expect_eq "table: adk-drc is a row, by the ADK's commit, the launcher and the checkout" \
+        "$(rows_of "$work/table.args" | grep '^adk-drc=')" "adk-drc=commit $adk_sha:$launcher:$ADK_ROOT"
+    expect_eq "table: the launcher names the venv's python3 and the ADK's run_drc.py" \
+        "$(cat "$launcher")" \
+        "#!/bin/sh
+exec '$work/venv-x/bin/python3' '$ADK_ROOT/klayout/drc/run_drc.py' \"\$@\""
+    # It needs nothing from the environment: the venv's python3 (the stub
+    # interpreter here) is handed run_drc.py and the arguments whole.
+    expect_eq "table: the launcher runs in an emptied environment" \
+        "$(env -i "$launcher" --help 'a b' 2>&1)" \
+        "stub venv python: $ADK_ROOT/klayout/drc/run_drc.py --help a b"
+    # The tail shell puts the venv's bin/ first on PATH and then refuses an
+    # adk-drc that is not its wrapper (nix-tail/tail-env.sh), so the launcher
+    # must not be in bin/.
+    expect_eq "table: with the launcher written, adk-drc on the tail shell's PATH is still the wrapper" \
+        "$(PATH="$work/venv-x/bin:$s_wrap/bin:$PATH" type -P adk-drc)" "$s_wrap/bin/adk-drc"
+    mv "$ADK_ROOT/klayout/drc/run_drc.py" "$work/adk-run_drc.py"
+    expect_eq "table: an ADK checkout without run_drc.py refuses, saying why" \
+        "$( (with_env ADK_NIX_TAIL_WRAPPERS="$s_wrap" with_env PATH="$s_wrap/bin:$PATH" \
+            adk_nix_tool_table "$work/venv-x" "$trees") 2>&1 >/dev/null)" \
+        "adk-nix: adk-drc: $ADK_ROOT/klayout/drc/run_drc.py is not a file of the checkout. The adk-drc row names the checkout's commit, so the runner it starts must be the checkout's own file."
+    mv "$work/adk-run_drc.py" "$ADK_ROOT/klayout/drc/run_drc.py"
+    rm -r "$work/venv-x/adk-nix-tools"
+    chmod a-w "$work/venv-x"
+    expect_eq "table: a venv where the launcher cannot be written refuses, saying why" \
+        "$( (with_env ADK_NIX_TAIL_WRAPPERS="$s_wrap" with_env PATH="$s_wrap/bin:$PATH" \
+            adk_nix_tool_table "$work/venv-x" "$trees") 2>&1 >/dev/null)" \
+        "adk-nix: adk-drc: cannot write the launcher $launcher. A verification run starts adk-drc through it, with the venv's python3 and the ADK's run_drc.py written in. Check that $work/venv-x can be written."
+    chmod u+w "$work/venv-x"
+    mv "$drc/run_drc.py" "$drc/run_drc.real"
+    ln -s run_drc.real "$drc/run_drc.py"
+    expect 1 "table: a deck runner that is a link refuses" \
+        adk_nix_tool_table "$work/venv-x" "$trees"
+    rm "$drc/run_drc.py"
+    mv "$drc/run_drc.real" "$drc/run_drc.py"
+    # The drc folder must be the checkout's own: a link refuses, whether it
+    # leads outside the checkout or stays inside it.
+    mv "$drc" "$work/drc-elsewhere"
+    ln -s "$work/drc-elsewhere" "$drc"
+    expect 1 "table: a drc folder linked outside the checkout refuses" \
+        adk_nix_tool_table "$work/venv-x" "$trees"
+    expect_eq "table: that refusal says why" \
+        "$( (adk_nix_tool_table "$work/venv-x" "$trees") 2>&1 >/dev/null)" \
+        "adk-nix: intm4tm2-run-drc: $INTERPOSER_PDK_ROOT/libs.tech/klayout/tech/drc is reached through a link and resolves to $work/drc-elsewhere. The row names the checkout's commit, so the DRC folder must be the checkout's own, not a link."
+    rm "$drc"
+    mv "$work/drc-elsewhere" "$drc-real"
+    ln -s drc-real "$drc"
+    expect 1 "table: a drc folder linked inside the checkout refuses too" \
+        adk_nix_tool_table "$work/venv-x" "$trees"
+    rm "$drc"
+    mv "$drc-real" "$drc"
     expect_eq "table: and keeps git" "$(arg_after "$work/table.args" --tool)" \
         "git=$("$host_git" --version):$s_git/bin/git"
     expect 1 "table: a ':' in the venv's path refuses" adk_nix_tool_table "$work/venv:x" "$trees"
@@ -799,7 +1021,7 @@ expect_eq "main: a table whose closure digest is not a sha256 refuses" "$(cat "$
         with_env PATH="$work/hostgit:$PATH" adk_nix_tool_table "$work/venv-x" "$trees"
     echo "$passed $failed" > "$work/counts"
 )
-read -r passed failed < "$work/counts"
+take_counts
 
 ENTER_PDK="$work/roots/pdk-bare" enter "$work/main-ok"
 expect_eq "main: an interposer root without libs.tech/klayout refuses" "$(cat "$work/main.rc")" 1
