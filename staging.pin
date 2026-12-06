@@ -1086,9 +1086,21 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # verification/verify_open.py move. pyproject.toml only keeps the six routed-geometry skips to T2,
 # no file under ci/ moves, and the version stays 0.1.0.
 #
-# This ref (7896507) is packaging-flow dev after its pull requests 88 and 89: the die flow's build
-# digests are typed in the digest index and its rows appended at the end of the table, and a run
-# keeps a copy of its system file in its run folder. Its manifests stay at version 6.
+# This ref (eb16b83) is packaging-flow dev after its pull request 90: the handout beside a
+# system.chiplet is the classic sheet drawn from the file's classic view (the dies placed, the rails
+# and external pads wired, the pins of the links left free), and a handout folder holding both
+# libraries is read back as classic; one with the die library only is still read as a blank handout.
+# It reads the view through chiplet_system_description.classic_view at STAGE_CHIPLET_SPEC_REF and
+# draws it with chiplet_to_kicad_sch.py --view, which the tools/gds_to_kicad gitlink takes from
+# 5089e00c on, so this pin moves with both. Its sheet-first tests read and write the sheet through
+# gds_to_kicad's sexpr_io and keep a blank handout under tests/fixtures/blank_handout. Under src/
+# only cli.py, edit.py, errors.py, padmap_python.py and sheet_handout.py move. Its manifests stay at
+# version 6. tests/fixtures/interposer_pdk and tests/die_flow are unchanged, no file under ci/
+# moves, pyproject.toml does not change, and the version stays 0.1.0.
+#
+# An earlier move (7896507) was packaging-flow dev after its pull requests 88 and 89: the die flow's
+# build digests are typed in the digest index and its rows appended at the end of the table, and a
+# run keeps a copy of its system file in its run folder. Its manifests stay at version 6.
 # tests/fixtures/interposer_pdk and tests/die_flow are unchanged, pyproject.toml does not change,
 # and the version stays 0.1.0.
 #
@@ -1251,7 +1263,7 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # STAGE_CHIPLET_SPEC_REF holds (its build-record.json, the digest its die-contract.json names and
 # IDENTITY.sha256). Nothing under src/ or ci/ moves, pyproject.toml does not, and the version stays
 # 0.1.0.
-STAGE_PACKAGING_FLOW_REF=78965070163ba938a3899111e203ea3607f8f9ec
+STAGE_PACKAGING_FLOW_REF=eb16b831b14cb5e1349df41524ee6d92c42e52b3
 
 # The die flow: one die per command, distribution chiplet-die-flow, console script
 # `chiplet-die-flow` (chiplet_die_flow.die_cli:main). In the image the `chiplet-die-flow` on PATH is
