@@ -47,10 +47,10 @@ closure, read from its closureInfo's `store-paths`, with no store query. Every e
 tool identity table from that closureInfo (`nix/tool_identity.py lane`): a row per pin in the
 closure (the lane's Python pin left out, as the image leaves it out), and git by its realpath and
 `--version`. Every row the image's table also has is written in the image's form: KLayout by its
-binary and `-v`, its Python module by version and package folder, and `python` as the venv's
-interpreter with the venv as its tree. The table is exported as `ADK_TOOLS_TABLE`, with
-`ADK_TOOLS_CLOSURE` set to `sha256:` and the table's closure digest; that pair is how packaging-flow
-tells a run in this shell from one in the image.
+binary and `-v`, its Python module by version and package folder, and `python` by the store
+interpreter the venv's `python3` resolves to, with the venv as its tree. The table is exported as
+`ADK_TOOLS_TABLE`, with `ADK_TOOLS_CLOSURE` set to `sha256:` and the table's closure digest; that
+pair is how packaging-flow tells a run in this shell from one in the image.
 
 An evidence entry adds the rows of the staged checkouts: chiplet-cosim and assembly-lvs by their
 console scripts, commits and tracked digests, and the interposer PDK's DRC runner by the checkout's

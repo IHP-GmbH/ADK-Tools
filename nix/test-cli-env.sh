@@ -883,12 +883,22 @@ print(" ".join(sorted(set(t.IMAGE_TOOLS) - {"chiplet-studio", "kicad-cli", "adk-
         adk_nix_tool_table "$work/venv-x" "$trees"
     rm "$drc/run_drc.py"
     mv "$drc/run_drc.real" "$drc/run_drc.py"
+    # The drc folder must be the checkout's own: a link refuses, whether it
+    # leads outside the checkout or stays inside it.
     mv "$drc" "$work/drc-elsewhere"
     ln -s "$work/drc-elsewhere" "$drc"
-    expect 1 "table: a drc folder that leads outside the checkout refuses" \
+    expect 1 "table: a drc folder linked outside the checkout refuses" \
+        adk_nix_tool_table "$work/venv-x" "$trees"
+    expect_eq "table: that refusal says why" \
+        "$( (adk_nix_tool_table "$work/venv-x" "$trees") 2>&1 >/dev/null)" \
+        "adk-nix: intm4tm2-run-drc: $INTERPOSER_PDK_ROOT/libs.tech/klayout/tech/drc is reached through a link and resolves to $work/drc-elsewhere. The row names the checkout's commit, so the DRC folder must be the checkout's own, not a link."
+    rm "$drc"
+    mv "$work/drc-elsewhere" "$drc-real"
+    ln -s drc-real "$drc"
+    expect 1 "table: a drc folder linked inside the checkout refuses too" \
         adk_nix_tool_table "$work/venv-x" "$trees"
     rm "$drc"
-    mv "$work/drc-elsewhere" "$drc"
+    mv "$drc-real" "$drc"
     expect_eq "table: and keeps git" "$(arg_after "$work/table.args" --tool)" \
         "git=$("$host_git" --version):$s_git/bin/git"
     expect 1 "table: a ':' in the venv's path refuses" adk_nix_tool_table "$work/venv:x" "$trees"

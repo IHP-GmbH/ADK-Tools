@@ -646,7 +646,7 @@ print(klayout.__version__, m.__file__, os.path.dirname(klayout.__file__))')" || 
         drc="$(realpath -e -- "$INTERPOSER_PDK_ROOT/libs.tech/klayout/tech/drc")" || \
             adk_nix_die "intm4tm2-run-drc: $INTERPOSER_PDK_ROOT has no libs.tech/klayout/tech/drc"
         [ "$drc" = "$(realpath -e -- "$INTERPOSER_PDK_ROOT")/libs.tech/klayout/tech/drc" ] || \
-            adk_nix_die "intm4tm2-run-drc: $INTERPOSER_PDK_ROOT/libs.tech/klayout/tech/drc leads outside the checkout, to $drc"
+            adk_nix_die "intm4tm2-run-drc: $INTERPOSER_PDK_ROOT/libs.tech/klayout/tech/drc is reached through a link and resolves to $drc. The row names the checkout's commit, so the DRC folder must be the checkout's own, not a link."
         [ -f "$drc/run_drc.py" ] && [ ! -L "$drc/run_drc.py" ] || \
             adk_nix_die "intm4tm2-run-drc: $drc/run_drc.py is not a file of the checkout"
         commit="$(adk_nix_git -C "$INTERPOSER_PDK_ROOT" rev-parse HEAD)" || \
