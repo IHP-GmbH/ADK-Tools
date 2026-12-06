@@ -12,7 +12,8 @@ root the image sets. Three frames, each printed line by line:
          table that keys as content (key.tool_resolved);
   exec   the argv[0] of each run_here kind, built by the kind's own argv
          builder from key.tool_paths over the table, as the executor builds
-         it, answers its version flag in an empty environment (env -i); when
+         it, answers its version flag in an empty environment (env -i) but for
+         PYTHONDONTWRITEBYTECODE, so no tree gains a __pycache__; when
          the kind names klayout-python, the interpreter argv[0] runs in also
          imports klayout.db in that environment, which no version flag does.
          argv[0] is a tool's binary, or the venv's python as the python row's
@@ -112,9 +113,11 @@ def last_line(text):
 
 def answer(argv, pick=first_line):
     """rc and one output line of argv (the first, or what pick takes), run with
-    no environment at all."""
+    no environment but PYTHONDONTWRITEBYTECODE: a Python tool would otherwise
+    leave __pycache__ in the tree it runs from, which an evidence entry of the
+    Nix shell refuses."""
     try:
-        done = subprocess.run(argv, env={}, cwd="/", stdin=subprocess.DEVNULL,
+        done = subprocess.run(argv, env={"PYTHONDONTWRITEBYTECODE": "1"}, cwd="/", stdin=subprocess.DEVNULL,
                               capture_output=True, text=True, errors="replace",
                               timeout=TIMEOUT_S)
     except OSError as exc:

@@ -181,6 +181,14 @@ class ExecFrame(unittest.TestCase):
         self.assertIn(f"intm4tm2-run-drc {self.python} {self.script} --help: rc 3", out)
 
 
+class Answer(unittest.TestCase):
+    def test_a_tool_runs_with_no_bytecode_and_nothing_else(self):
+        """Python tools the frame starts leave no __pycache__ in the trees
+        they run from, which an evidence entry would refuse."""
+        self.assertEqual(ckc.answer(["/bin/sh", "-c", "echo ${PYTHONDONTWRITEBYTECODE-unset} ${HOME-unset}"]),
+                         (0, "1 unset"))
+
+
 class OlderPackagingFlow(unittest.TestCase):
     def test_a_key_without_builder_keywords_is_refused_by_name(self):
         """An older packaging-flow has no builder_keywords: one FAIL line
