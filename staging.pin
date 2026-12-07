@@ -1097,13 +1097,14 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 #
 # This ref (581176b) is packaging-flow dev after its pull request 94. pyproject.toml declares
 # chiplet-format-io[strict] 1.29.0 or later, in the runtime dependencies and in the chiplet-full
-# extra, so the reader floor of the move below is now in the package metadata and the image's and
-# the Nix shell's pip check hold it; STAGE_CHIPLET_SPEC_REF (c432393, 1.29.0) meets it and may not
-# go below it while this pin stands. tests/test_reader_floor.py reads the reader modules the source
-# imports and holds the declared floor to the first release that has each of them. docs/reference.md
-# and docs/DEVELOPMENT.md document the state commands, reuse-report and the floor, and a comment in
-# src/packaging_flow/state_texts.py is reworded; no other file under src/ moves, nothing under ci/
-# moves, and the version stays 0.1.0. The floors the earlier moves below name still hold.
+# extra, so the 1.29.0 floor the 4fe86e7 move below introduced is now in the package metadata and
+# the image's and the Nix shell's pip check hold it; STAGE_CHIPLET_SPEC_REF (c432393, 1.29.0) meets
+# it and may not go below it while this pin stands. tests/test_reader_floor.py reads the reader
+# modules the source imports and holds the declared floor to the first release that has each of
+# them, from a table the test keeps by hand. docs/reference.md and docs/DEVELOPMENT.md document the
+# state commands, reuse-report and the floor, and a comment in src/packaging_flow/state_texts.py is
+# reworded; no other file under src/ moves, nothing under ci/ moves, and the version stays 0.1.0.
+# The floors the earlier moves below name still hold.
 #
 # An earlier move (4fe86e7) was packaging-flow dev after its pull request 93, the state commands.
 # `state write` saves a finished or stopped run as a state under a label, copying each file the run
@@ -1118,9 +1119,9 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # the state modules, which import chiplet_format_io.saved_state, so every packaging-flow command
 # needs reader release 1.29.0, the first that has it, and fails on import below it. pyproject.toml
 # then still declared chiplet-format-io 1.27.0 or later, so pip check did not see this floor (the
-# move above raises it); STAGE_CHIPLET_SPEC_REF may not go below c432393. pyproject.toml does not
-# change, nothing under ci/ moves, and the version stays 0.1.0. The floors the earlier moves below
-# name still hold.
+# 581176b move above raises it); STAGE_CHIPLET_SPEC_REF may not go below c432393. pyproject.toml
+# does not change, nothing under ci/ moves, and the version stays 0.1.0. The floors the earlier
+# moves below name still hold.
 #
 # An earlier move (efb7e73) was packaging-flow dev after its pull request 92, tests only:
 # tests/fixtures/dies/partner_die is frozen again under reader release 1.29.0, the reader
@@ -2193,8 +2194,8 @@ STAGE_CHIPLET_COSIM_REF=fd07d4bb50623d17f460eb0ce696935aced4f802
 # tools/chiplet_kicad_plugin, tools/adk and tools/gds_to_kicad gitlinks move with this ref, each to
 # a dev commit that vendors 1.29.0 from it; STAGE_CHIPLET_FLOW_REF and STAGE_PACKAGING_FLOW_REF move
 # too, since the partner die is frozen again under 1.29.0. packaging-flow from 4fe86e7 imports
-# saved_state.py, and from 581176b declares 1.29.0, so while that pin stands this ref may not go
-# below c432393 (see the packaging-flow entry).
+# saved_state.py, and from 581176b declares reader 1.29.0 or later, so while that pin stands this
+# ref may not go below c432393 (see the packaging-flow entry).
 #
 # An earlier move (82933be) was chiplet-spec dev after its pull request 37: a classic re-import
 # keeps what the file already says. A pad the file puts on an edge keeps that edge whatever the
