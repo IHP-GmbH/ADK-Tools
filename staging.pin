@@ -1111,15 +1111,16 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # This ref (12d03e6) is packaging-flow dev after its pull request 98: state export writes a saved
 # state as one gzipped tar to send to another person, and state import reads such a file into
 # another verification root, checking each member against its digest as it streams in and never
-# extracting it into a folder (src/packaging_flow/state_carry.py, with cli.py, state.py,
-# state_store.py, state_texts.py, reuse_report.py and verification/store.py). Three refusals are
-# added, PFL-0258 to PFL-0260, at exit code 2, so the exit codes stay 0 to 29 and 130. The new
-# module reads chiplet_format_io.saved_state, which the reader has had since 1.29.0 and which does
-# not change up to STAGE_CHIPLET_SPEC_REF; pyproject.toml only adds four skips to T2, three where
-# strace is not on PATH and one where the host name is too short to judge, so its floor stays
-# chiplet-format-io[strict] 1.29.0. Nothing under ci/ or .github/ moves, no fixture moves, and the
-# version stays 0.1.0. The floors the earlier moves below name still hold. Nothing else in adk-tools
-# moves with it.
+# extracting it into a folder. Under src/ state_carry.py is new, and cli.py, state.py,
+# state_store.py, state_texts.py, reuse_report.py and verification/store.py change, with errors.py,
+# exit_sentences.py and messages/catalog.json for three refusals, PFL-0258 to PFL-0260, all at exit
+# code 2; the exit codes stay 0 to 29 and 130.
+# The new module reads chiplet_format_io.saved_state, which the reader has had since 1.29.0 and
+# which is the same in 1.30.0, the release STAGE_CHIPLET_SPEC_REF holds, so the floor in
+# pyproject.toml stays chiplet-format-io[strict] 1.29.0. pyproject.toml only adds four skips to T2,
+# three where strace is not on PATH and one where the host name is too short to judge. Nothing under
+# ci/ or .github/ moves, no fixture moves, and the version stays 0.1.0. The floors the earlier moves
+# below name still hold. Nothing else in adk-tools moves with it.
 #
 # An earlier move (ef7d0ce) was packaging-flow dev after its pull requests 95 to 97. A die whose
 # design orientation is written and is neither face_up nor flip_chip is refused before its placement
