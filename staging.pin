@@ -1108,16 +1108,30 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # verification/verify_open.py move. pyproject.toml only keeps the six routed-geometry skips to T2,
 # no file under ci/ moves, and the version stays 0.1.0.
 #
-# This ref (ef7d0ce) is packaging-flow dev after its pull requests 95 to 97. A die whose design
-# orientation is written and is neither face_up nor flip_chip is refused before its placement is
-# read (an absent or empty one still means face_up) in src/packaging_flow/assembly_bundle.py, since
-# read as not flip_chip it would agree with an unmirrored export and be placed face up;
+# This ref (12d03e6) is packaging-flow dev after its pull request 98: state export writes a saved
+# state as one gzipped tar to send to another person, and state import reads such a file into
+# another verification root, checking each member against its digest as it streams in and never
+# extracting it into a folder. Under src/ state_carry.py is new, and cli.py, state.py,
+# state_store.py, state_texts.py, reuse_report.py and verification/store.py change, with errors.py,
+# exit_sentences.py and messages/catalog.json for three refusals, PFL-0258 to PFL-0260, all at exit
+# code 2; the exit codes stay 0 to 29 and 130.
+# The new module reads chiplet_format_io.saved_state, which the reader has had since 1.29.0 and
+# which is the same in 1.30.0, the release STAGE_CHIPLET_SPEC_REF holds, so the floor in
+# pyproject.toml stays chiplet-format-io[strict] 1.29.0. pyproject.toml only adds four skips to T2,
+# three where strace is not on PATH and one where the host name is too short to judge. Nothing under
+# ci/ or .github/ moves, no fixture moves, and the version stays 0.1.0. The floors the earlier moves
+# below name still hold. Nothing else in adk-tools moves with it.
+#
+# An earlier move (ef7d0ce) was packaging-flow dev after its pull requests 95 to 97. A die whose
+# design orientation is written and is neither face_up nor flip_chip is refused before its placement
+# is read (an absent or empty one still means face_up) in src/packaging_flow/assembly_bundle.py,
+# since read as not flip_chip it would agree with an unmirrored export and be placed face up;
 # tests/fixtures/dies/partner_die is frozen again under reader release 1.30.0, the reader
 # STAGE_CHIPLET_SPEC_REF holds (in fxdie/ the build record, the die contract and the abstract, and
 # IDENTITY.sha256 with them); and .github/workflows/host-tier.yml is generated again, with the step
 # that installs strace. pyproject.toml does not change, so its floor stays chiplet-format-io[strict]
 # 1.29.0, which STAGE_CHIPLET_SPEC_REF (ba7fa39, 1.30.0) meets. Nothing under ci/ moves, and the
-# version stays 0.1.0. The floors the earlier moves below name still hold. It moves with
+# version stays 0.1.0. The floors the earlier moves below name still hold. It moved with
 # STAGE_CHIPLET_SPEC_REF, and with STAGE_CHIPLET_FLOW_REF, whose partner die pins are frozen under
 # the same reader.
 #
@@ -1348,7 +1362,7 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # STAGE_CHIPLET_SPEC_REF holds (its build-record.json, the digest its die-contract.json names and
 # IDENTITY.sha256). Nothing under src/ or ci/ moves, pyproject.toml does not, and the version stays
 # 0.1.0.
-STAGE_PACKAGING_FLOW_REF=ef7d0ceab855da44d3b80a5b271a5b8e92b813be
+STAGE_PACKAGING_FLOW_REF=12d03e69e355ad465d7de804db4a4b8f6d116a52
 
 # The die flow: one die per command, distribution chiplet-die-flow, console script
 # `chiplet-die-flow` (chiplet_die_flow.die_cli:main). In the image the `chiplet-die-flow` on PATH is
