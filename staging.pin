@@ -1093,7 +1093,22 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # verification/verify_open.py move. pyproject.toml only keeps the six routed-geometry skips to T2,
 # no file under ci/ moves, and the version stays 0.1.0.
 #
-# This ref (efb7e73) is packaging-flow dev after its pull request 92, tests only:
+# This ref (4fe86e7) is packaging-flow dev after its pull request 93, the state commands. `state
+# write` saves a finished or stopped run as a state under a label, copying each file the run
+# recorded into a store once, by its digest; `state list`, `show`, `check` and `delete` read the
+# saved states under the verification root; and reuse-report --from compares a run with a saved
+# state as well as with another run. Under src/ it adds state.py, state_store.py, state_texts.py,
+# state_kinds.py and verification/store.py (the object store's put, moved out of
+# verification/execute.py), and changes cli.py, reuse_report.py, would_take.py, manifest.py,
+# digest_index.py, errors.py, exit_sentences.py and messages/catalog.json. docs/codes.md gains
+# PFL-0256, a refused state command (exit 2), and PFL-0257, a state check that fails (exit 29, clear
+# of host-verify.sh's 64 to 75). It reads a saved state through chiplet_format_io.saved_state, which
+# the reader has from release 1.29.0, so STAGE_CHIPLET_SPEC_REF may not go below c432393 while this
+# pin stands; the image's editable install of the reader reads that module's schema from the staged
+# chiplet-spec's schemas/, as it reads the others. pyproject.toml does not change, nothing under ci/
+# moves, and the version stays 0.1.0. The floors the earlier moves below name still hold.
+#
+# An earlier move (efb7e73) was packaging-flow dev after its pull request 92, tests only:
 # tests/fixtures/dies/partner_die is frozen again under reader release 1.29.0, the reader
 # STAGE_CHIPLET_SPEC_REF holds. In fxdie/ the build record records the new reader release, the die
 # contract the build record's new digest and the abstract the contract's, and IDENTITY.sha256
@@ -1292,7 +1307,7 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # STAGE_CHIPLET_SPEC_REF holds (its build-record.json, the digest its die-contract.json names and
 # IDENTITY.sha256). Nothing under src/ or ci/ moves, pyproject.toml does not, and the version stays
 # 0.1.0.
-STAGE_PACKAGING_FLOW_REF=efb7e73ab08c4ac8295b50a23e54bde08ef375be
+STAGE_PACKAGING_FLOW_REF=4fe86e7081c6afd895f856fb8a64b8783d136acc
 
 # The die flow: one die per command, distribution chiplet-die-flow, console script
 # `chiplet-die-flow` (chiplet_die_flow.die_cli:main). In the image the `chiplet-die-flow` on PATH is
