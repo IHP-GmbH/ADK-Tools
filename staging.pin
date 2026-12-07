@@ -457,12 +457,15 @@ STAGE_INTERPOSER_PNR_PATH=interposer-pnr
 # moves to reader 1.24.0 from chiplet-spec 9d84e3f, the commit its SOURCE now declares. It moves
 # with STAGE_CHIPLET_SPEC_REF, since step 0b holds the copy to that tree.
 #
-# This ref (2a71f53) is interposer-pnr dev after its pull requests 31 to 33. The IR's parse refuses
-# a component whose orientation is neither face_up nor flip_chip (src/interposer_pnr/ir.py,
-# KNOWN_ORIENTATIONS), so place-check, the manifest, LEF/DEF and the board revision never read
-# another value, and pads.py's refusal takes the same ending; _vendor/chiplet_format_io moves to
-# reader 1.30.0 from chiplet-spec ba7fa39, the commit its SOURCE now declares, where only
-# __init__.py changes and the files the copy holds stay byte-identical to that tree's; and
+# This ref (2a71f53) is interposer-pnr dev after its pull requests 31 to 33.
+# The IR's parse refuses a component whose orientation is written and is neither face_up nor
+# flip_chip (src/interposer_pnr/ir.py, KNOWN_ORIENTATIONS); an absent or empty one still reads as
+# face_up. place-check, the manifest, LEF/DEF and the board revision read the orientation only from
+# the IR, so none of them sees another value. pads.py's refusal now ends as the IR's does, telling
+# the user to write face_up or flip_chip.
+# _vendor/chiplet_format_io moves to reader 1.30.0 from chiplet-spec ba7fa39, the commit its SOURCE
+# now declares; only __init__.py changes, and the files the copy holds stay byte-identical to that
+# tree's.
 # .github/workflows/host-tier.yml is generated again, with the step that installs strace. Nothing
 # under ci/ moves, and the version stays 0.6.0.dev0. It moves with STAGE_CHIPLET_SPEC_REF, since
 # step 0b holds the copy to that tree.
@@ -1106,22 +1109,23 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # no file under ci/ moves, and the version stays 0.1.0.
 #
 # This ref (ef7d0ce) is packaging-flow dev after its pull requests 95 to 97. A die whose design
-# orientation is neither face_up nor flip_chip is refused before its placement is read
-# (src/packaging_flow/assembly_bundle.py), since read as not flip_chip it would agree with an
-# unmirrored export and be placed face up; tests/fixtures/dies/partner_die is frozen again under
-# reader release 1.30.0, the reader STAGE_CHIPLET_SPEC_REF holds (in fxdie/ the build record, the
-# die contract and the abstract, and IDENTITY.sha256 with them); and .github/workflows/host-tier.yml
-# is generated again, with the step that installs strace. pyproject.toml does not change, so its
-# floor stays chiplet-format-io[strict] 1.29.0, which STAGE_CHIPLET_SPEC_REF (ba7fa39, 1.30.0)
-# meets. Nothing under ci/ moves, and the version stays 0.1.0. The floors the earlier moves below
-# name still hold. It moves with STAGE_CHIPLET_SPEC_REF, and with STAGE_CHIPLET_FLOW_REF, whose
-# partner die pins are frozen under the same reader.
+# orientation is written and is neither face_up nor flip_chip is refused before its placement is
+# read (an absent or empty one still means face_up) in src/packaging_flow/assembly_bundle.py, since
+# read as not flip_chip it would agree with an unmirrored export and be placed face up;
+# tests/fixtures/dies/partner_die is frozen again under reader release 1.30.0, the reader
+# STAGE_CHIPLET_SPEC_REF holds (in fxdie/ the build record, the die contract and the abstract, and
+# IDENTITY.sha256 with them); and .github/workflows/host-tier.yml is generated again, with the step
+# that installs strace. pyproject.toml does not change, so its floor stays chiplet-format-io[strict]
+# 1.29.0, which STAGE_CHIPLET_SPEC_REF (ba7fa39, 1.30.0) meets. Nothing under ci/ moves, and the
+# version stays 0.1.0. The floors the earlier moves below name still hold. It moves with
+# STAGE_CHIPLET_SPEC_REF, and with STAGE_CHIPLET_FLOW_REF, whose partner die pins are frozen under
+# the same reader.
 #
 # An earlier move (581176b) was packaging-flow dev after its pull request 94. pyproject.toml
 # declares chiplet-format-io[strict] 1.29.0 or later, in the runtime dependencies and in the
 # chiplet-full extra, so the 1.29.0 floor the 4fe86e7 move below introduced is now in the package
 # metadata and the image's and the Nix shell's pip check hold it; STAGE_CHIPLET_SPEC_REF (c432393,
-# 1.29.0) meets it and may not go below it while this pin stands. tests/test_reader_floor.py reads
+# 1.29.0) meets it and may not go below it while that pin stood. tests/test_reader_floor.py reads
 # the reader modules the source imports and holds the declared floor to the first release that has
 # each of them, from a table the test keeps by hand. docs/reference.md and docs/DEVELOPMENT.md
 # document the state commands, reuse-report and the floor, and a comment in
@@ -1172,7 +1176,7 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # for one more release. It reads the view through chiplet_system_description.classic_view, which
 # chiplet-spec has from b8d20a4 (STAGE_CHIPLET_SPEC_REF is at or above it), and draws it with
 # chiplet_to_kicad_sch.py --view, which the tools/gds_to_kicad gitlink has from 5089e00c. Neither
-# moves here, but neither may go below those commits while this pin stands. Its sheet-first tests
+# moves here, but neither may go below those commits while that pin stood. Its sheet-first tests
 # read and write the sheet through gds_to_kicad's sexpr_io and keep a blank handout under
 # tests/fixtures/blank_handout. Under src/ only cli.py, edit.py, errors.py, padmap_python.py and
 # sheet_handout.py move. Its manifests stay at version 6. tests/fixtures/interposer_pdk and
@@ -2216,18 +2220,18 @@ STAGE_CHIPLET_COSIM_REF=fd07d4bb50623d17f460eb0ce696935aced4f802
 # This ref (ba7fa39) is chiplet-spec dev after its pull request 39: an orientation is face_up or
 # flip_chip. The schema's enum drops face_down, the specification and the 3D-Blox interop page say
 # so with the coordinate frame contract (2.4), and both reference readers, the C++ and the Python
-# one, warn on any other value, keep it as written and export the two-value set (KNOWN_ORIENTATIONS,
-# kKnownOrientations); conformance gains a face_down fixture the schema refuses and both readers
-# load with the warning. The reader release moves to 1.30.0; in __init__.py only that warning, the
-# set and the version line change. conformance/fixtures/mount_plane is unchanged. Every copy above
-# moves to 1.30.0 and holds the same files as before, byte-equal to this tree's. The ADK's vendored
-# reader and the plugin's copy name this ref; the ADK's mount-plane cases keep their own pin,
-# 6236891, which STAGE_CHIPLET_SPEC_EXTRA_REFS keeps fetching. So STAGE_INTERPOSER_PNR_REF and the
-# tools/chiplet_kicad_plugin, tools/adk and tools/gds_to_kicad gitlinks move with this ref, each to
-# a dev commit that vendors 1.30.0 from it; STAGE_CHIPLET_FLOW_REF and STAGE_PACKAGING_FLOW_REF move
-# too, since the partner die is frozen again under 1.30.0. packaging-flow imports saved_state.py and
-# declares reader 1.29.0 or later, so while that pin stands this ref may not go below c432393 (see
-# the packaging-flow entry).
+# one, report any other value on their warn channel, keep it as written and export the two-value set
+# (KNOWN_ORIENTATIONS, kKnownOrientations); conformance gains a face_down fixture the schema refuses
+# and both readers load with the warning. The reader release moves to 1.30.0; in __init__.py only
+# that warning, the set and the version line change. conformance/fixtures/mount_plane is unchanged.
+# Every copy above moves to 1.30.0 and holds the same files as before, byte-equal to this tree's.
+# The ADK's vendored reader and the plugin's copy name this ref; the ADK's mount-plane cases keep
+# their own pin, 6236891, which STAGE_CHIPLET_SPEC_EXTRA_REFS keeps fetching. So
+# STAGE_INTERPOSER_PNR_REF and the tools/chiplet_kicad_plugin, tools/adk and tools/gds_to_kicad
+# gitlinks move with this ref, each to a dev commit that vendors 1.30.0 from it;
+# STAGE_CHIPLET_FLOW_REF and STAGE_PACKAGING_FLOW_REF move too, since the partner die is frozen
+# again under 1.30.0. packaging-flow imports saved_state.py and declares reader 1.29.0 or later, so
+# while that pin stands this ref may not go below c432393 (see the packaging-flow entry).
 #
 # An earlier move (c432393) was chiplet-spec dev after its pull request 38: a design's saved state
 # gets a schema (schemas/saved_state.schema.json, with conformance/test_saved_state.py and its
