@@ -21,8 +21,8 @@ The record directory is created by the launcher, so it must not exist yet, and i
 inside any mounted source. It receives argv.txt (the docker command line, written before the
 launch), stdout.txt, stderr.txt and record.json (format adk-tools-host-verify-record/v1).
 
-Exit codes. Every launcher outcome uses a code packaging-flow never returns (its table is 0-11 and
-130; the launcher's 64-75 are disjoint from it):
+Exit codes. Every launcher outcome uses a code packaging-flow never returns (its table is 0-29 and
+130, listed in its docs/codes.md; the launcher's 64-75 are disjoint from it):
   64  usage error; nothing written
   66  not executed: the context is incomplete or does not match; recorded
   69  interrupted (TERM, INT or HUP) before the command finished; the container, if docker had
