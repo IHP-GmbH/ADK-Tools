@@ -1108,19 +1108,33 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # verification/verify_open.py move. pyproject.toml only keeps the six routed-geometry skips to T2,
 # no file under ci/ moves, and the version stays 0.1.0.
 #
-# This ref (12d03e6) is packaging-flow dev after its pull request 98: state export writes a saved
-# state as one gzipped tar to send to another person, and state import reads such a file into
+# This ref (12dd309) is packaging-flow dev after its pull request 99: state export and state import
+# also take a shared folder in place of a file. An export to a folder copies only the files the
+# folder lacks, each under a temporary name first and its index last, and never removes anything
+# else there; an import from a folder adds a state to the local store as an import from a file does.
+# Under src/ state_intake.py, state_place.py, state_place_reader.py and state_place_texts.py are
+# new, and cli.py, state_carry.py and state_texts.py change, with errors.py, exit_sentences.py and
+# messages/catalog.json for three refusals, PFL-0261 to PFL-0263, all at exit code 2; the exit codes
+# stay 0 to 29 and 130.
+#
+# The new modules read chiplet_format_io.saved_state only, as the 12d03e6 move below states, so the
+# floor in pyproject.toml stays chiplet-format-io[strict] 1.29.0. pyproject.toml does not change.
+# Nothing under ci/ or .github/ moves, no fixture moves, and the version stays 0.1.0. The floors the
+# earlier moves below name still hold. Nothing else in adk-tools moves with it.
+#
+# An earlier move (12d03e6) was packaging-flow dev after its pull request 98: state export writes a
+# saved state as one gzipped tar to send to another person, and state import reads such a file into
 # another verification root, checking each member against its digest as it streams in and never
 # extracting it into a folder. Under src/ state_carry.py is new, and cli.py, state.py,
 # state_store.py, state_texts.py, reuse_report.py and verification/store.py change, with errors.py,
 # exit_sentences.py and messages/catalog.json for three refusals, PFL-0258 to PFL-0260, all at exit
-# code 2; the exit codes stay 0 to 29 and 130.
-# The new module reads chiplet_format_io.saved_state, which the reader has had since 1.29.0 and
-# which is the same in 1.30.0, the release STAGE_CHIPLET_SPEC_REF holds, so the floor in
-# pyproject.toml stays chiplet-format-io[strict] 1.29.0. pyproject.toml only adds four skips to T2,
-# three where strace is not on PATH and one where the host name is too short to judge. Nothing under
-# ci/ or .github/ moves, no fixture moves, and the version stays 0.1.0. The floors the earlier moves
-# below name still hold. Nothing else in adk-tools moves with it.
+# code 2; the exit codes stay 0 to 29 and 130. The new module reads chiplet_format_io.saved_state,
+# which the reader has had since 1.29.0 and which is the same in 1.30.0, the release
+# STAGE_CHIPLET_SPEC_REF holds, so the floor in pyproject.toml stays chiplet-format-io[strict]
+# 1.29.0. pyproject.toml only adds four skips to T2, three where strace is not on PATH and one where
+# the host name is too short to judge. Nothing under ci/ or .github/ moves, no fixture moves, and
+# the version stays 0.1.0. The floors the earlier moves below name still hold. Nothing else in
+# adk-tools moved with it.
 #
 # An earlier move (ef7d0ce) was packaging-flow dev after its pull requests 95 to 97. A die whose
 # design orientation is written and is neither face_up nor flip_chip is refused before its placement
@@ -1362,7 +1376,7 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # STAGE_CHIPLET_SPEC_REF holds (its build-record.json, the digest its die-contract.json names and
 # IDENTITY.sha256). Nothing under src/ or ci/ moves, pyproject.toml does not, and the version stays
 # 0.1.0.
-STAGE_PACKAGING_FLOW_REF=12d03e69e355ad465d7de804db4a4b8f6d116a52
+STAGE_PACKAGING_FLOW_REF=12dd30951302d7c4edfa7d4de8ba160c8d756603
 
 # The die flow: one die per command, distribution chiplet-die-flow, console script
 # `chiplet-die-flow` (chiplet_die_flow.die_cli:main). In the image the `chiplet-die-flow` on PATH is
