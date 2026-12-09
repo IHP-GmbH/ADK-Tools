@@ -457,18 +457,24 @@ STAGE_INTERPOSER_PNR_PATH=interposer-pnr
 # moves to reader 1.24.0 from chiplet-spec 9d84e3f, the commit its SOURCE now declares. It moves
 # with STAGE_CHIPLET_SPEC_REF, since step 0b holds the copy to that tree.
 #
-# This ref (2a71f53) is interposer-pnr dev after its pull requests 31 to 33.
-# The IR's parse refuses a component whose orientation is written and is neither face_up nor
-# flip_chip (src/interposer_pnr/ir.py, KNOWN_ORIENTATIONS); an absent or empty one still reads as
-# face_up. place-check, the manifest, LEF/DEF and the board revision read the orientation only from
-# the IR, so none of them sees another value. pads.py's refusal now ends as the IR's does, telling
-# the user to write face_up or flip_chip.
-# _vendor/chiplet_format_io moves to reader 1.30.0 from chiplet-spec ba7fa39, the commit its SOURCE
-# now declares; only __init__.py changes, and the files the copy holds stay byte-identical to that
-# tree's.
-# .github/workflows/host-tier.yml is generated again, with the step that installs strace. Nothing
-# under ci/ moves, and the version stays 0.6.0.dev0. It moves with STAGE_CHIPLET_SPEC_REF, since
-# step 0b holds the copy to that tree.
+# This ref (8b31706) is interposer-pnr dev after its pull request 34, which follows the interposer
+# PDK to 0.10.0: the frozen interposer PDK copy under tests/data/frozen/ takes technology.json at
+# the PDK pin (OpenIntM4TM2 398aea3, revision 0.10.0), and its MANIFEST.json entry names that commit
+# and the file's new sha256; the other entries keep their origins, their bytes being the same at
+# 398aea3, and interposer_template.kicad_dru's entry still names 9085bfa. Tests only: nothing under
+# src/ or ci/ moves, and the version stays 0.6.0.dev0. It moves with the tools/OpenIntM4TM2 gitlink,
+# so the copy stays at the PDK commit it records.
+#
+# An earlier move (2a71f53) was interposer-pnr dev after its pull requests 31 to 33. The IR's parse
+# refuses a component whose orientation is written and is neither face_up nor flip_chip
+# (src/interposer_pnr/ir.py, KNOWN_ORIENTATIONS); an absent or empty one still reads as face_up.
+# place-check, the manifest, LEF/DEF and the board revision read the orientation only from the IR,
+# so none of them sees another value. pads.py's refusal now ends as the IR's does, telling the user
+# to write face_up or flip_chip. _vendor/chiplet_format_io moves to reader 1.30.0 from chiplet-spec
+# ba7fa39, the commit its SOURCE now declares; only __init__.py changes, and the files the copy
+# holds stay byte-identical to that tree's. .github/workflows/host-tier.yml is generated again, with
+# the step that installs strace. Nothing under ci/ moves, and the version stays 0.6.0.dev0. It moves
+# with STAGE_CHIPLET_SPEC_REF, since step 0b holds the copy to that tree.
 #
 # An earlier move (b4afb91) was interposer-pnr dev after its pull request 30:
 # _vendor/chiplet_format_io moves to reader 1.29.0 from chiplet-spec c432393, the commit its SOURCE
@@ -546,7 +552,7 @@ STAGE_INTERPOSER_PNR_PATH=interposer-pnr
 # and _vendor/chiplet_format_io moves to reader 1.26.0 from chiplet-spec 4c58de7, the commit its
 # SOURCE now declares. pyproject.toml does not change and the version stays 0.6.0.dev0. It moves
 # with STAGE_CHIPLET_SPEC_REF, since step 0b holds the copy to that tree.
-STAGE_INTERPOSER_PNR_REF=2a71f53e0c4885fabb2603c6a058278183aa9527
+STAGE_INTERPOSER_PNR_REF=8b31706383ac64b32f004e8d6081ba45221bdf5b
 
 # Orchestrator that chains die builds into the interposer flow from one spec: distribution
 # packaging_flow, console script `packaging-flow` (packaging_flow.cli:main). In the image the
@@ -1108,11 +1114,22 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # verification/verify_open.py move. pyproject.toml only keeps the six routed-geometry skips to T2,
 # no file under ci/ moves, and the version stays 0.1.0.
 #
-# This ref (12dd309) is packaging-flow dev after its pull request 99: state export and state import
-# also take a shared folder in place of a file. An export to a folder copies the files the folder
-# lacks and replaces a copy it finds wrong, each under a temporary name first and its index last,
-# and removes nothing there but its own temporary files; an import from a folder adds a state to the
-# local store as an import from a file does. Under src/ state_intake.py, state_place.py,
+# This ref (6e92873) is packaging-flow dev after its pull request 101, which follows the interposer
+# PDK to 0.10.0: the interposer PDK stand-in files under tests/fixtures/interposer_pdk/ take
+# technology.json at the PDK pin (OpenIntM4TM2 398aea3, revision 0.10.0), and PROVENANCE.md names
+# that commit and the file's new sha256; the other three stand-in files are byte-identical at that
+# pin. It moves with the tools/OpenIntM4TM2 gitlink, so the copy stays at the PDK commit it records.
+# The ref also carries pull request 100, merged just before 101 and not in the earlier move below,
+# which changes two example pages, the examples index and the two tests that read those pages: each
+# page records its run past a person's acceptance at a die gate to the verdict, with the resume
+# command, the stops and the final map. Neither pull request moves anything under src/ or ci/,
+# pyproject.toml does not change, and the version stays 0.1.0.
+#
+# An earlier move (12dd309) was packaging-flow dev after its pull request 99: state export and state
+# import also take a shared folder in place of a file. An export to a folder copies the files the
+# folder lacks and replaces a copy it finds wrong, each under a temporary name first and its index
+# last, and removes nothing there but its own temporary files; an import from a folder adds a state
+# to the local store as an import from a file does. Under src/ state_intake.py, state_place.py,
 # state_place_reader.py and state_place_texts.py are new, and cli.py, state_carry.py and
 # state_texts.py change, with errors.py, exit_sentences.py and messages/catalog.json for three
 # refusals, PFL-0261 to PFL-0263, all at exit code 2; the exit codes stay 0 to 29 and 130.
@@ -1378,7 +1395,7 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # STAGE_CHIPLET_SPEC_REF holds (its build-record.json, the digest its die-contract.json names and
 # IDENTITY.sha256). Nothing under src/ or ci/ moves, pyproject.toml does not, and the version stays
 # 0.1.0.
-STAGE_PACKAGING_FLOW_REF=12dd30951302d7c4edfa7d4de8ba160c8d756603
+STAGE_PACKAGING_FLOW_REF=6e92873a3f9db9715164eb40fecf8e13f4e6d65c
 
 # The die flow: one die per command, distribution chiplet-die-flow, console script
 # `chiplet-die-flow` (chiplet_die_flow.die_cli:main). In the image the `chiplet-die-flow` on PATH is
