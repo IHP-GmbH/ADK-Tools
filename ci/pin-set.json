@@ -69,7 +69,7 @@
       "roots": [
         "eb1409ef76760cb56b971ff98d5078da43a9655b"
       ],
-      "sha": "8150e0b5a9d2ff44545b8c670b972a00326822be",
+      "sha": "bc64c7cfbd608cf72eec1e30d63f0f5d65897a74",
       "source": "gitlink",
       "stage_name": null
     },
@@ -111,7 +111,7 @@
       "roots": [
         "49bc22e80acf1af35bf767a28eab9fcb19bec2c9"
       ],
-      "sha": "1b591d3de9d0aaa147227617246b3f9e6e53fb16",
+      "sha": "fd07d4bb50623d17f460eb0ce696935aced4f802",
       "source": "staged",
       "stage_name": "chiplet-cosim"
     },
@@ -125,7 +125,7 @@
       "roots": [
         "d22efd3d4e1ba349e7f254bdf2ce280d6a5fc6f1"
       ],
-      "sha": "659187b2902db5de800d3f1e25b0acc21bb1f14a",
+      "sha": "1245f830bee7e480b8c0814c79d57f5ef3762589",
       "source": "staged",
       "stage_name": "chiplet-flow"
     },
@@ -133,13 +133,15 @@
       "export_from": {
         "kind": "sibling"
       },
-      "extra": [],
+      "extra": [
+        "6236891bbcd894c3690096f2f95848b0bd38c783"
+      ],
       "reachable": "remote",
       "remote": "https://github.com/IHP-GmbH/chiplet-system-spec.git",
       "roots": [
         "8a782eb10dfea9c351320308c69010239838eb95"
       ],
-      "sha": "6236891bbcd894c3690096f2f95848b0bd38c783",
+      "sha": "ba7fa39d1541559dad65e59324bb9c3cc47815e1",
       "source": "staged",
       "stage_name": "chiplet-spec"
     },
@@ -168,7 +170,7 @@
         "8f87581a1d7390f4ce56c14fe583012a97d73614",
         "da739ab03014debaab92c59d6ab59218a4b908de"
       ],
-      "sha": "90c57fa0b42515fcbc60ea931f6f3e5d33365b1f",
+      "sha": "eba37e75f4b45af33199b9fbc05c064500937e94",
       "source": "gitlink",
       "stage_name": null
     },
@@ -182,7 +184,7 @@
       "roots": [
         "03af0dc85d4528b13b05989fa7c1f4b85e9daa1a"
       ],
-      "sha": "86df7c2f9f5973f7b8389c7ea9bcefff797ca10b",
+      "sha": "7981bb9291ceea9ca093b722097848499a4f8b9a",
       "source": "gitlink",
       "stage_name": null
     },
@@ -210,7 +212,7 @@
       "roots": [
         "577c4e180cf419b62840ce9d3b1fea929591603a"
       ],
-      "sha": "4503715efcf81b23aeec05abd43a51faae23d524",
+      "sha": "398aea383f44312f0d4f030f96559475445be2ad",
       "source": "gitlink",
       "stage_name": null
     },
@@ -224,7 +226,7 @@
       "roots": [
         "07a36d25574d640be9ff51ffaf6655748aedaadb"
       ],
-      "sha": "3da01d6c976fdba13c3dbfb5396e4aae8ce411de",
+      "sha": "8b31706383ac64b32f004e8d6081ba45221bdf5b",
       "source": "staged",
       "stage_name": "interposer-pnr"
     },
@@ -253,7 +255,7 @@
       "roots": [
         "7e0160f4c889583ebb018c66a171f41eaf4dae3a"
       ],
-      "sha": "ae698143562d11ebe47e3db850c36ee997c1429d",
+      "sha": "6e92873a3f9db9715164eb40fecf8e13f4e6d65c",
       "source": "staged",
       "stage_name": "packaging-flow"
     }
