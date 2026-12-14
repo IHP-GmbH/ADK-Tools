@@ -2279,6 +2279,11 @@ STAGE_CHIPLET_COSIM_REF=fd07d4bb50623d17f460eb0ce696935aced4f802
 # STAGE_CHIPLET_FLOW_REF and STAGE_PACKAGING_FLOW_REF move too, since the partner die is frozen
 # again under 1.30.0. packaging-flow imports saved_state.py and declares reader 1.29.0 or later, so
 # while that pin stands this ref may not go below c432393 (see the packaging-flow entry).
+# The tools/chiplet_kicad_plugin gitlink then moves on its own, to plugin dev after its pull request
+# 57 (18a99d5): the plugin refuses a die orientation outside face_up and flip_chip, checked against
+# its copy's KNOWN_ORIENTATIONS when it reads the .chiplet, before it writes any layout, sidecar or
+# .chiplet. Its copy of the reader keeps its bytes and still names this ref; only VENDORED.md says
+# where the refusal now happens.
 #
 # An earlier move (c432393) was chiplet-spec dev after its pull request 38: a design's saved state
 # gets a schema (schemas/saved_state.schema.json, with conformance/test_saved_state.py and its
