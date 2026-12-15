@@ -1902,11 +1902,12 @@ STAGE_CHIPLET_COSIM_PATH=chiplet-cosim
 #
 # This ref (7deee1d) is chiplet-cosim dev after its pull request 11: the classic sheet also goes to
 # Qucs-S and back. The tool-neutral part of the Xschem backend moves to classic_sheet.py, and
-# qucs_classic.py is a second backend of sheet-export and sheet-import, whose import refuses the
-# names Qucs-S would rewrite. Its cases that start a real Qucs-S carry a new qucs_s marker,
-# deselected by default as the xschem marker is, since Qucs-S is not in the image yet.
-# pyproject.toml gains that marker only, the version does not change, and no adk-tools check names a
-# cosim module, so nothing else here moves with it.
+# qucs_classic.py is a second backend of sheet-export and sheet-import (--tool qucs-s), which
+# refuses, at export and at import, the names Qucs-S would rewrite. Its cases that start a real
+# Qucs-S carry a new qucs_s marker, deselected by default as the xschem one is; Qucs-S is not in the
+# image. pyproject.toml gains that marker and its default deselection only, the version and
+# dependencies do not change, and no adk-tools check reads a module this range touches, so nothing
+# else here moves with it.
 #
 # An earlier move (9d44710) was chiplet-cosim dev after its pull request 10: a project file's classic sheet
 # goes to Xschem and back. Two new commands, sheet-export and sheet-import (sheet_commands.py,
