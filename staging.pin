@@ -1900,7 +1900,13 @@ STAGE_CHIPLET_COSIM_PATH=chiplet-cosim
 # parameter points and records each run. pyproject.toml and the version do not change, and no
 # adk-tools check names a cosim module, so nothing else here moves with it.
 #
-# This ref (7deee1d) is chiplet-cosim dev after its pull request 11: the classic sheet also goes to
+# This ref (9942d08) is chiplet-cosim dev after its pull request 12, which tightens the Qucs-S sheet
+# reader: a Sub line must carry exactly one quoted value per parameter, an instance's flags are read
+# whole so a hidden name is no longer taken for a hand edit, an inactive instance and a name placed
+# twice are refused by name, and every copy of a repeated name is left out of the pairing. Only
+# qucs_classic.py and its tests change, so nothing else here moves with it.
+#
+# An earlier move (7deee1d) was chiplet-cosim dev after its pull request 11: the classic sheet also goes to
 # Qucs-S and back. The tool-neutral part of the Xschem backend moves to classic_sheet.py, and
 # qucs_classic.py is a second backend of sheet-export and sheet-import (--tool qucs-s), which
 # refuses, at export and at import, the names Qucs-S would rewrite. Its cases that start a real
@@ -1937,7 +1943,7 @@ STAGE_CHIPLET_COSIM_PATH=chiplet-cosim
 # SUPPORTED_PINS_VERSION, so its dependency floor moves to chiplet-format-io 1.24.0, which the
 # chiplet-spec entry below satisfies. The version (0.1.0) does not change, and no adk-tools check
 # names a cosim module, so nothing else here moves with it.
-STAGE_CHIPLET_COSIM_REF=7deee1d067542d09c0c3a8aae495f02caecbad77
+STAGE_CHIPLET_COSIM_REF=9942d08b611a629b9c9c71b156dffd3b7cda05b2
 
 # chiplet-spec: the .chiplet reference reader and writer, installed as the distribution
 # chiplet-format-io from reference/python with the `strict` extra, and the system description,
