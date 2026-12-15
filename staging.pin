@@ -1904,11 +1904,11 @@ STAGE_CHIPLET_COSIM_PATH=chiplet-cosim
 # goes to Xschem and back. Two new commands, sheet-export and sheet-import (sheet_commands.py,
 # xschem_classic.py), draw the classic view of a system.chiplet as an Xschem sheet and read an
 # edited sheet back as edits to it, through chiplet-spec's description package (classic_view,
-# connectivity), which the chiplet-spec entry below already stages. They refuse what Xschem cannot
-# carry in the KiCad front end's own words, and a fresh sheet goes beside a stale one, never over
-# it. The sheet reader (xschem_read.py, xschem_sheet.py) shares its steps with them; the run's own
-# sheet reads as before. pyproject.toml and the version do not change, and no adk-tools check names
-# a cosim module, so nothing else here moves with it.
+# connectivity, errors, source.plan), which the chiplet-spec entry below already stages. They refuse
+# what Xschem cannot carry, a bad rail marker in the KiCad front end's own words, and a fresh sheet
+# goes beside a stale one, never over it. The sheet reader (xschem_read.py, xschem_sheet.py) shares
+# its steps with them; the run's own sheet reads as before. pyproject.toml and the version do not
+# change, and no adk-tools check names a cosim module, so nothing else here moves with it.
 #
 # An earlier move (fd07d4b) was chiplet-cosim dev after its pull requests 8 and 9: a source tree it cannot
 # read is refused plainly, and from-run and select read packaging-flow manifests of version 7, the
