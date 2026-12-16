@@ -944,22 +944,26 @@ expect_eq "main: a table whose closure digest is not a sha256 refuses" "$(cat "$
         "$(rows_of "$work/table.args" | grep '^intm4tm2-run-drc=')" \
         "intm4tm2-run-drc=commit $pdk_sha:$drc/run_drc.py:$drc"
     # The cli shell's names are the image's less chiplet-studio and kicad-cli,
-    # which no kind that runs here keys, and less the two DRC gates, which only
-    # the tail shell starts; their wrappers on the caller's PATH give no row.
+    # which no kind that runs here keys, less the two DRC gates, which only
+    # the tail shell starts (their wrappers on the caller's PATH give no row),
+    # and less chiplet-die-flow, the image's own wrapper, which no shell has.
     expect_eq "table: an evidence cli entry names the image's tools a run can start here" \
         "$(names_of "$work/table.args")" \
         "$("$test_python" -I -B -c 'import sys; sys.path.insert(0, sys.argv[1]); import tool_identity as t
 print(" ".join(sorted(set(t.IMAGE_TOOLS) - {"chiplet-studio", "kicad-cli", "adk-drc",
-                                             "adk-verify-carrier-drc"})))' "$here")"
+                                             "adk-verify-carrier-drc",
+                                             "chiplet-die-flow"})))' "$here")"
     # The tail shell's are the image's less chiplet-studio and kicad-cli, which
-    # no kind that runs here keys: adk-drc joins, by a launcher the entry writes.
+    # no kind that runs here keys, and less the image's chiplet-die-flow:
+    # adk-drc joins, by a launcher the entry writes.
     expect 0 "table: an evidence tail entry writes it" \
         with_env ADK_NIX_TAIL_WRAPPERS="$s_wrap" with_env PATH="$s_wrap/bin:$work/hostbin:$PATH" \
         adk_nix_tool_table "$work/venv-x" "$trees"
     expect_eq "table: an evidence tail entry names the image's tools a kind run here keys" \
         "$(names_of "$work/table.args")" \
         "$("$test_python" -I -B -c 'import sys; sys.path.insert(0, sys.argv[1]); import tool_identity as t
-print(" ".join(sorted(set(t.IMAGE_TOOLS) - {"chiplet-studio", "kicad-cli"})))' "$here")"
+print(" ".join(sorted(set(t.IMAGE_TOOLS) - {"chiplet-studio", "kicad-cli",
+                                             "chiplet-die-flow"})))' "$here")"
     launcher="$work/venv-x/adk-nix-tools/adk-drc"
     # By the ADK checkout's commit, as the image keys it: the ADK is a submodule
     # here, whose .git is a file, so it has no tracked digest.
