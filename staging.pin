@@ -457,13 +457,21 @@ STAGE_INTERPOSER_PNR_PATH=interposer-pnr
 # moves to reader 1.24.0 from chiplet-spec 9d84e3f, the commit its SOURCE now declares. It moves
 # with STAGE_CHIPLET_SPEC_REF, since step 0b holds the copy to that tree.
 #
-# This ref (8b31706) is interposer-pnr dev after its pull request 34, which follows the interposer
-# PDK to 0.10.0: the frozen interposer PDK copy under tests/data/frozen/ takes technology.json at
-# the PDK pin (OpenIntM4TM2 398aea3, revision 0.10.0), and its MANIFEST.json entry names that commit
-# and the file's new sha256; the other entries keep their origins, their bytes being the same at
-# 398aea3, and interposer_template.kicad_dru's entry still names 9085bfa. Tests only: nothing under
-# src/ or ci/ moves, and the version stays 0.6.0.dev0. It moves with the tools/OpenIntM4TM2 gitlink,
-# so the copy stays at the PDK commit it records.
+# This ref (26cbcd6) is interposer-pnr dev after the merge of its interposer PDK 0.12.1 copy, whose
+# tree is that of the one commit 306ec5e: the frozen interposer PDK copy under tests/data/frozen/
+# takes technology.json at the PDK pin (OpenIntM4TM2 6ee7c40, revision 0.12.1; only its revision
+# line changes), and its MANIFEST.json entry names that commit and the file's new sha256; the other
+# entries keep their origins, their bytes being the same at 6ee7c40. Tests only: nothing under src/
+# or ci/ moves, and the version stays 0.6.0.dev0. It moves with the tools/OpenIntM4TM2 gitlink, so
+# the copy stays at the PDK commit it records.
+#
+# An earlier move (8b31706) was interposer-pnr dev after its pull request 34, which follows the
+# interposer PDK to 0.10.0: the frozen interposer PDK copy under tests/data/frozen/ takes
+# technology.json at the PDK pin (OpenIntM4TM2 398aea3, revision 0.10.0), and its MANIFEST.json
+# entry names that commit and the file's new sha256; the other entries keep their origins, their
+# bytes being the same at 398aea3, and interposer_template.kicad_dru's entry still names 9085bfa.
+# Tests only: nothing under src/ or ci/ moves, and the version stays 0.6.0.dev0. It moves with the
+# tools/OpenIntM4TM2 gitlink, so the copy stays at the PDK commit it records.
 #
 # An earlier move (2a71f53) was interposer-pnr dev after its pull requests 31 to 33. The IR's parse
 # refuses a component whose orientation is written and is neither face_up nor flip_chip
@@ -552,7 +560,7 @@ STAGE_INTERPOSER_PNR_PATH=interposer-pnr
 # and _vendor/chiplet_format_io moves to reader 1.26.0 from chiplet-spec 4c58de7, the commit its
 # SOURCE now declares. pyproject.toml does not change and the version stays 0.6.0.dev0. It moves
 # with STAGE_CHIPLET_SPEC_REF, since step 0b holds the copy to that tree.
-STAGE_INTERPOSER_PNR_REF=8b31706383ac64b32f004e8d6081ba45221bdf5b
+STAGE_INTERPOSER_PNR_REF=26cbcd62d40d00482bad003f65a8c392c965b602
 
 # Orchestrator that chains die builds into the interposer flow from one spec: distribution
 # packaging_flow, console script `packaging-flow` (packaging_flow.cli:main). In the image the
@@ -1114,16 +1122,33 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # verification/verify_open.py move. pyproject.toml only keeps the six routed-geometry skips to T2,
 # no file under ci/ moves, and the version stays 0.1.0.
 #
-# This ref (6e92873) is packaging-flow dev after its pull request 101, which follows the interposer
-# PDK to 0.10.0: the interposer PDK stand-in files under tests/fixtures/interposer_pdk/ take
-# technology.json at the PDK pin (OpenIntM4TM2 398aea3, revision 0.10.0), and PROVENANCE.md names
-# that commit and the file's new sha256; the other three stand-in files are byte-identical at that
-# pin. It moves with the tools/OpenIntM4TM2 gitlink, so the copy stays at the PDK commit it records.
-# The ref also carries pull request 100, merged just before 101 and not in the earlier move below,
-# which changes two example pages, the examples index and the two tests that read those pages: each
-# page records its run past a person's acceptance at a die gate to the verdict, with the resume
-# command, the stops and the final map. Neither pull request moves anything under src/ or ci/,
-# pyproject.toml does not change, and the version stays 0.1.0.
+# This ref (f1b0647) is packaging-flow dev after its pull requests 112 and 113 and the merges since,
+# up to running a closed step in a fixed environment. The interposer PDK stand-in files under
+# tests/fixtures/interposer_pdk/ take technology.json at the PDK pin (OpenIntM4TM2 6ee7c40, revision
+# 0.12.1; only its revision line changes), and PROVENANCE.md names that commit and the file's new
+# sha256; the other three stand-in files are byte-identical at that pin. It moves with the
+# tools/OpenIntM4TM2 gitlink, so the copy stays at the PDK commit it records. Also carried: a run
+# stops after a named stage and continues later; every stage's tool starts through one dispatch
+# function and every flow output is written through one writer; a gate whose review the run has not
+# reached is refused for signing or acceptance; a move, a table or an edit asked against other bytes
+# than the file holds is refused, naming the mismatch; the status sheet reads its titles, counts,
+# waivers and reasons from the status; a ready die's abstract and its place are shown without a run
+# (die-abstract); and a closed step runs in a fixed environment, its files traced and checked
+# against the rows it may touch (execution_rules.py, trace_check.py, trace_leg.py,
+# scripts/trace_leg.py). The run map's version moves from 3 to 4 and the status schema gains by_word
+# and covered; nothing in adk-tools reads either. The run manifest stays at version 6. No file under
+# ci/ moves, pyproject.toml does not change, and the version stays 0.1.0.
+#
+# An earlier move (6e92873) was packaging-flow dev after its pull request 101, which follows the
+# interposer PDK to 0.10.0: the interposer PDK stand-in files under tests/fixtures/interposer_pdk/
+# take technology.json at the PDK pin (OpenIntM4TM2 398aea3, revision 0.10.0), and PROVENANCE.md
+# names that commit and the file's new sha256; the other three stand-in files are byte-identical at
+# that pin. It moves with the tools/OpenIntM4TM2 gitlink, so the copy stays at the PDK commit it
+# records. The ref also carries pull request 100, merged just before 101 and not in the earlier move
+# below, which changes two example pages, the examples index and the two tests that read those
+# pages: each page records its run past a person's acceptance at a die gate to the verdict, with the
+# resume command, the stops and the final map. Neither pull request moves anything under src/ or
+# ci/, pyproject.toml does not change, and the version stays 0.1.0.
 #
 # An earlier move (12dd309) was packaging-flow dev after its pull request 99: state export and state
 # import also take a shared folder in place of a file. An export to a folder copies the files the
@@ -1395,7 +1420,7 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # STAGE_CHIPLET_SPEC_REF holds (its build-record.json, the digest its die-contract.json names and
 # IDENTITY.sha256). Nothing under src/ or ci/ moves, pyproject.toml does not, and the version stays
 # 0.1.0.
-STAGE_PACKAGING_FLOW_REF=6e92873a3f9db9715164eb40fecf8e13f4e6d65c
+STAGE_PACKAGING_FLOW_REF=f1b06475184497dcec498599ffded815e0f7ff8d
 
 # The die flow: one die per command, distribution chiplet-die-flow, console script
 # `chiplet-die-flow` (chiplet_die_flow.die_cli:main). In the image the `chiplet-die-flow` on PATH is
@@ -1900,11 +1925,15 @@ STAGE_CHIPLET_COSIM_PATH=chiplet-cosim
 # parameter points and records each run. pyproject.toml and the version do not change, and no
 # adk-tools check names a cosim module, so nothing else here moves with it.
 #
-# This ref (9942d08) is chiplet-cosim dev after its pull request 12, which tightens the Qucs-S sheet
-# reader: a Sub line must carry exactly one quoted value per parameter, an instance's flags are read
-# whole so a hidden name is no longer taken for a hand edit, an inactive instance and a name placed
-# twice are refused by name, and every copy of a repeated name is left out of the pairing. Only
-# qucs_classic.py and its tests change, so nothing else here moves with it.
+# This ref (bf89aee) is chiplet-cosim dev after its pull request 13, tests only: the Qucs-S and
+# Xschem classic sheet tests share their helpers in tests/classic_sheet_support.py. Nothing under
+# src/ or ci/ moves, and pyproject.toml does not change.
+#
+# An earlier move (9942d08) was chiplet-cosim dev after its pull request 12, which tightens the
+# Qucs-S sheet reader: a Sub line must carry exactly one quoted value per parameter, an instance's
+# flags are read whole so a hidden name is no longer taken for a hand edit, an inactive instance and
+# a name placed twice are refused by name, and every copy of a repeated name is left out of the
+# pairing. Only qucs_classic.py and its tests change, so nothing else here moves with it.
 #
 # An earlier move (7deee1d) was chiplet-cosim dev after its pull request 11: the classic sheet also goes to
 # Qucs-S and back. The tool-neutral part of the Xschem backend moves to classic_sheet.py, and
@@ -1943,7 +1972,7 @@ STAGE_CHIPLET_COSIM_PATH=chiplet-cosim
 # SUPPORTED_PINS_VERSION, so its dependency floor moves to chiplet-format-io 1.24.0, which the
 # chiplet-spec entry below satisfies. The version (0.1.0) does not change, and no adk-tools check
 # names a cosim module, so nothing else here moves with it.
-STAGE_CHIPLET_COSIM_REF=9942d08b611a629b9c9c71b156dffd3b7cda05b2
+STAGE_CHIPLET_COSIM_REF=bf89aee4415dd5179d8d4a75b54cfd3963fb35ad
 
 # chiplet-spec: the .chiplet reference reader and writer, installed as the distribution
 # chiplet-format-io from reference/python with the `strict` extra, and the system description,
