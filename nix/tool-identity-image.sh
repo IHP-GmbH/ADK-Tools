@@ -20,12 +20,12 @@
 # bytes, so it moves only when the script does. The die flow's wrapper,
 # chiplet-die-flow, is named the same way, and its tree is the one file it
 # sources, nix/build-env.sh, which chooses the PDK a die build reads.
-# chiplet-cosim and
-# assembly-lvs run from their staged checkouts, so tool_identity.py computes each one's version from its
-# checkout: the commit HEAD names and the digest of every file its index tracks. The python row's tree is
-# the venv: its interpreter is the system's by realpath, so what is installed
-# into the venv is what tells it apart. A version run writes
-# into a scratch home, which goes again, so nothing a table names moves.
+# chiplet-cosim and assembly-lvs run from their staged checkouts, so
+# tool_identity.py computes each one's version from its checkout: the commit
+# HEAD names and the digest of every file its index tracks. The python row's
+# tree is the venv: its interpreter is the system's by realpath, so what is
+# installed into the venv is what tells it apart. A version run writes into a
+# scratch home, which goes again, so nothing a table names moves.
 #
 # usage: tool-identity-image.sh image --out FILE
 #        tool-identity-image.sh verify --table FILE [--schema FILE]

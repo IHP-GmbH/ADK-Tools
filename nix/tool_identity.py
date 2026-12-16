@@ -92,8 +92,8 @@ IMAGE_CLOSURES = (HERE / "cosim-closure.txt", HERE / "mixsim-closure.txt",
 # --tracked-tool. A table that leaves one out would make every check that needs
 # it unresolved, so `image` refuses a set other than this one.
 IMAGE_TOOLS = ("adk-drc", "adk-verify-carrier-drc", "assembly-lvs", "chiplet-cosim",
-               "chiplet-studio", "git", "intm4tm2-run-drc", "kicad-cli", "klayout",
-               "klayout-python", "python")
+               "chiplet-die-flow", "chiplet-studio", "git", "intm4tm2-run-drc", "kicad-cli",
+               "klayout", "klayout-python", "python")
 # The pins an image tool's name takes, which the image leaves out. Written out
 # rather than derived, so a pin that comes to share a name with an image tool
 # is refused at `facts` instead of quietly dropped.

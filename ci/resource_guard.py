@@ -109,7 +109,7 @@ MANIFEST_FORMAT = "chiplet_flow.manifest"
 COMMAND_VERSIONS = (1, 2)
 FACT_VERSIONS = (3, 4, 5, 6, 7)
 # The versions whose rows may say they were taken from an earlier run.
-TAKE_VERSIONS = (7,)
+TAKEN_FROM_VERSIONS = (7,)
 TAKEN_FROM = "taken_from"
 LIBRELANE_COMMAND_FACT = "librelane_command"
 
@@ -151,19 +151,28 @@ def is_build_stage(stage, version=None):
     return version in FACT_VERSIONS or bool(stage.get("command"))
 
 
-def was_taken(stage, version=None):
+def was_taken(stage, version=None, run_id=None):
     """A row this run took from an earlier run rather than ran. NoVerdict if unreadable.
 
     Only a version that writes taken_from is read for it; in an earlier version
-    the key means nothing and the row is read as that version reads it. A
-    taken_from that is not an object is not a record of where the step came
-    from, so the guard cannot tell whether this run spent anything on it.
+    the key means nothing and the row is read as that version reads it. The
+    record has to name the earlier run: an object whose run_id is a non-empty
+    string other than this manifest's own. Anything else is not a record of
+    where the step came from, so the guard cannot tell whether this run spent
+    anything on it, and a row that ran would otherwise go unread.
+
+    A taken row is set aside and the run still passes, unlike a row its tier
+    skipped, which stays a NoVerdict: the skipped build did not happen at all,
+    while the taken one happened in the run it names, whose own manifest is
+    where its argv was held to that run's cap.
     """
-    if version not in TAKE_VERSIONS or TAKEN_FROM not in stage:
+    if version not in TAKEN_FROM_VERSIONS or TAKEN_FROM not in stage:
         return False
-    if not isinstance(stage[TAKEN_FROM], dict):
-        raise NoVerdict("%s: %s is not an object, so whether the step ran here "
-                        "is not recorded" % (stage.get("id"), TAKEN_FROM))
+    record = stage[TAKEN_FROM]
+    first = record.get("run_id") if isinstance(record, dict) else None
+    if not (isinstance(first, str) and first and first != run_id):
+        raise NoVerdict("%s: %s does not name an earlier run, so whether the step "
+                        "ran here is not recorded" % (stage.get("id"), TAKEN_FROM))
     return True
 
 
@@ -292,7 +301,7 @@ def check_manifest(manifest, cpu_count, variables=BUILD_THREAD_VARS, summary=Non
     taken = []
     for stage in build_stages:
         sid = stage.get("id")
-        if was_taken(stage, version):
+        if was_taken(stage, version, manifest.get("run_id")):
             taken.append(str(sid or "").partition(":")[2])
             continue
         if failed_before_argv(stage, version):
@@ -733,11 +742,19 @@ def self_test():
     expect("a taken version-7 build row without a fact is set aside, not NoVerdict",
            check_manifest(versioned(7, dict(v3_row(None), taken_from=first),
                                     plan=plan_u1), 32) == [])
-    try:
-        check_manifest(versioned(7, dict(v3_row(json.dumps(build_cmd)), taken_from="r1")), 32)
-        expect("a version-7 taken_from that is not an object is NoVerdict", False)
-    except NoVerdict:
-        expect("a version-7 taken_from that is not an object is NoVerdict", True)
+    this_run = dict(versioned(7, dict(v3_row(json.dumps(build_cmd)), taken_from=first)),
+                    run_id="r1")
+    for name, manifest_v7 in (
+            ("not an object", versioned(7, dict(v3_row(json.dumps(build_cmd)), taken_from="r1"))),
+            ("null", versioned(7, dict(v3_row(json.dumps(build_cmd)), taken_from=None))),
+            ("an object with no run_id",
+             versioned(7, dict(v3_row(json.dumps(build_cmd)), taken_from={}))),
+            ("naming this run", this_run)):
+        try:
+            check_manifest(manifest_v7, 32)
+            expect("a version-7 taken_from %s is NoVerdict" % name, False)
+        except NoVerdict as exc:
+            expect("a version-7 taken_from %s is NoVerdict" % name, "taken_from" in str(exc))
     expect("a version-6 row does not read taken_from",
            any("DRT_THREADS=16" in f
                for f in check_manifest(versioned(6, over_taken), 32)))
@@ -846,7 +863,8 @@ def main():
         print("the run is not completed, so its rows were NOT held to the die "
               "plan: a build it has not reached yet is not a build it dropped")
     else:
-        print("and they are the %d build(s) the run planned" % len(planned))
+        print("and they are the %d build(s) the run planned%s"
+              % (len(planned), ", counting those set aside" if unread or taken else ""))
     return 0
 
 

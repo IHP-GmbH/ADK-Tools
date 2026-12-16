@@ -578,6 +578,7 @@ class ImageTable(Store):
                 with self.assertRaisesRegex(ValueError, "an image names each of adk-drc, "
                                                         "adk-verify-carrier-drc, "
                                                         "assembly-lvs, chiplet-cosim, "
+                                                        "chiplet-die-flow, "
                                                         "chiplet-studio, git, intm4tm2-run-drc, "
                                                         "kicad-cli, klayout, klayout-python, "
                                                         "python once"):
@@ -642,7 +643,7 @@ class ImageTable(Store):
         checked = self.run_cli("verify", "--facts", str(facts), *tools, "--table", str(table))
         self.assertEqual((checked.returncode, checked.stderr), (0, ""))
         self.assertEqual(checked.stdout,
-                         f"{digest}  {table}: the table this image gives, 13 tools; 2 paths of "
+                         f"{digest}  {table}: the table this image gives, 14 tools; 2 paths of "
                          f"its store serialised, each the build host's narHash\n")
         try:
             import jsonschema  # noqa: F401

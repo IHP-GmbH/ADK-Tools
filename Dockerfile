@@ -1057,10 +1057,10 @@ COPY --chmod=0444 nix/build-env.sh /opt/adk-tools/nix/build-env.sh
 # content. build.sh wrote tool-identity.facts.json from the build host's store:
 # every Nix pin, whether this image carries it, and the narHash of each path it
 # needs. Each path this image carries is serialised here and has to be that
-# narHash; a pin run.sh mounts from the host keeps the host's values. The six
-# tools outside Nix are named by the version each reports (Studio's commit, as
-# it prints none), their binary's sha256 and, where the row names a tree, that
-# tree's NAR hash. chiplet-cosim and assembly-lvs, each run from its staged
+# narHash; a pin run.sh mounts from the host keeps the host's values. The tools
+# outside Nix (nix/tool_identity.py's IMAGE_TOOLS) are named by the version each
+# reports (a commit or a sha256 where it reports none), their binary's sha256
+# and, where the row names a tree, that tree's NAR hash. chiplet-cosim and assembly-lvs, each run from its staged
 # checkout, are named by its commit, the digest of the files its index tracks
 # and its binary's sha256.
 # Late in this stage on purpose: nothing after it writes into a tree the table
