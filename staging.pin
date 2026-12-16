@@ -1122,22 +1122,32 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # verification/verify_open.py move. pyproject.toml only keeps the six routed-geometry skips to T2,
 # no file under ci/ moves, and the version stays 0.1.0.
 #
-# This ref (f1b0647) is packaging-flow dev after its pull requests 112 and 113 and the merges since,
-# up to running a closed step in a fixed environment. The interposer PDK stand-in files under
-# tests/fixtures/interposer_pdk/ take technology.json at the PDK pin (OpenIntM4TM2 6ee7c40, revision
-# 0.12.1; only its revision line changes), and PROVENANCE.md names that commit and the file's new
-# sha256; the other three stand-in files are byte-identical at that pin. It moves with the
-# tools/OpenIntM4TM2 gitlink, so the copy stays at the PDK commit it records. Also carried: a run
-# stops after a named stage and continues later; every stage's tool starts through one dispatch
-# function and every flow output is written through one writer; a gate whose review the run has not
-# reached is refused for signing or acceptance; a move, a table or an edit asked against other bytes
-# than the file holds is refused, naming the mismatch; the status sheet reads its titles, counts,
-# waivers and reasons from the status; a ready die's abstract and its place are shown without a run
-# (die-abstract); and a closed step runs in a fixed environment, its files traced and checked
-# against the rows it may touch (execution_rules.py, trace_check.py, trace_leg.py,
-# scripts/trace_leg.py). The run map's version moves from 3 to 4 and the status schema gains by_word
-# and covered; nothing in adk-tools reads either. The run manifest stays at version 6. No file under
-# ci/ moves, pyproject.toml does not change, and the version stays 0.1.0.
+# This ref (f5abeba) is packaging-flow's move to chiplet-flow 421bb3c, on its dev after taking a
+# step from an earlier run when its key is unchanged (a0ba32f). The move takes the die CLI helper
+# copy again from chiplet-flow 421bb3c and restates its source row, and its tests expect each die
+# build's GDS inside the run, as that chiplet-flow keeps it there; the halted two-build run map is
+# regenerated for that. The dev range adds reuse.py: a step whose row key is unchanged since an
+# earlier run is taken from that run rather than run again, and the run manifest records it with
+# taken_from. The run manifest moves from version 6 to 7; ci/resource_guard.py reads version 7 and
+# sets a taken row aside. No file under ci/ moves, pyproject.toml does not change, and the version
+# stays 0.1.0.
+#
+# An earlier move (f1b0647) was packaging-flow dev after its pull requests 112 and 113 and the
+# merges since, up to running a closed step in a fixed environment. The interposer PDK stand-in
+# files under tests/fixtures/interposer_pdk/ take technology.json at the PDK pin (OpenIntM4TM2
+# 6ee7c40, revision 0.12.1; only its revision line changes), and PROVENANCE.md names that commit and
+# the file's new sha256; the other three stand-in files are byte-identical at that pin. It moves
+# with the tools/OpenIntM4TM2 gitlink, so the copy stays at the PDK commit it records. Also carried:
+# a run stops after a named stage and continues later; every stage's tool starts through one
+# dispatch function and every flow output is written through one writer; a gate whose review the run
+# has not reached is refused for signing or acceptance; a move, a table or an edit asked against
+# other bytes than the file holds is refused, naming the mismatch; the status sheet reads its
+# titles, counts, waivers and reasons from the status; a ready die's abstract and its place are
+# shown without a run (die-abstract); and a closed step runs in a fixed environment, its files
+# traced and checked against the rows it may touch (execution_rules.py, trace_check.py,
+# trace_leg.py, scripts/trace_leg.py). The run map's version moves from 3 to 4 and the status schema
+# gains by_word and covered; nothing in adk-tools reads either. The run manifest stays at version 6.
+# No file under ci/ moves, pyproject.toml does not change, and the version stays 0.1.0.
 #
 # An earlier move (6e92873) was packaging-flow dev after its pull request 101, which follows the
 # interposer PDK to 0.10.0: the interposer PDK stand-in files under tests/fixtures/interposer_pdk/
@@ -1420,7 +1430,7 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # STAGE_CHIPLET_SPEC_REF holds (its build-record.json, the digest its die-contract.json names and
 # IDENTITY.sha256). Nothing under src/ or ci/ moves, pyproject.toml does not, and the version stays
 # 0.1.0.
-STAGE_PACKAGING_FLOW_REF=f1b06475184497dcec498599ffded815e0f7ff8d
+STAGE_PACKAGING_FLOW_REF=f5abeba7ef70ccd77dad0ac42eb3c7e9bef0063b
 
 # The die flow: one die per command, distribution chiplet-die-flow, console script
 # `chiplet-die-flow` (chiplet_die_flow.die_cli:main). In the image the `chiplet-die-flow` on PATH is
@@ -1662,9 +1672,19 @@ STAGE_CHIPLET_FLOW_PATH=chiplet-flow
 # change (tests/test_emit_ready_die.py, tests/test_mixed_gf180_derive_die.py), by added cases,
 # so packaging-flow takes its helpers again at this ref and STAGE_PACKAGING_FLOW_REF moves with it.
 #
-# This ref (1245f83) is chiplet-flow dev after its pull requests 18 and 19, tests and the generated
-# workflow only: tests/partner_die_pins.py pins the partner die as taken under reader release
-# 1.30.0, with the digests of its contract and build record frozen again under it, and
+# This ref (421bb3c) is chiplet-flow dev after its pull request 20 and two merges: a built die's GDS
+# stays in the build's own folder, and a copy the disk refuses is refused as the build's own refusal
+# and leaves nothing behind; die-abstract's refusal is asked without writing; and build.json pins
+# the die abstract apart from the ready die, build-die's plan lists the files its receipt pins
+# outside the project, and a prepared project is walked without entering its excluded folders. Only
+# src/chiplet_die_flow/ (die_abstract.py, die_cli.py, die_view_run.py, errors.py,
+# execution_evidence.py and the new ready_die_dir.py), docs/commands.md and tests move; nothing
+# under ci/ or the vendored readers, and pyproject.toml does not change. It moves with
+# packaging-flow, which holds a copy of its tests/test_die_cli.py helper checked against this pin.
+#
+# An earlier move (1245f83) was chiplet-flow dev after its pull requests 18 and 19, tests and the
+# generated workflow only: tests/partner_die_pins.py pins the partner die as taken under reader
+# release 1.30.0, with the digests of its contract and build record frozen again under it, and
 # .github/workflows/host-tier.yml is generated again, with the step that installs strace. No
 # package, dependency, die_errors class or file under ci/ moves, and tests/test_view_xor.py does not
 # change, so ci/image-xor-tests.txt does not. None of the files packaging-flow copies or loads from
@@ -1774,7 +1794,7 @@ STAGE_CHIPLET_FLOW_PATH=chiplet-flow
 # pins the partner die's four files as they are taken under reader release 1.26.0 (the reader
 # string and two digests). Only that test module moves; packaging-flow does not copy it, so its
 # die-flow helpers stay as taken at 5cb0848.
-STAGE_CHIPLET_FLOW_REF=1245f830bee7e480b8c0814c79d57f5ef3762589
+STAGE_CHIPLET_FLOW_REF=421bb3c35652eae5dfe7c2588a75b3a4f11e5bde
 
 # Co-simulation over the dies a flow emitted: distribution chiplet-cosim, console script
 # `chiplet-cosim` (chiplet_cosim.cli:main: system-top, xschem-sheet, xschem-read, from-run, select,
