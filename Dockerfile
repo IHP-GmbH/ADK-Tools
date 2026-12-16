@@ -1046,6 +1046,12 @@ RUN --network=none set -e; \
     cmp "$s/$pr/dantenna.sym" "$d/$pr/dantenna.sym"; \
     cmp "$s/$pr/dpantenna.sym" "$d/$pr/dpantenna.sym"
 
+# nix/build-env.sh, which bin/chiplet-die-flow sources for adk_nix_die_build_env:
+# the PDK a die build reads, the same function the Nix build shell sets it
+# with, so the two are one copy. Before the table, whose chiplet-die-flow row
+# names this file as its tree.
+COPY --chmod=0444 nix/build-env.sh /opt/adk-tools/nix/build-env.sh
+
 # The tool identity table (formats/adk-tools-tool-identity.v1.schema.json),
 # /opt/adk-tools/tool-identity.json: each tool of this image named by its
 # content. build.sh wrote tool-identity.facts.json from the build host's store:
@@ -1072,11 +1078,6 @@ RUN --network=none /opt/adk-tools/nix/tool-identity-image.sh image --out /opt/ad
 # and its roots to the staged trees. No tree the tool identity table names
 # holds it.
 COPY --chmod=0555 librelane-launcher /opt/adk-tools/librelane-launcher/librelane
-
-# nix/build-env.sh, which bin/chiplet-die-flow sources for adk_nix_die_build_env:
-# the PDK a die build reads, the same function the Nix build shell sets it
-# with, so the two are one copy.
-COPY --chmod=0444 nix/build-env.sh /opt/adk-tools/nix/build-env.sh
 
 # The tools and the launcher a die build runs, fixed: the names the Nix build
 # shell sets (core preparation reads ADK_NIX_*), and the pair chiplet-flow
