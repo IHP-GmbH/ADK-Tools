@@ -1049,15 +1049,21 @@ RUN --network=none set -e; \
     cmp "$s/$pr/dantenna.sym" "$d/$pr/dantenna.sym"; \
     cmp "$s/$pr/dpantenna.sym" "$d/$pr/dpantenna.sym"
 
+# nix/build-env.sh, which bin/chiplet-die-flow sources for adk_nix_die_build_env:
+# the PDK a die build reads, the same function the Nix build shell sets it
+# with, so the two are one copy. Before the table, whose chiplet-die-flow row
+# names this file as its tree.
+COPY --chmod=0444 nix/build-env.sh /opt/adk-tools/nix/build-env.sh
+
 # The tool identity table (formats/adk-tools-tool-identity.v1.schema.json),
 # /opt/adk-tools/tool-identity.json: each tool of this image named by its
 # content. build.sh wrote tool-identity.facts.json from the build host's store:
 # every Nix pin, whether this image carries it, and the narHash of each path it
 # needs. Each path this image carries is serialised here and has to be that
-# narHash; a pin run.sh mounts from the host keeps the host's values. The six
-# tools outside Nix are named by the version each reports (Studio's commit, as
-# it prints none), their binary's sha256 and, where the row names a tree, that
-# tree's NAR hash. chiplet-cosim and assembly-lvs, each run from its staged
+# narHash; a pin run.sh mounts from the host keeps the host's values. The tools
+# outside Nix (nix/tool_identity.py's IMAGE_TOOLS) are named by the version each
+# reports (a commit or a sha256 where it reports none), their binary's sha256
+# and, where the row names a tree, that tree's NAR hash. chiplet-cosim and assembly-lvs, each run from its staged
 # checkout, are named by its commit, the digest of the files its index tracks
 # and its binary's sha256.
 # Late in this stage on purpose: nothing after it writes into a tree the table
@@ -1075,11 +1081,6 @@ RUN --network=none /opt/adk-tools/nix/tool-identity-image.sh image --out /opt/ad
 # and its roots to the staged trees. No tree the tool identity table names
 # holds it.
 COPY --chmod=0555 librelane-launcher /opt/adk-tools/librelane-launcher/librelane
-
-# nix/build-env.sh, which bin/chiplet-die-flow sources for adk_nix_die_build_env:
-# the PDK a die build reads, the same function the Nix build shell sets it
-# with, so the two are one copy.
-COPY --chmod=0444 nix/build-env.sh /opt/adk-tools/nix/build-env.sh
 
 # The tools and the launcher a die build runs, fixed: the names the Nix build
 # shell sets (core preparation reads ADK_NIX_*), and the pair chiplet-flow

@@ -28,8 +28,12 @@ and the LibreLane argv is the row's facts.librelane_command, a JSON-encoded
 list of str. Version 4 keeps version 3's build rows and adds what the guard
 does not read (the cosim select answer and the signed gate). Version 5, written
 for system.chiplet runs, and version 6, written for a run with a project's own
-review texts, keep version 4's build rows unchanged. A version this guard does
-not know is refused, never guessed at.
+review texts, keep version 4's build rows unchanged. Version 7, written for a
+run started from an earlier one, keeps them too, and a row may carry taken_from:
+that step was taken from the earlier run, not run in this one, so this run
+spent nothing on it. A taken build row is set aside unread, as a row that failed
+before LibreLane is, and still counts as a row of the die plan. A version this
+guard does not know is refused, never guessed at.
 
 The RAM half of the floor is not per-stage data: it is a pre-dispatch probe.
 Its CI twin is --ram-probe, a job-level check that MemAvailable is at least
@@ -103,7 +107,10 @@ STATE_COMPLETED = "completed"   # chiplet_flow.manifest.STATE_COMPLETED
 # row keeps its LibreLane argv: the top-level command, or a fact.
 MANIFEST_FORMAT = "chiplet_flow.manifest"
 COMMAND_VERSIONS = (1, 2)
-FACT_VERSIONS = (3, 4, 5, 6)
+FACT_VERSIONS = (3, 4, 5, 6, 7)
+# The versions whose rows may say they were taken from an earlier run.
+TAKEN_FROM_VERSIONS = (7,)
+TAKEN_FROM = "taken_from"
 LIBRELANE_COMMAND_FACT = "librelane_command"
 
 
@@ -142,6 +149,31 @@ def is_build_stage(stage, version=None):
     if not str(stage.get("id", "")).startswith("build:"):
         return False
     return version in FACT_VERSIONS or bool(stage.get("command"))
+
+
+def was_taken(stage, version=None, run_id=None):
+    """A row this run took from an earlier run rather than ran. NoVerdict if unreadable.
+
+    Only a version that writes taken_from is read for it; in an earlier version
+    the key means nothing and the row is read as that version reads it. The
+    record has to name the earlier run: an object whose run_id is a non-empty
+    string other than this manifest's own. Anything else is not a record of
+    where the step came from, so the guard cannot tell whether this run spent
+    anything on it, and a row that ran would otherwise go unread.
+
+    A taken row is set aside and the run still passes, unlike a row its tier
+    skipped, which stays a NoVerdict: the skipped build did not happen at all,
+    while the taken one happened in the run it names, whose own manifest is
+    where its argv was held to that run's cap.
+    """
+    if version not in TAKEN_FROM_VERSIONS or TAKEN_FROM not in stage:
+        return False
+    record = stage[TAKEN_FROM]
+    first = record.get("run_id") if isinstance(record, dict) else None
+    if not (isinstance(first, str) and first and first != run_id):
+        raise NoVerdict("%s: %s does not name an earlier run, so whether the step "
+                        "ran here is not recorded" % (stage.get("id"), TAKEN_FROM))
+    return True
 
 
 def failed_before_argv(stage, version=None):
@@ -266,8 +298,12 @@ def check_manifest(manifest, cpu_count, variables=BUILD_THREAD_VARS, summary=Non
         raise NoVerdict("manifest has no stages list")
     build_stages = [s for s in stages if is_build_stage(s, version)]
     unread = []
+    taken = []
     for stage in build_stages:
         sid = stage.get("id")
+        if was_taken(stage, version, manifest.get("run_id")):
+            taken.append(str(sid or "").partition(":")[2])
+            continue
         if failed_before_argv(stage, version):
             unread.append(str(sid or "").partition(":")[2])
             continue
@@ -322,6 +358,7 @@ def check_manifest(manifest, cpu_count, variables=BUILD_THREAD_VARS, summary=Non
     if summary is not None:
         summary["build_rows"] = list(rows)
         summary["unread_rows"] = list(unread)
+        summary["taken_rows"] = list(taken)
         summary["planned_builds"] = None if planned is None else list(planned)
         summary["held_to_plan"] = planned is not None and completed
     return failures
@@ -516,13 +553,13 @@ def self_test():
     seen = {}
     check_manifest(plain(no_builds, {"build": [], "admit": ["U1"]}), 32, summary=seen)
     expect("the summary reports zero build rows against an empty plan",
-           seen == {"build_rows": [], "unread_rows": [], "planned_builds": [],
-                    "held_to_plan": True})
+           seen == {"build_rows": [], "unread_rows": [], "taken_rows": [],
+                    "planned_builds": [], "held_to_plan": True})
     seen = {}
     check_manifest(manifest(), 32, summary=seen)
     expect("the summary distinguishes no plan from an empty plan",
-           seen == {"build_rows": ["U1"], "unread_rows": [], "planned_builds": None,
-                    "held_to_plan": False})
+           seen == {"build_rows": ["U1"], "unread_rows": [], "taken_rows": [],
+                    "planned_builds": None, "held_to_plan": False})
 
     # Versions. The fixtures above carry neither key, so they are legacy
     # manifests and read the top-level command; every one of them still does.
@@ -679,7 +716,7 @@ def self_test():
         except NoVerdict as exc:
             return ["NoVerdict: %s" % exc]
 
-    for version, extra in ((5, {}), (6, {"spec": texts})):
+    for version, extra in ((5, {}), (6, {"spec": texts}), (7, {})):
         for name, row in (
                 ("a fact under the cap", v3_row(json.dumps(build_cmd))),
                 ("a fact over the cap", v3_row(json.dumps(["nix-shell", "--run", over]))),
@@ -692,9 +729,39 @@ def self_test():
                any("DRT_THREADS=16" in f for f in read_as(
                    version, v3_row(json.dumps(["nix-shell", "--run", over])), **extra)))
 
+    # Version 7: a row taken from an earlier run did not run here. A taken build
+    # row is set aside, whatever its fact says, and still answers the plan; one
+    # over the cap would fail if it were read. A taken_from that is not an
+    # object is NoVerdict, and an earlier version does not read the key at all.
+    first = {"run_id": "r1", "state": None, "key": "0" * 64}
+    over_taken = dict(v3_row(json.dumps(["nix-shell", "--run", over])), taken_from=first)
+    seen = {}
+    expect("a taken version-7 build row is set aside, not read",
+           check_manifest(versioned(7, over_taken, plan=plan_u1), 32, summary=seen) == []
+           and seen.get("taken_rows") == ["U1"] and seen.get("held_to_plan"))
+    expect("a taken version-7 build row without a fact is set aside, not NoVerdict",
+           check_manifest(versioned(7, dict(v3_row(None), taken_from=first),
+                                    plan=plan_u1), 32) == [])
+    this_run = dict(versioned(7, dict(v3_row(json.dumps(build_cmd)), taken_from=first)),
+                    run_id="r1")
+    for name, manifest_v7 in (
+            ("not an object", versioned(7, dict(v3_row(json.dumps(build_cmd)), taken_from="r1"))),
+            ("null", versioned(7, dict(v3_row(json.dumps(build_cmd)), taken_from=None))),
+            ("an object with no run_id",
+             versioned(7, dict(v3_row(json.dumps(build_cmd)), taken_from={}))),
+            ("naming this run", this_run)):
+        try:
+            check_manifest(manifest_v7, 32)
+            expect("a version-7 taken_from %s is NoVerdict" % name, False)
+        except NoVerdict as exc:
+            expect("a version-7 taken_from %s is NoVerdict" % name, "taken_from" in str(exc))
+    expect("a version-6 row does not read taken_from",
+           any("DRT_THREADS=16" in f
+               for f in check_manifest(versioned(6, over_taken), 32)))
+
     # A format or version this guard does not know is refused, never guessed.
     for name, keys in (
-            ("version 7", {"format": MANIFEST_FORMAT, "version": 7}),
+            ("version 8", {"format": MANIFEST_FORMAT, "version": 8}),
             ("version 100", {"format": MANIFEST_FORMAT, "version": 100}),
             ("version \"3\" as a string", {"format": MANIFEST_FORMAT, "version": "3"}),
             ("version true", {"format": MANIFEST_FORMAT, "version": True}),
@@ -777,13 +844,17 @@ def main():
     # a reader cannot tell that sentence from a completed check.
     rows = summary.get("build_rows", [])
     unread = summary.get("unread_rows", [])
-    read = [r for r in rows if r not in unread]
+    taken = summary.get("taken_rows", [])
+    read = [r for r in rows if r not in unread and r not in taken]
     planned = summary.get("planned_builds")
     print("thread caps honoured across %d build stage(s)%s"
           % (len(read), (": " + ", ".join(read)) if read else ""))
     if unread:
         print("not held to the cap, because they failed before recording a "
               "LibreLane argv: %s" % ", ".join(unread))
+    if taken:
+        print("not held to the cap, because this run took them from an earlier "
+              "run and did not build them: %s" % ", ".join(taken))
     if planned is None:
         print("this manifest records no die plan, so the rows were not held to "
               "an intent; packaging-flow's verify refuses that absence, this "
@@ -792,7 +863,8 @@ def main():
         print("the run is not completed, so its rows were NOT held to the die "
               "plan: a build it has not reached yet is not a build it dropped")
     else:
-        print("and they are the %d build(s) the run planned" % len(planned))
+        print("and they are the %d build(s) the run planned%s"
+              % (len(planned), ", counting those set aside" if unread or taken else ""))
     return 0
 
 
