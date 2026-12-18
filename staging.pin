@@ -1122,8 +1122,20 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # verification/verify_open.py move. pyproject.toml only keeps the six routed-geometry skips to T2,
 # no file under ci/ moves, and the version stays 0.1.0.
 #
-# This ref (3c9f3c6) is packaging-flow's move to chiplet-flow 421bb3c, merged into its dev, on its
-# dev after taking a step from an earlier run when its key is unchanged (a0ba32f). The move
+# This ref (61482e3) is packaging-flow dev after its pull request 122, the gate findings, whose tree
+# is that of its branch tip 02b2aaa, on dev fd4b3b8 (pull request 121, a die's build taken from an
+# earlier run). A die's build is taken from an earlier run when nothing it reads changed, its row
+# key reading the build's inputs, tools and settings (row_key.py, the new
+# schema/row_key_fields.v1.schema.json) and its traced files (trace_leg.py, trace_check.py), and a
+# build that runs open says why. A run's blocking findings show on the end gate's sheet, a gate
+# whose step recorded a problem reads Not ready and its signature is refused with exit 13, a gate
+# whose checks and findings cannot be read is refused, and a waived check still reads FAIL at the
+# end gate (verification/findings.py and the gate, sheet and status views). The run manifest stays
+# at version 7 and the run map at version 4. No file under ci/ moves, pyproject.toml does not
+# change, and the version stays 0.1.0.
+#
+# An earlier move (3c9f3c6) was packaging-flow's move to chiplet-flow 421bb3c, merged into its dev,
+# on its dev after taking a step from an earlier run when its key is unchanged (a0ba32f). The move
 # (f5abeba, its last commit before the merge, with 6efb43c on top keeping the cases outside the run
 # tested) takes the die CLI helper copy again from chiplet-flow 421bb3c and restates its source row,
 # and its tests expect each die build's GDS inside the run, as that chiplet-flow keeps it there; the
@@ -1431,7 +1443,7 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # STAGE_CHIPLET_SPEC_REF holds (its build-record.json, the digest its die-contract.json names and
 # IDENTITY.sha256). Nothing under src/ or ci/ moves, pyproject.toml does not, and the version stays
 # 0.1.0.
-STAGE_PACKAGING_FLOW_REF=3c9f3c6ca32ae7dd1a0df69643fa5db43697111b
+STAGE_PACKAGING_FLOW_REF=61482e30209cc163fb6e8781639c6a5377c283fe
 
 # The die flow: one die per command, distribution chiplet-die-flow, console script
 # `chiplet-die-flow` (chiplet_die_flow.die_cli:main). In the image the `chiplet-die-flow` on PATH is
@@ -1673,12 +1685,21 @@ STAGE_CHIPLET_FLOW_PATH=chiplet-flow
 # change (tests/test_emit_ready_die.py, tests/test_mixed_gf180_derive_die.py), by added cases,
 # so packaging-flow takes its helpers again at this ref and STAGE_PACKAGING_FLOW_REF moves with it.
 #
-# This ref (421bb3c) is chiplet-flow dev after its pull request 20 and two merges: a built die's GDS
-# stays in the build's own folder, and a copy the disk refuses is refused as the build's own refusal
-# and leaves nothing behind; die-abstract's refusal is asked without writing; and build.json pins
-# the die abstract apart from the ready die, build-die's plan lists the files its receipt pins
-# outside the project, and a prepared project is walked without entering its excluded folders. Only
-# src/chiplet_die_flow/ (die_abstract.py, die_cli.py, die_view_run.py, errors.py,
+# This ref (3fd3e77) is chiplet-flow dev after two merges: a declared partner die's pads are drawn
+# on its technology's pad layer, and the top pad metal is drawn under each opening of a declared
+# partner die, with the GDS real and units writers moved into gds_records.py and the die's drawing
+# layers carried as one value (die_profile.py). Only src/chiplet_die_flow/ (die_abstract.py,
+# die_profile.py, gds_records.py, partner_die.py), docs/commands.md and tests move; nothing under
+# ci/ or the vendored readers, and pyproject.toml does not change. None of the test modules
+# packaging-flow copies under tests/die_flow/ changes in this range, so its copies stay at their
+# stated sources.
+#
+# An earlier move (421bb3c) was chiplet-flow dev after its pull request 20 and two merges: a built
+# die's GDS stays in the build's own folder, and a copy the disk refuses is refused as the build's
+# own refusal and leaves nothing behind; die-abstract's refusal is asked without writing; and
+# build.json pins the die abstract apart from the ready die, build-die's plan lists the files its
+# receipt pins outside the project, and a prepared project is walked without entering its excluded
+# folders. Only src/chiplet_die_flow/ (die_abstract.py, die_cli.py, die_view_run.py, errors.py,
 # execution_evidence.py and the new ready_die_dir.py), docs/commands.md and tests move; nothing
 # under ci/ or the vendored readers, and pyproject.toml does not change. It moves with
 # packaging-flow, which holds a copy of its tests/test_die_cli.py helper checked against this pin.
@@ -1795,7 +1816,7 @@ STAGE_CHIPLET_FLOW_PATH=chiplet-flow
 # pins the partner die's four files as they are taken under reader release 1.26.0 (the reader
 # string and two digests). Only that test module moves; packaging-flow does not copy it, so its
 # die-flow helpers stay as taken at 5cb0848.
-STAGE_CHIPLET_FLOW_REF=421bb3c35652eae5dfe7c2588a75b3a4f11e5bde
+STAGE_CHIPLET_FLOW_REF=3fd3e770832525db14c04aadac1ca15547a96563
 
 # Co-simulation over the dies a flow emitted: distribution chiplet-cosim, console script
 # `chiplet-cosim` (chiplet_cosim.cli:main: system-top, xschem-sheet, xschem-read, from-run, select,
@@ -1946,9 +1967,15 @@ STAGE_CHIPLET_COSIM_PATH=chiplet-cosim
 # parameter points and records each run. pyproject.toml and the version do not change, and no
 # adk-tools check names a cosim module, so nothing else here moves with it.
 #
-# This ref (bf89aee) is chiplet-cosim dev after its pull request 13, tests only: the Qucs-S and
-# Xschem classic sheet tests share their helpers in tests/classic_sheet_support.py. Nothing under
-# src/ or ci/ moves, and pyproject.toml does not change.
+# This ref (e18d7a9) is chiplet-cosim dev after its pull request 14: from_run.py names the run a
+# built die was taken from, as the run manifest's taken_from records it, and only when that agrees
+# with opened_from; a die taken from a saved state names the run that first made it. Only
+# src/chiplet_cosim/from_run.py and its tests move; nothing under ci/, and pyproject.toml does not
+# change.
+#
+# An earlier move (bf89aee) was chiplet-cosim dev after its pull request 13, tests only: the Qucs-S
+# and Xschem classic sheet tests share their helpers in tests/classic_sheet_support.py. Nothing
+# under src/ or ci/ moves, and pyproject.toml does not change.
 #
 # An earlier move (9942d08) was chiplet-cosim dev after its pull request 12, which tightens the
 # Qucs-S sheet reader: a Sub line must carry exactly one quoted value per parameter, an instance's
@@ -1993,7 +2020,7 @@ STAGE_CHIPLET_COSIM_PATH=chiplet-cosim
 # SUPPORTED_PINS_VERSION, so its dependency floor moves to chiplet-format-io 1.24.0, which the
 # chiplet-spec entry below satisfies. The version (0.1.0) does not change, and no adk-tools check
 # names a cosim module, so nothing else here moves with it.
-STAGE_CHIPLET_COSIM_REF=bf89aee4415dd5179d8d4a75b54cfd3963fb35ad
+STAGE_CHIPLET_COSIM_REF=e18d7a928d87887dccdd9834f777cae748fb2755
 
 # chiplet-spec: the .chiplet reference reader and writer, installed as the distribution
 # chiplet-format-io from reference/python with the `strict` extra, and the system description,
