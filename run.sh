@@ -37,6 +37,10 @@
 #                     or lies inside it
 #   ADK_MEM_LIMIT     container memory cap, swap off (default: 8g)
 #   ADK_CPUS          container CPU cap (default: 4)
+#   OMP_THREAD_LIMIT  read, not passed as it is: the container's is the whole
+#                     part of ADK_CPUS, at least 1 (rounded down, so never
+#                     above the CPUs), or this value when it is a smaller
+#                     whole number
 #   ADK_OPENROAD      OpenROAD to mount, a <store>/<hash>-openroad-* path
 #                     (default: the one the image's label names, see below);
 #                     one the image's closure label does not list mounts the
@@ -801,6 +805,22 @@ fi
 # when one of them is killed.
 ADK_MEM_LIMIT="${ADK_MEM_LIMIT:-8g}"
 ADK_CPUS="${ADK_CPUS:-4}"
+# OpenMP threads stay within the container's CPUs. A program may ask OpenMP for
+# more threads than that (ngspice's spinit sets num_threads, 8 in the PDK's,
+# whatever OMP_NUM_THREADS says), and threads beyond --cpus are throttled by
+# the quota and spin on it; libgomp holds every parallel region to
+# OMP_THREAD_LIMIT whatever the program asks. A whole number from 1 below the
+# limit that the caller set is kept; any other value is replaced. Up to 9
+# digits, so bash arithmetic cannot wrap.
+OMP_LIMIT=1
+cpus_whole="${ADK_CPUS%%.*}"
+if [[ $cpus_whole =~ ^[0-9]{1,9}$ ]] && (( 10#$cpus_whole > 1 )); then
+    OMP_LIMIT=$(( 10#$cpus_whole ))
+fi
+if [[ ${OMP_THREAD_LIMIT:-} =~ ^[0-9]{1,9}$ ]] \
+        && (( 10#$OMP_THREAD_LIMIT >= 1 && 10#$OMP_THREAD_LIMIT < OMP_LIMIT )); then
+    OMP_LIMIT=$(( 10#$OMP_THREAD_LIMIT ))
+fi
 
 # Minimal passwd/group so the container user has a name (avoids
 # "I have no name!" prompts and user-lookup failures). A private mktemp dir
@@ -822,6 +842,7 @@ ARGS=(
     "${NETWORK_ARGS[@]}"
     --user "$(id -u):$(id -g)"
     -e HOME=/tmp
+    -e "OMP_THREAD_LIMIT=$OMP_LIMIT"
     -e "ADK_TOOLS_IMAGE=$IMAGE"
     -v "$ETC_DIR/passwd:/etc/passwd:ro"
     -v "$ETC_DIR/group:/etc/group:ro"
@@ -898,7 +919,8 @@ fi
 note "/work is $ADK_WORK"
 note "image $IMAGE, as ADK_TOOLS_IMAGE in the container"
 note "$DISPLAY_NOTE"
-note "memory cap $ADK_MEM_LIMIT (swap off), $ADK_CPUS CPUs (ADK_MEM_LIMIT, ADK_CPUS)"
+note "memory cap $ADK_MEM_LIMIT (swap off), $ADK_CPUS CPUs (ADK_MEM_LIMIT, ADK_CPUS)," \
+     "$OMP_LIMIT OpenMP threads"
 if [ -n "$CLOSURE_INSIDE" ]; then
     note "OpenROAD ${INSIDE_ENV[OPENROAD]} (the image's own, in its ENV)"
 elif [ -n "$OPENROAD_PATH" ]; then

@@ -22,6 +22,11 @@ and other calls set `ADK_DISPLAY=none`. `CHIPLET_FLOW_HOST` and `CHIPLET_FLOW_DI
 read by `run.sh`: each is passed into the container as it is when set, and no other caller variable
 is.
 
+`run.sh` sets `OMP_THREAD_LIMIT` in the container to the whole part of `ADK_CPUS`, at least 1
+(rounded down, so never above the CPUs). The caller's `OMP_THREAD_LIMIT` is read, not passed as it
+is: a smaller whole number is kept, and any other value is replaced. An OpenMP program that asks
+for more threads than the container's CPUs (ngspice does) so runs no more than they allow.
+
 The arguments are the command to run in the container. Options of `run.sh`'s own may lead them,
 and the first word that is not one starts the command:
 - `--examples DIR` mounts the examples checkout `DIR` read-only at `/examples`, and holds the image
