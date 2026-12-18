@@ -188,7 +188,8 @@ BUILD_RECORD = "build-record.json"
 def die_contracts(tree):
     """Every die contract under TREE in the folder form inputs/dies/<die>/,
     at any depth, so a tree with examples at its top and one with them under
-    examples/ read alike. .git is not entered and links are not followed."""
+    examples/ read alike. .git is not entered and linked folders are not
+    followed; a contract that is itself a link is refused where it is read."""
     found = []
     for folder, subdirs, names in os.walk(tree):
         subdirs[:] = sorted(d for d in subdirs if d != ".git")
@@ -210,6 +211,11 @@ def shipped_dies(tree):
                     % (tree, CONTRACT)]
     dies, failures = {}, []
     for contract in contracts:
+        if contract.is_symlink():
+            failures.append("%s/%s is a link. A shipped die contract must be the file itself, "
+                            "so the check reads what the example ships"
+                            % (tree, contract.relative_to(tree).as_posix()))
+            continue
         try:
             layout = json.loads(contract.read_text())["die"]["layout_sha256"]
             if not isinstance(layout, str):
@@ -222,24 +228,31 @@ def shipped_dies(tree):
     return dies, failures
 
 
-def check_shipped(records, tree):
+def check_shipped(records, tree, root):
     """(failures, records held, shipped dies with no record) of RECORDS against
     the die contracts TREE ships. A shipped die whose layout has no record is
-    counted, not refused: nothing in a tree says which dies a page co-simulates."""
+    counted, not refused: nothing in a tree says which dies a page co-simulates.
+    A tree that ships dies but holds none of the records is refused, since then
+    no record was held to anything."""
     dies, failures = shipped_dies(tree)
     held = 0
     unmatched = sum(len(folders) for layout, folders in dies.items() if layout not in records)
     for layout in sorted(set(dies) & set(records)):
         bound = records[layout].get("bound_to", {}).get("build_record_sha256")
         if not isinstance(bound, str) or not SHA256.match(bound):
-            failures.append("records/%s/%s does not state the build record it is bound to "
+            failures.append("%s/%s/%s does not state the build record it is bound to "
                             "(bound_to.build_record_sha256: %r), so it cannot be compared "
-                            "with the one %s ships" % (layout, RECORD, bound, tree))
+                            "with the one %s ships" % (root, layout, RECORD, bound, tree))
             continue
         held += 1
         for folder in dies[layout]:
             rel = folder.relative_to(tree).as_posix()
             build_record = folder / BUILD_RECORD
+            if build_record.is_symlink():
+                failures.append("%s/%s/%s is a link. A shipped build record must be the file "
+                                "itself, so the check reads what the example ships"
+                                % (tree, rel, BUILD_RECORD))
+                continue
             if not build_record.is_file():
                 failures.append("%s/%s ships the layout of records/%s but has no %s beside its "
                                 "%s, so the record cannot be held to the build record that "
@@ -248,11 +261,18 @@ def check_shipped(records, tree):
             build = sha256_file(build_record)
             if bound != build:
                 failures.append(
-                    "records/%s/%s (%s) is bound to build record %s, and %s/%s ships that "
-                    "layout with build record %s. Co-simulation from that example refuses "
-                    "this record (view_bound_elsewhere); re-emit the record against that "
-                    "die's contract and pin the new listing."
-                    % (layout, RECORD, records[layout].get("design"), bound, tree, rel, build))
+                    "%s/%s/%s (design %s) is bound to build record %s, and %s/%s ships that "
+                    "layout with build record %s. Co-simulation from that example would "
+                    "refuse this record, because its views were made from another build of "
+                    "the die. Emit the die's views again from that example's build, then pin "
+                    "the new listing in die-views.sha256 and staging.pin."
+                    % (root, layout, RECORD, records[layout].get("design") or "not named",
+                       bound, tree, rel, build))
+    if dies and not held and not failures:
+        failures.append("%s ships %d dies and holds none of the records in %s, so no record "
+                        "was held to a build record. The records and the examples have moved "
+                        "apart: emit the die views again from the examples' builds."
+                        % (tree, sum(len(f) for f in dies.values()), root))
     return failures, held, unmatched
 
 
@@ -277,7 +297,7 @@ def check(listing, root=None, expect=None, manifest=None, shipped=()):
                % (where, len(entries), len(layouts),
                   ", ".join(l[:8] for l in layouts), digest[:12]))
     for tree in shipped:
-        more, held, unmatched = check_shipped(records, tree)
+        more, held, unmatched = check_shipped(records, tree, root)
         failures += more
         summary += SHIPPED_CLAUSE % (held, tree, unmatched)
     return failures, summary
@@ -519,6 +539,23 @@ def self_test():
     def second_tree_moved(base, root, listing):
         (_die(base, "Db", "ex") / BUILD_RECORD).write_text("another build record of b\n")
 
+    def shipped_none_held(base, root, listing):
+        for layout, other in ((a, "c" * 64), (b, "d" * 64)):
+            (_die(base, "D" + layout[0]) / CONTRACT).write_text(
+                json.dumps({"die": {"layout_sha256": other}}))
+
+    def shipped_contract_link(base, root, listing):
+        contract = _die(base, "Da") / CONTRACT
+        (base / "elsewhere.json").write_text(contract.read_text())
+        contract.unlink()
+        contract.symlink_to(base / "elsewhere.json")
+
+    def shipped_build_record_link(base, root, listing):
+        build = _die(base, "Da") / BUILD_RECORD
+        (base / "elsewhere").write_bytes(build.read_bytes())
+        build.unlink()
+        build.symlink_to(base / "elsewhere")
+
     case("records bound to the build records the examples ship", nothing, None,
          shipped=("pf",), held=[(2, 0)])
     case("an example that ships another build record for a record's layout", shipped_moved,
@@ -543,6 +580,11 @@ def self_test():
          "(bound_to.build_record_sha256: None)", shipped=("pf",))
     case("a record off its listed bytes is refused once, on its bytes", record_bytes_off,
          "the listing says", shipped=("pf",), not_said="build record")
+    case("a shipped tree that holds none of the records", shipped_none_held,
+         "holds none of the records", shipped=("pf",))
+    case("a die contract that is a link", shipped_contract_link, "is a link", shipped=("pf",))
+    case("a build record that is a link", shipped_build_record_link, "is a link",
+         shipped=("pf",))
     case("examples at the top of the tree", nothing, None, shipped=("ex",), held=[(2, 0)])
     case("two trees that agree, each in the summary", nothing, None, shipped=("pf", "ex"),
          held=[(2, 0), (2, 0)])
