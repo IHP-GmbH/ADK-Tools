@@ -963,8 +963,10 @@ RUN --network=none echo "${MANIFEST_B64}" | base64 -d > /opt/adk-tools/manifest.
 # dies, which stage-die-views.sh copied into die-views/ and held to
 # die-views.sha256, whose sha256 build.sh passes as DIE_VIEWS_SHA256. Checked
 # here, where users get them: exactly the listed files with the listed bytes and
-# no symlink, each record bound to its directory's layout sha256, and the
-# manifest's die_views entry naming this listing and these directories. Outside
+# no symlink, each record bound to its directory's layout sha256, the
+# manifest's die_views entry naming this listing and these directories, and each
+# record whose layout a die of the staged packaging-flow's examples carries
+# bound to the build record that die ships beside its contract. Outside
 # staging/ and every example's inputs, so no staged tree's identity moves. A
 # run finds a die's views at $ADK_DIE_VIEWS/<layout sha256>/ and copies them;
 # a die with no directory there has none.
@@ -974,7 +976,8 @@ COPY ci/check_die_views.py /opt/adk-tools/ci/check_die_views.py
 COPY die-views/ /opt/adk-tools/die-views/
 RUN --network=none /opt/adk-tools/venv/bin/python3 -B /opt/adk-tools/ci/check_die_views.py \
         --listing /opt/adk-tools/die-views.sha256 --root /opt/adk-tools/die-views \
-        --expect-sha256 "$DIE_VIEWS_SHA256" --manifest /opt/adk-tools/manifest.json
+        --expect-sha256 "$DIE_VIEWS_SHA256" --manifest /opt/adk-tools/manifest.json \
+        --shipped /opt/adk-tools/staging/packaging-flow
 ENV ADK_DIE_VIEWS=/opt/adk-tools/die-views
 
 # The die flow whose plans a system.chiplet builds entry reads is the staged
