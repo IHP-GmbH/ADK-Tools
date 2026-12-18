@@ -1353,7 +1353,7 @@ RUN cd /opt/adk-tools/staging/interposer-pnr \
 #     the sibling this image SELECTED, at the commit staging.pin names, not
 #     whatever checkout happens to be reachable. The guard resolves the commit
 #     the vendored copy declares inside that tree, which is why staging.pin
-#     stages chiplet-spec at that commit.
+#     stages chiplet-spec at that commit, or fetches it beside the pin.
 #
 #     The third line closes a join nothing else checks. Step 0b compares the
 #     vendored copy against chiplet-spec's SOURCE tree, which leaves the
