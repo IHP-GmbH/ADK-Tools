@@ -154,7 +154,7 @@ class StubbedLauncher:
         self.env = os.environ.copy()
         self.env.pop("ADK_TOOLS_IMAGE", None)
         self.env.pop("HOSTSLOT_ID", None)
-        self.env.pop("OMP_THREAD_LIMIT", None)  # hostslot sets it; the cases name their own
+        self.env.pop("OMP_THREAD_LIMIT", None)  # the host's own must not reach the cases
         self.env.update({
             "PATH": str(stub_dir) + os.pathsep + self.env.get("PATH", ""),
             "RUN_SH_TEST_CALLS": str(self.calls_file),
@@ -281,7 +281,7 @@ CLOSURE_READS = [["image", "inspect", "--format",
                   '{{index .Config.Labels "%s"}}' % label, IMAGE_ID]
                  for label in (HOST_CLOSURE_LABEL, HOST_CLOSURE_SHA256_LABEL)]
 CAPS_LINE = ("run.sh: memory cap 8g (swap off), 4 CPUs "
-             "(ADK_MEM_LIMIT, ADK_CPUS)")
+             "(ADK_MEM_LIMIT, ADK_CPUS), 4 OpenMP threads")
 NO_OPENROAD_LINE = ("run.sh: no OpenROAD: route stages will refuse "
                     "(set ADK_OPENROAD)")
 LIBRELANE_LABEL = "org.ihp.adk-tools.nix-librelane"
@@ -617,25 +617,37 @@ class RunShImageTests(RunShEnv, ImageRuleCases, unittest.TestCase):
         self.assertIn("run.sh: memory cap 16g (swap off), 2 CPUs",
                       result.stderr)
 
+    # (ADK_CPUS, the caller's OMP_THREAD_LIMIT or None for unset, the container's)
+    OPENMP_CASES = (
+        # the whole part of the CPU cap, at least 1
+        ("4", None, "4"), ("2", None, "2"), ("", None, "4"), ("1.5", None, "1"),
+        ("0.5", None, "1"), ("08", None, "8"), ("many", None, "1"),
+        # a smaller whole number the caller set is kept, leading zeros read as decimal
+        ("4", "2", "2"), ("16", "010", "10"), ("4", "1", "1"),
+        # anything else the caller set is replaced
+        ("4", "8", "4"), ("2", "2", "2"), ("4", "0", "4"), ("4", "many", "4"),
+        ("4", "2.5", "4"), ("16", "18446744073709551617", "16"),
+    )
+
     def test_openmp_threads_stay_within_the_cpu_cap(self):
-        for cpus, asked, want in (("4", None, "4"), ("2", None, "2"), ("1.5", None, "1"),
-                                  ("0.5", None, "1"), ("4", "2", "2"), ("4", "8", "4"),
-                                  ("4", "0", "4"), ("4", "many", "4"), ("2", "2", "2")):
+        for cpus, asked, want in self.OPENMP_CASES:
             with self.subTest(cpus=cpus, asked=asked):
-                self.reset()
+                self.reset()  # it keeps self.env, so each case sets both names
                 self.env["ADK_CPUS"] = cpus
-                self.env.pop("OMP_THREAD_LIMIT", None)  # reset() keeps the environment
-                if asked is not None:
-                    self.env["OMP_THREAD_LIMIT"] = asked
+                self.env.pop("OMP_THREAD_LIMIT", None)
+                self.env.update({} if asked is None else {"OMP_THREAD_LIMIT": asked})
                 argv = self.run_argv(self.invoke(IMAGE_ID))
-                self.assertEqual([a for a in argv if a.startswith("OMP_THREAD_LIMIT")],
+                self.assertEqual([v for f, v in pairs(argv)
+                                  if f == "-e" and v.startswith("OMP_THREAD_LIMIT=")],
                                  ["OMP_THREAD_LIMIT=" + want])
-                self.assertEqual(argv[argv.index("OMP_THREAD_LIMIT=" + want) - 1], "-e")
 
     def test_the_container_sees_the_openmp_limit(self):
+        # through the stub's run of the command: the -e reaches the container, before the image
         self.env.update({"ADK_CPUS": "2", "RUN_SH_TEST_EXEC": "1"})
         result = self.invoke(IMAGE_ID, args=("sh", "-c", "echo $OMP_THREAD_LIMIT"))
         self.assertEqual(result.stdout, "2\n")
+        self.assertIn("run.sh: memory cap 8g (swap off), 2 CPUs (ADK_MEM_LIMIT, ADK_CPUS), "
+                      "2 OpenMP threads", result.stderr)
 
     def test_an_unset_host_profile_passes_nothing(self):
         argv = self.run_argv(self.invoke(IMAGE_ID))

@@ -20,9 +20,12 @@ The other variables (`ADK_WORK`, `ADK_DISPLAY`, `ADK_NETWORK`, `ADK_MEM_LIMIT`, 
 can set any of them for a single call. For example, a call that needs a GUI sets `ADK_DISPLAY=:N`
 and other calls set `ADK_DISPLAY=none`. `CHIPLET_FLOW_HOST` and `CHIPLET_FLOW_DIE_PROJECT` are not
 read by `run.sh`: each is passed into the container as it is when set, and no other caller variable
-is. The container's `OMP_THREAD_LIMIT` is the whole part of `ADK_CPUS` (at least 1), or the caller's
-`OMP_THREAD_LIMIT` when that is a smaller whole number, so an OpenMP program that asks for more
-threads than the container's CPUs (ngspice does) runs no more than they allow.
+is.
+
+`run.sh` sets `OMP_THREAD_LIMIT` in the container to the whole part of `ADK_CPUS`, at least 1
+(rounded down, so never above the CPUs). The caller's `OMP_THREAD_LIMIT` is read, not passed as it
+is: a smaller whole number is kept, and any other value is replaced. An OpenMP program that asks
+for more threads than the container's CPUs (ngspice does) so runs no more than they allow.
 
 The arguments are the command to run in the container. Options of `run.sh`'s own may lead them,
 and the first word that is not one starts the command:
