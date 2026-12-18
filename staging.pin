@@ -2387,7 +2387,8 @@ STAGE_CHIPLET_COSIM_REF=ce9470fa1e18dbba929dfffc29b3992136a8b4d6
 # Nothing under reference/ moves, so the reader release stays 1.30.0 and every copy above keeps its
 # bytes; no copy carries chiplet.schema.json, whose description text is the only schema change. The
 # plugin's copy has to name the staged HEAD itself, so the tools/chiplet_kicad_plugin gitlink moves
-# to the plugin dev commit whose SOURCE and VENDORED.md name this ref, the bytes unchanged. The
+# to the plugin dev commit whose SOURCE and VENDORED.md name this ref, the bytes unchanged
+# (1250458, its pull request 58). The
 # ADK's vendored reader still names ba7fa39, which a one-commit export of this ref does not hold,
 # so STAGE_CHIPLET_SPEC_EXTRA_REFS fetches it beside 6236891 and the tools/adk gitlink does not
 # move.
