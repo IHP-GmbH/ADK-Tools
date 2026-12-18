@@ -154,6 +154,7 @@ class StubbedLauncher:
         self.env = os.environ.copy()
         self.env.pop("ADK_TOOLS_IMAGE", None)
         self.env.pop("HOSTSLOT_ID", None)
+        self.env.pop("OMP_THREAD_LIMIT", None)  # hostslot sets it; the cases name their own
         self.env.update({
             "PATH": str(stub_dir) + os.pathsep + self.env.get("PATH", ""),
             "RUN_SH_TEST_CALLS": str(self.calls_file),
@@ -586,6 +587,7 @@ class RunShImageTests(RunShEnv, ImageRuleCases, unittest.TestCase):
             "--memory", "8g", "--memory-swap", "8g", "--cpus", "4",
             "--user", "%d:%d" % (os.getuid(), os.getgid()),
             "-e", "HOME=/tmp",
+            "-e", "OMP_THREAD_LIMIT=4",
             "-e", "ADK_TOOLS_IMAGE=%s" % IMAGE_ID,
             "-v", "%s/passwd:/etc/passwd:ro" % etc,
             "-v", "%s/group:/etc/group:ro" % etc,
@@ -614,6 +616,26 @@ class RunShImageTests(RunShEnv, ImageRuleCases, unittest.TestCase):
                                      "16g", "--cpus", "2"])
         self.assertIn("run.sh: memory cap 16g (swap off), 2 CPUs",
                       result.stderr)
+
+    def test_openmp_threads_stay_within_the_cpu_cap(self):
+        for cpus, asked, want in (("4", None, "4"), ("2", None, "2"), ("1.5", None, "1"),
+                                  ("0.5", None, "1"), ("4", "2", "2"), ("4", "8", "4"),
+                                  ("4", "0", "4"), ("4", "many", "4"), ("2", "2", "2")):
+            with self.subTest(cpus=cpus, asked=asked):
+                self.reset()
+                self.env["ADK_CPUS"] = cpus
+                self.env.pop("OMP_THREAD_LIMIT", None)  # reset() keeps the environment
+                if asked is not None:
+                    self.env["OMP_THREAD_LIMIT"] = asked
+                argv = self.run_argv(self.invoke(IMAGE_ID))
+                self.assertEqual([a for a in argv if a.startswith("OMP_THREAD_LIMIT")],
+                                 ["OMP_THREAD_LIMIT=" + want])
+                self.assertEqual(argv[argv.index("OMP_THREAD_LIMIT=" + want) - 1], "-e")
+
+    def test_the_container_sees_the_openmp_limit(self):
+        self.env.update({"ADK_CPUS": "2", "RUN_SH_TEST_EXEC": "1"})
+        result = self.invoke(IMAGE_ID, args=("sh", "-c", "echo $OMP_THREAD_LIMIT"))
+        self.assertEqual(result.stdout, "2\n")
 
     def test_an_unset_host_profile_passes_nothing(self):
         argv = self.run_argv(self.invoke(IMAGE_ID))

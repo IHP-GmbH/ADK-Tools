@@ -36,7 +36,10 @@
 #                     current directory); refused when it holds this clone
 #                     or lies inside it
 #   ADK_MEM_LIMIT     container memory cap, swap off (default: 8g)
-#   ADK_CPUS          container CPU cap (default: 4)
+#   ADK_CPUS          container CPU cap (default: 4); OMP_THREAD_LIMIT in the
+#                     container is its whole part (at least 1), or the
+#                     caller's OMP_THREAD_LIMIT when that is a smaller whole
+#                     number
 #   ADK_OPENROAD      OpenROAD to mount, a <store>/<hash>-openroad-* path
 #                     (default: the one the image's label names, see below);
 #                     one the image's closure label does not list mounts the
@@ -801,6 +804,17 @@ fi
 # when one of them is killed.
 ADK_MEM_LIMIT="${ADK_MEM_LIMIT:-8g}"
 ADK_CPUS="${ADK_CPUS:-4}"
+# OpenMP threads stay within the container's CPUs. A program may ask OpenMP for
+# more threads than that (ngspice's spinit asks for 8 whatever OMP_NUM_THREADS
+# says), and threads beyond --cpus only queue for them; libgomp holds every
+# parallel region to OMP_THREAD_LIMIT whatever the program asks. A smaller
+# whole number the caller set is kept; any other value is replaced.
+OMP_LIMIT=1
+[[ "${ADK_CPUS%%.*}" =~ ^[0-9]+$ ]] && (( 10#${ADK_CPUS%%.*} > 1 )) \
+    && OMP_LIMIT=$(( 10#${ADK_CPUS%%.*} ))
+[[ "${OMP_THREAD_LIMIT:-}" =~ ^[0-9]+$ ]] \
+    && (( 10#$OMP_THREAD_LIMIT >= 1 && 10#$OMP_THREAD_LIMIT < OMP_LIMIT )) \
+    && OMP_LIMIT=$(( 10#$OMP_THREAD_LIMIT ))
 
 # Minimal passwd/group so the container user has a name (avoids
 # "I have no name!" prompts and user-lookup failures). A private mktemp dir
@@ -822,6 +836,7 @@ ARGS=(
     "${NETWORK_ARGS[@]}"
     --user "$(id -u):$(id -g)"
     -e HOME=/tmp
+    -e "OMP_THREAD_LIMIT=$OMP_LIMIT"
     -e "ADK_TOOLS_IMAGE=$IMAGE"
     -v "$ETC_DIR/passwd:/etc/passwd:ro"
     -v "$ETC_DIR/group:/etc/group:ro"
