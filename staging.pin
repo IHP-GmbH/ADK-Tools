@@ -1122,7 +1122,15 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # verification/verify_open.py move. pyproject.toml only keeps the six routed-geometry skips to T2,
 # no file under ci/ moves, and the version stays 0.1.0.
 #
-# This ref (61482e3) is packaging-flow dev after its pull request 122, the gate findings, whose tree
+# This ref (a53d6ab) is packaging-flow dev after its pull request 123 and one merge: a die whose
+# pads are closer than its interconnect method's bump pitch is refused before the run starts, judged
+# only on the pins its bumps are placed on (bump_pitch.py, errors.py); and a host git checkout is
+# keyed by its files, not by its git store, with a tree's digest function decided in one place
+# (tracked_with_links.py, tree_functions.py, row_key.py, row_key_written.py; the row key field
+# schema gains its digest function). The run manifest stays at version 7 and the run map at
+# version 4. No file under ci/ moves, pyproject.toml does not change, and the version stays 0.1.0.
+#
+# An earlier move (61482e3) was packaging-flow dev after its pull request 122, the gate findings, whose tree
 # is that of its branch tip 02b2aaa, on dev fd4b3b8 (pull request 121, a die's build taken from an
 # earlier run). A die's build is taken from an earlier run when nothing it reads changed, its row
 # key reading the build's inputs, tools and settings (row_key.py, the new
@@ -1443,7 +1451,7 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # STAGE_CHIPLET_SPEC_REF holds (its build-record.json, the digest its die-contract.json names and
 # IDENTITY.sha256). Nothing under src/ or ci/ moves, pyproject.toml does not, and the version stays
 # 0.1.0.
-STAGE_PACKAGING_FLOW_REF=61482e30209cc163fb6e8781639c6a5377c283fe
+STAGE_PACKAGING_FLOW_REF=a53d6abc495b758b75feab0f0b90861882a00c26
 
 # The die flow: one die per command, distribution chiplet-die-flow, console script
 # `chiplet-die-flow` (chiplet_die_flow.die_cli:main). In the image the `chiplet-die-flow` on PATH is
@@ -1967,7 +1975,13 @@ STAGE_CHIPLET_COSIM_PATH=chiplet-cosim
 # parameter points and records each run. pyproject.toml and the version do not change, and no
 # adk-tools check names a cosim module, so nothing else here moves with it.
 #
-# This ref (e18d7a9) is chiplet-cosim dev after its pull request 14: from_run.py names the run a
+# This ref (ce9470f) is chiplet-cosim dev after its pull requests 15 and 16: sheet-export --beside
+# writes its fresh sheet in the project file's directory, and a name placed twice, or names that
+# differ only in case, are refused at export and import in both the Qucs-S and the Xschem sheet
+# (classic_sheet.py, qucs_classic.py, sheet_commands.py, xschem_classic.py); the tests both tools
+# share run once over each. Nothing under ci/ moves, and pyproject.toml does not change.
+#
+# An earlier move (e18d7a9) was chiplet-cosim dev after its pull request 14: from_run.py names the run a
 # built die was taken from, as the run manifest's taken_from records it, and only when that agrees
 # with opened_from; a die taken from a saved state names the run that first made it. Only
 # src/chiplet_cosim/from_run.py and its tests move; nothing under ci/, and pyproject.toml does not
@@ -2020,7 +2034,7 @@ STAGE_CHIPLET_COSIM_PATH=chiplet-cosim
 # SUPPORTED_PINS_VERSION, so its dependency floor moves to chiplet-format-io 1.24.0, which the
 # chiplet-spec entry below satisfies. The version (0.1.0) does not change, and no adk-tools check
 # names a cosim module, so nothing else here moves with it.
-STAGE_CHIPLET_COSIM_REF=e18d7a928d87887dccdd9834f777cae748fb2755
+STAGE_CHIPLET_COSIM_REF=ce9470fa1e18dbba929dfffc29b3992136a8b4d6
 
 # chiplet-spec: the .chiplet reference reader and writer, installed as the distribution
 # chiplet-format-io from reference/python with the `strict` extra, and the system description,
@@ -2366,7 +2380,19 @@ STAGE_CHIPLET_COSIM_REF=e18d7a928d87887dccdd9834f777cae748fb2755
 # STAGE_INTERPOSER_PNR_REF and the tools/chiplet_kicad_plugin, tools/adk and tools/gds_to_kicad
 # gitlinks move with it, each to a dev commit that vendors 1.24.0 from this ref.
 #
-# This ref (ba7fa39) is chiplet-spec dev after its pull request 39: an orientation is face_up or
+# This ref (925c4b7) is chiplet-spec dev after its pull request 40 and one merge: the schema and
+# the specification say a component's position places its anchor point (the bbox centre for
+# bbox_center, the GDS (0, 0) for gds_origin), and the description lists a sheet's net and setting
+# changes against its source file (description/src/chiplet_system_description/source/compare.py).
+# Nothing under reference/ moves, so the reader release stays 1.30.0 and every copy above keeps its
+# bytes; no copy carries chiplet.schema.json, whose description text is the only schema change. The
+# plugin's copy has to name the staged HEAD itself, so the tools/chiplet_kicad_plugin gitlink moves
+# to the plugin dev commit whose SOURCE and VENDORED.md name this ref, the bytes unchanged. The
+# ADK's vendored reader still names ba7fa39, which a one-commit export of this ref does not hold,
+# so STAGE_CHIPLET_SPEC_EXTRA_REFS fetches it beside 6236891 and the tools/adk gitlink does not
+# move.
+#
+# An earlier move (ba7fa39) was chiplet-spec dev after its pull request 39: an orientation is face_up or
 # flip_chip. The schema's enum drops face_down, the specification and the 3D-Blox interop page say
 # so with the coordinate frame contract (2.4), and both reference readers, the C++ and the Python
 # one, report any other value on their warn channel, keep it as written and export the two-value set
@@ -2492,8 +2518,8 @@ STAGE_CHIPLET_COSIM_REF=e18d7a928d87887dccdd9834f777cae748fb2755
 # with it. So STAGE_INTERPOSER_PNR_REF and the tools/chiplet_kicad_plugin, tools/adk and
 # tools/gds_to_kicad gitlinks move with it, each to a dev commit that vendors 1.26.0 from this ref.
 STAGE_CHIPLET_SPEC_PATH=chiplet-spec
-STAGE_CHIPLET_SPEC_REF=ba7fa39d1541559dad65e59324bb9c3cc47815e1
-STAGE_CHIPLET_SPEC_EXTRA_REFS="6236891bbcd894c3690096f2f95848b0bd38c783"
+STAGE_CHIPLET_SPEC_REF=925c4b71ceb7122195ad2c0a74a01cbf97b24ac3
+STAGE_CHIPLET_SPEC_EXTRA_REFS="6236891bbcd894c3690096f2f95848b0bd38c783 ba7fa39d1541559dad65e59324bb9c3cc47815e1"
 
 # ----------------------------------------------------------------------
 # LibreLane
