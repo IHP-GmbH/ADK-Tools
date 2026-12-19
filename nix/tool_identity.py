@@ -112,7 +112,7 @@ def _nar_str(h, data: bytes) -> None:
     h.update(b"\0" * (-len(data) % 8))
 
 
-def _nar_node(h, path: bytes, skip: frozenset = frozenset()) -> None:
+def _nar_node(h, path: bytes, skip: frozenset[bytes] = frozenset()) -> None:
     st = os.lstat(path)
     _nar_str(h, b"(")
     _nar_str(h, b"type")
@@ -152,17 +152,15 @@ def _nar_node(h, path: bytes, skip: frozenset = frozenset()) -> None:
     _nar_str(h, b")")
 
 
-def nar_sha256(path: str | os.PathLike, skip: frozenset = frozenset()) -> str:
+def nar_sha256(path: str | os.PathLike) -> str:
     """The sha256 of path's NAR serialisation, hex: Nix's narHash, decoded.
 
     A regular file is executable when its owner may execute it, as Nix reads
-    it; directory entries go in byte order of their names. A directory entry
-    whose name (bytes) is in skip is left out at any depth, which Nix never
-    does: only the staging row asks for it (STAGING_SKIP).
+    it; directory entries go in byte order of their names.
     """
     h = hashlib.sha256()
     _nar_str(h, b"nix-archive-1")
-    _nar_node(h, os.fsencode(path), skip)
+    _nar_node(h, os.fsencode(path))
     return h.hexdigest()
 
 
@@ -482,14 +480,19 @@ def tracked_version(tree: str | os.PathLike) -> str:
     return f"commit {tracked_head(tree)} tracked {digest}"
 
 
+def _tracked_or_refuse(label: str, tree: str | os.PathLike) -> str:
+    """tracked_version, with a refusal as a ValueError that names label and tree."""
+    try:
+        return tracked_version(tree)
+    except TreeRefused as err:
+        raise ValueError(f"{label}: {tree}: no tracked digest: {err.why}") from None
+
+
 def tracked_entry(name: str, binary: str, tree: str) -> dict:
     """A tool run from a staged checkout: its file by sha256, the checkout by its
     commit and tracked digest. No path and no NAR: a NAR over a clone's .git
     would key the clone, not the code."""
-    try:
-        version = tracked_version(tree)
-    except TreeRefused as err:
-        raise ValueError(f"{name}: {tree}: no tracked digest: {err.why}") from None
+    version = _tracked_or_refuse(name, tree)
     real = os.path.realpath(binary)
     return {"name": name, "from": "image", "path": None, "nar_sha256": None,
             "closure_sha256": None, "version": version, "binary": real,
@@ -500,9 +503,30 @@ def tracked_entry(name: str, binary: str, tree: str) -> dict:
 # so that a reader can prove a tree below it is the image's. Its NAR leaves out
 # every .git: a clone's index holds stat times, so with .git two builds of one
 # commit would give two rows. What is left is the tracked files and the
-# egg-info records the editable installs write, which follow from the commit.
+# egg-info records the editable installs write from the commit's pyproject and
+# file list. A .pyc holds its source's mtime, so the row refuses a folder that
+# holds one: the image build must not compile into staging before the table.
 STAGING_ROW = "staging"
-STAGING_SKIP = frozenset({os.fsencode(GIT)})
+_STAGING_SKIP = frozenset({os.fsencode(GIT)})
+
+
+def staging_nar_sha256(folder: str | os.PathLike) -> str:
+    """The staging row's NAR sha256: folder's NAR with every entry named .git
+    left out, at any depth. Not a narHash: Nix never leaves an entry out."""
+    h = hashlib.sha256()
+    _nar_str(h, b"nix-archive-1")
+    _nar_node(h, os.fsencode(folder), _STAGING_SKIP)
+    return h.hexdigest()
+
+
+def _bytecode_in(folder: str | os.PathLike) -> str | None:
+    """The first .pyc or __pycache__ under folder, outside .git, or None."""
+    for top, dirs, files in os.walk(folder):
+        dirs[:] = sorted(d for d in dirs if d != GIT)
+        for name in sorted(dirs + files):
+            if name == "__pycache__" or name.endswith(".pyc"):
+                return os.path.join(top, name)
+    return None
 
 
 def staging_version(folder: str | os.PathLike) -> str:
@@ -516,22 +540,30 @@ def staging_version(folder: str | os.PathLike) -> str:
         if not os.path.lexists(os.path.join(tree, GIT)):
             lines.append(f"{name} no checkout")
             continue
-        try:
-            lines.append(f"{name} {tracked_version(tree)}")
-        except TreeRefused as err:
-            raise ValueError(f"{STAGING_ROW}: {tree}: no tracked digest: {err.why}") from None
+        lines.append(f"{name} {_tracked_or_refuse(STAGING_ROW, tree)}")
     if not lines:
         raise ValueError(f"{STAGING_ROW}: {folder} holds no staged directory")
     return "\n".join(lines)
 
 
 def staging_entry(folder: str) -> dict:
-    """The staging row: its folder by a NAR without .git, its checkouts by version."""
-    if not folder.startswith("/") or not os.path.isdir(folder) or os.path.islink(folder):
-        raise ValueError(f"--staging wants the absolute path of a directory, got {folder!r}")
+    """The staging row: its folder by a NAR without .git, its checkouts by
+    version. folder is an absolute path to a directory (staging_dir)."""
+    compiled = _bytecode_in(folder)
+    if compiled is not None:
+        raise ValueError(f"{STAGING_ROW}: {compiled} is bytecode, which holds its source's "
+                         f"mtime, so two builds of one commit would give two rows; compile "
+                         f"nothing into {folder} before the table is written")
     return {"name": STAGING_ROW, "from": "image", "path": folder,
-            "nar_sha256": nar_sha256(folder, STAGING_SKIP), "closure_sha256": None,
+            "nar_sha256": staging_nar_sha256(folder), "closure_sha256": None,
             "version": staging_version(folder), "binary": None, "binary_sha256": None}
+
+
+def staging_dir(value: str) -> str:
+    """--staging's value: the absolute path of a directory, not a link."""
+    if not value.startswith("/") or not os.path.isdir(value) or os.path.islink(value):
+        raise argparse.ArgumentTypeError(f"wants the absolute path of a directory, got {value!r}")
+    return value
 
 
 def tracked_spec(spec: str) -> tuple[str, str, str]:
@@ -702,14 +734,14 @@ def read_facts(path: Path) -> dict[str, dict]:
     return pins_
 
 
-def image_table(facts: dict[str, dict], extra: list[str],
-                tracked: list[str] = (), staging: str | None = None) -> tuple[bytes, int]:
+def image_table(facts: dict[str, dict], extra: list[str], tracked: list[str],
+                staging: str) -> tuple[bytes, int]:
     """The table in the image, and how many store paths it serialised.
 
     A pin from the image's store: each path it needs is serialised here and has
     to be the build host's narHash. A pin from the host's store is not in the
     image, so the host's values stand, and one the image does hold is refused.
-    The staging row is added when staging names the staged checkouts' folder.
+    staging is the staged checkouts' folder, which the staging row binds.
     """
     names = sorted([tool_spec(spec)[0] for spec in extra] +
                    [tracked_spec(spec)[0] for spec in tracked])
@@ -738,8 +770,7 @@ def image_table(facts: dict[str, dict], extra: list[str],
         tools.append(nix_entry(name, path, where, requisites))
     tools += [image_entry(*tool_spec(spec)) for spec in extra]
     tools += [tracked_entry(*tracked_spec(spec)) for spec in tracked]
-    if staging is not None:
-        tools.append(staging_entry(staging))
+    tools.append(staging_entry(staging))
     return table_bytes(tools, closure_sha256(every.values())), len(serialised)
 
 
@@ -798,7 +829,7 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--tool", action="append", default=[],
                        metavar="NAME=VERSION:BINARY[:TREE]")
         p.add_argument("--tracked-tool", action="append", default=[], metavar="NAME=BINARY:TREE")
-        p.add_argument("--staging", required=True, metavar="DIR")
+        p.add_argument("--staging", required=True, type=staging_dir, metavar="DIR")
     image.add_argument("--out", type=Path, required=True)
     verify.add_argument("--table", type=Path, required=True)
     verify.add_argument("--schema", type=Path)
