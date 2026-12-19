@@ -21,7 +21,7 @@
       "description": "One entry per tool, sorted by name, each name once.",
       "type": "array",
       "items": {
-        "description": "One tool. A pinned Nix tool (from image-store or host-store) has path, nar_sha256 and closure_sha256, and null version, binary and binary_sha256. A tool no pin names (from image), outside Nix or a single store binary the Nix lane's shell names, has version, binary and binary_sha256, and null closure_sha256; its path and nar_sha256 are both set or both null. One image row is no tool: the staging row (name staging, from image), which only an image's table has. It binds the folder of the image's staged checkouts by content, so a reader can prove a tree below it is the image's; it has path, nar_sha256 and version, and null binary, binary_sha256 and closure_sha256.",
+        "description": "One tool. A pinned Nix tool (from image-store or host-store) has path, nar_sha256 and closure_sha256, and null version, binary and binary_sha256. A tool no pin names (from image), outside Nix or a single store binary the Nix lane's shell names, has version, binary and binary_sha256, and null closure_sha256; its path and nar_sha256 are both set or both null. One image row is no tool: the staging row (name staging, from image), which only an image's table has. It binds the folder of the image's staged checkouts by content, so a reader can prove a tree below it is the image's; it has path, nar_sha256 and version, and null binary, binary_sha256 and closure_sha256. Its path is not only provenance: a reader proves a tree is the image's when the tree lies at or below it.",
         "type": "object",
         "required": ["binary", "binary_sha256", "closure_sha256", "from", "name", "nar_sha256", "path", "version"],
         "additionalProperties": false,
@@ -42,7 +42,7 @@
             "pattern": "^/.*[^/]$"
           },
           "nar_sha256": {
-            "description": "The sha256 of path's NAR serialisation, as Nix serialises a path (a regular file is executable when its owner may execute it; directory entries in byte order of their names). For a store path it equals the narHash nix path-info reports, decoded from base64. The staging row's NAR leaves out every directory entry named .git, at any depth: a clone's .git holds stat times, so with it two builds of one commit would give two rows. Null exactly when path is null.",
+            "description": "The sha256 of path's NAR serialisation, as Nix serialises a path (a regular file is executable when its owner may execute it; directory entries in byte order of their names). For a store path it equals the narHash nix path-info reports, decoded from base64. The staging row's NAR leaves out every directory entry named .git (a folder, file or link), at any depth, so nothing under .git is bound by it; its version binds each checkout's HEAD and tracked files: a clone's .git holds stat times, so with it two builds of one commit would give two rows. Null exactly when path is null.",
             "type": ["string", "null"],
             "pattern": "^[0-9a-f]{64}$"
           },
