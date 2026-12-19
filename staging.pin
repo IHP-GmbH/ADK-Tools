@@ -1126,11 +1126,12 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # state of the design file is refused, its message naming --take-sheet (sheet_check.py); a fresh
 # sheet is drawn beside a stale one in the tool the stale one was drawn in, and a tool out of time
 # is interrupted before it is killed (fresh_sheet.py); --take-sheet takes a sheet as the new design
-# (edit.py, cli.py); and a run's kept sheet is read by the tool it was drawn in, a run with an
-# Xschem sheet having no review folder and recording sheet_tool in its manifest (sheet_form.py,
-# manifest.py). A saved state names the function a start folder's digest was made with only when the
-# saved-state format knows it; from chiplet-spec's saved state 1.1 that includes tracked-with-links,
-# a host checkout's (see the chiplet-spec entry). The bump pitch check reads the opening as
+# (edit.py, cli.py); and a run's kept sheet is read by the tool it was drawn in, a run whose sheet
+# is of a tool other than KiCad having no review folder and recording sheet_tool in its manifest, a
+# new field, not a new version (sheet_form.py, manifest.py). As before, a saved state names the
+# function a start folder's digest was made with only when the saved-state format knows it; from
+# chiplet-spec's saved state 1.1 it knows tracked-with-links, the function of a host checkout's
+# digest (see the chiplet-spec entry). The bump pitch check reads the opening as
 # passivation_opening_um, or under its 1.1 name passiv_opening_um, and refuses a method whose two
 # names give two values (bump_pitch.py). The run manifest stays at version 7 and the run map at
 # version 4. No file under ci/ moves, pyproject.toml does not change, and the version stays 0.1.0.
@@ -2314,8 +2315,9 @@ STAGE_CHIPLET_COSIM_REF=ce9470fa1e18dbba929dfffc29b3992136a8b4d6
 #     __init__.py, footprint_ids.py, pins.py, ready_die_names.py and
 #     schemas/die_abstract.schema.json, byte-identical to this ref's (the schema to this tree's
 #     schemas/), copied from ba7fa39, the commit its _vendor/chiplet_format_io.SOURCE declares,
-#     whose reference/ is this ref's. Its form export names footprints through it. interposer-pnr's
-#     own test_sheet_form holds the copy to its SOURCE, and step 0b holds it to this tree.
+#     whose files it copies are this ref's. Its form export names footprints through it.
+#     interposer-pnr's own test_sheet_form holds the copy to its SOURCE, and step 0b holds it to
+#     this tree.
 #   - tools/adk, vendor/: 1.30.0, __init__.py only, byte-identical to this ref's (its
 #     vendor/README.md declares ba7fa39, and the ADK's tests/test_chiplet2dbx.py compares the copy
 #     with ba7fa39's blob in the staged tree, which STAGE_CHIPLET_SPEC_EXTRA_REFS fetches, and its
@@ -2402,8 +2404,9 @@ STAGE_CHIPLET_COSIM_REF=ce9470fa1e18dbba929dfffc29b3992136a8b4d6
 # 1.30.0; no copy above carries saved_state.py or its schema, so every copy keeps its bytes. The
 # plugin's copy has to name the staged HEAD itself, so the tools/chiplet_kicad_plugin gitlink
 # moves to plugin dev after its pull request 59 (921814e), whose SOURCE and VENDORED.md name this
-# ref, the bytes unchanged. The ADK's vendored reader still names ba7fa39, which STAGE_CHIPLET_SPEC_EXTRA_REFS
-# fetches beside 6236891, so the tools/adk gitlink does not move.
+# ref, the bytes unchanged. The ADK's vendored reader still names ba7fa39, which a one-commit
+# export of this ref does not hold, so STAGE_CHIPLET_SPEC_EXTRA_REFS fetches it beside 6236891 and
+# the tools/adk gitlink does not move.
 #
 # An earlier move (925c4b7) was chiplet-spec dev after its pull request 40 and one merge: the schema
 # and the specification's template and the demo example say a component's position places its anchor
