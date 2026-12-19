@@ -2401,8 +2401,8 @@ STAGE_CHIPLET_COSIM_REF=ce9470fa1e18dbba929dfffc29b3992136a8b4d6
 # every_member fixture). Under reference/ only saved_state.py moves and the reader release stays
 # 1.30.0; no copy above carries saved_state.py or its schema, so every copy keeps its bytes. The
 # plugin's copy has to name the staged HEAD itself, so the tools/chiplet_kicad_plugin gitlink
-# moves to the plugin's dev commit whose SOURCE and VENDORED.md name this ref, the bytes
-# unchanged. The ADK's vendored reader still names ba7fa39, which STAGE_CHIPLET_SPEC_EXTRA_REFS
+# moves to plugin dev after its pull request 59 (921814e), whose SOURCE and VENDORED.md name this
+# ref, the bytes unchanged. The ADK's vendored reader still names ba7fa39, which STAGE_CHIPLET_SPEC_EXTRA_REFS
 # fetches beside 6236891, so the tools/adk gitlink does not move.
 #
 # An earlier move (925c4b7) was chiplet-spec dev after its pull request 40 and one merge: the schema
