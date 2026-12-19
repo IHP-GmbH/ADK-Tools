@@ -2335,13 +2335,13 @@ STAGE_CHIPLET_COSIM_REF=ce9470fa1e18dbba929dfffc29b3992136a8b4d6
 #     whose files it copies are this ref's. Its form export names footprints through it.
 #     interposer-pnr's own test_sheet_form holds the copy to its SOURCE, and step 0b holds it to
 #     this tree.
-#   - tools/adk, vendor/: 1.30.0, __init__.py only, byte-identical to this ref's (its
-#     vendor/README.md declares ba7fa39, and the ADK's tests/test_chiplet2dbx.py compares the copy
-#     with ba7fa39's blob in the staged tree, which STAGE_CHIPLET_SPEC_EXTRA_REFS fetches, and its
-#     tests/fixtures/mount_plane with the cases at 6236891, the commit its own MOUNT_PLANE_PIN
-#     names; this ref's mount-plane cases are the same bytes). The contract registry compares it
+#   - tools/adk, vendor/: 1.31.0, __init__.py only, byte-identical to this ref's (its
+#     vendor/README.md declares this ref, and the ADK's tests/test_chiplet2dbx.py compares the copy
+#     with this ref's blob in the staged tree, and its tests/fixtures/mount_plane with the cases at
+#     6236891, the commit its own MOUNT_PLANE_PIN names, which STAGE_CHIPLET_SPEC_EXTRA_REFS
+#     fetches; this ref's mount-plane cases are the same bytes). The contract registry compares it
 #     with this entry's reader byte for byte (a mirror of cfio_python_reader).
-#   - tools/chiplet_kicad_plugin, plugins/chiplet_export/vendor: 1.30.0, __init__.py only,
+#   - tools/chiplet_kicad_plugin, plugins/chiplet_export/vendor: 1.31.0, __init__.py only,
 #     byte-identical to this ref's (its vendor/chiplet_format_io.SOURCE names this ref, and its
 #     tests hold the copy and their oracle fixture to it; its Apache-2.0 text is
 #     LICENSES/Apache-2.0.txt at the plugin root). Step 0b does not pass this copy to
@@ -2375,14 +2375,13 @@ STAGE_CHIPLET_COSIM_REF=ce9470fa1e18dbba929dfffc29b3992136a8b4d6
 # vendor/README.md names in the staged tree, so the tools/adk gitlink moves with this ref when its
 # copy changes bytes, and otherwise STAGE_CHIPLET_SPEC_EXTRA_REFS fetches the commit it names.
 #
-# Strict admission, the export path and the ADK's own copy all read with 1.30.0. The ADK's
+# Strict admission, the export path and the ADK's own copy all read with 1.31.0. The ADK's
 # admission tests build their documents from the pin list in examples/two_die_interposer, not from
-# that example's .chiplet, so nothing in them checks that document against the 1.30.0 reader, and
+# that example's .chiplet, so nothing in them checks that document against the 1.31.0 reader, and
 # this file does not assert it.
 #
-# The plugin declares this ref, the HEAD of the staged clone, for its copy. The ADK declares
-# ba7fa39 for its copy and 6236891 for its MOUNT_PLANE_PIN, the two commits
-# STAGE_CHIPLET_SPEC_EXTRA_REFS fetches. chiplet-spec's own test of its 1.2 reader runs from
+# The plugin and the ADK declare this ref, the HEAD of the staged clone, for their copies. The ADK
+# declares 6236891 for its MOUNT_PLANE_PIN, the one commit STAGE_CHIPLET_SPEC_EXTRA_REFS fetches. chiplet-spec's own test of its 1.2 reader runs from
 # the vendored fixture above, so it needs no commit outside this tree.
 #
 # An earlier move (f27803a) was chiplet-spec dev after its pull requests 15 to 17: the black-box pad map 1.1
@@ -2428,7 +2427,9 @@ STAGE_CHIPLET_COSIM_REF=ce9470fa1e18dbba929dfffc29b3992136a8b4d6
 # the same files as before. So STAGE_INTERPOSER_PNR_REF and the tools/chiplet_kicad_plugin,
 # tools/adk and tools/gds_to_kicad gitlinks move with this ref, each to a dev commit that vendors
 # 1.31.0 from it; STAGE_CHIPLET_FLOW_REF and STAGE_PACKAGING_FLOW_REF move too, since the partner
-# die is frozen again under 1.31.0.
+# die is frozen again under 1.31.0. The plugin's copy and the ADK's vendored reader name this ref
+# (plugin dev after its pull request 60, c752a55; ADK dev after its pull request 30, ae2ed52), so
+# STAGE_CHIPLET_SPEC_EXTRA_REFS no longer fetches ba7fa39.
 #
 # An earlier move (097b372) was chiplet-spec dev after one merge, saved state 1.1: a reference's
 # tree digest may name tracked-with-links, a git checkout's working tree without git's store, venvs,
@@ -2582,7 +2583,7 @@ STAGE_CHIPLET_COSIM_REF=ce9470fa1e18dbba929dfffc29b3992136a8b4d6
 # tools/gds_to_kicad gitlinks move with it, each to a dev commit that vendors 1.26.0 from this ref.
 STAGE_CHIPLET_SPEC_PATH=chiplet-spec
 STAGE_CHIPLET_SPEC_REF=d1b454fd8ddb7de2995f62b17208ba1829d1c4fe
-STAGE_CHIPLET_SPEC_EXTRA_REFS="6236891bbcd894c3690096f2f95848b0bd38c783 ba7fa39d1541559dad65e59324bb9c3cc47815e1"
+STAGE_CHIPLET_SPEC_EXTRA_REFS="6236891bbcd894c3690096f2f95848b0bd38c783"
 
 # ----------------------------------------------------------------------
 # LibreLane
