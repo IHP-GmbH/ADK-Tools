@@ -457,7 +457,16 @@ STAGE_INTERPOSER_PNR_PATH=interposer-pnr
 # moves to reader 1.24.0 from chiplet-spec 9d84e3f, the commit its SOURCE now declares. It moves
 # with STAGE_CHIPLET_SPEC_REF, since step 0b holds the copy to that tree.
 #
-# This ref (26cbcd6) is interposer-pnr dev after the merge of its interposer PDK 0.12.1 copy, whose
+# This ref (69d8826) is interposer-pnr dev after one merge on 26cbcd6. _vendor/chiplet_format_io
+# moves to reader 1.31.0 from chiplet-spec d1b454f, the commit its SOURCE now declares; only the
+# version line of __init__.py changes. The frozen interposer PDK copy under tests/data/frozen/
+# takes technology.json at OpenIntM4TM2 185d09c (revision 0.13.0, package values 1.1), and its
+# MANIFEST.json entry names that commit and the file's new sha256. Nothing else under src/ or ci/
+# moves, and the version stays 0.6.0.dev0. It moves with STAGE_CHIPLET_SPEC_REF, since step 0b
+# holds the copy to that tree, and with the tools/OpenIntM4TM2 gitlink, so the copy stays at the
+# PDK commit it records.
+#
+# An earlier move (26cbcd6) was interposer-pnr dev after the merge of its interposer PDK 0.12.1 copy, whose
 # tree is that of the one commit 306ec5e: the frozen interposer PDK copy under tests/data/frozen/
 # takes technology.json at the PDK pin (OpenIntM4TM2 6ee7c40, revision 0.12.1; only its revision
 # line changes), and its MANIFEST.json entry names that commit and the file's new sha256; the other
@@ -560,7 +569,7 @@ STAGE_INTERPOSER_PNR_PATH=interposer-pnr
 # and _vendor/chiplet_format_io moves to reader 1.26.0 from chiplet-spec 4c58de7, the commit its
 # SOURCE now declares. pyproject.toml does not change and the version stays 0.6.0.dev0. It moves
 # with STAGE_CHIPLET_SPEC_REF, since step 0b holds the copy to that tree.
-STAGE_INTERPOSER_PNR_REF=26cbcd62d40d00482bad003f65a8c392c965b602
+STAGE_INTERPOSER_PNR_REF=69d88264053df268bafd910487d6bdb19906cc56
 
 # Orchestrator that chains die builds into the interposer flow from one spec: distribution
 # packaging_flow, console script `packaging-flow` (packaging_flow.cli:main). In the image the
@@ -1122,7 +1131,20 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # verification/verify_open.py move. pyproject.toml only keeps the six routed-geometry skips to T2,
 # no file under ci/ moves, and the version stays 0.1.0.
 #
-# This ref (fcdc6e2) is packaging-flow dev after one merge on 66199e8: the partner die fixture under
+# This ref (ef71456) is packaging-flow dev after three merges on fcdc6e2. An image tree is proven
+# only when the mount that holds it is the container's root and nothing is mounted at, below or
+# above its path, as /proc/self/mountinfo lists them; when mountinfo cannot be read, nothing under
+# an image row is proven (image_proof.py). A resume hashes every tree its entry carries, and only
+# the segment end skips image trees (row_key_written.py). The reader floor rises to
+# chiplet-format-io[strict] 1.31.0, which reads package schema 1.1, and the interposer stand-in
+# under tests/fixtures/interposer_pdk takes technology.json at OpenIntM4TM2 185d09c (revision
+# 0.13.0), its PROVENANCE.md naming that commit. The image runs the tests that failed only there,
+# one more of them declared a skip in T2. Under src/ only image_proof.py and row_key_written.py
+# move, nothing under ci/ moves, and the version stays 0.1.0. It moves with the tools/OpenIntM4TM2
+# gitlink, so the stand-in stays at the PDK commit it records, and the image's staging row of the
+# tool table needs its mount rule.
+#
+# An earlier move (fcdc6e2) was packaging-flow dev after one merge on 66199e8: the partner die fixture under
 # tests/fixtures/dies/partner_die is frozen again under reader release 1.31.0, the reader
 # STAGE_CHIPLET_SPEC_REF holds. Only the build record's reader release changes, and with it the
 # record digest its die-contract.json names, the contract digest its abstract.json names and
@@ -1475,7 +1497,7 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # STAGE_CHIPLET_SPEC_REF holds (its build-record.json, the digest its die-contract.json names and
 # IDENTITY.sha256). Nothing under src/ or ci/ moves, pyproject.toml does not, and the version stays
 # 0.1.0.
-STAGE_PACKAGING_FLOW_REF=fcdc6e23da9a3b832bca734684362b6268cf1d80
+STAGE_PACKAGING_FLOW_REF=ef71456176d108fba18a1148d0ed70949d0e4f22
 
 # The die flow: one die per command, distribution chiplet-die-flow, console script
 # `chiplet-die-flow` (chiplet_die_flow.die_cli:main). In the image the `chiplet-die-flow` on PATH is
@@ -2328,10 +2350,10 @@ STAGE_CHIPLET_COSIM_REF=ce9470fa1e18dbba929dfffc29b3992136a8b4d6
 #     byte-identical to this tree's reference/python ones (step 0b checks it).
 #     Its emit, which packaging-flow calls, writes .chiplet documents through it.
 #   - packaging-flow, chiplet-flow and chiplet-cosim carry no copy; they import the installed one.
-#   - interposer-pnr, src/interposer_pnr/_vendor/chiplet_format_io (a private name): 1.30.0,
+#   - interposer-pnr, src/interposer_pnr/_vendor/chiplet_format_io (a private name): 1.31.0,
 #     __init__.py, footprint_ids.py, pins.py, ready_die_names.py and
 #     schemas/die_abstract.schema.json, byte-identical to this ref's (the schema to this tree's
-#     schemas/), copied from ba7fa39, the commit its _vendor/chiplet_format_io.SOURCE declares,
+#     schemas/), copied from d1b454f, the commit its _vendor/chiplet_format_io.SOURCE declares,
 #     whose files it copies are this ref's. Its form export names footprints through it.
 #     interposer-pnr's own test_sheet_form holds the copy to its SOURCE, and step 0b holds it to
 #     this tree.
@@ -2349,10 +2371,10 @@ STAGE_CHIPLET_COSIM_REF=ce9470fa1e18dbba929dfffc29b3992136a8b4d6
 #     format_version through it.
 #     The contract registry compares it with this entry's reader byte for byte (a mirror of
 #     cfio_python_reader).
-#   - tools/gds_to_kicad, _vendor/chiplet_format_io (a private name): 1.30.0, __init__.py,
+#   - tools/gds_to_kicad, _vendor/chiplet_format_io (a private name): 1.31.0, __init__.py,
 #     die_contract.py, footprint_ids.py, pad_numbers.py, pins.py, sheet_names.py, supply_domains.py
 #     and technology.py, byte-identical to this tree's reference/python ones (step 0b checks it),
-#     copied from ba7fa39, the commit its _vendor/chiplet_format_io.SOURCE declares. Its
+#     copied from d1b454f, the commit its _vendor/chiplet_format_io.SOURCE declares. Its
 #     die-folder handout (die_handout.py) reads die contracts and names footprints through it.
 #
 # The tree also carries description/tests/fixtures/reader_1_2 and reader_1_3, the description's
