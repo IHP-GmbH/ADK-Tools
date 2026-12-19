@@ -2445,10 +2445,11 @@ STAGE_CHIPLET_COSIM_REF=ce9470fa1e18dbba929dfffc29b3992136a8b4d6
 # default attach method, a wire-bond profile, its pad rules), at technology package 1.1, and its
 # create members get their own conformance module. Nothing under reference/ moves, so the reader
 # release stays 1.31.0 and every copy above keeps its bytes. The tools/chiplet_kicad_plugin gitlink
-# moves to plugin dev after its pull request 62 (09f0707): its SOURCE and VENDORED.md name this ref
+# moves to plugin dev after its pull request 63 (7590cb2): its SOURCE and VENDORED.md name this ref
 # (pull request 61, the bytes unchanged), and its tests hold the copy to the staged tree's bytes
-# rather than to the commit SOURCE names, so a later move that keeps these bytes need not move the
-# plugin. The ADK's
+# rather than to the commit SOURCE names (pull request 62), so a later move that keeps these bytes
+# need not move the plugin. Both chiplet-spec copies pass one gate, which also checks the commit
+# SOURCE names when the staged history holds it (pull request 63). The ADK's
 # vendored reader still names d1b454f, which a one-commit export of this ref does not hold, so
 # STAGE_CHIPLET_SPEC_EXTRA_REFS fetches it beside 6236891 and the tools/adk gitlink does not move.
 # interposer-pnr's and gds_to_kicad's SOURCE files keep naming d1b454f; step 0b holds their bytes
