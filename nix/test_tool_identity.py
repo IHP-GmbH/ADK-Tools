@@ -32,7 +32,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "tests" / "formats"))
 import check_format as cf  # noqa: E402
 import tool_identity as ti  # noqa: E402
-from test_tracked_tree import clean_repo  # noqa: E402
+from test_tracked_tree import clean_repo, git  # noqa: E402
 
 SCHEMA = HERE.parent / "formats" / "adk-tools-tool-identity.v1.schema.json"
 
@@ -633,7 +633,9 @@ class ImageTable(Store):
         facts.write_bytes(ti.canonical({"pins": self.facts}))
         self.in_the_image()
         table = self.base / "tool-identity.json"
-        tools = [a for t in self.tools for a in ("--tool", t)]
+        staging = self.base / "staging"
+        clean_repo(staging / "spec")
+        tools = [a for t in self.tools for a in ("--tool", t)] + ["--staging", str(staging)]
         made = self.run_cli("image", "--facts", str(facts), *tools, "--out", str(table))
         self.assertEqual(made.returncode, 0, made.stderr)
         digest = hashlib.sha256(table.read_bytes()).hexdigest()
@@ -643,7 +645,7 @@ class ImageTable(Store):
         checked = self.run_cli("verify", "--facts", str(facts), *tools, "--table", str(table))
         self.assertEqual((checked.returncode, checked.stderr), (0, ""))
         self.assertEqual(checked.stdout,
-                         f"{digest}  {table}: the table this image gives, 14 tools; 2 paths of "
+                         f"{digest}  {table}: the table this image gives, 15 tools; 2 paths of "
                          f"its store serialised, each the build host's narHash\n")
         try:
             import jsonschema  # noqa: F401
@@ -679,6 +681,113 @@ class ImageTable(Store):
         odd = self.run_cli("image", "--facts", str(facts), *tools, "--out", str(table))
         self.assertEqual(odd.returncode, 1)
         self.assertIn("x is not a pin as `facts` writes one", odd.stderr)
+        # The image's table always has its staging row: the flag is required.
+        bare = self.run_cli("image", "--facts", str(facts), *tools[:-2], "--out", str(table))
+        self.assertEqual(bare.returncode, 2)
+        self.assertIn("--staging", bare.stderr)
+
+    def test_the_staging_row_is_in_the_image_table(self):
+        self.in_the_image()
+        staging = self.base / "staging"
+        clean_repo(staging / "spec")
+        data, _ = ti.image_table(self.facts, self.tools, staging=str(staging))
+        record = json.loads(data)
+        self.assertEqual(cf.check(json.loads(SCHEMA.read_text()), record), [])
+        rows = {t["name"]: t for t in record["tools"]}
+        self.assertEqual(rows["staging"], ti.staging_entry(str(staging)))
+        self.assertNotIn("staging", json.loads(ti.image_table(self.facts, self.tools)[0]))
+
+
+class Staging(unittest.TestCase):
+    """The staging row: the staged checkouts' folder by a NAR without .git."""
+
+    def setUp(self):
+        self.base = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.base)
+
+    def folder(self, name: str) -> Path:
+        """A staging folder: two checkouts and a directory that is none."""
+        folder = self.base / name
+        clean_repo(folder / "spec")
+        clean_repo(folder / "flow")
+        (folder / "tools" / "ci").mkdir(parents=True)
+        (folder / "tools" / "ci" / "check.py").write_text("pass\n")
+        return folder
+
+    def test_the_row(self):
+        folder = self.folder("a")
+        row = ti.staging_entry(str(folder))
+        self.assertEqual(row, {
+            "name": "staging", "from": "image", "path": str(folder),
+            "nar_sha256": ti.nar_sha256(folder, ti.STAGING_SKIP), "closure_sha256": None,
+            "version": "\n".join([f"flow {ti.tracked_version(folder / 'flow')}",
+                                  f"spec {ti.tracked_version(folder / 'spec')}",
+                                  "tools no checkout"]),
+            "binary": None, "binary_sha256": None})
+        bare = self.base / "bare"
+        for tree in ("flow", "spec", "tools"):
+            shutil.copytree(folder / tree, bare / tree, symlinks=True,
+                            ignore=shutil.ignore_patterns(".git"))
+        self.assertEqual(row["nar_sha256"], ti.nar_sha256(bare))
+
+    def test_two_clones_of_one_commit_give_one_row(self):
+        first = self.folder("first")
+        second = self.base / "second"
+        for tree in ("flow", "spec"):
+            git(self.base, "clone", "-q", "--no-local", str(first / tree), str(second / tree))
+            git(second / tree, "checkout", "-q", "--detach", git(first / tree, "rev-parse",
+                                                                  "HEAD").strip())
+            for untracked in ("x.egg-info/PKG-INFO", "pkg/__pycache__/m.cpython-312.pyc"):
+                (second / tree / untracked).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(first / tree / untracked, second / tree / untracked)
+        shutil.copytree(first / "tools", second / "tools")
+        os.utime(second / "spec" / "README.txt", (0, 0))
+        git(second / "spec", "update-index", "--really-refresh")
+        self.assertNotEqual(ti.nar_sha256(first), ti.nar_sha256(second))
+        a, b = ti.staging_entry(str(first)), ti.staging_entry(str(second))
+        self.assertEqual({**a, "path": None}, {**b, "path": None})
+
+    def test_a_git_at_any_depth_is_left_out(self):
+        folder = self.folder("a")
+        before = ti.nar_sha256(folder, ti.STAGING_SKIP)
+        (folder / "tools" / "sub" / ".git").mkdir(parents=True)
+        (folder / "tools" / "sub" / ".git" / "HEAD").write_text("x\n")
+        self.assertNotEqual(before, ti.nar_sha256(folder, ti.STAGING_SKIP))  # sub/ is new
+        (folder / "tools" / "sub" / ".git" / "HEAD").write_text("y\n")
+        with_sub = ti.nar_sha256(folder, ti.STAGING_SKIP)
+        shutil.rmtree(folder / "tools" / "sub" / ".git")
+        self.assertEqual(with_sub, ti.nar_sha256(folder, ti.STAGING_SKIP))
+
+    def test_bytes_move_the_row(self):
+        folder = self.folder("a")
+        row = ti.staging_entry(str(folder))
+        (folder / "spec" / "x.egg-info" / "PKG-INFO").write_text("Name: y\n")
+        moved = ti.staging_entry(str(folder))
+        self.assertNotEqual(row["nar_sha256"], moved["nar_sha256"])
+        self.assertEqual(row["version"], moved["version"])
+        # A tracked file that is not its commit's bytes has no tracked digest at all.
+        (folder / "spec" / "README.txt").write_text("changed\n")
+        with self.assertRaisesRegex(ValueError, "README.txt differs from its entry"):
+            ti.staging_entry(str(folder))
+
+    def test_refusals(self):
+        folder = self.folder("a")
+        empty = self.base / "empty"
+        empty.mkdir()
+        (self.base / "link").symlink_to(folder)
+        for where, why in (("a", "absolute path of a directory"),
+                           (str(self.base / "link"), "absolute path of a directory"),
+                           (str(empty), "holds no staged directory")):
+            with self.subTest(where=where):
+                with self.assertRaisesRegex(ValueError, why):
+                    ti.staging_entry(where)
+        (folder / "stray").write_text("x\n")
+        with self.assertRaisesRegex(ValueError, "stray is not a directory"):
+            ti.staging_entry(str(folder))
+        (folder / "stray").unlink()
+        (folder / "spec" / "untracked.txt").write_text("x\n")
+        with self.assertRaisesRegex(ValueError, "spec: no tracked digest"):
+            ti.staging_entry(str(folder))
 
 
 class ImageScript(unittest.TestCase):
@@ -696,6 +805,11 @@ class ImageScript(unittest.TestCase):
                 .replace("$PY", py).replace("$ADK", adk))
         _, _, binary, tree = ti.tool_spec("python=" + spec)
         self.assertEqual((binary, tree), (f"{adk}/venv/bin/python3", f"{adk}/venv"))
+
+    def test_the_staging_row_names_the_staged_folder(self):
+        text = (HERE / "tool-identity-image.sh").read_text()
+        self.assertEqual(re.findall(r'^\s*--staging "(\S+)" \\$', text, re.MULTILINE),
+                         ["$ADK/staging"])
 
 
 if __name__ == "__main__":

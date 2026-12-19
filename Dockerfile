@@ -1065,7 +1065,11 @@ COPY --chmod=0444 nix/build-env.sh /opt/adk-tools/nix/build-env.sh
 # reports (a commit or a sha256 where it reports none), their binary's sha256
 # and, where the row names a tree, that tree's NAR hash. chiplet-cosim and assembly-lvs, each run from its staged
 # checkout, are named by its commit, the digest of the files its index tracks
-# and its binary's sha256.
+# and its binary's sha256. The staging row binds /opt/adk-tools/staging by a NAR
+# that leaves out every .git (a clone's index holds stat times), so a reader can
+# prove a staged tree is this image's and two builds of one commit give one row.
+# Nothing before this RUN may leave a .pyc under staging/: a .pyc holds its
+# source's mtime, and the row would then differ between two builds.
 # Late in this stage on purpose: nothing after it writes into a tree the table
 # names. ci/check_late_writes.py holds that for Python: after this RUN, Python
 # starts only with -B or PYTHONDONTWRITEBYTECODE=1, and no pip runs. The table
