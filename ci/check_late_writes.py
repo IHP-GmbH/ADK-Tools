@@ -237,7 +237,8 @@ def check_runtime(text):
 def named_paths(script):
     """(resolved, unresolved) from the identity script's text: each a list of
     (description, path) for the binaries and trees its --tool and
-    --tracked-tool specs hand the table, plus the store."""
+    --tracked-tool specs hand the table, the folder its --staging names, and
+    the store."""
     values = {}
     for name in ("ADK", "PY"):
         m = re.search(r'^%s="?([^"\s]+)"?$' % name, script, re.MULTILINE)
@@ -262,6 +263,9 @@ def named_paths(script):
             path = expand(value)
             what = "%s's %s" % (name, role)
             (unresolved if "$" in path else resolved).append((what, path))
+    for value in re.findall(r'^\s*--staging "(.*)"\s*\\?\s*$', script, re.MULTILINE):
+        path = expand(value)
+        (unresolved if "$" in path else resolved).append(("the staging row's tree", path))
     if len(specs) == 0:
         resolved = []
     return resolved, unresolved
@@ -354,6 +358,7 @@ def self_test():
         '    --tool "python=$("$PY" -V):$PY:$ADK/venv" \\\n'
         '    --tool "git=$(/usr/bin/git --version):/usr/bin/git" \\\n'
         '    --tracked-tool "chiplet-cosim=$ADK/venv/bin/chiplet-cosim:$ADK/staging/chiplet-cosim" \\\n'
+        '    --staging "$ADK/staging" \\\n'
         '    "$@"\n')
     py = "/opt/adk-tools/venv/bin/python3"
 
@@ -439,6 +444,9 @@ def self_test():
         ("a COPY over a binary the table names is refused",
          head + verify_head(schema + "COPY git /usr/bin/git\n" + verify + studio),
          "overlaps git's binary"),
+        ("a COPY into a staged tree is refused",
+         head + verify_head(schema + "COPY x /opt/adk-tools/staging/chiplet-flow/x\n" + verify
+                            + studio), "overlaps the staging row's tree"),
         ("a COPY into the store is refused",
          head + verify_head(schema + "COPY x /nix/store/x\n" + verify + studio),
          "overlaps /nix/store"),
@@ -478,7 +486,8 @@ def self_test():
             ("python's tree", "/opt/adk-tools/venv"),
             ("git's binary", "/usr/bin/git"),
             ("chiplet-cosim's binary", "/opt/adk-tools/venv/bin/chiplet-cosim"),
-            ("chiplet-cosim's tree", "/opt/adk-tools/staging/chiplet-cosim")]
+            ("chiplet-cosim's tree", "/opt/adk-tools/staging/chiplet-cosim"),
+            ("the staging row's tree", "/opt/adk-tools/staging")]
     cases.append(("each spec's binary and tree resolve where the script names them", "", None))
     if resolved != want:
         failed.append("each spec's binary and tree resolve where the script names them: "

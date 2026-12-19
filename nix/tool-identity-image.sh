@@ -24,7 +24,9 @@
 # tool_identity.py computes each one's version from its checkout: the commit
 # HEAD names and the digest of every file its index tracks. The python row's
 # tree is the venv: its interpreter is the system's by realpath, so what is
-# installed into the venv is what tells it apart. A version run writes into a
+# installed into the venv is what tells it apart. The staging row binds the
+# whole staged folder by a NAR without .git, so a reader can prove a tree below
+# it is the image's, and two builds of one commit give one row. A version run writes into a
 # scratch home, which goes again, so nothing a table names moves.
 #
 # usage: tool-identity-image.sh image --out FILE
@@ -64,4 +66,5 @@ exec "$PY" -B "$ADK/nix/tool_identity.py" "$mode" \
     --tool "git=$(/usr/bin/git --version):/usr/bin/git" \
     --tracked-tool "chiplet-cosim=$ADK/venv/bin/chiplet-cosim:$ADK/staging/chiplet-cosim" \
     --tracked-tool "assembly-lvs=$ADK/venv/bin/assembly-lvs:$ADK/staging/assembly-lvs" \
+    --staging "$ADK/staging" \
     "$@"

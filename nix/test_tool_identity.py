@@ -32,9 +32,25 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "tests" / "formats"))
 import check_format as cf  # noqa: E402
 import tool_identity as ti  # noqa: E402
-from test_tracked_tree import clean_repo  # noqa: E402
+from test_tracked_tree import clean_repo, git  # noqa: E402
 
 SCHEMA = HERE.parent / "formats" / "adk-tools-tool-identity.v1.schema.json"
+
+
+def staged_repo(repo: Path) -> Path:
+    """clean_repo as the image stages one: its pip record, and no bytecode."""
+    clean_repo(repo)
+    shutil.rmtree(repo / "pkg" / "__pycache__")
+    return repo
+
+
+def staging_folder(folder: Path) -> Path:
+    """A staging folder: two checkouts and a directory that is none."""
+    staged_repo(folder / "spec")
+    staged_repo(folder / "flow")
+    (folder / "tools" / "ci").mkdir(parents=True)
+    (folder / "tools" / "ci" / "check.py").write_text("pass\n")
+    return folder
 
 
 def s(data: bytes) -> bytes:
@@ -499,6 +515,7 @@ class ImageTable(Store):
             self.tools.append(f"{name}={name} 1.0:{tree / name}"
                               + (f":{tree}" if name not in ("git", "python") else ""))
         self.facts = ti.predict(self.pin, ti.image_drop(ti.pins(self.pin)))
+        self.staging = str(staging_folder(self.base / "staging"))
 
     def in_the_image(self):
         """The image's store: what the closure lists name, so not the host's router.
@@ -540,15 +557,19 @@ class ImageTable(Store):
     def test_the_image_passes_over_a_dropped_pin_in_its_facts(self):
         undropped = ti.predict(self.pin, frozenset())
         self.in_the_image()
-        self.assertEqual(ti.image_table(undropped, self.tools), ti.image_table(self.facts, self.tools))
+        self.assertEqual(ti.image_table(undropped, self.tools, [], self.staging),
+                         ti.image_table(self.facts, self.tools, [], self.staging))
 
     def test_the_image_writes_what_the_host_predicts(self):
         # The host's table for the image's pins: the lane's python is not one.
         self.pin.write_text(self.lane_pin)
         host, _ = ti.host_table(self.pin, False, self.tools)
         self.in_the_image()
-        data, count = ti.image_table(self.facts, self.tools)
-        self.assertEqual(data, host)
+        data, count = ti.image_table(self.facts, self.tools, [], self.staging)
+        # The image's table is the host's and its staging row, which only an image has.
+        record = json.loads(data)
+        record["tools"] = [t for t in record["tools"] if t["name"] != "staging"]
+        self.assertEqual(ti.canonical(record), host)
         self.assertEqual(count, 2)
         self.assertEqual(cf.check(json.loads(SCHEMA.read_text()), json.loads(data)), [])
 
@@ -557,18 +578,18 @@ class ImageTable(Store):
         (Path(self.paths["lib"]) / "bin" / "lib").write_text("changed\n")
         with self.assertRaisesRegex(ValueError, "my-engine: .*-lib serialises to NAR sha256 "
                                                 "[0-9a-f]{64}, the build host's narHash is"):
-            ti.image_table(self.facts, self.tools)
+            ti.image_table(self.facts, self.tools, [], self.staging)
 
     def test_a_store_path_the_image_lacks_is_refused(self):
         self.in_the_image()
         shutil.rmtree(self.paths["lib"])
         with self.assertRaisesRegex(ValueError, "my-engine: .*-lib is not in this image's store"):
-            ti.image_table(self.facts, self.tools)
+            ti.image_table(self.facts, self.tools, [], self.staging)
 
     def test_a_host_pin_the_image_holds_is_refused(self):
         with self.assertRaisesRegex(ValueError, "router: .* is in this image's store, but the "
                                                 "build host found it in no closure list"):
-            ti.image_table(self.facts, self.tools)
+            ti.image_table(self.facts, self.tools, [], self.staging)
 
     def test_the_tools_outside_nix_are_exactly_the_images(self):
         self.in_the_image()
@@ -582,7 +603,7 @@ class ImageTable(Store):
                                                         "chiplet-studio, git, intm4tm2-run-drc, "
                                                         "kicad-cli, klayout, klayout-python, "
                                                         "python once"):
-                    ti.image_table(self.facts, tools)
+                    ti.image_table(self.facts, tools, [], self.staging)
 
     def test_a_tracked_tool_is_one_of_the_images(self):
         self.in_the_image()
@@ -591,12 +612,12 @@ class ImageTable(Store):
                 repo = clean_repo(self.base / f"{name}-checkout")
                 spec = f"{name}={self.base / 'opt' / name / name}:{repo}"
                 tools = [t for t in self.tools if not t.startswith(f"{name}=")]
-                data, _ = ti.image_table(self.facts, tools, [spec])
+                data, _ = ti.image_table(self.facts, tools, [spec], self.staging)
                 row = {t["name"]: t for t in json.loads(data)["tools"]}[name]
                 self.assertEqual((row["from"], row["path"], row["version"]),
                                  ("image", None, ti.tracked_version(repo)))
                 with self.assertRaisesRegex(ValueError, "an image names each of"):
-                    ti.image_table(self.facts, self.tools, [spec])
+                    ti.image_table(self.facts, self.tools, [spec], self.staging)
 
     def test_a_tool_spec_is_refused_unless_its_paths_are_absolute(self):
         for spec in ("python=Python 3:usr/bin/python3", "python=Python 3:/usr/bin/python3:tree",
@@ -633,7 +654,7 @@ class ImageTable(Store):
         facts.write_bytes(ti.canonical({"pins": self.facts}))
         self.in_the_image()
         table = self.base / "tool-identity.json"
-        tools = [a for t in self.tools for a in ("--tool", t)]
+        tools = [a for t in self.tools for a in ("--tool", t)] + ["--staging", self.staging]
         made = self.run_cli("image", "--facts", str(facts), *tools, "--out", str(table))
         self.assertEqual(made.returncode, 0, made.stderr)
         digest = hashlib.sha256(table.read_bytes()).hexdigest()
@@ -643,7 +664,7 @@ class ImageTable(Store):
         checked = self.run_cli("verify", "--facts", str(facts), *tools, "--table", str(table))
         self.assertEqual((checked.returncode, checked.stderr), (0, ""))
         self.assertEqual(checked.stdout,
-                         f"{digest}  {table}: the table this image gives, 14 tools; 2 paths of "
+                         f"{digest}  {table}: the table this image gives, 15 tools; 2 paths of "
                          f"its store serialised, each the build host's narHash\n")
         try:
             import jsonschema  # noqa: F401
@@ -679,6 +700,111 @@ class ImageTable(Store):
         odd = self.run_cli("image", "--facts", str(facts), *tools, "--out", str(table))
         self.assertEqual(odd.returncode, 1)
         self.assertIn("x is not a pin as `facts` writes one", odd.stderr)
+        # The image's table always has its staging row: the flag is required.
+        no_staging = [a for t in self.tools for a in ("--tool", t)]
+        for wrong, why in (([], "the following arguments are required: --staging"),
+                           (["--staging", "staging"], "wants the absolute path of a directory")):
+            with self.subTest(wrong=wrong):
+                bare = self.run_cli("image", "--facts", str(facts), *no_staging, *wrong,
+                                    "--out", str(table))
+                self.assertEqual(bare.returncode, 2)
+                self.assertIn(why, bare.stderr)
+
+    def test_the_staging_row_is_in_the_image_table(self):
+        self.in_the_image()
+        data, _ = ti.image_table(self.facts, self.tools, [], self.staging)
+        record = json.loads(data)
+        self.assertEqual(cf.check(json.loads(SCHEMA.read_text()), record), [])
+        rows = {t["name"]: t for t in record["tools"]}
+        self.assertEqual(rows["staging"], ti.staging_entry(self.staging))
+
+
+class Staging(unittest.TestCase):
+    """The staging row: the staged checkouts' folder by a NAR without .git."""
+
+    def setUp(self):
+        self.base = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.base)
+
+    def test_the_row(self):
+        folder = staging_folder(self.base / "a")
+        row = ti.staging_entry(str(folder))
+        # The NAR without .git is the plain NAR of a copy that has none.
+        bare = shutil.copytree(folder, self.base / "bare", symlinks=True,
+                               ignore=shutil.ignore_patterns(".git"))
+        self.assertEqual(row, {
+            "name": "staging", "from": "image", "path": str(folder),
+            "nar_sha256": ti.nar_sha256(bare), "closure_sha256": None,
+            "version": "\n".join([f"flow {ti.tracked_version(folder / 'flow')}",
+                                  f"spec {ti.tracked_version(folder / 'spec')}",
+                                  "tools no checkout"]),
+            "binary": None, "binary_sha256": None})
+        self.assertNotEqual(row["nar_sha256"], ti.nar_sha256(folder))
+
+    def test_two_clones_of_one_commit_give_one_row(self):
+        first = staging_folder(self.base / "first")
+        second = self.base / "second"
+        for tree in ("flow", "spec"):
+            git(self.base, "clone", "-q", "--no-local", str(first / tree), str(second / tree))
+            git(second / tree, "checkout", "-q", "--detach",
+                git(first / tree, "rev-parse", "HEAD").strip())
+            record = second / tree / "x.egg-info" / "PKG-INFO"
+            record.parent.mkdir()
+            record.write_text("Name: x\n")
+        shutil.copytree(first / "tools", second / "tools")
+        os.utime(second / "spec" / "README.txt", (0, 0))
+        git(second / "spec", "update-index", "--really-refresh")
+        self.assertNotEqual(ti.nar_sha256(first), ti.nar_sha256(second))
+        a, b = ti.staging_entry(str(first)), ti.staging_entry(str(second))
+        self.assertEqual({**a, "path": None}, {**b, "path": None})
+
+    def test_what_a_git_holds_does_not_move_the_row(self):
+        folder = staging_folder(self.base / "a")
+        inner = folder / "tools" / "sub" / ".git"
+        inner.mkdir(parents=True)
+        (inner / "HEAD").write_text("x\n")
+        before = ti.staging_nar_sha256(folder)
+        (inner / "HEAD").write_text("y\n")
+        (folder / "spec" / ".git" / "description").write_text("moved\n")
+        self.assertEqual(before, ti.staging_nar_sha256(folder))
+        shutil.rmtree(inner)
+        self.assertEqual(before, ti.staging_nar_sha256(folder))  # sub/ holds nothing else
+
+    def test_an_install_record_moves_the_nar_not_the_version(self):
+        folder = staging_folder(self.base / "a")
+        row = ti.staging_entry(str(folder))
+        (folder / "spec" / "x.egg-info" / "PKG-INFO").write_text("Name: y\n")
+        moved = ti.staging_entry(str(folder))
+        self.assertNotEqual(row["nar_sha256"], moved["nar_sha256"])
+        self.assertEqual(row["version"], moved["version"])
+
+    def test_refusals(self):
+        folder = staging_folder(self.base / "a")
+        empty = self.base / "empty"
+        empty.mkdir()
+        with self.assertRaisesRegex(ValueError, "holds no staged directory"):
+            ti.staging_entry(str(empty))
+        (self.base / "link").symlink_to(folder)
+        for value in ("a", str(self.base / "link"), str(folder / "nothing")):
+            with self.subTest(value=value):
+                with self.assertRaises(ti.argparse.ArgumentTypeError):
+                    ti.staging_dir(value)
+        self.assertEqual(ti.staging_dir(str(folder)), str(folder))
+        cases = (
+            ("stray", lambda: (folder / "stray").write_text("x\n"), "stray is not a directory"),
+            ("pyc", lambda: (folder / "flow" / "pkg" / "m.pyc").write_text("x\n"),
+             "m.pyc is bytecode, which holds its source's mtime"),
+            ("pycache", lambda: (folder / "tools" / "__pycache__").mkdir(),
+             "__pycache__ is bytecode"),
+            ("dirty", lambda: (folder / "spec" / "README.txt").write_text("changed\n"),
+             "spec: no tracked digest: README.txt differs from its entry"))
+        for name, make, why in cases:
+            with self.subTest(name=name):
+                shutil.rmtree(folder)
+                staging_folder(folder)
+                make()
+                with self.assertRaisesRegex(ValueError, why):
+                    ti.staging_entry(str(folder))
 
 
 class ImageScript(unittest.TestCase):
@@ -696,6 +822,11 @@ class ImageScript(unittest.TestCase):
                 .replace("$PY", py).replace("$ADK", adk))
         _, _, binary, tree = ti.tool_spec("python=" + spec)
         self.assertEqual((binary, tree), (f"{adk}/venv/bin/python3", f"{adk}/venv"))
+
+    def test_the_staging_row_names_the_staged_folder(self):
+        text = (HERE / "tool-identity-image.sh").read_text()
+        self.assertEqual(re.findall(r'^\s*--staging "(\S+)" \\$', text, re.MULTILINE),
+                         ["$ADK/staging"])
 
 
 if __name__ == "__main__":

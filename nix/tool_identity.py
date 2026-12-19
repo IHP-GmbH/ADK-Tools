@@ -24,8 +24,12 @@ carries it (a pin the closure lists name) or run.sh mounts it from the host,
 and the narHash of every path it needs. In the image, `image` serialises every
 path the image carries, refuses one that is not the host's narHash, keeps the
 host's values for a pin from the host, and adds the tools no pin names, which
-are exactly IMAGE_TOOLS. `verify` rebuilds the table the same way and holds
-the written file to it byte for byte, and to the schema.
+are exactly IMAGE_TOOLS, and the staging row (STAGING_ROW), which binds the
+staged checkouts' folder by content so a reader can prove a tree below it is
+the image's. `verify` rebuilds the table the same way and holds the written
+file to it byte for byte, and to the schema. Only the image has a staging
+row: in the Nix lane and on the host the staged trees are the user's own
+checkouts.
 
 A pin whose name an image tool takes is the Nix lane's, not the image's: the
 image's `python` is its venv, the lane's is the pinned interpreter env. Such a
@@ -56,11 +60,11 @@ Usage:
   python3 nix/tool_identity.py facts [--pin FILE] --out FILE
       the build host's prediction the image build reads
   python3 nix/tool_identity.py image --facts FILE --tool ... [--tracked-tool ...]
-          --out FILE
+          --staging DIR --out FILE
       the table, in the image (one --tool or --tracked-tool per name in
-      IMAGE_TOOLS)
+      IMAGE_TOOLS, and the staging row for DIR)
   python3 nix/tool_identity.py verify --table FILE --facts FILE --tool ...
-          [--tracked-tool ...] [--schema FILE]
+          [--tracked-tool ...] --staging DIR [--schema FILE]
       refuses a written table other than the one `image` gives now
 
 A --tool's paths are absolute, and its version holds no ':'.
@@ -108,7 +112,7 @@ def _nar_str(h, data: bytes) -> None:
     h.update(b"\0" * (-len(data) % 8))
 
 
-def _nar_node(h, path: bytes) -> None:
+def _nar_node(h, path: bytes, skip: frozenset[bytes] = frozenset()) -> None:
     st = os.lstat(path)
     _nar_str(h, b"(")
     _nar_str(h, b"type")
@@ -135,13 +139,13 @@ def _nar_node(h, path: bytes) -> None:
         _nar_str(h, os.readlink(path))
     elif stat.S_ISDIR(st.st_mode):
         _nar_str(h, b"directory")
-        for name in sorted(os.listdir(path)):
+        for name in sorted(n for n in os.listdir(path) if n not in skip):
             _nar_str(h, b"entry")
             _nar_str(h, b"(")
             _nar_str(h, b"name")
             _nar_str(h, name)
             _nar_str(h, b"node")
-            _nar_node(h, os.path.join(path, name))
+            _nar_node(h, os.path.join(path, name), skip)
             _nar_str(h, b")")
     else:
         raise OSError(f"{os.fsdecode(path)}: not a file, directory or symlink; NAR has no form for it")
@@ -476,18 +480,90 @@ def tracked_version(tree: str | os.PathLike) -> str:
     return f"commit {tracked_head(tree)} tracked {digest}"
 
 
+def _tracked_or_refuse(label: str, tree: str | os.PathLike) -> str:
+    """tracked_version, with a refusal as a ValueError that names label and tree."""
+    try:
+        return tracked_version(tree)
+    except TreeRefused as err:
+        raise ValueError(f"{label}: {tree}: no tracked digest: {err.why}") from None
+
+
 def tracked_entry(name: str, binary: str, tree: str) -> dict:
     """A tool run from a staged checkout: its file by sha256, the checkout by its
     commit and tracked digest. No path and no NAR: a NAR over a clone's .git
     would key the clone, not the code."""
-    try:
-        version = tracked_version(tree)
-    except TreeRefused as err:
-        raise ValueError(f"{name}: {tree}: no tracked digest: {err.why}") from None
+    version = _tracked_or_refuse(name, tree)
     real = os.path.realpath(binary)
     return {"name": name, "from": "image", "path": None, "nar_sha256": None,
             "closure_sha256": None, "version": version, "binary": real,
             "binary_sha256": file_sha256(real)}
+
+
+# The staging row: the folder of the image's staged checkouts, bound by content
+# so that a reader can prove a tree below it is the image's. Its NAR leaves out
+# every .git: a clone's index holds stat times, so with .git two builds of one
+# commit would give two rows. What is left is the tracked files and the
+# egg-info records the editable installs write from the commit's pyproject and
+# file list. A .pyc holds its source's mtime, so the row refuses a folder that
+# holds one: the image build must not compile into staging before the table.
+STAGING_ROW = "staging"
+_STAGING_SKIP = frozenset({os.fsencode(GIT)})
+
+
+def staging_nar_sha256(folder: str | os.PathLike) -> str:
+    """The staging row's NAR sha256: folder's NAR with every entry named .git
+    left out, at any depth. Not a narHash: Nix never leaves an entry out."""
+    h = hashlib.sha256()
+    _nar_str(h, b"nix-archive-1")
+    _nar_node(h, os.fsencode(folder), _STAGING_SKIP)
+    return h.hexdigest()
+
+
+def _bytecode_in(folder: str | os.PathLike) -> str | None:
+    """The first .pyc or __pycache__ under folder, outside .git, or None."""
+    for top, dirs, files in os.walk(folder):
+        dirs[:] = sorted(d for d in dirs if d != GIT)
+        for name in sorted(dirs + files):
+            if name == "__pycache__" or name.endswith(".pyc"):
+                return os.path.join(top, name)
+    return None
+
+
+def staging_version(folder: str | os.PathLike) -> str:
+    """One line per staged directory, by name: "<name> commit <HEAD> tracked
+    <digest>" for a checkout, "<name> no checkout" for one without .git."""
+    lines = []
+    for name in sorted(os.listdir(folder)):
+        tree = os.path.join(folder, name)
+        if not os.path.isdir(tree) or os.path.islink(tree):
+            raise ValueError(f"{STAGING_ROW}: {tree} is not a directory")
+        if not os.path.lexists(os.path.join(tree, GIT)):
+            lines.append(f"{name} no checkout")
+            continue
+        lines.append(f"{name} {_tracked_or_refuse(STAGING_ROW, tree)}")
+    if not lines:
+        raise ValueError(f"{STAGING_ROW}: {folder} holds no staged directory")
+    return "\n".join(lines)
+
+
+def staging_entry(folder: str) -> dict:
+    """The staging row: its folder by a NAR without .git, its checkouts by
+    version. folder is an absolute path to a directory (staging_dir)."""
+    compiled = _bytecode_in(folder)
+    if compiled is not None:
+        raise ValueError(f"{STAGING_ROW}: {compiled} is bytecode, which holds its source's "
+                         f"mtime, so two builds of one commit would give two rows; compile "
+                         f"nothing into {folder} before the table is written")
+    return {"name": STAGING_ROW, "from": "image", "path": folder,
+            "nar_sha256": staging_nar_sha256(folder), "closure_sha256": None,
+            "version": staging_version(folder), "binary": None, "binary_sha256": None}
+
+
+def staging_dir(value: str) -> str:
+    """--staging's value: the absolute path of a directory, not a link."""
+    if not value.startswith("/") or not os.path.isdir(value) or os.path.islink(value):
+        raise argparse.ArgumentTypeError(f"wants the absolute path of a directory, got {value!r}")
+    return value
 
 
 def tracked_spec(spec: str) -> tuple[str, str, str]:
@@ -658,13 +734,14 @@ def read_facts(path: Path) -> dict[str, dict]:
     return pins_
 
 
-def image_table(facts: dict[str, dict], extra: list[str],
-                tracked: list[str] = ()) -> tuple[bytes, int]:
+def image_table(facts: dict[str, dict], extra: list[str], tracked: list[str],
+                staging: str) -> tuple[bytes, int]:
     """The table in the image, and how many store paths it serialised.
 
     A pin from the image's store: each path it needs is serialised here and has
     to be the build host's narHash. A pin from the host's store is not in the
     image, so the host's values stand, and one the image does hold is refused.
+    staging is the staged checkouts' folder, which the staging row binds.
     """
     names = sorted([tool_spec(spec)[0] for spec in extra] +
                    [tracked_spec(spec)[0] for spec in tracked])
@@ -693,6 +770,7 @@ def image_table(facts: dict[str, dict], extra: list[str],
         tools.append(nix_entry(name, path, where, requisites))
     tools += [image_entry(*tool_spec(spec)) for spec in extra]
     tools += [tracked_entry(*tracked_spec(spec)) for spec in tracked]
+    tools.append(staging_entry(staging))
     return table_bytes(tools, closure_sha256(every.values())), len(serialised)
 
 
@@ -751,6 +829,7 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--tool", action="append", default=[],
                        metavar="NAME=VERSION:BINARY[:TREE]")
         p.add_argument("--tracked-tool", action="append", default=[], metavar="NAME=BINARY:TREE")
+        p.add_argument("--staging", required=True, type=staging_dir, metavar="DIR")
     image.add_argument("--out", type=Path, required=True)
     verify.add_argument("--table", type=Path, required=True)
     verify.add_argument("--schema", type=Path)
@@ -765,7 +844,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{hashlib.sha256(args.out.read_bytes()).hexdigest()}  {args.out}")
             return 0
         if args.cmd in ("image", "verify"):
-            data, count = image_table(read_facts(args.facts), args.tool, args.tracked_tool)
+            data, count = image_table(read_facts(args.facts), args.tool, args.tracked_tool,
+                                       args.staging)
             if args.cmd == "verify":
                 return verify_table(args.table, data, count, args.schema)
             checked = [f"{count} paths of this image's store serialised, each the build "
