@@ -69,7 +69,7 @@
       "roots": [
         "eb1409ef76760cb56b971ff98d5078da43a9655b"
       ],
-      "sha": "ae2ed52471e4629fd9fe9ed306d8f2b3ac0a4fd4",
+      "sha": "98545bdb750f59d94b8ab91db1105e139f8802ce",
       "source": "gitlink",
       "stage_name": null
     },
@@ -111,7 +111,7 @@
       "roots": [
         "49bc22e80acf1af35bf767a28eab9fcb19bec2c9"
       ],
-      "sha": "ce9470fa1e18dbba929dfffc29b3992136a8b4d6",
+      "sha": "e8473d898bee0b618f2bdd2218e8907f72b69033",
       "source": "staged",
       "stage_name": "chiplet-cosim"
     },
@@ -134,15 +134,14 @@
         "kind": "sibling"
       },
       "extra": [
-        "6236891bbcd894c3690096f2f95848b0bd38c783",
-        "d1b454fd8ddb7de2995f62b17208ba1829d1c4fe"
+        "6236891bbcd894c3690096f2f95848b0bd38c783"
       ],
       "reachable": "remote",
       "remote": "https://github.com/IHP-GmbH/chiplet-system-spec.git",
       "roots": [
         "8a782eb10dfea9c351320308c69010239838eb95"
       ],
-      "sha": "9be8393b8801d4c7b964a9c94f37283db49de57d",
+      "sha": "b6b86caf0acaeb574e64b53c7b4ff690eeecbf5b",
       "source": "staged",
       "stage_name": "chiplet-spec"
     },
@@ -171,7 +170,7 @@
         "8f87581a1d7390f4ce56c14fe583012a97d73614",
         "da739ab03014debaab92c59d6ab59218a4b908de"
       ],
-      "sha": "7590cb2a2b619fe93eb4766c065892807defe879",
+      "sha": "02b38fba5531e22866de01eed4f78574cd36e38e",
       "source": "gitlink",
       "stage_name": null
     },
@@ -185,7 +184,7 @@
       "roots": [
         "03af0dc85d4528b13b05989fa7c1f4b85e9daa1a"
       ],
-      "sha": "346d04ac4605e6777ec9eee65ff5b7606f2623d4",
+      "sha": "17bcc9f9ab933e41c4b9686944dd65f14b755e66",
       "source": "gitlink",
       "stage_name": null
     },
@@ -227,7 +226,7 @@
       "roots": [
         "07a36d25574d640be9ff51ffaf6655748aedaadb"
       ],
-      "sha": "69d88264053df268bafd910487d6bdb19906cc56",
+      "sha": "20f2f867e3c60093f4bad09c5b06308e57c90a61",
       "source": "staged",
       "stage_name": "interposer-pnr"
     },
@@ -256,7 +255,7 @@
       "roots": [
         "7e0160f4c889583ebb018c66a171f41eaf4dae3a"
       ],
-      "sha": "0c0435d0ed93f370172619f685b63bc475e1ae5d",
+      "sha": "62613584e6fbba51821921cbb2e04b9332281135",
       "source": "staged",
       "stage_name": "packaging-flow"
     }
