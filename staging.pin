@@ -457,7 +457,14 @@ STAGE_INTERPOSER_PNR_PATH=interposer-pnr
 # moves to reader 1.24.0 from chiplet-spec 9d84e3f, the commit its SOURCE now declares. It moves
 # with STAGE_CHIPLET_SPEC_REF, since step 0b holds the copy to that tree.
 #
-# This ref (69d8826) is interposer-pnr dev after one merge on 26cbcd6. _vendor/chiplet_format_io
+# This ref (20f2f86) is interposer-pnr dev after two merges on 69d8826. An assembly that holds a
+# carrier device entry is refused before routing, since nothing here models one yet (ir.py). And
+# _vendor/chiplet_format_io moves to reader 1.35.0 from chiplet-spec b6b86ca, the commit its SOURCE
+# now declares, so it reads a source at format 1.6. Nothing else under src/ or ci/ moves, and the
+# version stays 0.6.0.dev0. It moves with STAGE_CHIPLET_SPEC_REF, since step 0b holds the copy to
+# that tree.
+#
+# An earlier move (69d8826) was interposer-pnr dev after one merge on 26cbcd6. _vendor/chiplet_format_io
 # moves to reader 1.31.0 from chiplet-spec d1b454f, the commit its SOURCE now declares; only the
 # version line of __init__.py changes. The frozen interposer PDK copy under tests/data/frozen/
 # takes technology.json at OpenIntM4TM2 185d09c (revision 0.13.0, package values 1.1), and its
@@ -569,7 +576,7 @@ STAGE_INTERPOSER_PNR_PATH=interposer-pnr
 # and _vendor/chiplet_format_io moves to reader 1.26.0 from chiplet-spec 4c58de7, the commit its
 # SOURCE now declares. pyproject.toml does not change and the version stays 0.6.0.dev0. It moves
 # with STAGE_CHIPLET_SPEC_REF, since step 0b holds the copy to that tree.
-STAGE_INTERPOSER_PNR_REF=69d88264053df268bafd910487d6bdb19906cc56
+STAGE_INTERPOSER_PNR_REF=20f2f867e3c60093f4bad09c5b06308e57c90a61
 
 # Orchestrator that chains die builds into the interposer flow from one spec: distribution
 # packaging_flow, console script `packaging-flow` (packaging_flow.cli:main). In the image the
