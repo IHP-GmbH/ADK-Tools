@@ -2033,7 +2033,14 @@ STAGE_CHIPLET_COSIM_PATH=chiplet-cosim
 # parameter points and records each run. pyproject.toml and the version do not change, and no
 # adk-tools check names a cosim module, so nothing else here moves with it.
 #
-# This ref (ce9470f) is chiplet-cosim dev after its pull requests 15 and 16: sheet-export --beside
+# This ref (e8473d8) is chiplet-cosim dev after its pull requests 17 to 19: `sheet-tool-check`
+# says whether a sheet tool netlists a sheet here without a window, by drawing a one-die system and
+# importing it as sheet-import does (sheet_tool_check.py, cli.py); cosim select refuses to cover a
+# run with a component no case models (cosim_select.py, from_run.py); and a test component id is
+# renamed. pyproject.toml and the version do not change, and no adk-tools check names a cosim
+# module, so nothing else here moves with it.
+#
+# An earlier move (ce9470f) was chiplet-cosim dev after its pull requests 15 and 16: sheet-export --beside
 # writes its fresh sheet in the project file's directory; the Xschem sheet, as the Qucs-S one
 # already did, refuses a name placed twice at import, and both refuse names that differ only in
 # case, at export and import (classic_sheet.py, qucs_classic.py, sheet_commands.py,
@@ -2093,7 +2100,7 @@ STAGE_CHIPLET_COSIM_PATH=chiplet-cosim
 # SUPPORTED_PINS_VERSION, so its dependency floor moves to chiplet-format-io 1.24.0, which the
 # chiplet-spec entry below satisfies. The version (0.1.0) does not change, and no adk-tools check
 # names a cosim module, so nothing else here moves with it.
-STAGE_CHIPLET_COSIM_REF=ce9470fa1e18dbba929dfffc29b3992136a8b4d6
+STAGE_CHIPLET_COSIM_REF=e8473d898bee0b618f2bdd2218e8907f72b69033
 
 # chiplet-spec: the .chiplet reference reader and writer, installed as the distribution
 # chiplet-format-io from reference/python with the `strict` extra, and the system description,
@@ -2443,7 +2450,23 @@ STAGE_CHIPLET_COSIM_REF=ce9470fa1e18dbba929dfffc29b3992136a8b4d6
 # STAGE_INTERPOSER_PNR_REF and the tools/chiplet_kicad_plugin, tools/adk and tools/gds_to_kicad
 # gitlinks move with it, each to a dev commit that vendors 1.24.0 from this ref.
 #
-# This ref (9be8393) is chiplet-spec dev after one merge on d1b454f: the synthetic carrier under
+# This ref (b6b86ca) is chiplet-spec dev after four merges on 9be8393, reader release 1.35.0. 1.33.0
+# changes only the version. `show --json` writes a source as one document, and 1.35.0's
+# `show --json-out` writes it to a file. 1.34.0 adds carrier device entries to a source at format 1.6
+# (schemas/chiplet.schema.json) and a device list to the technology package
+# (schemas/technology_package.schema.json, reference/python/chiplet_format_io/technology_package.py
+# and the new technology_package_devices.py): a source with an entry is stamped 1.6 and
+# requires_reader "1.6", one with none keeps its version and bytes, and the reader's accepted
+# source format moves to 1.6. No copy here carries technology_package.py or
+# technology_package_devices.py, and every other module a copy holds keeps its bytes, so each copy
+# moves to 1.35.0 by its __init__.py (sha256 cdb5d7f8...). The tools/chiplet_kicad_plugin gitlink
+# moves to plugin dev 02b38fb, which also refuses a source with a carrier entry it cannot export;
+# tools/gds_to_kicad to 17bcc9f, which refuses a source with a carrier entry; tools/adk to 98545bd;
+# STAGE_INTERPOSER_PNR_REF to a dev commit that vendors 1.35.0 from this ref. Every copy and SOURCE
+# now names this ref, which the export holds, so STAGE_CHIPLET_SPEC_EXTRA_REFS keeps only 6236891,
+# for the ADK's MOUNT_PLANE_PIN.
+#
+# An earlier move (9be8393) was chiplet-spec dev after one merge on d1b454f: the synthetic carrier under
 # conformance/fixtures/technology_package states the defaults a new system file takes from it (a
 # default attach method, a wire-bond profile, its pad rules), at technology package 1.1, and its
 # create members get their own conformance module. Nothing under reference/ moves, so the reader
@@ -2628,8 +2651,8 @@ STAGE_CHIPLET_COSIM_REF=ce9470fa1e18dbba929dfffc29b3992136a8b4d6
 # with it. So STAGE_INTERPOSER_PNR_REF and the tools/chiplet_kicad_plugin, tools/adk and
 # tools/gds_to_kicad gitlinks move with it, each to a dev commit that vendors 1.26.0 from this ref.
 STAGE_CHIPLET_SPEC_PATH=chiplet-spec
-STAGE_CHIPLET_SPEC_REF=9be8393b8801d4c7b964a9c94f37283db49de57d
-STAGE_CHIPLET_SPEC_EXTRA_REFS="6236891bbcd894c3690096f2f95848b0bd38c783 d1b454fd8ddb7de2995f62b17208ba1829d1c4fe"
+STAGE_CHIPLET_SPEC_REF=b6b86caf0acaeb574e64b53c7b4ff690eeecbf5b
+STAGE_CHIPLET_SPEC_EXTRA_REFS="6236891bbcd894c3690096f2f95848b0bd38c783"
 
 # ----------------------------------------------------------------------
 # LibreLane
