@@ -1,4 +1,4 @@
-"""The demo reproducibility gate's GDS digest, on streams written here by hand."""
+"""The demo reproducibility gate, on streams and reports written here by hand."""
 
 from importlib.machinery import SourceFileLoader
 from importlib.util import module_from_spec, spec_from_loader
@@ -306,11 +306,11 @@ class ViaCheckReportTests(unittest.TestCase):
 
     def test_a_changed_count_is_reported(self):
         self.edit(self.fresh, lambda r: r.update(vias_checked=16))
-        self.assertIn("via check report differs", self.only_diff())
+        self.assertIn("differs from a fresh regen in vias_checked ", self.only_diff())
 
     def test_another_judged_file_is_reported(self):
         self.edit(self.fresh, lambda r: r["judged"].update(sha256="1" * 64))
-        self.assertIn("via check report differs", self.only_diff())
+        self.assertIn("differs from a fresh regen in judged ", self.only_diff())
 
     def test_a_report_of_another_layout_is_reported_in_either_tree(self):
         for root, tree in ((self.tracked, "committed"), (self.fresh, "fresh")):
@@ -318,7 +318,7 @@ class ViaCheckReportTests(unittest.TestCase):
                 good = (root / self.REPORT).read_text()
                 self.edit(root, lambda r: r["layout"].update(sha256="2" * 64))
                 diff = self.only_diff()
-                self.assertIn("does not name the layout beside it", diff)
+                self.assertIn("its layout hash is not that of", diff)
                 self.assertIn(tree, diff)
                 (root / self.REPORT).write_text(good)
 
@@ -331,11 +331,16 @@ class ViaCheckReportTests(unittest.TestCase):
         (self.tracked / self.REPORT).unlink()
         self.assertIn("not committed", self.only_diff())
 
+    def test_a_report_whose_layout_is_not_there_is_reported(self):
+        for root in (self.tracked, self.fresh):
+            (root / "layout" / "demo_interposer.gds").unlink()
+        self.assertEqual(len(gate.compare(self.tracked, self.fresh)), 2)
+
     def test_a_report_without_its_layout_or_unreadable_is_reported(self):
         for broken in ("{", "[]", '{"vias_checked": 17}', '{"layout": "x"}'):
             with self.subTest(report=broken):
                 (self.fresh / self.REPORT).write_text(broken)
-                self.assertIn("does not name the layout beside it", self.only_diff())
+                self.assertIn("its layout hash is not that of", self.only_diff())
 
 
 if __name__ == "__main__":

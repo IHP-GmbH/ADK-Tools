@@ -195,7 +195,7 @@ jobs:
       - name: Test that /work is written only when asked
         run: python3 -B -m unittest discover -s tests/adk_example -v
 
-      - name: Test the demo gate's GDS digest on hand-written streams
+      - name: Test the demo gate on hand-written streams and reports
         run: python3 -B -m unittest discover -s tests/demo_gate -v
 
       - name: Test the carrier DRC gate's flags against a fake deck

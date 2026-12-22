@@ -26,7 +26,10 @@ non-zero on any semantic difference:
     it changes every run while the boundary geometry does not.
   * `*_via_check.json` names the interposer GDS by its hash, which changes with
     the same timestamp. In each tree it must be the hash of the GDS in that
-    tree; then it is dropped and the rest of the report is compared.
+    tree; then it is dropped and the rest of the report is compared. That rest
+    holds the hash of the `.hyp`, which names the board file by its path, so
+    the committed outputs must come from an export at the same path as the
+    fresh one (the example's README says how).
   * `*.gds` is compared by a geometry digest: the BGNLIB/BGNSTR timestamps are
     zeroed and the order of the cells, and of the elements inside each cell, is
     ignored, so a real geometry / layer / cell change is caught while
@@ -250,11 +253,17 @@ def compare(tracked, fresh):
             reports = [_via_check_report(root, rel) for root in (tracked, fresh)]
             for tree, report in zip(("committed", "fresh"), reports):
                 if report is None:
-                    diffs.append("the %s via check report does not name the "
-                                 "layout beside it: %s" % (tree, rel))
+                    diffs.append("the %s via check report cannot be read, or "
+                                 "its layout hash is not that of the "
+                                 "interposer GDS in the same tree: %s"
+                                 % (tree, rel))
             if None not in reports and reports[0] != reports[1]:
-                diffs.append("via check report differs from a fresh regen: %s"
-                             % rel)
+                old, new = reports
+                keys = sorted(k for k in set(old) | set(new)
+                              if old.get(k) != new.get(k))
+                diffs.append("via check report differs from a fresh regen in "
+                             "%s (judged also changes with the board file's "
+                             "path): %s" % (", ".join(keys), rel))
         elif rel.endswith(".gds"):
             dt, df = _gds_geometry_digest(tp), _gds_geometry_digest(fp)
             if dt is None or df is None:
@@ -287,8 +296,9 @@ def main(argv):
     diffs = compare(tracked, fresh)
     if diffs:
         print("FAIL: shipped demo outputs are not reproducible from the current "
-              "board + toolchain. The tracked examples/two_die_interposer/outputs/"
-              " tree must be regenerated and committed.", file=sys.stderr)
+              "board + toolchain. Unless a line below names a fault in the fresh "
+              "export, the tracked examples/two_die_interposer/outputs/ tree must "
+              "be regenerated and committed.", file=sys.stderr)
         for d in diffs:
             print("  - %s" % d, file=sys.stderr)
         return 1
