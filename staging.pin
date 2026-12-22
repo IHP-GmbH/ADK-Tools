@@ -1158,10 +1158,11 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # This ref (f117e3f) is packaging-flow dev after three merges on 2a3e595, its pull requests 155 to
 # 157. A Qucs-S form names each symbol file after the sheet, and the run now takes such a form: the
 # first name is the sheet, the symbols after it are checked and pinned with it, and a form that
-# lists a symbol first is refused by name (sheet_form.py). So it moves with STAGE_CHIPLET_COSIM_REF,
-# which writes that form. lvs-bundle and lvs-verify print review_mode: none for a run made without
-# review (assembly_bundle.py). The rest is tests: the light geometry cases no longer fail on a busy
-# host. Nothing under ci/ moves and pyproject.toml does not.
+# lists a symbol first is refused by name (sheet_form.py). chiplet-cosim wrote that form before this
+# move too, so the two refs do not have to move together. lvs-bundle and lvs-verify print
+# review_mode: none for a run made without review, and refuse a run whose mark was taken out
+# (assembly_bundle.py). The rest is tests: the light geometry cases no longer fail on a busy host.
+# Nothing under ci/ moves and pyproject.toml does not.
 #
 # An earlier move (2a3e595) was packaging-flow dev after four merges on af2db71. The summary names each input
 # it cannot open and is still written, and a map.json that cannot be opened is refused before
@@ -2115,15 +2116,17 @@ STAGE_CHIPLET_COSIM_PATH=chiplet-cosim
 # This ref (30536e7) is chiplet-cosim dev after its pull requests 20 to 22. Xschem and Qucs-S run
 # commands that a sheet folder can hold, so the commands that write a sheet now record its folder
 # and files on this computer, and sheet-import, xschem-read and setup-xschem-read refuse a folder
-# without that record or with a file changed since, unless --trust-folder is given
-# (sheet_record.py). An edited Xschem sheet is read as text before Xschem opens it
+# without that record or with a file other than the sheets changed since, unless --trust-folder is
+# given (sheet_record.py). An edited Xschem sheet is read as text before Xschem opens it
 # (sheet_content.py), a value Xschem could run is not written into a sheet, and git is asked about a
 # checkout without running what its settings name (git_checkout.py). run.sh keeps the record in the
 # person's state folder, so an import in a later container finds it. SIGTERM stops a command as
 # Ctrl-C does, with exit 130, and stops the tools it started (child_process.py, mixed_run.py,
 # qucs_classic.py). A module that plants one net fault in a generated top and judges the run comes
-# with its tests; no command calls it yet (net_faults.py). No adk-tools check names a cosim module,
-# so nothing else here moves with it.
+# with its tests; no command calls it yet (net_faults.py). pyproject.toml and the version do not
+# change. The private helper _quick of mixed_run.py is gone, which ci/check_cosim_mixed_entries.py
+# called; it now calls child_process.run_child, and its self-test holds the names it takes from
+# chiplet-cosim.
 #
 # An earlier move (e8473d8) was chiplet-cosim dev after its pull requests 17 to 19: `sheet-tool-check`
 # says whether a sheet tool netlists a sheet here without a window, by drawing a one-die system and
@@ -2552,7 +2555,7 @@ STAGE_CHIPLET_COSIM_REF=30536e7be563db1b3886093755733ab3a9ed4723
 # b4f06737...). The tools/chiplet_kicad_plugin gitlink moves to plugin dev 1c4637b,
 # which also draws its vias by the interposer PDK's own rules, stops without that PDK, and refuses a
 # via that lands too close to another net; tools/gds_to_kicad moves to 9abf65f, tools/adk to f479d48
-# and STAGE_INTERPOSER_PNR_REF to 8aa72ec, each vendoring 1.39.0 from this ref. The ADK's MOUNT_PLANE_PIN still names 6236891, so
+# and STAGE_INTERPOSER_PNR_REF to a dev commit, each vendoring 1.39.0 from this ref. The ADK's MOUNT_PLANE_PIN still names 6236891, so
 # STAGE_CHIPLET_SPEC_EXTRA_REFS does not change.
 #
 # An earlier move (b6b86ca) was chiplet-spec dev after five merges on 9be8393, reader releases 1.32.0 to

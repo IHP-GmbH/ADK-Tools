@@ -34,12 +34,21 @@ a run's own inputs give, not the image's files.
 
 Usage:
     check_cosim_mixed_entries.py [--min-entries N]
-    check_cosim_mixed_entries.py --self-test
+    check_cosim_mixed_entries.py --self-test [--package]
+
+The self-test runs on fake data. Where chiplet-cosim is installed it also holds
+every module name ChipletCosim takes from it, so a name that is renamed there
+is seen while the full check is not run; --package fails where it is not
+installed. A changed argument or result is not seen.
 Exit 0 when every entry holds, 1 when one does not, 2 on usage.
 """
 import argparse
+import ast
 import hashlib
+import importlib.util
+import inspect
 import json
+import operator
 import os
 import pathlib
 import sys
@@ -131,8 +140,9 @@ class ChipletCosim:
     """chiplet-cosim's own resolution, from the installed package."""
 
     def __init__(self):
-        from chiplet_cosim import cosim_capability, mixed_case, mixed_run
+        from chiplet_cosim import child_process, cosim_capability, mixed_case, mixed_run
         self.capability, self.case, self.run = cosim_capability, mixed_case, mixed_run
+        self.child = child_process
 
     def entries(self):
         table, wrong = self.capability.load_table()
@@ -145,21 +155,23 @@ class ChipletCosim:
 
     def image(self, environ, work):
         """The image's half of a mixed context, gathered as a run gathers it."""
-        run = self.run
+        run, child = self.run, self.child
         tools = run.Tools.from_environ(environ)
         if tools.python is None:
             raise SystemExit("COSIM_COCOTB_PYTHON is not set")
         source = work / "tick.v"
         source.write_text(TICK_V, encoding="utf-8")
         vvp = work / "tick.vvp"
-        code, out = run._quick([tools.iverilog, "-Wtimescale", "-o", vvp, "-s", "tick", source],
-                               run._base_env(tools, work), work, run.PROBE_TIMEOUT_S)
+        code, out = child.run_child([tools.iverilog, "-Wtimescale", "-o", vvp, "-s", "tick", source],
+                                    run._base_env(tools, work), work, run.PROBE_TIMEOUT_S)
+        if code in (None, child.NOT_STARTED):
+            raise SystemExit("iverilog did not start or did not end: %s" % out.strip()[-300:])
         if code != 0:
             raise SystemExit("iverilog exited %s: %s" % (code, out.strip()[-300:]))
         probe_env = {"PATH": "%s:/usr/bin:/bin" % pathlib.Path(tools.python).parent,
                      "PYTHONNOUSERSITE": "1", "LC_ALL": "C"}
-        code, out = run._quick([tools.python, "-c", run._COCOTB_PROBE], probe_env, work,
-                               run.PROBE_TIMEOUT_S)
+        code, out = child.run_child([tools.python, "-c", run._COCOTB_PROBE], probe_env, work,
+                                    run.PROBE_TIMEOUT_S)
         facts = out.strip().splitlines() if code == 0 else []
         if len(facts) != 4:
             raise SystemExit("the cocotb probe did not report four facts: %s" % out.strip()[-300:])
@@ -193,7 +205,29 @@ def check(cosim, environ, work, min_entries):
     return failures, passed
 
 
-def self_test():
+def names_taken():
+    """The module names ChipletCosim's code reads, as (attribute, dotted name)."""
+    found = set()
+    for node in ast.walk(ast.parse(inspect.getsource(ChipletCosim))):
+        if isinstance(node, ast.Attribute):
+            head, _, name = ast.unparse(node).removeprefix("self.").partition(".")
+            if head in ("capability", "case", "run", "child") and name and "(" not in name:
+                found.add((head, name))
+    return sorted(found)
+
+
+def names_gone(cosim):
+    """Those of them the installed chiplet-cosim no longer has."""
+    gone = []
+    for head, name in names_taken():
+        try:
+            operator.attrgetter(name)(getattr(cosim, head))
+        except AttributeError:
+            gone.append("%s.%s" % (getattr(cosim, head).__name__, name))
+    return gone
+
+
+def self_test(package=False):
     problems = []
 
     def expect(name, ok):
@@ -277,6 +311,16 @@ def self_test():
         failures, _ = run(min_entries=2)
         expect("too few entries is a failure", len(failures) == 1 and "fewer than 2" in failures[0])
 
+    expect("the names it takes from chiplet-cosim are read from its own code",
+           {("child", "run_child"), ("run", "Tools.from_environ"), ("case", "roots_from"),
+            ("capability", "load_table")} <= set(names_taken()))
+    if package or importlib.util.find_spec("chiplet_cosim"):
+        gone = names_gone(ChipletCosim())
+        expect("chiplet-cosim has each name taken from it%s"
+               % (": gone: " + ", ".join(gone) if gone else ""), not gone)
+    else:
+        print("--   chiplet-cosim is not installed here: the names taken from it are not checked")
+
     print("%d problem(s)" % len(problems))
     return 1 if problems else 0
 
@@ -286,9 +330,11 @@ def main(argv=None):
     parser.add_argument("--min-entries", type=int, default=1,
                         help="fail when the table has fewer mixed entries than this")
     parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--package", action="store_true",
+                        help="with --self-test: fail where chiplet-cosim is not installed")
     args = parser.parse_args(argv)
     if args.self_test:
-        return self_test()
+        return self_test(args.package)
     with tempfile.TemporaryDirectory() as tmp:
         failures, passed = check(ChipletCosim(), os.environ, pathlib.Path(tmp), args.min_entries)
     for line in passed:
