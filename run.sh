@@ -23,7 +23,7 @@
 #                     --display. Otherwise it stays a batch call (bin/flow passes
 #                     it for the calls that ask)
 #   --dry-run         make every check, then print the docker command on stdout
-#                     instead of running it; ADK_WORK is not created
+#                     instead of running it; no folder is created
 #   --cwd REL         start the command in /work/REL rather than /work. REL is
 #                     relative, has no "..", and names a directory of ADK_WORK
 #                     with no symlink on the way (bin/flow passes the caller's
@@ -60,6 +60,9 @@
 #                     when it is a local :N, else the newest ThinLinc session)
 #   ADK_NETWORK       none to run the container with no network (default:
 #                     docker's default network)
+#   XDG_STATE_HOME    read, not passed as it is: where chiplet-cosim's record of
+#                     its sheets is kept between runs (default, also
+#                     for a relative path: ~/.local/state); see docs/RUN_SH.md
 #   CHIPLET_FLOW_HOST, CHIPLET_FLOW_DIE_PROJECT
 #                     not read here: each passed into the container as it is
 #                     when set, never when unset. CHIPLET_FLOW_HOST is
@@ -915,6 +918,39 @@ if [ -n "$DISPLAY_N" ]; then
     fi
 fi
 
+# chiplet-cosim opens a sheet in Xschem or Qucs-S only when its record says that
+# it wrote the sheet, and the record has to outlive the container. It is kept on
+# the host, one folder per work folder (each is /work inside, so their records
+# would mix), and never below /work: a work folder from someone else could bring
+# its own. Only this folder is mounted, so no other tool's state is kept;
+# /adk-state is a tmpfs because docker would make it as root, and other tools
+# write their state there. After every refusal above, so that a refusal leaves no
+# folder behind.
+STATE_HOME="${XDG_STATE_HOME:-}"
+[[ $STATE_HOME == /* ]] || STATE_HOME="${HOME:-}/.local/state"
+WORK_KEY="$(printf '%s' "$ADK_WORK" | sha256sum | cut -d ' ' -f 1)"
+RECORD="$(realpath -m -- "$STATE_HOME/adk-tools/work/$WORK_KEY/chiplet-cosim")"
+RECORD_NOTE=""
+record_lost() {  # the reason, then what else the user can do
+    RECORD_NOTE="chiplet-cosim's record of the sheets it writes is not kept after this run: $1."
+    RECORD_NOTE+=" A later run will refuse to import a sheet written in this one;"
+    RECORD_NOTE+=" export and import it in the same run${2:-}."
+}
+if [[ "$RECORD/" == "${ADK_WORK%/}/"* ]]; then
+    record_lost "$RECORD is inside ADK_WORK" ", or set ADK_WORK to a folder of its own"
+elif [[ $RECORD == *:* ]]; then
+    record_lost "$RECORD has a colon in its path, which docker cannot mount"
+elif [ -z "$DRY_RUN" ] && ! said="$( (umask 077 && LC_ALL=C mkdir -p -- "$RECORD") 2>&1)"; then
+    record_lost "$RECORD could not be made: ${said##*: }"
+elif [ -z "$DRY_RUN" ] && [ ! -O "$RECORD" ]; then
+    record_lost "$RECORD belongs to another user"
+elif [ -z "$DRY_RUN" ] && ! chmod 700 -- "$RECORD" 2> /dev/null; then
+    record_lost "$RECORD cannot be written"
+else
+    ARGS+=(--tmpfs /adk-state:mode=1777
+        -v "$RECORD:/adk-state/chiplet-cosim" -e XDG_STATE_HOME=/adk-state)
+fi
+
 # The first three notes are fixed (docs/RUN_SH.md): a launcher reads them.
 note "/work is $ADK_WORK"
 note "image $IMAGE, as ADK_TOOLS_IMAGE in the container"
@@ -932,6 +968,7 @@ for n in "${STORE_NOTES[@]}"; do note "$n"; done
 [ -z "${ADK_NETWORK:-}" ] || note "no network (ADK_NETWORK=none)"
 [ -z "$LOCK_NOTE" ] || note "$LOCK_NOTE"
 [ -z "$REFERENCE_NOTE" ] || note "$REFERENCE_NOTE"
+[ -z "$RECORD_NOTE" ] || note "$RECORD_NOTE"
 for n in "${OVERLAY_LINES[@]}"; do note "$n"; done
 
 # Not exec'd: the passwd/group and cookie bind-mounts must stay live for the
