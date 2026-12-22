@@ -995,7 +995,8 @@ ENV CHIPLET_FLOW_ROOT=/opt/adk-tools/staging/chiplet-flow
 # versions there, and packaging-flow's die flow door its die flow commit.
 # Read-only, and the bytes build.sh labels as org.ihp.adk-tools.pin-set; the
 # verify stage holds the file to that digest. Not a git checkout, so it takes no
-# safe.directory entry and no manifest "staged" row.
+# safe.directory entry and no manifest "staged" row. The manifest RUN above
+# makes its folder; made by this COPY it would take --chmod's 0444.
 COPY --chmod=0444 ci/pin-set.json /opt/adk-tools/staging/adk-tools/ci/pin-set.json
 # The same pin set, and the resource guard, under the image's own root: a
 # reader given ADK_TOOLS_ROOT=/opt/adk-tools finds adk-tools' ci/ there.
@@ -1160,8 +1161,8 @@ RUN /opt/adk-tools/venv/bin/python3 -c "import json; [print(n, e['ref']) for n, 
 #     with: PIN_SET_SHA256 is the value build.sh puts in
 #     org.ihp.adk-tools.pin-set, so a reader inside the image that would find
 #     no pin set, or a stale one, fails here. The pin sets and the resource
-#     guard are root-owned, mode 0444, and not writable by a user that does not
-#     own them.
+#     guard are root-owned, mode 0444, and a user that does not own them can
+#     read them and not write them.
 ARG PIN_SET_SHA256
 RUN if [ -z "$PIN_SET_SHA256" ]; then echo "PIN_SET_SHA256 is unset; build.sh passes the label's digest" >&2; exit 1; fi; \
     for f in /opt/adk-tools/staging/adk-tools/ci/pin-set.json /opt/adk-tools/ci/pin-set.json; do \
@@ -1697,7 +1698,7 @@ print("chiplet-system-description check: rc 0,", len(r["findings"]), "findings")
     for cmd in assembly-lvs chiplet-cosim chiplet-die-flow interposer-pnr packaging-flow; do \
         $as_nobody "$cmd" --help > /dev/null || { echo "$cmd --help: does not start by name"; exit 1; }; \
     done; \
-    $as_nobody python -m chiplet_cosim.cosim --help > /dev/null || { echo "python -m chiplet_cosim.cosim --help: does not start"; exit 1; }
+    $as_nobody python -m chiplet_cosim.sim_run --help > /dev/null || { echo "python -m chiplet_cosim.sim_run --help: does not start"; exit 1; }
 
 # 15. The gf180mcuD DRC deck resolves where chiplet.drc looks for it: as
 #     nobody, packaging-flow's own deck_files resolves tech/drc/gf180mcu.drc
@@ -1740,12 +1741,11 @@ RUN set -e; cd "$GF180MCU_PDK_ROOT"; \
 #     installed chiplet-cosim still has each name the check takes from it. No
 #     pinned file of this image is read. The three recorded entries
 #     pin stdbuf and libstdbuf.so from coreutils 9.4-3ubuntu6.2 and this image
-#     ships 9.4-3ubuntu6.3, so none of them holds here. The full RUN, with the
-#     engine's five COSIM_* paths and --min-entries 3, is in this file's history
-#     (the oldest commit git log -S'--min-entries 3' -- Dockerfile lists); it
-#     comes back once chiplet-cosim's capability table holds mixed entries
-#     recorded against coreutils 9.4-3ubuntu6.3 and the current runner
-#     (its digest moved with chiplet-cosim's pin; this check does not read it).
+#     ships 9.4-3ubuntu6.3, so none of them holds here. The full run is this
+#     command with --min-entries 3 in place of the two options, and the five
+#     COSIM_* paths the check's docstring names set; it comes back once
+#     chiplet-cosim's capability table holds mixed entries recorded against
+#     coreutils 9.4-3ubuntu6.3 and the current runner.
 #     After leg 16.
 RUN setpriv --reuid=65534 --regid=65534 --clear-groups \
         /opt/adk-tools/venv/bin/python3 -B /opt/adk-tools/ci/check_cosim_mixed_entries.py --self-test --package

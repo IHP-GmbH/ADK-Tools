@@ -2126,7 +2126,8 @@ STAGE_CHIPLET_COSIM_PATH=chiplet-cosim
 # with its tests; no command calls it yet (net_faults.py). pyproject.toml and the version do not
 # change. The private helper _quick of mixed_run.py is gone, which ci/check_cosim_mixed_entries.py
 # called; it now calls child_process.run_child, and its self-test holds the names it takes from
-# chiplet-cosim.
+# chiplet-cosim. The older notes below that say no adk-tools check names a cosim module missed that
+# check and ci/check_cosim_engine.py.
 #
 # An earlier move (e8473d8) was chiplet-cosim dev after its pull requests 17 to 19: `sheet-tool-check`
 # says whether a sheet tool netlists a sheet here without a window, by drawing a one-die system and
@@ -2555,7 +2556,7 @@ STAGE_CHIPLET_COSIM_REF=30536e7be563db1b3886093755733ab3a9ed4723
 # b4f06737...). The tools/chiplet_kicad_plugin gitlink moves to plugin dev 1c4637b,
 # which also draws its vias by the interposer PDK's own rules, stops without that PDK, and refuses a
 # via that lands too close to another net; tools/gds_to_kicad moves to 9abf65f, tools/adk to f479d48
-# and STAGE_INTERPOSER_PNR_REF to a dev commit, each vendoring 1.39.0 from this ref. The ADK's MOUNT_PLANE_PIN still names 6236891, so
+# and STAGE_INTERPOSER_PNR_REF to 8aa72ec (now 99d09ad), each vendoring 1.39.0 from this ref. The ADK's MOUNT_PLANE_PIN still names 6236891, so
 # STAGE_CHIPLET_SPEC_EXTRA_REFS does not change.
 #
 # An earlier move (b6b86ca) was chiplet-spec dev after five merges on 9be8393, reader releases 1.32.0 to
