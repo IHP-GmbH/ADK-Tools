@@ -87,6 +87,8 @@ BUILT_EXACT = {
         "leg 19 sources both there",
     "/opt/adk-tools/venv/bin/packaging-flow":
         "console script from the editable install of staging/packaging-flow",
+    "/opt/adk-tools/venv/bin/chiplet-cosim":
+        "console script from the editable install of staging/chiplet-cosim",
     "/opt/adk-tools/venv/bin/chiplet-system-description":
         "console script from the editable install of staging/chiplet-spec/description",
     # COSIM_DEVSHELL: the RUN after the engine's ADD links it to the

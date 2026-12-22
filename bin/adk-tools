@@ -43,6 +43,8 @@ STAGED_COMMANDS = [
      ("nix-shell", "CHIPLET_FLOW_LIBRELANE_LAUNCHER")),
     ("chiplet-system-description", "chiplet-spec",
      "System description: tiers 0 and 1 over a source system.chiplet", None),
+    ("chiplet-cosim", "chiplet-cosim",
+     "Co-simulation and Xschem sheets; its engine is in $COSIM_DEVSHELL", None),
 ]
 
 
@@ -57,7 +59,6 @@ def found(needs):
 # Staged trees that are libraries: installed and importable, no command.
 STAGED_LIBS = [
     ("chiplet-spec",   "Assembly spec schema and reader"),
-    ("chiplet-cosim",  "Co-simulation; its engine (cocotb, Icarus) is in $COSIM_DEVSHELL"),
 ]
 
 # data-only roots, no command
