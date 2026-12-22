@@ -1,133 +1,119 @@
 #!/usr/bin/env python3
-"""Every command of ours is on PATH under the name our texts tell a user to type.
+"""Every command of ours works in the image by the name our pages tell a user to type.
+
+The venv holds the console scripts, but it is not on PATH: a command is there
+only when bin/, which the image copies to /usr/local/bin, holds a wrapper of
+that name. build.sh runs this before it builds, once staging/ is filled.
 
 Usage:
-    check_commands.py TREE...       # in the image: the trees whose texts and
-                                    # console scripts are read
-    check_commands.py --names TREE...   # only print what is read, look nothing up
+    check_commands.py [--staging DIR] [--tools DIR]
     check_commands.py --self-test
 
-Two sources of names, both read from the trees given:
+It holds two things:
 
-  1. The [project.scripts] table of each pyproject.toml. The venv holds these
-     scripts, but the venv is not on PATH, so each needs a wrapper in bin/.
-  2. The texts: a word with one of our names' first parts (OURS), joined by - or
-     _, that starts a line or span and is followed by an argument, in a
-     backticked span or shell block of a Markdown page or in a string of the
-     code that is not a docstring. A
-     Python module's name has the same form, so SAID_NOT_TYPED lists the words
-     that are not commands to type, each with its reason; one that no text
-     holds any more is printed as a note.
+  1. Each console script a project the image installs declares (its
+     [project.scripts]) has a wrapper, and bin/adk-tools lists it as a command.
+  2. Each command of ours a Markdown page of the staged trees or the submodules
+     tells a user to type has a wrapper. Read is the first word of a line in a
+     code block, or of a code span, when it has the form of our names (NAME) and
+     an option, a <placeholder> or a subcommand follows.
 
-Not covered: a program that is not ours (python, nix, librelane), since no rule
-tells its name from an ordinary word.
+Not covered: a program that is not ours (python, nix, librelane); a command
+followed by nothing, or by a file or a variable; the messages the code prints,
+whose commands are mostly declared scripts (1); and this repository's own pages.
 """
-import ast
+import argparse
+import importlib.machinery
+import importlib.util
+import os
 import re
-import shutil
 import sys
 import tempfile
 import tomllib
 from pathlib import Path
 
-OURS = "adk|assembly|chiplet|gds|hyp|interposer|packaging"
-NAME = r"(?:%s)(?:[-_][a-z0-9]+)+" % OURS
-# The name first on its line, after any VAR=value, then an option, a <placeholder>
-# or a word that is a subcommand.
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "ci"))
+from check_overlay import PROJECTS  # noqa: E402
+
+SUBMODULES = ("adk", "chiplet_kicad_plugin", "gds_to_kicad")
+NAME = (r"(?:adk|assembly|chiplet|gds|hyp|interposer|packaging)(?:[-_][a-z0-9]+)+")
+# After a prompt and any VAR=value.
 TYPED = re.compile(r"^\s*(?:\$ )?(?:[A-Z_]+=\S* )*(%s) (?:--?[a-z]|<|[a-z]+(?:-[a-z]+)*(?: |$))"
                    % NAME, re.M)
+FENCE = re.compile(r"^[ \t]*```[^\n`]*\n(.*?)^[ \t]*```", re.S | re.M)
 SPAN = re.compile(r"(?<!`)``?([^`\n]+)``?(?!`)")
-FENCE = re.compile(r"^```(?:sh|bash|shell|console)\n(.*?)^```", re.S | re.M)
-# In a code string a command also stands bare, after one of these.
-BARE = re.compile(r"(?:\b[Rr]un|\b[Tt]ype|\bnext:|^usage:) (%s) " % NAME, re.M)
-SKIP = {"tests", "test", "vendor", "_vendor", "node_modules", ".git", ".venv"}
+SKIP = {"tests", "vendor", "_vendor", "node_modules", ".git", ".venv"}
 
-SAID_NOT_TYPED = {
-    "chiplet-flow": "the die flow's name before chiplet-die-flow, in accounts of how a shipped "
-                    "die was built",
-    "hyp_to_gds": "the converter's Python name; the command to type is hyp-to-gds",
-    "interposer_pnr": "the package's name, typed as python3 -m interposer_pnr",
+# (name, page): why a page may hold a name that is no command here. By page, so
+# the same name on another page still fails.
+KNOWN = {
+    ("chiplet-flow", "packaging-flow/examples/two_die_echo_gf180/README.md"):
+        "the die flow's earlier name, in the account of how the die was built",
+    ("chiplet-flow", "packaging-flow/examples/two_die_sigma_delta_gf180/README.md"):
+        "the die flow's earlier name, in the account of how the die was built",
+    ("hyp_to_gds", "chiplet-spec/docs/coord_frame_contract.md"):
+        "a wrong text: the command is hyp-to-gds",
+    ("hyp_to_gds", "chiplet-spec/reference/python/README.md"):
+        "a wrong text: the command is hyp-to-gds",
+    ("interposer_pnr", "packaging-flow/docs/stage-guide.md"):
+        "a wrong text: the command is interposer-pnr",
 }
 
 
-def scripts(tree):
-    """The console scripts the pyproject.toml files at the tree's root and one level down declare."""
-    names = set()
-    for path in [tree / "pyproject.toml", *sorted(tree.glob("*/pyproject.toml"))]:
-        if path.is_file():
-            names |= set(tomllib.loads(path.read_text()).get("project", {}).get("scripts", {}))
-    return names
-
-
-def code_strings(source):
-    """The strings of a module that are not docstrings; the parts of an f-string one by one."""
-    tree = ast.parse(source)
-    docs = set()
-    for node in ast.walk(tree):
-        if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) \
-                and node.body and isinstance(node.body[0], ast.Expr):
-            docs.add(id(node.body[0].value))
-    return [n.value for n in ast.walk(tree)
-            if isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in docs]
-
-
-def typed_in(path):
-    """The command names one Markdown page or Python module tells a user to type."""
-    text = path.read_text(encoding="utf-8", errors="replace")
-    if path.suffix == ".md":
-        parts = FENCE.findall(text)
-        spans = SPAN.findall(FENCE.sub("", text))
-        return set(TYPED.findall("\n".join(parts + spans)))
-    names = set()
-    for value in code_strings(text):
-        names |= set(TYPED.findall("\n".join(SPAN.findall(value)))) | set(BARE.findall(value))
-    return names
-
-
-def said(tree):
-    """{name: the first file that tells a user to type it}"""
+def declared(staging, projects=None):
+    """{console script: the project that declares it}"""
     found = {}
-    for path in sorted(tree.rglob("*")):
-        if path.suffix in (".md", ".py") and path.is_file() \
-                and not SKIP & set(path.relative_to(tree).parts):
-            for name in typed_in(path):
-                found.setdefault(name, path)
+    for tree, folders in (PROJECTS if projects is None else projects).items():
+        for folder in folders:
+            path = staging / tree / folder / "pyproject.toml"
+            table = tomllib.loads(path.read_text()).get("project", {}).get("scripts", {})
+            found.update((name, os.path.relpath(path, staging)) for name in table)
     return found
 
 
-def check(trees, which=shutil.which, not_typed=None):
-    """(problems, notes, {name: where it comes from})"""
-    not_typed = SAID_NOT_TYPED if not_typed is None else not_typed
-    names, problems = {}, []
+def typed(text):
+    """The commands of ours one page tells a user to type."""
+    blocks = FENCE.findall(text)
+    return set(TYPED.findall("\n".join(blocks + SPAN.findall(FENCE.sub("", text)))))
+
+
+def pages(trees):
+    """{(command, page)}, the page named from its tree's folder on"""
+    found = set()
     for tree in trees:
-        if not tree.is_dir():
-            problems.append("%s: no such folder" % tree)
-            continue
-        for name in sorted(scripts(tree)):
-            names.setdefault(name, "a console script of %s" % tree)
-        for name, path in sorted(said(tree).items()):
-            names.setdefault(name, "named in %s" % path)
-    if not names and not problems:
-        problems.append("no command read from %s" % ", ".join(map(str, trees)))
-    notes = ["%s: in SAID_NOT_TYPED, but no text holds it any more" % name
-             for name in sorted(set(not_typed) - set(names))]
-    names = {n: w for n, w in names.items() if n not in not_typed}
-    problems += ["%s: not on PATH, %s" % (n, w) for n, w in sorted(names.items()) if not which(n)]
-    return problems, notes, names
+        for path in sorted(tree.rglob("*.md")):
+            if path.is_file() and not SKIP & set(path.relative_to(tree).parts):
+                page = str(Path(tree.name) / path.relative_to(tree))
+                found |= {(name, page) for name in typed(path.read_text(errors="replace"))}
+    return found
+
+
+def listed():
+    """The commands bin/adk-tools lists."""
+    loader = importlib.machinery.SourceFileLoader("adk_tools_list", str(ROOT / "bin/adk-tools"))
+    module = importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.name, loader))
+    loader.exec_module(module)
+    return {row[0] for row in module.COMMANDS + module.STAGED_COMMANDS}
+
+
+def problems(scripts, named, wrappers, tools_list, known):
+    out = ["%s: %s declares it, but bin/ has no wrapper" % item
+           for item in sorted(scripts.items()) if item[0] not in wrappers]
+    out += ["%s: %s declares it, but bin/adk-tools does not list it" % item
+            for item in sorted(scripts.items()) if item[0] not in tools_list]
+    out += ["%s: %s tells a user to type it, but bin/ has no wrapper" % item
+            for item in sorted(named) if item[0] not in wrappers and item not in known]
+    out += ["%s: %s no longer holds it; take it out of KNOWN" % item
+            for item in sorted(set(known) - named)]
+    return out
 
 
 def self_test():
-    """Each source of names is read, and a name that is not on PATH fails."""
-    page = ("Run `chiplet-one do-it <x>` or `ADK=1 adk-two --help`; `chiplet-three` alone and\n"
-            "an assembly-wide check are no commands, nor is `the packaging-four --x`.\n"
+    page = ("Run `chiplet-one do-it <x>` or `ADK=1 adk-two --help`; `chiplet-three` alone and an\n"
+            "assembly-wide check are no commands, nor is `the packaging-four --x`.\n"
             "```sh\n$ interposer-five route a.yaml\n```\n"
-            "```yaml\nhyp-six: none\ngds-seven of-it x\n```\n")
-    code = ('"""`chiplet-doc --string` is not shown."""\n'
-            "def f(a):\n    'run gds-eight --now'\n"
-            "    print(f'next: packaging-nine edit {a}')\n"
-            "    return 'use `assembly-ten verify <x>` or an assembly-stage check'\n")
-    want = {"chiplet-one", "adk-two", "interposer-five", "packaging-nine", "assembly-ten",
-            "chiplet-script"}
+            "1. a step\n\n   ```\n   gds-six --in x\n   ```\n")
     failures = []
 
     def expect(what, got, wanted):
@@ -135,54 +121,56 @@ def self_test():
             failures.append("%s: got %r, expected %r" % (what, got, wanted))
 
     with tempfile.TemporaryDirectory() as tmp:
-        tree = Path(tmp, "tree")
-        for folder in ("sub", "tests"):
-            (tree / folder).mkdir(parents=True)
-        (tree / "README.md").write_text(page)
-        (tree / "code.py").write_text(code)
-        (tree / "tests" / "test_x.py").write_text("X = '`chiplet-in-a-test --x`'\n")
-        (tree / "sub" / "pyproject.toml").write_text(
-            '[project.scripts]\nchiplet-script = "a:b"\n')
-        problems, notes, names = check([tree], which=lambda n: n, not_typed={})
-        expect("names read", (problems, notes, set(names)), ([], [], want))
-        for missing in sorted(want):
-            problems, _, _ = check([tree], which=lambda n: n != missing, not_typed={})
-            expect("%s off PATH" % missing,
-                   [p.split(":")[0] for p in problems], [missing])
-        problems, notes, names = check([tree], which=lambda n: n != "adk-two",
-                                       not_typed={"adk-two": "r", "adk-gone": "r"})
-        expect("a listed word", (problems, len(notes), "adk-two" in names), ([], 1, False))
-        Path(tmp, "empty").mkdir()
-        expect("no name read", len(check([Path(tmp, "empty")], not_typed={})[0]), 1)
-        expect("no such folder", len(check([Path(tmp, "none")], not_typed={})[0]), 1)
+        tree = Path(tmp, "a-tree")
+        for name in ("docs/p.md", "tests/p.md"):
+            (tree / name).parent.mkdir(parents=True)
+            (tree / name).write_text(page)
+        (tree / "sub").mkdir()
+        (tree / "sub/pyproject.toml").write_text('[project.scripts]\nchiplet-script = "a:b"\n')
+        named, scripts = pages([tree]), declared(Path(tmp), {"a-tree": ("sub",)})
+    expect("commands read", named, {(n, "a-tree/docs/p.md") for n in
+                                    ("chiplet-one", "adk-two", "interposer-five", "gds-six")})
+    expect("scripts read", scripts, {"chiplet-script": "a-tree/sub/pyproject.toml"})
+    every = {n for n, _ in named} | set(scripts)
+    expect("all there", problems(scripts, named, every, every, {}), [])
+    for name in sorted(every):
+        expect("no wrapper for " + name,
+               [p.split(":")[0] for p in problems(scripts, named, every - {name}, every, {})], [name])
+    expect("not listed", len(problems(scripts, named, every, set(), {})), 1)
+    here, other = ("adk-two", "a-tree/docs/p.md"), ("adk-two", "a-tree/q.md")
+    expect("known on its page", problems(scripts, named, every - {"adk-two"}, every, {here: ""}), [])
+    expect("known on another page",
+           len(problems(scripts, named, every - {"adk-two"}, every, {other: ""})), 2)
+    expect("bin/adk-tools read", "packaging-flow" in listed(), True)
     for failure in failures:
         print("self-test: %s" % failure, file=sys.stderr)
     print("self-test: %s" % ("FAILED" if failures else "passed"))
     return 1 if failures else 0
 
 
-def main(argv):
-    only_names = argv[:1] == ["--names"]
-    if argv == ["--self-test"]:
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--staging", type=Path, default=ROOT / "staging")
+    parser.add_argument("--tools", type=Path, default=ROOT / "tools")
+    parser.add_argument("--self-test", action="store_true")
+    args = parser.parse_args(argv)
+    if args.self_test:
         return self_test()
-    trees = [Path(a) for a in argv[only_names:]]
-    if not trees:
-        print(__doc__, file=sys.stderr)
-        return 2
-    problems, notes, names = check(trees, which=(lambda n: n) if only_names else shutil.which)
-    if only_names:
-        for name, where in sorted(names.items()):
-            print("%s: %s" % (name, where))
-    for note in notes:
-        print("commands: note: %s" % note)
-    for problem in problems:
-        print("commands: %s" % problem, file=sys.stderr)
-    if problems:
+    trees = [args.staging / t for t in PROJECTS] + [args.tools / t for t in SUBMODULES]
+    missing = [str(t) for t in trees if not t.is_dir()]
+    if missing:
+        print("commands: no folder %s" % ", ".join(missing), file=sys.stderr)
         return 1
-    print("commands: %d names, each on PATH" % len(names) if not only_names
-          else "commands: %d names read" % len(names))
-    return 0
+    scripts, named = declared(args.staging), pages(trees)
+    wrappers = {p.name for p in (ROOT / "bin").iterdir() if os.access(p, os.X_OK)}
+    found = problems(scripts, named, wrappers, listed(), KNOWN)
+    for problem in found:
+        print("commands: %s" % problem, file=sys.stderr)
+    if not found:
+        print("commands: %d declared, %d named in pages, each with a wrapper"
+              % (len(scripts), len({n for n, _ in named} - {n for n, _ in KNOWN})))
+    return 1 if found else 0
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(main())

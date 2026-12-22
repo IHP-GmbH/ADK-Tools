@@ -1,6 +1,6 @@
 #!/bin/sh
 # Co-simulation, and the sheet commands: sheet-export writes a system as an
-# Xschem sheet and sheet-import reads the edited sheet back. Its engines are
-# found through COSIM_DEVSHELL, MIXSIM_DEVSHELL and VAMS_DEVSHELL, which the
-# image sets; none of them is on PATH.
+# Xschem or Qucs-S sheet and sheet-import reads the edited sheet back. Its
+# engines are found through COSIM_DEVSHELL, MIXSIM_DEVSHELL and VAMS_DEVSHELL,
+# which the image sets; none of them is on PATH.
 exec /opt/adk-tools/venv/bin/chiplet-cosim "$@"

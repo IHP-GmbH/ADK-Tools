@@ -1194,7 +1194,6 @@ COPY ci/check_vendored_reader.py \
      ci/check_die_build_env.sh \
      ci/check_store_closure.py \
      ci/check_store_tools.sh \
-     ci/check_commands.py \
      /opt/adk-tools/ci/
 COPY nix/test_tracked_tree.py nix/cli-env.sh /opt/adk-tools/nix/
 
@@ -1673,6 +1672,7 @@ RUN setpriv --reuid=65534 --regid=65534 --clear-groups \
 #     name and with no PYTHONPATH,
 #     exits 0 (no refusing finding) and writes one chiplet_system.check report.
 #     A missing script, a wrapper off PATH or a changed helper fails here.
+#     The other console scripts start by name too, each asked for --help.
 #     After leg 13, so no earlier step's numbering moves.
 RUN set -e; as_nobody="setpriv --reuid=65534 --regid=65534 --clear-groups"; \
     dir="$($as_nobody mktemp -d)"; \
@@ -1688,7 +1688,10 @@ print(helper.write_source(pathlib.Path(sys.argv[2])))' \
     printf '%s\n' "$out" | /opt/adk-tools/venv/bin/python3 -B -c 'import json, sys; \
 r = json.load(sys.stdin); \
 assert r["format"] == "chiplet_system.check", r; \
-print("chiplet-system-description check: rc 0,", len(r["findings"]), "findings")'
+print("chiplet-system-description check: rc 0,", len(r["findings"]), "findings")'; \
+    for cmd in assembly-lvs chiplet-cosim chiplet-die-flow interposer-pnr packaging-flow; do \
+        $as_nobody "$cmd" --help > /dev/null || { echo "$cmd --help: does not start by name"; exit 1; }; \
+    done
 
 # 15. The gf180mcuD DRC deck resolves where chiplet.drc looks for it: as
 #     nobody, packaging-flow's own deck_files resolves tech/drc/gf180mcu.drc
@@ -1790,12 +1793,3 @@ RUN /opt/adk-tools/venv/bin/python3 -B /opt/adk-tools/ci/check_store_closure.py 
 #     other than root's. It prints each value it checks.
 RUN bash /opt/adk-tools/ci/check_store_tools.sh --list /opt/adk-tools/nix/host-closure.txt \
         --nix-lib /opt/adk-tools/nix --die-flow /usr/local/bin/chiplet-die-flow
-
-# 22. Every command of ours that a staged tree declares, or that a text of the
-#     trees here tells a user to type, is on PATH by that name
-#     (ci/check_commands.py), as nobody; and chiplet-cosim starts by its name.
-RUN set -e; as_nobody="setpriv --reuid=65534 --regid=65534 --clear-groups"; \
-    $as_nobody /opt/adk-tools/venv/bin/python3 -B /opt/adk-tools/ci/check_commands.py \
-        /opt/adk-tools/staging/* /opt/adk-tools/adk /opt/adk-tools/chiplet_kicad_plugin \
-        /opt/adk-tools/gds_to_kicad; \
-    $as_nobody chiplet-cosim --help > /dev/null

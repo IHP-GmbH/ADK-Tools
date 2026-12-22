@@ -44,7 +44,7 @@ STAGED_COMMANDS = [
     ("chiplet-system-description", "chiplet-spec",
      "System description: tiers 0 and 1 over a source system.chiplet", None),
     ("chiplet-cosim", "chiplet-cosim",
-     "Co-simulation and Xschem sheets; its engine is in $COSIM_DEVSHELL", None),
+     "Co-simulation, Xschem and Qucs-S sheets; its engine is in $COSIM_DEVSHELL", None),
 ]
 
 
