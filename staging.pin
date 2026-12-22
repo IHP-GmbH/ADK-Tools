@@ -2502,9 +2502,10 @@ STAGE_CHIPLET_COSIM_REF=e8473d898bee0b618f2bdd2218e8907f72b69033
 # that module is in the description. No schema moves, conformance/fixtures/mount_plane is
 # unchanged, and in __init__.py only the version line changes. No copy here carries
 # technology_package_refusal.py, so each copy moves to 1.39.0 by its __init__.py (sha256
-# b4f06737...). The tools/chiplet_kicad_plugin gitlink moves to plugin dev 56a30ae,
-# tools/gds_to_kicad to 9abf65f, tools/adk to f479d48 and STAGE_INTERPOSER_PNR_REF to 8aa72ec, each
-# vendoring 1.39.0 from this ref. The ADK's MOUNT_PLANE_PIN still names 6236891, so
+# b4f06737...). The tools/chiplet_kicad_plugin gitlink moves to plugin dev 1c4637b,
+# which also draws its vias by the interposer PDK's own rules, stops without that PDK, and refuses a
+# via that lands too close to another net; tools/gds_to_kicad moves to 9abf65f, tools/adk to f479d48
+# and STAGE_INTERPOSER_PNR_REF to 8aa72ec, each vendoring 1.39.0 from this ref. The ADK's MOUNT_PLANE_PIN still names 6236891, so
 # STAGE_CHIPLET_SPEC_EXTRA_REFS does not change.
 #
 # An earlier move (b6b86ca) was chiplet-spec dev after five merges on 9be8393, reader releases 1.32.0 to
