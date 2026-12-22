@@ -398,6 +398,14 @@ class RunShEnv(StubbedLauncher):
                 "-v", "%s:/adk-state/chiplet-cosim" % self.record(*where),
                 "-e", "XDG_STATE_HOME=/adk-state"]
 
+    def words_from_workdir(self, words):
+        """The words from -w to the image ID, without the record's, which must be there."""
+        words = words[words.index("-w"):words.index(IMAGE_ID)]
+        record = self.record_argv()
+        at = words.index(record[0])
+        self.assertEqual(words[at:at + len(record)], record)
+        return words[:at] + words[at + len(record):]
+
     def assert_nothing_created(self):
         # No work dir, no sheet record and no passwd/group dir left behind.
         self.assertFalse(self.work.exists())
@@ -799,6 +807,8 @@ class RunShSheetRecordTests(RunShEnv, unittest.TestCase):
             "%s. A later run will refuse to import a sheet written in this one; export and "
             "import it in the same run%s.")
 
+    parent_mode = 0o700
+
     def assert_kept(self, *where):
         result = self.invoke(IMAGE_ID)
         argv = self.run_argv(result)
@@ -809,6 +819,7 @@ class RunShSheetRecordTests(RunShEnv, unittest.TestCase):
         self.assertNotIn("record of the sheets", result.stderr)
         folder = self.record(*where)
         self.assertEqual(folder.stat().st_mode & 0o777, 0o700)
+        self.assertEqual(folder.parent.stat().st_mode & 0o777, self.parent_mode)
         return folder
 
     def assert_lost(self, reason, end="", code=0):
@@ -830,7 +841,7 @@ class RunShSheetRecordTests(RunShEnv, unittest.TestCase):
         self.calls_file.unlink()
         other = self.base.resolve() / "other work"
         self.env["ADK_WORK"] = str(other)
-        self.assertNotEqual(self.assert_kept(other), first)
+        self.assert_kept(other)
 
     def test_only_an_absolute_xdg_state_home_counts(self):
         state = self.base.resolve() / "my state"
@@ -844,8 +855,12 @@ class RunShSheetRecordTests(RunShEnv, unittest.TestCase):
 
     def test_a_loose_folder_is_closed_to_others(self):
         self.record().mkdir(parents=True)
-        self.record().chmod(0o755)
-        self.assert_kept()
+        self.parent_mode = self.record().parent.stat().st_mode & 0o777
+        for mode in (0o755, 0o500):
+            with self.subTest(mode=oct(mode)):
+                self.record().chmod(mode)
+                self.assert_kept()
+                self.calls_file.unlink()
 
     def test_a_record_that_would_lie_in_the_work_folder_is_not_mounted(self):
         # The home as the work folder, and a link that leads into it.
@@ -867,9 +882,22 @@ class RunShSheetRecordTests(RunShEnv, unittest.TestCase):
         self.assert_lost("%s could not be made: Not a directory" % self.record(), code=37)
         (self.home / ".local").unlink()
         self.reset()
-        self.record().mkdir(parents=True)
-        self.record().chmod(0o500)
+        # A link to a folder of root, the one foreign folder a test can count on.
+        self.record().parent.mkdir(parents=True)
+        self.record().symlink_to("/usr")
+        self.assert_lost("/usr belongs to another user", code=37)
+        self.reset()
+        stub = self.base / "stub bin" / "chmod"
+        stub.write_text("#!/bin/sh\nexit 1\n")
+        stub.chmod(0o755)
         self.assert_lost("%s cannot be written" % self.record(), code=37)
+
+    def test_a_colon_in_the_path_is_not_handed_to_docker(self):
+        state = self.base.resolve() / "st:ate"
+        self.env["XDG_STATE_HOME"] = str(state)
+        self.assert_lost("%s has a colon in its path, which docker cannot mount"
+                         % self.record(None, state))
+        self.assertFalse(state.exists())
 
 
 class RunShLockTests(RunShEnv, unittest.TestCase):
@@ -1228,8 +1256,7 @@ class RunShStdinTests(RunShEnv, unittest.TestCase):
                 [str(ROOT / self.SCRIPT)], env=env, stdin=secondary,
                 capture_output=True, text=True, timeout=5, check=False)
         argv = self.run_argv(result)
-        at = argv.index("-w")
-        self.assertEqual(argv[at:at + 11], ["-w", "/work", "-i", "-t", *self.record_argv(), IMAGE_ID])
+        self.assertEqual(self.words_from_workdir(argv), ["-w", "/work", "-i", "-t"])
 
 
 class RunShBatchTests(RunShEnv, unittest.TestCase):
@@ -1246,8 +1273,8 @@ class RunShBatchTests(RunShEnv, unittest.TestCase):
                 stdin=secondary, capture_output=True, text=True, timeout=5,
                 check=False)
         argv = self.run_argv(result)
-        at = argv.index("-w")
-        self.assertEqual(argv[at:], ["-w", "/work", *self.record_argv(), IMAGE_ID, "true"])
+        self.assertEqual(self.words_from_workdir(argv), ["-w", "/work"])
+        self.assertEqual(argv[-2:], [IMAGE_ID, "true"])
         self.assertEqual(result.stderr.splitlines()[2], "run.sh: no display: --batch")
 
     def test_batch_does_not_read_adk_display(self):
@@ -1298,8 +1325,7 @@ class RunShBatchTests(RunShEnv, unittest.TestCase):
             result = self.batch_tty("sh", "-c", 'read a; echo "answer: $a"',
                                     stdin=secondary, stdout=secondary)
         argv = self.run_argv(result)
-        at = argv.index("-w")
-        self.assertEqual(argv[at:at + 11], ["-w", "/work", "-i", "-t", *self.record_argv(), IMAGE_ID])
+        self.assertEqual(self.words_from_workdir(argv), ["-w", "/work", "-i", "-t"])
         self.assertIn("--cidfile", argv)
         self.assertEqual(result.stderr.splitlines()[2], "run.sh: no display: --batch")
         self.assertIn(b"answer: yes", os.read(primary, 4096))
@@ -1410,8 +1436,7 @@ class RunShBatchTests(RunShEnv, unittest.TestCase):
                 if self.calls_file.exists():
                     self.calls_file.unlink()
                 argv = self.run_argv(self.cwd_run(rel))
-                at = argv.index("-w")
-                self.assertEqual(argv[at:at + 9], ["-w", workdir, *self.record_argv(), IMAGE_ID])
+                self.assertEqual(self.words_from_workdir(argv), ["-w", workdir])
 
     def test_cwd_that_leaves_work_is_refused(self):
         self.work.mkdir()
@@ -1442,8 +1467,7 @@ class RunShBatchTests(RunShEnv, unittest.TestCase):
         self.assertTrue(line.startswith("docker run --rm --memory 8g "), line)
         self.assertTrue(line.endswith(r" %s echo a\ b" % IMAGE_ID), line)
         words = shlex.split(line)
-        self.assertEqual(words[words.index("-w"):], [
-            "-w", "/work", "-i", *self.record_argv(), IMAGE_ID, "echo", "a b"])
+        self.assertEqual(self.words_from_workdir(words), ["-w", "/work", "-i"])
         self.assertEqual(result.stderr.splitlines()[:3], self.fixed_lines())
         self.assert_nothing_created()
 
@@ -2352,6 +2376,7 @@ class RunShDisplayTests(RunShEnv, unittest.TestCase):
     def test_a_cookie_that_cannot_be_written_stops_the_run(self):
         self.env["RUN_SH_TEST_XAUTH_FAIL"] = "1"
         result = self.invoke(IMAGE_ID)
+        self.assertFalse((self.home / ".local").exists())
         self.assertEqual(result.returncode, 1, result.stderr)
         self.assertEqual(result.stderr.splitlines()[-1],
                          "error: could not write the cookie for :18 from %s "

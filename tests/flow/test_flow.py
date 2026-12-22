@@ -66,7 +66,7 @@ class FlowTests(rs.RunShEnv, unittest.TestCase):
         at = argv.index(rs.IMAGE_ID)
         self.assertEqual(argv[at:], [rs.IMAGE_ID, "packaging-flow", "verify", "runs/a b"])
         self.assertEqual(argv[:2], ["run", "--rm"])
-        self.assertEqual(argv[argv.index("-w"):at], ["-w", "/work", *self.record_argv()])
+        self.assertEqual(self.words_from_workdir(argv), ["-w", "/work"])
         self.assertNotIn("-i", argv)
         self.assertNotIn("-t", argv)
         self.assertIn(("-v", "%s:/work" % self.work), rs.pairs(argv))
@@ -168,10 +168,10 @@ class FlowTests(rs.RunShEnv, unittest.TestCase):
 
     def workdir(self, result):
         argv = self.run_argv(result)
-        at = argv.index("-w")
-        self.assertEqual(argv[at + 2:argv.index(rs.IMAGE_ID)], self.record_argv())
+        flag, workdir = self.words_from_workdir(argv)
+        self.assertEqual(flag, "-w")
         self.assertIn(("-v", "%s:/work" % self.work), rs.pairs(argv))
-        return argv[at + 1]
+        return workdir
 
     def test_a_subfolder_of_the_workspace_is_the_same_place_below_work(self):
         example = self.work / "examples" / "a b"
@@ -348,9 +348,7 @@ class FlowTests(rs.RunShEnv, unittest.TestCase):
         line, = result.stdout.splitlines()
         self.assertTrue(line.startswith("docker run --rm "), line)
         self.assertTrue(line.endswith(r" %s packaging-flow verify runs/a\ b" % rs.IMAGE_ID), line)
-        words = shlex.split(line)
-        self.assertEqual(words[words.index("-w"):words.index(rs.IMAGE_ID)],
-                         ["-w", "/work/sub", *self.record_argv()])
+        self.assertEqual(self.words_from_workdir(shlex.split(line)), ["-w", "/work/sub"])
 
     def test_the_caps_default_to_2_and_5g_unless_set(self):
         for env, cpus, mem in (({}, "2", "5g"), ({"ADK_CPUS": "", "ADK_MEM_LIMIT": ""}, "2", "5g"),
