@@ -69,7 +69,7 @@
       "roots": [
         "eb1409ef76760cb56b971ff98d5078da43a9655b"
       ],
-      "sha": "98545bdb750f59d94b8ab91db1105e139f8802ce",
+      "sha": "f479d48bcb29fd087fc3ba0c097c7065ee9631f8",
       "source": "gitlink",
       "stage_name": null
     },
@@ -141,7 +141,7 @@
       "roots": [
         "8a782eb10dfea9c351320308c69010239838eb95"
       ],
-      "sha": "b6b86caf0acaeb574e64b53c7b4ff690eeecbf5b",
+      "sha": "3f5de1477f436a1fbcf52d94439123dcdece08c9",
       "source": "staged",
       "stage_name": "chiplet-spec"
     },
@@ -155,7 +155,7 @@
       "roots": [
         "ad532d2e689cd72e5a9483f3be5e96345948d29b"
       ],
-      "sha": "4281fe42e0041970f5a0743987a5145b7b39ac53",
+      "sha": "1051759a90f37af972abf37122426317998fbf47",
       "source": "gitlink",
       "stage_name": null
     },
@@ -170,7 +170,7 @@
         "8f87581a1d7390f4ce56c14fe583012a97d73614",
         "da739ab03014debaab92c59d6ab59218a4b908de"
       ],
-      "sha": "02b38fba5531e22866de01eed4f78574cd36e38e",
+      "sha": "56a30aeb6336aeab7c1b6b6278a0462a8a148e54",
       "source": "gitlink",
       "stage_name": null
     },
@@ -184,7 +184,7 @@
       "roots": [
         "03af0dc85d4528b13b05989fa7c1f4b85e9daa1a"
       ],
-      "sha": "17bcc9f9ab933e41c4b9686944dd65f14b755e66",
+      "sha": "9abf65f9d1c6867b399f5f1e9de59c8a08986fb7",
       "source": "gitlink",
       "stage_name": null
     },
@@ -226,7 +226,7 @@
       "roots": [
         "07a36d25574d640be9ff51ffaf6655748aedaadb"
       ],
-      "sha": "20f2f867e3c60093f4bad09c5b06308e57c90a61",
+      "sha": "8aa72eca098b8a324b84173461dd46cf5a4a67bb",
       "source": "staged",
       "stage_name": "interposer-pnr"
     },
