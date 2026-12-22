@@ -23,6 +23,7 @@ The .chiplet references the interposer GDS by a `layout/<file>` path, resolved a
 
 - [x] `reports/two_die_interposer_assembly_drc.lyrdb` - ADK assembly DRC results (open in KLayout)
 - [x] `reports/two_die_interposer_cupillar_drc.json` - cu-pillar connection DRC summary
+- [x] `reports/two_die_interposer_via_check.json` - vias held against the other nets' metal: how many, and what could not be judged
 - [ ] `reports/two_die_interposer_fill_density.json` - metal-fill density report (per-metal coverage and deck state; present when metal fill is inserted)
 
 ## logs/
