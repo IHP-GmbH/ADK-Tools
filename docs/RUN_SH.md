@@ -108,6 +108,18 @@ image changes behaviour because of it.
 The value is the daemon's own ID for the image. Before it does anything else, `run.sh` asks the
 daemon for the ID of `ADK_TOOLS_IMAGE` and refuses unless it gets back the same string.
 
+## What is kept between runs
+
+Each call runs in a new container, and only `/work` stays. One more folder is kept: chiplet-cosim's
+record of the sheets it wrote, which it checks before it opens a sheet in Xschem or Qucs-S. It lies
+on the host in `~/.local/state/adk-tools/work/`, or below `XDG_STATE_HOME` when that is set, one
+folder per work folder, and outside `/work`, so that a work folder from someone else cannot bring
+its own.
+
+You can delete it, and it no longer applies when the work folder is moved. Sheets exported before
+are then refused. If such a sheet is your own, import it with `--trust-folder`. Exporting again
+gives you a new sheet, without your changes.
+
 ## Output
 
 `run.sh` writes nothing to stdout except the command under `--dry-run`. Everything else on stdout
@@ -138,8 +150,8 @@ The words after either prefix say where the display came from or why there is no
 the person reading them, not part of this interface. A container with no display still starts;
 only GUI tools inside it fail.
 
-The notes that follow describe the memory cap, OpenROAD, the Nix store paths, the network and the
-release lock. Their number, order and wording are not part of this interface.
+The notes that follow describe the memory cap, OpenROAD, the Nix store paths, the network, the
+release lock and a sheet record that is not kept (below). Their number, order and wording are not part of this interface.
 
 With `ADK_STAGING_OVERLAY` set, the notes end with one line per overlay, in a fixed form:
 

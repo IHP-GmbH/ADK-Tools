@@ -60,6 +60,9 @@
 #                     when it is a local :N, else the newest ThinLinc session)
 #   ADK_NETWORK       none to run the container with no network (default:
 #                     docker's default network)
+#   XDG_STATE_HOME    read, not passed as it is: where chiplet-cosim's record of
+#                     its sheets is kept between runs (default:
+#                     ~/.local/state); see docs/RUN_SH.md
 #   CHIPLET_FLOW_HOST, CHIPLET_FLOW_DIE_PROJECT
 #                     not read here: each passed into the container as it is
 #                     when set, never when unset. CHIPLET_FLOW_HOST is
@@ -915,6 +918,36 @@ if [ -n "$DISPLAY_N" ]; then
     fi
 fi
 
+# chiplet-cosim opens a sheet in Xschem or Qucs-S only when its record says that
+# it wrote the sheet, and the record has to outlive the container. It is kept on
+# the host, one folder per work folder (each is /work inside, so their records
+# would mix), and never below /work: a work folder from someone else could bring
+# its own. /adk-state is a tmpfs, so no other tool's state is kept. After every
+# refusal above, so that a refusal leaves no folder behind.
+STATE_HOME="${XDG_STATE_HOME:-}"
+[[ $STATE_HOME == /* ]] || STATE_HOME="${HOME:-}/.local/state"
+WORK_KEY="$(printf '%s' "$ADK_WORK" | sha256sum)"
+RECORD="$(realpath -m -- "$STATE_HOME/adk-tools/work/${WORK_KEY%% *}/chiplet-cosim")"
+RECORD_LOST=""
+RECORD_ELSE=""
+case "$RECORD/" in
+    "${ADK_WORK%/}/"*)
+        RECORD_LOST="$RECORD is inside ADK_WORK"
+        RECORD_ELSE=", or set ADK_WORK to a folder of its own"
+        ;;
+    *)
+        if [ -z "$DRY_RUN" ]; then
+            if ! said="$( (umask 077 && LC_ALL=C mkdir -p -- "$RECORD") 2>&1)"; then
+                RECORD_LOST="$RECORD could not be made: ${said##*: }"
+            elif [ ! -O "$RECORD" ] || [ ! -w "$RECORD" ] || ! chmod 700 -- "$RECORD" 2> /dev/null; then
+                RECORD_LOST="$RECORD cannot be written"
+            fi
+        fi
+        ;;
+esac
+[ -n "$RECORD_LOST" ] || ARGS+=(--tmpfs /adk-state:mode=1777
+    -v "$RECORD:/adk-state/chiplet-cosim" -e XDG_STATE_HOME=/adk-state)
+
 # The first three notes are fixed (docs/RUN_SH.md): a launcher reads them.
 note "/work is $ADK_WORK"
 note "image $IMAGE, as ADK_TOOLS_IMAGE in the container"
@@ -932,6 +965,9 @@ for n in "${STORE_NOTES[@]}"; do note "$n"; done
 [ -z "${ADK_NETWORK:-}" ] || note "no network (ADK_NETWORK=none)"
 [ -z "$LOCK_NOTE" ] || note "$LOCK_NOTE"
 [ -z "$REFERENCE_NOTE" ] || note "$REFERENCE_NOTE"
+[ -z "$RECORD_LOST" ] || note "chiplet-cosim's record of the sheets it writes is not kept after this run:" \
+    "$RECORD_LOST. A later run will refuse to import a sheet written in this one;" \
+    "export and import it in the same run$RECORD_ELSE."
 for n in "${OVERLAY_LINES[@]}"; do note "$n"; done
 
 # Not exec'd: the passwd/group and cookie bind-mounts must stay live for the
