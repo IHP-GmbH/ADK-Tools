@@ -3143,6 +3143,8 @@ class BuildShEngineClosureTests(unittest.TestCase):
             (self.dir / script).chmod(0o755)
         (self.dir / "ci").mkdir()
         (self.dir / "ci" / "check_paths.py").write_text("import sys\nsys.exit(0)\n")
+        (self.dir / "ci" / "check_commands.py").write_text(
+            "import os\nimport sys\nsys.exit(int(os.environ.get('STUB_COMMANDS_RC', '0')))\n")
         (self.dir / "ci" / "check_layer_depth.py").write_text(
             "import os\nimport sys\n"
             "open(os.environ['STUB_LAYER_ARGS'], 'w').write(' '.join(sys.argv[1:]))\n"
@@ -3176,7 +3178,7 @@ class BuildShEngineClosureTests(unittest.TestCase):
         (self.dir / "nix" / name).write_text(header + "".join(p + "\n" for p in paths))
 
     def build(self, closure=None, fails=None, nix_store=True, mixsim=None, osdi_rc=0,
-              viewers=None, vams=None, host=None, registered=HEX, layer_rc=0, args=()):
+              viewers=None, vams=None, host=None, registered=HEX, layer_rc=0, commands_rc=0, args=()):
         path = ("%s:" % (self.dir / "bin") if nix_store else "") + "/usr/bin:/bin"
         env = {k: v for k, v in os.environ.items() if k != "VERIFY_TAG"}
         env.update(PATH=path, STUB_ARGS=str(self.dir / "args"),
@@ -3192,6 +3194,7 @@ class BuildShEngineClosureTests(unittest.TestCase):
                    STUB_HOST_CLOSURE="\n".join(self.host if host is None else host) + "\n",
                    STUB_FAILS=fails or "", STUB_HASH=registered,
                    STUB_OSDI_ARGS=str(self.dir / "osdi-args"), STUB_OSDI_RC=str(osdi_rc),
+                   STUB_COMMANDS_RC=str(commands_rc),
                    STUB_LAYER_DEPTH_RC=str(layer_rc), STUB_LAYER_ARGS=str(self.dir / "layer-args"))
         (self.dir / "args").unlink(missing_ok=True)
         return subprocess.run(["bash", str(self.dir / "build.sh"), *args], cwd=self.dir,
@@ -3204,6 +3207,9 @@ class BuildShEngineClosureTests(unittest.TestCase):
         self.assertFalse((self.dir / "mixsim-closure.tar").exists())
         self.assertFalse((self.dir / "viewer-closure.tar").exists())
         self.assertFalse((self.dir / "vams-closure.tar").exists())
+
+    def test_a_command_without_a_wrapper_refuses_the_build(self):
+        self.assertRefused(self.build(commands_rc=1), "a command has no wrapper in bin/")
 
     def test_a_target_at_the_layer_limit_refuses_before_any_store_read(self):
         result = self.build(layer_rc=1)

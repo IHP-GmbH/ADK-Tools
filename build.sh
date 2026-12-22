@@ -237,6 +237,12 @@ if ! python3 ci/check_paths.py > /dev/null; then
     exit 1
 fi
 
+# A command our pages tell a user to type has to work by that name in the image.
+if ! python3 -B ci/check_commands.py >&2; then
+    echo "Refusing to build: a command has no wrapper in bin/ (ci/check_commands.py)." >&2
+    exit 1
+fi
+
 # Every COPY, ADD and RUN is a layer, and overlay2 refuses a stack deeper than
 # 128 at the step that crosses it, which in the verify stage is an hour in.
 # Only the targets this run builds are held to the limit.
