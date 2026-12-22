@@ -19,11 +19,14 @@ non-zero on any semantic difference:
   * SET equality -- every baked deliverable a fresh regen emits must be committed,
     and vice versa (catches a new sidecar like *.pillars.json silently absent).
   * `.chiplet`, `*.pillars.json`, `*.ixn_methods.json`, `MANIFEST.md`, and the
-    `reports/` files (all deterministic) are compared byte-for-byte -- this is
+    other `reports/` files (all deterministic) are compared byte-for-byte -- this is
     what catches die-geometry / thickness drift in the .chiplet.
   * `*.boundaries.json` is compared with `assembly_gds_sha256` dropped: that
     field only fingerprints the GDS, whose header carries a build timestamp, so
     it changes every run while the boundary geometry does not.
+  * `*_via_check.json` names the interposer GDS by its hash, which changes with
+    the same timestamp. In each tree it must be the hash of the GDS in that
+    tree; then it is dropped and the rest of the report is compared.
   * `*.gds` is compared by a geometry digest: the BGNLIB/BGNSTR timestamps are
     zeroed and the order of the cells, and of the elements inside each cell, is
     ignored, so a real geometry / layer / cell change is caught while
@@ -207,6 +210,24 @@ def _boundaries_geometry(text):
     return json.dumps(data, sort_keys=True)
 
 
+_VIA_CHECK = "_via_check.json"
+
+
+def _via_check_report(root, rel):
+    """The report without its layout hash, or None when that hash is not the
+    one of the interposer GDS in the same tree."""
+    board = Path(rel).name[:-len(_VIA_CHECK)]
+    gds = root / "layout" / (board + "_interposer.gds")
+    try:
+        report = json.loads((root / rel).read_text())
+        named = report["layout"].pop("sha256")
+        if named != hashlib.sha256(gds.read_bytes()).hexdigest():
+            return None
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return None
+    return report
+
+
 def compare(tracked, fresh):
     tracked, fresh = Path(tracked), Path(fresh)
     diffs = []
@@ -225,6 +246,15 @@ def compare(tracked, fresh):
         if rel.endswith(".boundaries.json"):
             if _boundaries_geometry(tp.read_text()) != _boundaries_geometry(fp.read_text()):
                 diffs.append("boundary geometry differs: %s" % rel)
+        elif rel.endswith(_VIA_CHECK):
+            reports = [_via_check_report(root, rel) for root in (tracked, fresh)]
+            for tree, report in zip(("committed", "fresh"), reports):
+                if report is None:
+                    diffs.append("the %s via check report does not name the "
+                                 "layout beside it: %s" % (tree, rel))
+            if None not in reports and reports[0] != reports[1]:
+                diffs.append("via check report differs from a fresh regen: %s"
+                             % rel)
         elif rel.endswith(".gds"):
             dt, df = _gds_geometry_digest(tp), _gds_geometry_digest(fp)
             if dt is None or df is None:
