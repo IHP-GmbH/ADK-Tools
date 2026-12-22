@@ -316,7 +316,12 @@ plugin plugins/chiplet_export/tests/test_routed_via_table.py::test_a_two_cut_arr
 plugin plugins/chiplet_export/tests/test_routed_via_table.py::test_a_two_cut_array_off_the_table_is_refused[count]
 plugin plugins/chiplet_export/tests/test_routed_via_table.py::test_a_two_cut_array_off_the_table_is_refused[pitch]
 plugin plugins/chiplet_export/tests/test_routed_via_table.py::test_document_vias_match_engine_table
-plugin plugins/chiplet_export/tests/test_routed_via_table.py::test_the_worker_refuses_before_writing[tech json]
 plugin plugins/chiplet_export/tests/test_routed_via_table.py::test_the_worker_refuses_before_writing[version]
 plugin plugins/chiplet_export/tests/test_routed_via_table.py::test_the_worker_refuses_before_writing[via table]
 plugin plugins/chiplet_export/tests/test_routed_via_table.py::test_a_valid_tech_json_the_document_disagrees_with_is_refused
+# plugins/chiplet_export/tests/test_via_rules.py
+plugin plugins/chiplet_export/tests/test_via_rules.py::test_a_rules_file_that_cannot_be_read_is_refused[--tech-json-missing-No such file or directory]
+plugin plugins/chiplet_export/tests/test_via_rules.py::test_a_rules_file_that_cannot_be_read_is_refused[--tech-json-not json-Expecting]
+plugin plugins/chiplet_export/tests/test_via_rules.py::test_a_rules_file_that_cannot_be_read_is_refused[pdk-missing-No such file or directory]
+plugin plugins/chiplet_export/tests/test_via_rules.py::test_a_rules_file_that_cannot_be_read_is_refused[pdk-not json-Expecting]
+plugin plugins/chiplet_export/tests/test_via_rules.py::test_no_pdk_is_refused
