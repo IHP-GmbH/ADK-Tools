@@ -1,0 +1,14 @@
+{
+  "judged": {
+    "kind": "hyp",
+    "sha256": "7fbaea7d156d96abcc9570f53c97f5a1c1c33eeb2f177627d4af2e8a1aa66149"
+  },
+  "layout": {
+    "sha256": "79e32d55025179a25436d8d245d536abb85d38acfe50f24a982775b0423e4abb"
+  },
+  "not_judged": [],
+  "schema": "adk-via-check",
+  "space_not_stated": [],
+  "version": "1.0.0",
+  "vias_checked": 17
+}
