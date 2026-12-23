@@ -457,20 +457,21 @@ STAGE_INTERPOSER_PNR_PATH=interposer-pnr
 # moves to reader 1.24.0 from chiplet-spec 9d84e3f, the commit its SOURCE now declares. It moves
 # with STAGE_CHIPLET_SPEC_REF, since step 0b holds the copy to that tree.
 #
-# This ref (414e561) is interposer-pnr dev after its pull requests 42 to 47. The routing descriptors
-# are those of interposer PDK 0.17.0 and later, schema 1.4: they state sheet and via resistances,
-# marked as assumed, a Via4 enclosure of 0.05 um and a 0.46 um track pitch on Metal4 and Metal5.
-# These rules change routes even where all wires are on the two top metals: in the examples routed
-# with the old and the new rules, some nets take other paths. Signoff follows arc tracks, and
-# refuses zones, drawn shapes and text on a metal layer and wires or vias with no net, which the
-# layout left out or took unchecked. power-check takes any die and a ground rail alone; its sources
-# file has a version 2, version 1 is still read, and its report moves to version 4, which nothing
-# else staged here reads. escape-capacity keeps its two dies as far apart as the assembly rules ask.
-# The frozen technology.json under tests/data/frozen/ is OpenIntM4TM2 6e0b5cd's (0.18.0), and
-# _vendor/chiplet_format_io moves to reader 1.40.0 from chiplet-spec 744c30d, the commit its SOURCE
-# declares. The version stays 0.6.0.dev0 and no id in ci/ipnr-route-tests.txt moves. It moves with
-# STAGE_CHIPLET_SPEC_REF, since step 0b holds the copy to that tree, and with the
-# tools/OpenIntM4TM2 gitlink, whose descriptors it copies.
+# This ref (c6a7fad) is interposer-pnr dev after its pull requests 42 to 48. The routing
+# descriptors are those of interposer PDK 0.17.0 and later, schema 1.4: they state sheet and via
+# resistances, marked as assumed, a Via4 enclosure of 0.05 um and a 0.46 um track pitch on Metal4
+# and Metal5. These rules change routes even where all wires are on the two top metals: in the
+# examples routed with the old and the new rules, some nets take other paths. Signoff follows arc
+# tracks, and refuses zones, drawn shapes and text on a metal layer and wires or vias with no net,
+# which the layout left out or took unchecked. On a board edited in KiCad it also refuses wires and
+# vias that lead nowhere, and says where each one is (dead_ends.py). power-check takes any die and
+# a ground rail alone; its sources file has a version 2, version 1 is still read, and its report
+# moves to version 4, which nothing else staged here reads. escape-capacity keeps its two dies as
+# far apart as the assembly rules ask. The frozen technology.json under tests/data/frozen/ is
+# OpenIntM4TM2 6e0b5cd's (0.18.0), and _vendor/chiplet_format_io moves to reader 1.40.0 from
+# chiplet-spec 744c30d, the commit its SOURCE declares. The version stays 0.6.0.dev0 and no id in
+# ci/ipnr-route-tests.txt moves. It moves with STAGE_CHIPLET_SPEC_REF, since step 0b holds the copy
+# to that tree, and with the tools/OpenIntM4TM2 gitlink, whose descriptors it copies.
 #
 # An earlier move (99d09ad) was interposer-pnr dev after its pull request 41. A folder name or a technology
 # file made by someone else could run a command when OpenROAD started: a script is now named without
@@ -608,7 +609,7 @@ STAGE_INTERPOSER_PNR_PATH=interposer-pnr
 # and _vendor/chiplet_format_io moves to reader 1.26.0 from chiplet-spec 4c58de7, the commit its
 # SOURCE now declares. pyproject.toml does not change and the version stays 0.6.0.dev0. It moves
 # with STAGE_CHIPLET_SPEC_REF, since step 0b holds the copy to that tree.
-STAGE_INTERPOSER_PNR_REF=414e56185c7262c53be4d95c32b87dc1bbf3a3f9
+STAGE_INTERPOSER_PNR_REF=c6a7fad544896d35e3d3a29b51339b2077bcc9cc
 
 # Orchestrator that chains die builds into the interposer flow from one spec: distribution
 # packaging_flow, console script `packaging-flow` (packaging_flow.cli:main). In the image the
@@ -1170,12 +1171,30 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # verification/verify_open.py move. pyproject.toml only keeps the six routed-geometry skips to T2,
 # no file under ci/ moves, and the version stays 0.1.0.
 #
-# This ref (f117e3f) is packaging-flow dev after three merges on 2a3e595, its pull requests 155 to
-# 157. A Qucs-S form names each symbol file after the sheet, and the run now takes such a form: the
-# first name is the sheet, the symbols after it are checked and pinned with it, and a form that
-# lists a symbol first is refused by name (sheet_form.py). chiplet-cosim wrote that form before this
-# move too, so the two refs do not have to move together. lvs-bundle and lvs-verify print
-# review_mode: none for a run made without review, and refuse a run whose mark was taken out
+# This ref (2dc6fdf) is packaging-flow dev after eleven merges on f117e3f, its pull requests 158 to
+# 168. edit makes a new .chiplet from die folders and one sheet or pin table when the file does not
+# exist yet (create.py); it reads the default carrier technology from the ADK's registry, which the
+# tools/adk gitlink holds. edit --param sets a value of a device on the carrier, and validate judges
+# the values by the carrier package; nothing checks yet that a die lies clear of a device.
+# edit --sheet --list shows what an import would write before it writes, and the import then writes
+# exactly that or nothing. A run keeps the board it sent and the draft it checked, so edit --board
+# works after an edit in place; an older packaging-flow refuses edit --board on such a run. A ready
+# die whose pin list does not fit the labels in its layout is refused, a run with a ready die needs
+# a Python with KLayout from its start, and the sign form shows what could not be checked of a die's
+# pad names: map version 4 gains the optional die_notes. floorplan-data gives, before any run, what a
+# floorplan of a .chiplet draws. An acknowledge line keeps its line breaks in the sign form. The VS
+# Code extension can show that a run's board file was changed, once the flow writes map version 5,
+# which it does not yet. The dependency floor moves to chiplet-format-io 1.39.0, which
+# STAGE_CHIPLET_SPEC_REF meets. The stored test dies are frozen again under reader release 1.40.0,
+# so this ref moves with STAGE_CHIPLET_SPEC_REF and with STAGE_CHIPLET_FLOW_REF, whose partner die
+# pins name the same digests. The run manifest stays at version 7 and nothing under ci/ moves.
+#
+# An earlier move (f117e3f) was packaging-flow dev after three merges on 2a3e595, its pull requests
+# 155 to 157. A Qucs-S form names each symbol file after the sheet, and the run now takes such a
+# form: the first name is the sheet, the symbols after it are checked and pinned with it, and a
+# form that lists a symbol first is refused by name (sheet_form.py). chiplet-cosim wrote that form
+# before this move too, so the two refs do not have to move together. lvs-bundle and lvs-verify
+# print review_mode: none for a run made without review, and refuse a run whose mark was taken out
 # (assembly_bundle.py). The rest is tests: the light geometry cases no longer fail on a busy host.
 # Nothing under ci/ moves and pyproject.toml does not.
 #
@@ -1580,7 +1599,7 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # STAGE_CHIPLET_SPEC_REF holds (its build-record.json, the digest its die-contract.json names and
 # IDENTITY.sha256). Nothing under src/ or ci/ moves, pyproject.toml does not, and the version stays
 # 0.1.0.
-STAGE_PACKAGING_FLOW_REF=f117e3f1c19813e83a9583b811e1e57eb70b0dda
+STAGE_PACKAGING_FLOW_REF=2dc6fdf42cba73b3e2173e756fa88188f15c0c28
 
 # The die flow: one die per command, distribution chiplet-die-flow, console script
 # `chiplet-die-flow` (chiplet_die_flow.die_cli:main). In the image the `chiplet-die-flow` on PATH is
@@ -1822,7 +1841,15 @@ STAGE_CHIPLET_FLOW_PATH=chiplet-flow
 # change (tests/test_emit_ready_die.py, tests/test_mixed_gf180_derive_die.py), by added cases,
 # so packaging-flow takes its helpers again at this ref and STAGE_PACKAGING_FLOW_REF moves with it.
 #
-# This ref (614ed6f) is chiplet-flow dev after one merge on 7b3044e, tests only:
+# This ref (2428603) is chiplet-flow dev after one merge on 614ed6f, tests only:
+# tests/partner_die_pins.py pins the partner die as taken under reader release 1.40.0, with the
+# digests of its contract and build record frozen again under it; the layout and pin list digests do
+# not move. No package, dependency, die_errors class or file under ci/ moves, and
+# tests/test_view_xor.py does not change, so ci/image-xor-tests.txt does not.
+# STAGE_PACKAGING_FLOW_REF moves with this ref because its partner die fixture is frozen under the
+# same reader.
+#
+# An earlier move (614ed6f) was chiplet-flow dev after one merge on 7b3044e, tests only:
 # tests/partner_die_pins.py pins the partner die as taken under reader release 1.39.0, with the
 # digests of its contract and build record frozen again under it; the layout and pin list digests do
 # not move. No package, dependency, die_errors class or file under ci/ moves, and
@@ -1977,7 +2004,7 @@ STAGE_CHIPLET_FLOW_PATH=chiplet-flow
 # pins the partner die's four files as they are taken under reader release 1.26.0 (the reader
 # string and two digests). Only that test module moves; packaging-flow does not copy it, so its
 # die-flow helpers stay as taken at 5cb0848.
-STAGE_CHIPLET_FLOW_REF=614ed6f88f10c3a8f542672ecd3d657950f9d898
+STAGE_CHIPLET_FLOW_REF=2428603bd4ef450ebf91ceb90cf5bd806242ace0
 
 # Co-simulation over the dies a flow emitted: distribution chiplet-cosim, console script
 # `chiplet-cosim` (chiplet_cosim.cli:main: system-top, xschem-sheet, xschem-read, from-run, select,
