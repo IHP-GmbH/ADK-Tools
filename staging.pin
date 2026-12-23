@@ -459,8 +459,9 @@ STAGE_INTERPOSER_PNR_PATH=interposer-pnr
 #
 # This ref (414e561) is interposer-pnr dev after its pull requests 42 to 47. The routing descriptors
 # are those of interposer PDK 0.17.0 and later, schema 1.4: they state sheet and via resistances,
-# marked as assumed, a Via4 enclosure of 0.05 um and a 0.46 um track pitch on Metal4 and Metal5, so
-# a board with those layers can be routed differently from before. Signoff follows arc tracks, and
+# marked as assumed, a Via4 enclosure of 0.05 um and a 0.46 um track pitch on Metal4 and Metal5.
+# These rules change routes even where all wires are on the two top metals: in the examples routed
+# with the old and the new rules, some nets take other paths. Signoff follows arc tracks, and
 # refuses zones, drawn shapes and text on a metal layer and wires or vias with no net, which the
 # layout left out or took unchecked. power-check takes any die and a ground rail alone; its sources
 # file has a version 2, version 1 is still read, and its report moves to version 4, which nothing
