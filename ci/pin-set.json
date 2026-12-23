@@ -69,7 +69,7 @@
       "roots": [
         "eb1409ef76760cb56b971ff98d5078da43a9655b"
       ],
-      "sha": "f479d48bcb29fd087fc3ba0c097c7065ee9631f8",
+      "sha": "64c253519a3a24363fc37dd7c88d8fec2344790a",
       "source": "gitlink",
       "stage_name": null
     },
@@ -134,15 +134,14 @@
         "kind": "sibling"
       },
       "extra": [
-        "6236891bbcd894c3690096f2f95848b0bd38c783",
-        "3f5de1477f436a1fbcf52d94439123dcdece08c9"
+        "6236891bbcd894c3690096f2f95848b0bd38c783"
       ],
       "reachable": "remote",
       "remote": "https://github.com/IHP-GmbH/chiplet-system-spec.git",
       "roots": [
         "8a782eb10dfea9c351320308c69010239838eb95"
       ],
-      "sha": "c4064f89cbe6d916f1bb84bc776f4c45bee40dc9",
+      "sha": "744c30d250c7316ac76fd4b3911bd74f1f01d753",
       "source": "staged",
       "stage_name": "chiplet-spec"
     },
@@ -171,7 +170,7 @@
         "8f87581a1d7390f4ce56c14fe583012a97d73614",
         "da739ab03014debaab92c59d6ab59218a4b908de"
       ],
-      "sha": "1c4637bf5b2814475c7fbfd4d2d2266a23974750",
+      "sha": "27b8b9d1cb09f6589d5cab7112a9dbb09d4d39fa",
       "source": "gitlink",
       "stage_name": null
     },
@@ -185,7 +184,7 @@
       "roots": [
         "03af0dc85d4528b13b05989fa7c1f4b85e9daa1a"
       ],
-      "sha": "9abf65f9d1c6867b399f5f1e9de59c8a08986fb7",
+      "sha": "bb23ec2a930062dec31a10b06879265fb0553252",
       "source": "gitlink",
       "stage_name": null
     },
@@ -213,7 +212,7 @@
       "roots": [
         "577c4e180cf419b62840ce9d3b1fea929591603a"
       ],
-      "sha": "185d09ccdcba5bc95c149deac376d1b2bad45e36",
+      "sha": "6e0b5cd070df45a3001214f68bbb4c08c5a28fa9",
       "source": "gitlink",
       "stage_name": null
     },
@@ -227,7 +226,7 @@
       "roots": [
         "07a36d25574d640be9ff51ffaf6655748aedaadb"
       ],
-      "sha": "99d09ad87ebd2e1ce18f1b0bf3dfc3571286e380",
+      "sha": "414e56185c7262c53be4d95c32b87dc1bbf3a3f9",
       "source": "staged",
       "stage_name": "interposer-pnr"
     },
