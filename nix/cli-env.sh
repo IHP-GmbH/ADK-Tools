@@ -741,13 +741,13 @@ adk_nix_stamp_from() {
         while IFS='|' read -r name tree sub; do
             [ -n "$name" ] || continue
             echo "$name $tree"
-            # chiplet-spec's two packages take their version from the module itself.
-            for f in pyproject.toml setup.py setup.cfg chiplet_format_io/__init__.py \
-                     src/chiplet_system_description/__init__.py; do
+            for f in pyproject.toml setup.py setup.cfg; do
                 if [ -f "$tree/$sub/$f" ]; then
                     sha256sum "$tree/$sub/$f"
                 fi
             done
+            # A package may take its version from its module; only that line counts here.
+            grep -Hs '^__version__' "$tree/$sub"/*/__init__.py "$tree/$sub"/src/*/__init__.py || :
         done <<< "$trees"
     } | sha256sum | cut -d' ' -f1
 }

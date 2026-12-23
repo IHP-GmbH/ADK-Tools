@@ -1077,6 +1077,8 @@ mkdir -p "$src/chiplet-spec/description/src/chiplet_system_description"
 echo '__version__ = "1.0.0"' > "$src/chiplet-spec/description/src/chiplet_system_description/__init__.py"
 stamp4="$(adk_nix_stamp_from "$trees")"
 expect 0 "a chiplet-system-description version edit reinstalls" [ "$stamp4" != "$stamp3" ]
+echo 'ANSWER = 42' >> "$src/chiplet-spec/description/src/chiplet_system_description/__init__.py"
+expect 0 "any other edit in that module does not" [ "$(adk_nix_stamp_from "$trees")" = "$stamp4" ]
 ADK_NIX_SITE_PACKAGES=/nix/store/other-env/lib/python3.13/site-packages
 expect 0 "another Nix environment reinstalls" [ "$(adk_nix_stamp_from "$trees")" != "$stamp4" ]
 
