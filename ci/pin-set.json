@@ -134,14 +134,15 @@
         "kind": "sibling"
       },
       "extra": [
-        "6236891bbcd894c3690096f2f95848b0bd38c783"
+        "6236891bbcd894c3690096f2f95848b0bd38c783",
+        "3f5de1477f436a1fbcf52d94439123dcdece08c9"
       ],
       "reachable": "remote",
       "remote": "https://github.com/IHP-GmbH/chiplet-system-spec.git",
       "roots": [
         "8a782eb10dfea9c351320308c69010239838eb95"
       ],
-      "sha": "3f5de1477f436a1fbcf52d94439123dcdece08c9",
+      "sha": "c4064f89cbe6d916f1bb84bc776f4c45bee40dc9",
       "source": "staged",
       "stage_name": "chiplet-spec"
     },
