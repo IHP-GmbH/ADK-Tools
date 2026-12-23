@@ -1158,10 +1158,11 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # This ref (f117e3f) is packaging-flow dev after three merges on 2a3e595, its pull requests 155 to
 # 157. A Qucs-S form names each symbol file after the sheet, and the run now takes such a form: the
 # first name is the sheet, the symbols after it are checked and pinned with it, and a form that
-# lists a symbol first is refused by name (sheet_form.py). So it moves with STAGE_CHIPLET_COSIM_REF,
-# which writes that form. lvs-bundle and lvs-verify print review_mode: none for a run made without
-# review (assembly_bundle.py). The rest is tests: the light geometry cases no longer fail on a busy
-# host. Nothing under ci/ moves and pyproject.toml does not.
+# lists a symbol first is refused by name (sheet_form.py). chiplet-cosim wrote that form before this
+# move too, so the two refs do not have to move together. lvs-bundle and lvs-verify print
+# review_mode: none for a run made without review, and refuse a run whose mark was taken out
+# (assembly_bundle.py). The rest is tests: the light geometry cases no longer fail on a busy host.
+# Nothing under ci/ moves and pyproject.toml does not.
 #
 # An earlier move (2a3e595) was packaging-flow dev after four merges on af2db71. The summary names each input
 # it cannot open and is still written, and a map.json that cannot be opened is refused before
@@ -2115,15 +2116,18 @@ STAGE_CHIPLET_COSIM_PATH=chiplet-cosim
 # This ref (30536e7) is chiplet-cosim dev after its pull requests 20 to 22. Xschem and Qucs-S run
 # commands that a sheet folder can hold, so the commands that write a sheet now record its folder
 # and files on this computer, and sheet-import, xschem-read and setup-xschem-read refuse a folder
-# without that record or with a file changed since, unless --trust-folder is given
-# (sheet_record.py). An edited Xschem sheet is read as text before Xschem opens it
+# without that record or with a file other than the sheets changed since, unless --trust-folder is
+# given (sheet_record.py). An edited Xschem sheet is read as text before Xschem opens it
 # (sheet_content.py), a value Xschem could run is not written into a sheet, and git is asked about a
 # checkout without running what its settings name (git_checkout.py). run.sh keeps the record in the
 # person's state folder, so an import in a later container finds it. SIGTERM stops a command as
 # Ctrl-C does, with exit 130, and stops the tools it started (child_process.py, mixed_run.py,
 # qucs_classic.py). A module that plants one net fault in a generated top and judges the run comes
-# with its tests; no command calls it yet (net_faults.py). No adk-tools check names a cosim module,
-# so nothing else here moves with it.
+# with its tests; no command calls it yet (net_faults.py). pyproject.toml and the version do not
+# change. The private helper _quick of mixed_run.py is gone, which ci/check_cosim_mixed_entries.py
+# called; it now calls child_process.run_child, and its self-test holds the names it takes from
+# chiplet-cosim. The older notes below that say no adk-tools check names a cosim module missed that
+# check and ci/check_cosim_engine.py.
 #
 # An earlier move (e8473d8) was chiplet-cosim dev after its pull requests 17 to 19: `sheet-tool-check`
 # says whether a sheet tool netlists a sheet here without a window, by drawing a one-die system and
@@ -2508,9 +2512,9 @@ STAGE_CHIPLET_COSIM_REF=30536e7be563db1b3886093755733ab3a9ed4723
 # that example's .chiplet, so nothing in them checks that document against the 1.39.0 reader, and
 # this file does not assert it.
 #
-# Every copy's SOURCE, and the ADK's vendor/README.md, names this ref, the HEAD of the staged
-# clone. The ADK's MOUNT_PLANE_PIN names 6236891, the one commit STAGE_CHIPLET_SPEC_EXTRA_REFS
-# fetches. chiplet-spec's own test of its 1.2 reader runs from
+# Every copy's SOURCE, and the ADK's vendor/README.md, names 3f5de14, an earlier commit with the
+# same reader. STAGE_CHIPLET_SPEC_EXTRA_REFS fetches it for the ADK, and 6236891, which the ADK's
+# MOUNT_PLANE_PIN names. chiplet-spec's own test of its 1.2 reader runs from
 # the vendored fixture above, so it needs no commit outside this tree.
 #
 # An earlier move (f27803a) was chiplet-spec dev after its pull requests 15 to 17: the black-box pad map 1.1
@@ -2541,7 +2545,14 @@ STAGE_CHIPLET_COSIM_REF=30536e7be563db1b3886093755733ab3a9ed4723
 # STAGE_INTERPOSER_PNR_REF and the tools/chiplet_kicad_plugin, tools/adk and tools/gds_to_kicad
 # gitlinks move with it, each to a dev commit that vendors 1.24.0 from this ref.
 #
-# This ref (3f5de14) is chiplet-spec dev after four merges on b6b86ca, reader releases 1.36.0 to
+# This ref (c4064f8) is chiplet-spec dev after its pull request 54, one merge on 3f5de14: every rail
+# has a row of its own among the changes of a sheet import, also a rail on a single pin, which no
+# row named before. Only description/src/chiplet_system_description/source/compare.py and two tests
+# change. Nothing under reference/ moves, so no copy here changes bytes and the reader release stays
+# 1.39.0. The ADK's vendor/README.md names 3f5de14, which a one-commit export of this ref does not
+# hold, so STAGE_CHIPLET_SPEC_EXTRA_REFS fetches it beside 6236891 and no gitlink moves.
+#
+# An earlier move (3f5de14) was chiplet-spec dev after four merges on b6b86ca, reader releases 1.36.0 to
 # 1.39.0. 1.36.0 gives every finding on a source a code; 1.37.0 says when a new file's rail is the
 # pin table's own; 1.38.0 takes carrier entries through placement and adds
 # technology_package_refusal.py, which runs a carrier device's own check from the technology
@@ -2552,8 +2563,8 @@ STAGE_CHIPLET_COSIM_REF=30536e7be563db1b3886093755733ab3a9ed4723
 # b4f06737...). The tools/chiplet_kicad_plugin gitlink moves to plugin dev 1c4637b,
 # which also draws its vias by the interposer PDK's own rules, stops without that PDK, and refuses a
 # via that lands too close to another net; tools/gds_to_kicad moves to 9abf65f, tools/adk to f479d48
-# and STAGE_INTERPOSER_PNR_REF to 8aa72ec, each vendoring 1.39.0 from this ref. The ADK's MOUNT_PLANE_PIN still names 6236891, so
-# STAGE_CHIPLET_SPEC_EXTRA_REFS does not change.
+# and STAGE_INTERPOSER_PNR_REF to 8aa72ec (now 99d09ad), each vendoring 1.39.0 from this ref. The ADK's MOUNT_PLANE_PIN still names 6236891, so
+# STAGE_CHIPLET_SPEC_EXTRA_REFS did not change.
 #
 # An earlier move (b6b86ca) was chiplet-spec dev after five merges on 9be8393, reader releases 1.32.0 to
 # 1.35.0. 1.32.0 lets a new system file take its carrier's defaults from the technology package
@@ -2758,8 +2769,8 @@ STAGE_CHIPLET_COSIM_REF=30536e7be563db1b3886093755733ab3a9ed4723
 # with it. So STAGE_INTERPOSER_PNR_REF and the tools/chiplet_kicad_plugin, tools/adk and
 # tools/gds_to_kicad gitlinks move with it, each to a dev commit that vendors 1.26.0 from this ref.
 STAGE_CHIPLET_SPEC_PATH=chiplet-spec
-STAGE_CHIPLET_SPEC_REF=3f5de1477f436a1fbcf52d94439123dcdece08c9
-STAGE_CHIPLET_SPEC_EXTRA_REFS="6236891bbcd894c3690096f2f95848b0bd38c783"
+STAGE_CHIPLET_SPEC_REF=c4064f89cbe6d916f1bb84bc776f4c45bee40dc9
+STAGE_CHIPLET_SPEC_EXTRA_REFS="6236891bbcd894c3690096f2f95848b0bd38c783 3f5de1477f436a1fbcf52d94439123dcdece08c9"
 
 # ----------------------------------------------------------------------
 # LibreLane

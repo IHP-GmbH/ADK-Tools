@@ -34,16 +34,23 @@ a run's own inputs give, not the image's files.
 
 Usage:
     check_cosim_mixed_entries.py [--min-entries N]
-    check_cosim_mixed_entries.py --self-test
+    check_cosim_mixed_entries.py --self-test [--package]
+
+The self-test runs on fake data. Where chiplet-cosim is installed it also holds
+every name this check takes from it, so a name that is renamed there
+is seen while the full check is not run; --package fails where it is not
+installed. A changed argument or result is not seen.
 Exit 0 when every entry holds, 1 when one does not, 2 on usage.
 """
 import argparse
 import hashlib
+import importlib.util
 import json
 import os
 import pathlib
 import sys
 import tempfile
+import types
 
 TICK_V = """\
 `timescale 1ns/1ps
@@ -127,52 +134,55 @@ def check_entry(entry, image, roots):
     return ["%s: %s" % (entry["id"], f) for f in failures]
 
 
-class ChipletCosim:
-    """chiplet-cosim's own resolution, from the installed package."""
+def chiplet_cosim():
+    """chiplet-cosim's own resolution, from the installed package. Every name it
+    takes is imported here, so one that is gone there is an ImportError at once."""
+    from chiplet_cosim.child_process import run_child
+    from chiplet_cosim.cosim_capability import load_table
+    from chiplet_cosim.mixed_case import roots_from
+    from chiplet_cosim.mixed_run import (PROBE_TIMEOUT_S, Tools, _COCOTB_PROBE, _base_env,
+                                         _module_file, _sha_text, spinit_template, tool_rows,
+                                         vpi_modules, with_cocotb)
 
-    def __init__(self):
-        from chiplet_cosim import cosim_capability, mixed_case, mixed_run
-        self.capability, self.case, self.run = cosim_capability, mixed_case, mixed_run
-
-    def entries(self):
-        table, wrong = self.capability.load_table()
+    def entries():
+        table, wrong = load_table()
         if wrong is not None:
             raise SystemExit("the capability table cannot be read: %s" % (wrong.detail,))
         return [e for e in table.entries if e["kind"] == "mixed"]
 
-    def roots(self, environ):
-        return {name: str(path) for name, path in self.case.roots_from(environ).items()}
+    def roots(environ):
+        return {name: str(path) for name, path in roots_from(environ).items()}
 
-    def image(self, environ, work):
+    def image(environ, work):
         """The image's half of a mixed context, gathered as a run gathers it."""
-        run = self.run
-        tools = run.Tools.from_environ(environ)
+        tools = Tools.from_environ(environ)
         if tools.python is None:
             raise SystemExit("COSIM_COCOTB_PYTHON is not set")
         source = work / "tick.v"
         source.write_text(TICK_V, encoding="utf-8")
         vvp = work / "tick.vvp"
-        code, out = run._quick([tools.iverilog, "-Wtimescale", "-o", vvp, "-s", "tick", source],
-                               run._base_env(tools, work), work, run.PROBE_TIMEOUT_S)
+        code, out = run_child([tools.iverilog, "-Wtimescale", "-o", vvp, "-s", "tick", source],
+                              _base_env(tools, work), work, PROBE_TIMEOUT_S)
         if code != 0:
             raise SystemExit("iverilog exited %s: %s" % (code, out.strip()[-300:]))
         probe_env = {"PATH": "%s:/usr/bin:/bin" % pathlib.Path(tools.python).parent,
                      "PYTHONNOUSERSITE": "1", "LC_ALL": "C"}
-        code, out = run._quick([tools.python, "-c", run._COCOTB_PROBE], probe_env, work,
-                               run.PROBE_TIMEOUT_S)
+        code, out = run_child([tools.python, "-c", _COCOTB_PROBE], probe_env, work, PROBE_TIMEOUT_S)
         facts = out.strip().splitlines() if code == 0 else []
         if len(facts) != 4:
             raise SystemExit("the cocotb probe did not report four facts: %s" % out.strip()[-300:])
         libs_dir, libpython, version, package = facts
-        compiled = run.with_cocotb(vvp.read_text(encoding="utf-8"), pathlib.Path(libs_dir))
-        modules = [run._module_file(path) for path in run.vpi_modules(compiled)]
-        return {"tools": [{"name": name, "sha256": run.sha256_file(path)}
-                          for name, path in run.tool_rows(tools)],
-                "vpi_modules": [{"name": m.name, "sha256": run.sha256_file(m)} for m in modules],
-                "python_sha256": run.sha256_file(tools.python),
-                "libpython_sha256": run.sha256_file(pathlib.Path(libpython)),
+        compiled = with_cocotb(vvp.read_text(encoding="utf-8"), pathlib.Path(libs_dir))
+        modules = [_module_file(path) for path in vpi_modules(compiled)]
+        return {"tools": [{"name": name, "sha256": sha256_file(path)}
+                          for name, path in tool_rows(tools)],
+                "vpi_modules": [{"name": m.name, "sha256": sha256_file(m)} for m in modules],
+                "python_sha256": sha256_file(tools.python),
+                "libpython_sha256": sha256_file(pathlib.Path(libpython)),
                 "cocotb_version": version, "cocotb_package_sha256": package,
-                "spinit": lambda n: run._sha_text(run.spinit_template(n))}
+                "spinit": lambda n: _sha_text(spinit_template(n))}
+
+    return types.SimpleNamespace(entries=entries, roots=roots, image=image)
 
 
 def check(cosim, environ, work, min_entries):
@@ -193,7 +203,7 @@ def check(cosim, environ, work, min_entries):
     return failures, passed
 
 
-def self_test():
+def self_test(package=False):
     problems = []
 
     def expect(name, ok):
@@ -277,6 +287,16 @@ def self_test():
         failures, _ = run(min_entries=2)
         expect("too few entries is a failure", len(failures) == 1 and "fewer than 2" in failures[0])
 
+    if package or importlib.util.find_spec("chiplet_cosim"):
+        try:
+            chiplet_cosim()
+            gone = ""
+        except ImportError as exc:
+            gone = ": %s" % exc
+        expect("chiplet-cosim has each name taken from it%s" % gone, not gone)
+    else:
+        print("--   chiplet-cosim is not installed here: the names taken from it are not checked")
+
     print("%d problem(s)" % len(problems))
     return 1 if problems else 0
 
@@ -286,11 +306,15 @@ def main(argv=None):
     parser.add_argument("--min-entries", type=int, default=1,
                         help="fail when the table has fewer mixed entries than this")
     parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--package", action="store_true",
+                        help="with --self-test: fail where chiplet-cosim is not installed")
     args = parser.parse_args(argv)
+    if args.package and not args.self_test:
+        parser.error("--package goes with --self-test")
     if args.self_test:
-        return self_test()
+        return self_test(args.package)
     with tempfile.TemporaryDirectory() as tmp:
-        failures, passed = check(ChipletCosim(), os.environ, pathlib.Path(tmp), args.min_entries)
+        failures, passed = check(chiplet_cosim(), os.environ, pathlib.Path(tmp), args.min_entries)
     for line in passed:
         print("ok   %s" % line)
     for line in failures:

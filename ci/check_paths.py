@@ -63,6 +63,8 @@ BUILT_EXACT = {
     "/opt/adk-tools/staging":
         "the parent of the staged trees, each COPY'd as staging/<name>; verify "
         "step 0b walks it whole",
+    "/opt/adk-tools/staging/adk-tools/ci":
+        "made by the version manifest's RUN, so the pin set's COPY does not give it the file's mode",
     # The venv used to sit in BUILT_AT_RUNTIME, where it was a PREFIX, so
     # `/opt/adk-tools/venv/bin/<anything>` was exempt with the reason "created
     # by the `python3 -m venv` RUN". That reason was true for python3 and pip
