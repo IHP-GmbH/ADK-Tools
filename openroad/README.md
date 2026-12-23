@@ -95,10 +95,10 @@ direction (3Dblox to `.chiplet`) is deliberately not provided.
 
 ## Related
 
-Chiplet Studio ships an equivalent two-step flow as an in-GUI example
-(`examples/openroad_3dblox/` in that repository) for running the same check
-from the Flow Pipeline dock; the Tcl the scripts here generate is
-intentionally identical. At the Studio commit this repository pins, that
+Chiplet Studio ships an equivalent two-step flow as an example
+(`examples/openroad_3dblox/` in that repository). Its Flow Pipeline panel
+lists the two steps and starts neither; they are run in a terminal. The Tcl the
+scripts here generate is intentionally identical. At the Studio commit this repository pins, that
 example's two dies are anchored at their GDS origin and name neither a layout
 nor a contract, so the exporter pinned here refuses it until the example is
 updated.
