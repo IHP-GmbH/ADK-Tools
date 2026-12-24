@@ -457,10 +457,12 @@ STAGE_INTERPOSER_PNR_PATH=interposer-pnr
 # moves to reader 1.24.0 from chiplet-spec 9d84e3f, the commit its SOURCE now declares. It moves
 # with STAGE_CHIPLET_SPEC_REF, since step 0b holds the copy to that tree.
 #
-# This ref (c2af011) is interposer-pnr dev after its pull request 51. The package reader names
+# This ref (f877203) is interposer-pnr dev after its pull requests 51 and 52. The package reader names
 # technology package format 1.5, so a carrier package of format 1.1 to 1.5 is read without a warning;
 # those formats change none of the members it reads. _vendor/chiplet_format_io moves to reader 1.42.0
-# from chiplet-spec 01de21a, the commit its SOURCE declares; only its version line changes.
+# from chiplet-spec 01de21a, the commit its SOURCE declares; only its version line changes. The frozen
+# technology.json under tests/data/frozen/ is that of interposer PDK 0.22.0, the version the
+# tools/OpenIntM4TM2 gitlink holds; its routing and stack entries are those of 0.20.0.
 # pyproject.toml does not change, the version stays 0.6.0.dev0 and no id in ci/ipnr-route-tests.txt
 # moves. It moves with STAGE_CHIPLET_SPEC_REF, since step 0b holds the copy to that tree.
 #
@@ -627,7 +629,7 @@ STAGE_INTERPOSER_PNR_PATH=interposer-pnr
 # and _vendor/chiplet_format_io moves to reader 1.26.0 from chiplet-spec 4c58de7, the commit its
 # SOURCE now declares. pyproject.toml does not change and the version stays 0.6.0.dev0. It moves
 # with STAGE_CHIPLET_SPEC_REF, since step 0b holds the copy to that tree.
-STAGE_INTERPOSER_PNR_REF=c2af011005b1b17f820972d2ecec3799adcbd778
+STAGE_INTERPOSER_PNR_REF=f877203ca1488d9f1ead78ba137ff87116f0c734
 
 # Orchestrator that chains die builds into the interposer flow from one spec: distribution
 # packaging_flow, console script `packaging-flow` (packaging_flow.cli:main). In the image the
@@ -2646,7 +2648,9 @@ STAGE_CHIPLET_COSIM_REF=d347c4319e723f596f18acfd9e323623d655953a
 # This ref (01de21a) is chiplet-spec dev after its pull requests 57 and 58, reader release 1.42.0:
 # technology package format 1.5 lets a value that follows from a carrier device state that it is
 # assumed, and the one case of the carrier's backside it holds for (technology_package.py and the
-# schema). A tool that shows such a value shows these marks with it. A 1.4 package reads as before.
+# schema). Interposer PDK 0.22.0 is such a package and needs this reader, so the tools/OpenIntM4TM2
+# gitlink moves with this ref. A tool that shows such a value shows these marks with it. A 1.4
+# package reads as before.
 # The system description imports a board whose die has an odd width, with its centre on half a
 # nanometre. In the copies only the version line of __init__.py changes (sha256 2229bf88...), and
 # conformance/fixtures/mount_plane is unchanged. So STAGE_INTERPOSER_PNR_REF and the
