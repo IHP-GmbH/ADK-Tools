@@ -1191,7 +1191,21 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # verification/verify_open.py move. pyproject.toml only keeps the six routed-geometry skips to T2,
 # no file under ci/ moves, and the version stays 0.1.0.
 #
-# This ref (503be3d) is packaging-flow dev after its pull requests 169 to 179. A design may place
+# This ref (80b6adf) is packaging-flow dev after its pull requests 180 to 184. device-facts says of each
+# value it calculates for a device of the carrier whether it is assumed and for which case of the
+# carrier's backside it holds, as the package states it, so this ref moves with
+# STAGE_CHIPLET_SPEC_REF and the tools/OpenIntM4TM2 gitlink. A die that would be drawn off the
+# carrier's manufacturing grid is refused before anything is built, with the nearest position on it
+# (PFL-0308). A run writes map version 5: it says when the board file changed after the run checked
+# it, and which gates cannot be signed yet and what to do. The interposer gate cannot be signed when
+# the board was changed after the layout was drawn from it; the refusal names the copy of the board
+# to put back. The sign request and the answers move to version 3. The dependency floor moves to
+# chiplet-format-io 1.42.0, which STAGE_CHIPLET_SPEC_REF meets. The stored test dies are frozen
+# again under reader release 1.42.0, so this ref also moves with STAGE_CHIPLET_FLOW_REF, whose
+# partner die pins name the same digests.
+# Nothing under ci/ moves.
+#
+# An earlier move (503be3d) was packaging-flow dev after its pull requests 169 to 179. A design may place
 # devices of the carrier package, such as a capacitor. A run draws them first with the package's own
 # cells (run_devices.py), keeps the drawing, tells the router where they lie and hands their cells to
 # the layout, so this ref moves with STAGE_INTERPOSER_PNR_REF and the tools/chiplet_kicad_plugin
@@ -1202,7 +1216,7 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # from a sheet. The VS Code extension has a floorplan tab that shows the devices and moves and turns
 # the dies. verify-run and an open verify-sign end with a short check sheet, and an edit that stops
 # says whether the file was changed. The dependency floors move to chiplet-format-io 1.41.0 and
-# chiplet-system-description 1.0.0, which STAGE_CHIPLET_SPEC_REF meets. The stored test dies are
+# chiplet-system-description 1.0.0, which STAGE_CHIPLET_SPEC_REF met then. The stored test dies are
 # frozen again under reader release 1.41.0, so this ref moves with STAGE_CHIPLET_SPEC_REF and with
 # STAGE_CHIPLET_FLOW_REF, whose partner die pins name the same digests. The run manifest stays at
 # version 7 and nothing under ci/ moves.
@@ -1635,7 +1649,7 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # STAGE_CHIPLET_SPEC_REF holds (its build-record.json, the digest its die-contract.json names and
 # IDENTITY.sha256). Nothing under src/ or ci/ moves, pyproject.toml does not, and the version stays
 # 0.1.0.
-STAGE_PACKAGING_FLOW_REF=503be3d395dc1fcfca141896ec7b8c6f766dd1b1
+STAGE_PACKAGING_FLOW_REF=80b6adfec41b598cac76f8b1cbdc4b56936b6167
 
 # The die flow: one die per command, distribution chiplet-die-flow, console script
 # `chiplet-die-flow` (chiplet_die_flow.die_cli:main). In the image the `chiplet-die-flow` on PATH is
