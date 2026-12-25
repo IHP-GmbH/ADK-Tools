@@ -99,6 +99,12 @@ if sys.argv[1:3] == ["image", "inspect"]:
 # {"<name>": "<state>"}, and the filter is read as docker reads it, a pattern.
 if sys.argv[1:3] == ["container", "ls"]:
     import re
+    # With RUN_SH_TEST_REMOVED, a path, the first look finds them and no later one.
+    gone = os.environ.get("RUN_SH_TEST_REMOVED")
+    if gone and os.path.exists(gone):
+        sys.exit(0)
+    if gone:
+        open(gone, "w").close()
     pattern = sys.argv[sys.argv.index("--filter") + 1].split("=", 1)[1]
     for name, state in json.loads(os.environ.get("RUN_SH_TEST_CONTAINERS", "{}")).items():
         if re.search(pattern, "/" + name):
@@ -947,15 +953,17 @@ class RunShVscodeTests(RunShEnv, unittest.TestCase):
             "run.sh: VS Code: attach to the container %s; keep this shell open while you use it"
             % self.name(),
             "run.sh: VS Code's server and extensions are kept in %s" % self.folder()])
-        # The option adds these four words and nothing else.
-        added = ["--name", self.name(), "-v", "%s:/tmp/.vscode-server" % self.folder()]
-        private = re.compile(r"adk-tools-etc\.[A-Za-z0-9]+")
+
+    def test_the_option_adds_the_name_and_the_mount_and_nothing_else(self):
+        argv = self.run_argv(self.invoke(IMAGE_ID))
         self.calls_file.unlink()
         plain = self.run_argv(self.invoke(IMAGE_ID, []))
-        for word in added:
-            argv.remove(word)
-        self.assertEqual([private.sub("etc", a) for a in argv if a != "-v"],
-                         [private.sub("etc", a) for a in plain if a != "-v"])
+        for value in (self.name(), "%s:/tmp/.vscode-server" % self.folder()):
+            at = argv.index(value)
+            del argv[at - 1:at + 1]
+        private = re.compile(r"adk-tools-etc\.[A-Za-z0-9]+")
+        self.assertEqual([private.sub("etc", a) for a in argv],
+                         [private.sub("etc", a) for a in plain])
 
     def test_without_it_docker_is_not_asked_for_containers(self):
         self.run_argv(self.invoke(IMAGE_ID, []))
@@ -995,9 +1003,19 @@ class RunShVscodeTests(RunShEnv, unittest.TestCase):
                 self.assert_nothing_created()
 
     def test_only_the_whole_name_counts(self):
+        work = self.base.resolve() / "a.b"
+        self.env["ADK_WORK"] = str(work)
+        name = self.name("a.b", work)
         self.env["RUN_SH_TEST_CONTAINERS"] = json.dumps(
-            {self.name() + "-2": "running", "my-" + self.name(): "running"})
+            {name + "-2": "running", "my-" + name: "running",
+             name.replace("a.b", "aXb"): "running"})
         self.run_argv(self.invoke(IMAGE_ID))
+
+    def test_a_container_being_removed_is_waited_for(self):
+        self.env["RUN_SH_TEST_CONTAINERS"] = json.dumps({self.name(): "removing"})
+        self.env["RUN_SH_TEST_REMOVED"] = str(self.base / "removed")
+        self.run_argv(self.invoke(IMAGE_ID))
+        self.assertEqual([c[:2] for c in self.calls()].count(["container", "ls"]), 2)
 
     def test_docker_failing_to_list_stops_the_call(self):
         self.env["RUN_SH_TEST_LS_EXIT"] = "1"

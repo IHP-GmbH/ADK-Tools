@@ -64,8 +64,9 @@
 #   ADK_NETWORK       none to run the container with no network (default:
 #                     docker's default network)
 #   XDG_STATE_HOME    read, not passed as it is: where chiplet-cosim's record of
-#                     its sheets is kept between runs (default, also
-#                     for a relative path: ~/.local/state); see docs/RUN_SH.md
+#                     its sheets is kept between runs, and with --vscode the
+#                     VS Code server (default, also for a relative path:
+#                     ~/.local/state); see docs/RUN_SH.md
 #   CHIPLET_FLOW_HOST, CHIPLET_FLOW_DIE_PROJECT
 #                     not read here: each passed into the container as it is
 #                     when set, never when unset. CHIPLET_FLOW_HOST is
@@ -810,14 +811,21 @@ WORK_KEY="$(printf '%s' "$ADK_WORK" | sha256sum | cut -d ' ' -f 1)"
 
 # --vscode: a name the person finds in VS Code's list. The user is in it because the
 # daemon is shared, and the key because two work folders can end in the same name.
-# So the name in use also means that the kept server folder below is in use.
+# So on this daemon the name in use also means that the server folder kept below is
+# in use. Looked for here, before ADK_WORK is made, and mounted below, once nothing
+# else can refuse.
 NAME_ARGS=()
 if [ -n "$VSCODE" ]; then
     user="$(id -un 2> /dev/null)" || user="$(id -u)"
-    VSCODE_NAME="${ADK_WORK##*/}"
-    VSCODE_NAME="adk-tools-$user-${VSCODE_NAME:0:40}-${WORK_KEY:0:6}"
-    VSCODE_NAME="$(printf '%s' "$VSCODE_NAME" | LC_ALL=C tr -c 'A-Za-z0-9_.-' '-')"
-    state="$(docker container ls --all --filter "name=^/${VSCODE_NAME//./\\.}\$" --format '{{.State}}')" || exit 1
+    folder="${ADK_WORK##*/}"
+    VSCODE_NAME="$(printf 'adk-tools-%s-%s-%s' "$user" "${folder:0:40}" "${WORK_KEY:0:6}" \
+        | LC_ALL=C tr -c 'A-Za-z0-9_.-' '-')"
+    # A run that just ended may still be being removed: up to 10 s for docker to finish.
+    for _ in {1..20}; do
+        state="$(docker container ls --all --filter "name=^/${VSCODE_NAME//./\\.}\$" --format '{{.State}}')" || exit 1
+        [ "$state" = removing ] || break
+        sleep 0.5
+    done
     case "$state" in
         "") ;;
         running|paused|restarting)
@@ -958,22 +966,24 @@ if [ -n "$DISPLAY_N" ]; then
 fi
 
 # Folders kept on the host between runs, never below /work: a work folder from
-# someone else could bring its own. After every other refusal, so that a refusal
-# leaves no folder behind.
+# someone else could bring its own. Made after every other refusal, so that none
+# of those leaves a folder behind.
 STATE_HOME="${XDG_STATE_HOME:-}"
 [[ $STATE_HOME == /* ]] || STATE_HOME="${HOME:-}/.local/state"
 KEPT="$STATE_HOME/adk-tools/work/$WORK_KEY"
-# keep_folder <folder>: make it, open to its owner only. When it cannot be used,
-# false, with the reason in KEEP_WHY. A dry run makes nothing and looks at the path alone.
+in_work() { [[ "$1/" == "${ADK_WORK%/}/"* ]]; }
+# keep_folder <folder, symlinks resolved>: make it, open to its
+# owner only. When it cannot be used, false, with the reason in KEEP_WHY. A dry run
+# makes nothing and looks at the path alone.
 keep_folder() {
     local said
     KEEP_WHY=""
-    if [[ "$1/" == "${ADK_WORK%/}/"* ]]; then
+    if in_work "$1"; then
         KEEP_WHY="is inside ADK_WORK"
     elif [[ $1 == *:* ]]; then
         KEEP_WHY="has a colon in its path, which docker cannot mount"
     elif [ -n "$DRY_RUN" ]; then
-        return 0
+        :
     elif ! said="$( (umask 077 && LC_ALL=C mkdir -p -- "$1") 2>&1)"; then
         KEEP_WHY="could not be made: ${said##*: }"
     elif [ ! -O "$1" ]; then
@@ -997,9 +1007,9 @@ if [ -n "$VSCODE" ]; then
 fi
 
 # chiplet-cosim opens a sheet in Xschem or Qucs-S only when its record says that
-# it wrote the sheet, and the record has to outlive the container. Only this folder
-# is mounted, so no other tool's state is kept; /adk-state is a tmpfs because
-# docker would make it as root, and other tools write their state there.
+# it wrote the sheet, and the record has to outlive the container. Of /adk-state only
+# this folder is mounted, so no other tool's state is kept; /adk-state is a tmpfs
+# because docker would make it as root, and other tools write their state there.
 RECORD="$(realpath -m -- "$KEPT/chiplet-cosim")"
 RECORD_NOTE=""
 if keep_folder "$RECORD"; then
@@ -1008,7 +1018,7 @@ if keep_folder "$RECORD"; then
 else
     RECORD_NOTE="chiplet-cosim's record of the sheets it writes is not kept after this run: $RECORD $KEEP_WHY."
     RECORD_NOTE+=" A later run will refuse to import a sheet written in this one; export and import it in the same run"
-    [ "$KEEP_WHY" != "is inside ADK_WORK" ] || RECORD_NOTE+=", or set ADK_WORK to a folder of its own"
+    ! in_work "$RECORD" || RECORD_NOTE+=", or set ADK_WORK to a folder of its own"
     RECORD_NOTE+="."
 fi
 
