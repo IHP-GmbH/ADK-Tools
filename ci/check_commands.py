@@ -52,10 +52,6 @@ KNOWN = {
         "the die flow's earlier name, in the account of how the die was built",
     ("chiplet-flow", "packaging-flow/examples/two_die_sigma_delta_gf180/README.md"):
         "the die flow's earlier name, in the account of how the die was built",
-    ("hyp_to_gds", "chiplet-spec/docs/coord_frame_contract.md"):
-        "a wrong text: the command is hyp-to-gds",
-    ("hyp_to_gds", "chiplet-spec/reference/python/README.md"):
-        "a wrong text: the command is hyp-to-gds",
     ("interposer_pnr", "packaging-flow/docs/stage-guide.md"):
         "a wrong text: the command is interposer-pnr",
 }
