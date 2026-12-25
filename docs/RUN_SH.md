@@ -42,9 +42,14 @@ and the first word that is not one starts the command:
   either one not a terminal (a pipe, a file, CI) the call stays non-interactive. A run with a TTY,
   this one or an interactive one, ends its container when the terminal hangs up (see Exit codes);
 - `--dry-run` makes every check, prints the `docker run` command on stdout as one shell-quoted
-  line, and runs nothing. It creates no `ADK_WORK` directory and no sheet record folder;
+  line, and runs nothing. It creates no `ADK_WORK` directory and no kept folder;
 - `--cwd REL` starts the command in `/work/REL` instead of `/work`. `REL` is relative, has no
-  `..`, and names a directory of `ADK_WORK` with no symlink on the way; anything else is refused.
+  `..`, and names a directory of `ADK_WORK` with no symlink on the way; anything else is refused;
+- `--vscode`, not with `--batch`, is for attaching VS Code: it gives the container a name of its own
+  and keeps the VS Code server and its extensions on the host for the next run. The name is
+  `adk-tools-<user>-<name of the work folder>-<6 characters>`, the same for every run of that work
+  folder, and a note prints it. The container ends with its shell, so keep that open. A second
+  container for the same work folder is refused while the first one runs.
 
 `bin/flow` is the launcher for one-shot calls, such as an editor task. It runs
 `bin/flow [--dry-run] [--lock FILE] [--image ID] -- <program> <args...>`, where `<program>` is `packaging-flow` or
@@ -125,6 +130,11 @@ You can delete it, and it no longer applies when the work folder is moved. Sheet
 are then refused. If such a sheet is your own, import it with `--trust-folder`. Exporting again
 gives you a new sheet, without your changes.
 
+With `--vscode`, the VS Code server and the extensions you install in the container are kept too, in
+the folder `vscode-server` beside the sheet record. It takes about 630 MB for each work folder, and
+it grows: each new version of VS Code downloads a server of its own of about that size into it. You
+can delete it when no container of that work folder runs; VS Code then downloads its server again.
+
 ## Output
 
 `run.sh` writes nothing to stdout except the command under `--dry-run`. Everything else on stdout
@@ -135,7 +145,8 @@ comes from the command in the container.
 **A refusal** is one line starting with `error: `. It may be followed by lines indented with seven
 spaces that say how to fix it. After a refusal `run.sh` exits 1 and starts no container. The only
 thing it may leave behind is the `ADK_WORK` directory: it creates that directory before it reads
-the X cookie, and a cookie it cannot write is the one refusal that comes after that point.
+the X cookie, and only two refusals come after that point: a cookie it cannot write, and with
+`--vscode` a folder it cannot keep the VS Code server in.
 
 **The notes** are lines starting with `run.sh: `. They are printed together, once every check has
 passed, right before the container starts. The first three are fixed:
@@ -156,7 +167,7 @@ the person reading them, not part of this interface. A container with no display
 only GUI tools inside it fail.
 
 The notes that follow describe the memory cap, OpenROAD, the Nix store paths, the network, the
-release lock and a sheet record that is not kept (see What is kept between runs). Their number,
+release lock, a sheet record that is not kept and `--vscode` (see What is kept between runs). Their number,
 order and wording are not part of this interface.
 
 With `ADK_STAGING_OVERLAY` set, the notes end with one line per overlay, in a fixed form:
