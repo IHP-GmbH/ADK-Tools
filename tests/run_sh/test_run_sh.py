@@ -3118,6 +3118,7 @@ class BuildShEngineClosureTests(unittest.TestCase):
     FFTW = "/nix/store/%s-fftw-double-3.3.10" % ("2" * 32)
     GTK = "/nix/store/%s-gtk+3-3.24.49" % ("3" * 32)
     GCC = "/nix/store/%s-gcc-14.3.0" % ("4" * 32)
+    COREUTILS = "/nix/store/%s-coreutils-9.8" % ("5" * 32)
 
     def setUp(self):
         self.dir = Path(tempfile.mkdtemp())
@@ -3159,7 +3160,7 @@ class BuildShEngineClosureTests(unittest.TestCase):
         self.mixsim = sorted(self.MIXSIM + [self.FFTW])
         self.listing(self.mixsim, name="mixsim-closure.txt")
         # The viewers' list leaves out what both engines' lists have.
-        self.viewers = sorted(self.VIEWERS + [self.GTK])
+        self.viewers = sorted(self.VIEWERS + [self.GTK, self.COREUTILS])
         self.listing(self.viewers, name="viewer-closure.txt")
         # The Verilog-AMS list leaves out what the other three have.
         self.vams = sorted(self.VAMS + [self.GCC])
@@ -3167,8 +3168,13 @@ class BuildShEngineClosureTests(unittest.TestCase):
         # The host's list is the whole closure, whatever the image's lists hold.
         self.host = sorted(self.HOST + [self.GLIBC])
         self.listing(self.host, name="host-closure.txt")
+        self.stdbuf(self.COREUTILS + "/bin/stdbuf")
         # The lock gives each host path the narHash the stub's store registers.
         self.lock(self.host)
+
+    def stdbuf(self, path):
+        (self.dir / "Dockerfile").write_text(
+            "FROM x\nENV COSIM_IVERILOG=/x/iverilog \\\n    COSIM_STDBUF=%s\n" % path)
 
     def lock(self, paths, sha256=HEX):
         (self.dir / "nix" / "host-closure.lock").write_text(
@@ -3224,6 +3230,21 @@ class BuildShEngineClosureTests(unittest.TestCase):
                 self.build(args=args)
                 self.assertEqual((self.dir / "layer-args").read_text(),
                                  " ".join("--target " + t for t in targets.split()))
+
+    def test_a_stdbuf_no_list_has_is_refused_before_any_store_read(self):
+        other = "/nix/store/%s-coreutils-9.9/bin/stdbuf" % ("6" * 32)
+        for path in (other, "/usr/bin/stdbuf", self.COREUTILS + "/bin/env", ""):
+            with self.subTest(path=path):
+                self.stdbuf(path)
+                self.assertRefused(self.build(),
+                                   "COSIM_STDBUF in the Dockerfile is '%s', and no list" % path)
+                self.assertFalse((self.dir / "args").exists())
+        (self.dir / "Dockerfile").write_text("FROM x\n")
+        self.assertRefused(self.build(), "COSIM_STDBUF in the Dockerfile is ''")
+
+    def test_the_stdbuf_may_be_in_any_list_of_the_image(self):
+        self.stdbuf(self.FFTW + "/bin/stdbuf")
+        self.assertRefused(self.build(), "could not pack the engine's closure (cosim-closure.tar)")
 
     def test_the_store_closure_is_asked_of_each_list(self):
         result = self.build()

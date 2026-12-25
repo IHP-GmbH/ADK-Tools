@@ -2270,8 +2270,7 @@ STAGE_CHIPLET_COSIM_PATH=chiplet-cosim
 # with an index, such as lane[1], and a measure on them. A run gives the warning about the edge of
 # a wire as fields too, and says when it did not measure an edge; run-status is 0.3. Net names and
 # PDK paths that ngspice would read as a command are refused before the run: only listed signs
-# pass. The package version does not change. The names that ci/check_cosim_mixed_entries.py takes
-# from mixed_run.py and child_process.py are all still there.
+# pass. The package version does not change.
 #
 # An earlier move (04c2a42) was chiplet-cosim dev after its pull requests 25 to 32. It admits die-contract
 # reader revision 5 alone, so it moves with STAGE_CHIPLET_SPEC_REF. A net or die whose name is no

@@ -29,7 +29,7 @@ ARG JOBS=8
 # The base image every ubuntu stage starts from, pinned by digest: the
 # ubuntu:24.04 manifest index whose amd64 image (config 8bf6fbc9) the image
 # has been built on. The tag alone moves upstream, and with it every file the
-# base carries (coreutils' stdbuf among them) and the apt layers above it.
+# base carries and the apt layers above it.
 ARG UBUNTU_IMAGE=ubuntu:24.04@sha256:786a8b558f7be160c6c8c4a54f9a57274f3b4fb1491cf65146521ae77ff1dc54
 
 
@@ -627,7 +627,7 @@ ENV COSIM_DEVSHELL=/opt/adk-tools/cosim-devshell
 # engine's closure less what cosim-closure.tar already holds), checks the OSDI
 # files' bytes against nix/sg13g2-osdi.sha256, packs the listed paths into
 # mixsim-closure.tar and names the three pins as build arguments. MIXSIM_DEVSHELL
-# is where a run finds the engine: bin/ngspice, bin/iverilog, bin/vvp,
+# holds the engine a run finds through the COSIM_* paths (the runtime stage): bin/ngspice, bin/iverilog, bin/vvp,
 # lib/libvvp.so, lib/ngspice (ngspice's own: the code models, and the ivlng shim
 # and VPI module d_cosim loads) and osdi/, linked into those paths. None of it is
 # on PATH. A run gives d_cosim libvvp.so and ivlng by these absolute paths, so no
@@ -1117,8 +1117,8 @@ ENV PYTHONDONTWRITEBYTECODE=1
 # and coreutils' stdbuf from the image's own store, whose bytes do not move with
 # Ubuntu's updates as /usr/bin/stdbuf's do. chiplet-cosim starts a mixed run
 # only on an engine it was tested with, and verify leg 17 asks it whether this
-# one is. The stdbuf path is one nix/viewer-closure.txt lists; build.sh checks
-# that before it builds. Here and not beside the engines, so the tools image
+# one is. build.sh checks before it builds that
+# a closure list of the image has the stdbuf path. Here and not beside the engines, so the tools image
 # stays as it is.
 ENV COSIM_NGSPICE_PREFIX=/opt/adk-tools/mixsim-devshell \
     COSIM_IVERILOG=/opt/adk-tools/mixsim-devshell/bin/iverilog \
@@ -1751,11 +1751,11 @@ RUN set -e; cd "$GF180MCU_PDK_ROOT"; \
 # 17. The simulator a mixed run starts in this image (the COSIM_* paths the
 #     runtime stage sets) is one chiplet-cosim was tested with. The installed
 #     chiplet-cosim compares, with the function that refuses a run; a part that
-#     differs or a compiled device model that is missing stops the build. A
-#     model file that differs is printed and does not: such a run starts, and
-#     its result says so. As nobody, so it reads what any user can. After leg 16.
+#     differs, or a model that is missing, stops the build. A model file with
+#     other bytes is printed and does not: such a run starts, and its result
+#     says so. As nobody, so it reads what any user can. After leg 16.
 RUN setpriv --reuid=65534 --regid=65534 --clear-groups \
-        /opt/adk-tools/venv/bin/python3 -B /opt/adk-tools/ci/check_cosim_mixed_entries.py --min-entries 1
+        /opt/adk-tools/venv/bin/python3 -B /opt/adk-tools/ci/check_cosim_mixed_entries.py
 
 # 18. CHIPLET_FLOW_ROOT names the staged chiplet-flow, and the plans a builds
 #     entry reads from it are there: vehicle/plans/driver.pins.json and

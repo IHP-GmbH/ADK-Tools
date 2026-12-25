@@ -1,110 +1,77 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2026 IHP GmbH
-"""The image has the simulator that chiplet-cosim's mixed runs were tested with.
+"""The simulator a mixed run starts in this image is one chiplet-cosim was tested with.
 
-chiplet-cosim starts a mixed run (Verilog together with SPICE) only when the
-engine is one its capability table holds an entry for: ngspice and its code
-models, Icarus and libvvp, stdbuf, the VPI modules a compiled file loads, the
-interpreter, libpython and cocotb, and ngspice's init template. This check asks
-the installed chiplet-cosim, in the image, whether that holds for every entry
-of kind ``mixed``. The comparison is chiplet-cosim's own, the one that refuses
-a run, so a build that passes here does not refuse a run for its engine.
+chiplet-cosim starts a mixed run (Verilog together with SPICE) only on an engine
+its capability table holds an entry of kind ``mixed`` for. This check asks the
+installed chiplet-cosim whether the image's engine, named by the COSIM_* paths,
+is one, by the comparison that refuses a run.
 
-The engine is the one the image names in COSIM_NGSPICE_PREFIX, COSIM_IVERILOG,
-COSIM_LIBVVP, COSIM_STDBUF and COSIM_COCOTB_PYTHON. The models' roots come from
-PDK_ROOT and COSIM_GF180_ROOT.
-
-For each mixed entry:
-
-  engine           a part that differs fails the check;
-  compiled models  an OSDI file the entry was tested with that this image does
-                   not have fails the check;
-  model files      a file that is missing or differs from the tested ones is
-                   printed as a note and does not fail: such a run still
-                   starts, and its result says that these model files are new.
+It fails when no entry's engine is the image's, and when a compiled device model
+or a model file the matching entry was tested with is missing. A model file that
+is there with other bytes is printed as a note: such a run starts, and its
+result says that these model files are new.
 
 Usage:
-    check_cosim_mixed_entries.py [--min-entries N]
-    check_cosim_mixed_entries.py --self-test [--package]
-
-The self-test runs on fake data. Where chiplet-cosim is installed it also holds
-every name this check takes from it; --package fails where it is not installed.
-Exit 0 when every entry holds, 1 when one does not, 2 on usage.
+    check_cosim_mixed_entries.py
+    check_cosim_mixed_entries.py --self-test    (fake data; needs no chiplet-cosim)
+Exit 0 when the image's engine is a tested one, 1 when not, 2 on usage.
 """
 import argparse
-import importlib.util
 import os
 import pathlib
 import sys
 import tempfile
 import types
+from unittest import mock
 
 
-def chiplet_cosim():
-    """What this check takes from the installed package. Every name is imported
-    here, so one that is gone there is an ImportError at once."""
+def read(environ, work):
+    """What chiplet-cosim says of each mixed entry in this image: (id, the engine's
+    differences, missing files, changed model files), each a list of lines."""
     from chiplet_cosim.cosim_capability import (compiled_models_missing, engine_differences,
-                                                load_table, model_files_changed)
+                                                load_table, model_files_changed,
+                                                model_files_missing)
     from chiplet_cosim.mixed_case import roots_from
     from chiplet_cosim.mixed_run import Refused, engine_context
 
-    def entries():
-        table, wrong = load_table()
-        if wrong is not None:
-            raise Unreadable("chiplet-cosim's list of tested engines cannot be read: %s"
-                             % (wrong.detail,))
-        return [e for e in table.entries if e["kind"] == "mixed"]
-
-    def engine(environ, work):
-        try:
-            return engine_context(environ, work)
-        except Refused as exc:
-            raise Unreadable("the simulator of a mixed run cannot be read in this image: %s"
-                             % (exc.detail,)) from None
-
-    return types.SimpleNamespace(entries=entries, engine=engine, roots=roots_from,
-                                 engine_differences=engine_differences,
-                                 compiled_models_missing=compiled_models_missing,
-                                 model_files_changed=model_files_changed)
-
-
-class Unreadable(Exception):
-    """The table or the engine cannot be read; the text says which and why."""
-
-
-def check(cosim, environ, work, min_entries):
-    """The lines to print and whether the image holds every mixed entry."""
+    table, wrong = load_table()
+    if wrong is not None:
+        sys.exit("FAIL chiplet-cosim's list of tested engines cannot be read: %s" % (wrong.detail,))
     try:
-        entries = cosim.entries()
-        if len(entries) < min_entries:
-            raise Unreadable("chiplet-cosim lists %d tested mixed engines, fewer than the %d this "
-                             "image must have (--min-entries in the Dockerfile)"
-                             % (len(entries), min_entries))
-        engine, roots = cosim.engine(environ, work), cosim.roots(environ)
-    except Unreadable as exc:
-        return ["FAIL %s" % exc], False
-    lines, held, notes = [], 0, 0
-    for entry in entries:
-        name = entry["id"]
-        failures = ["FAIL %s: %s" % (name, line) for line in cosim.engine_differences(entry, engine)]
-        failures += ["FAIL %s: compiled device model missing from this image: %s" % (name, line)
-                     for line in cosim.compiled_models_missing(entry, roots)]
-        changed = ["note %s: model file not the one of a tested run: %s; a run with it gets the mark, "
-                   "not a refusal" % (name, line)
-                   for line in cosim.model_files_changed(entry, roots)]
-        if not failures:
-            held += 1
-            lines.append("ok   %s: this image has the simulator and the compiled device models "
-                         "of the tested run" % name)
-        notes += len(changed)
-        lines += failures + changed
-    lines.append("mixed simulation: %d of %d tested engines are in this image, %d model file note(s)"
-                 % (held, len(entries), notes))
-    return lines, held == len(entries)
+        engine = engine_context(environ, work)
+    except Refused as exc:
+        sys.exit("FAIL the simulator of a mixed run cannot be read in this image: %s" % (exc.detail,))
+    roots = roots_from(environ)
+    return [(entry["id"], engine_differences(entry, engine),
+             ["compiled device model missing from this image: " + line
+              for line in compiled_models_missing(entry, roots)]
+             + ["model file missing from this image: " + line
+                for line in model_files_missing(entry, roots)],
+             model_files_changed(entry, roots))
+            for entry in table.entries if entry["kind"] == "mixed"]
 
 
-def self_test(package=False):
+def judge(entries):
+    """The lines to print, and whether the image's engine is a tested one."""
+    if not entries:
+        return ["FAIL chiplet-cosim's list has no tested engine for mixed runs"], False
+    for name, differences, missing, changed in entries:
+        if differences:
+            continue
+        notes = ["note %s: model file not the one of a tested run: %s; a run with it gets the mark, "
+                 "not a refusal" % (name, line) for line in changed]
+        if missing:
+            return ["FAIL %s: %s" % (name, line) for line in missing] + notes, False
+        return notes + ["mixed simulation: the simulator of this image is the tested one '%s', "
+                        "%d model file note(s)" % (name, len(notes))], True
+    return ["FAIL %s: %s" % (name, line) for name, differences, _, _ in entries
+            for line in differences] + [
+        "FAIL no engine in chiplet-cosim's list of tested ones is the one of this image"], False
+
+
+def self_test():
     problems = []
 
     def expect(name, ok):
@@ -112,64 +79,58 @@ def self_test(package=False):
         if not ok:
             problems.append(name)
 
-    def unreadable(text):
-        def call(*_):
-            raise Unreadable(text)
-        return call
-
-    def run(min_entries=1, ids=("one",), **got):
-        """check() on a package whose functions give what ``got`` says per entry."""
-        fake = types.SimpleNamespace(
-            entries=lambda: [{"id": i, "kind": "mixed"} for i in ids],
-            engine=lambda environ, work: "engine", roots=lambda environ: "roots",
-            engine_differences=lambda e, engine: got.get("engine", {}).get(e["id"], []),
-            compiled_models_missing=lambda e, roots: got.get("compiled", {}).get(e["id"], []),
-            model_files_changed=lambda e, roots: got.get("models", {}).get(e["id"], []))
-        for name in ("entries", "engine"):
-            if name + "_raises" in got:
-                setattr(fake, name, unreadable(got[name + "_raises"]))
-        return check(fake, {}, None, min_entries)
-
-    lines, good = run()
-    expect("an engine that holds passes", good and lines[0].startswith("ok   one: ")
-           and lines[-1] == "mixed simulation: 1 of 1 tested engines are in this image, "
-                            "0 model file note(s)")
-    lines, good = run(engine={"one": ["ngspice: a, not b", "stdbuf: c, not d"]})
-    expect("every part of the engine that differs is named and fails",
-           not good and lines[:2] == ["FAIL one: ngspice: a, not b", "FAIL one: stdbuf: c, not d"]
-           and "0 of 1" in lines[-1])
-    lines, good = run(compiled={"one": ["psp103"]})
-    expect("a missing compiled model fails",
-           not good and lines[0].endswith("missing from this image: psp103"))
-    lines, good = run(models={"one": ["a.lib", "b.lib"]})
+    lines, good = judge([("one", [], [], [])])
+    expect("the tested engine passes", good and lines == [
+        "mixed simulation: the simulator of this image is the tested one 'one', 0 model file note(s)"])
+    lines, good = judge([("one", ["ngspice: a, tested with b"], [], []), ("two", [], [], [])])
+    expect("one matching entry is enough, and only it is named",
+           good and len(lines) == 1 and "'two'" in lines[0])
+    lines, good = judge([("one", ["ngspice: a", "stdbuf: c"], [], []), ("two", ["cocotb: d"], [], [])])
+    expect("no matching entry fails and names every part that differs", not good and lines[:3] == [
+        "FAIL one: ngspice: a", "FAIL one: stdbuf: c", "FAIL two: cocotb: d"] and len(lines) == 4)
+    lines, good = judge([("one", [], ["psp103"], ["a.lib"])])
+    expect("a missing file fails", not good and lines[0] == "FAIL one: psp103")
+    lines, good = judge([("one", [], [], ["a.lib", "b.lib"])])
     expect("a changed model file is a note and passes",
-           good and [line[:5] for line in lines[:3]] == ["ok   ", "note ", "note "]
-           and lines[-1].endswith("2 model file note(s)"))
-    lines, good = run(ids=("one", "two"), engine={"two": ["ngspice: a, not b"]})
-    expect("one entry that does not hold fails the check, the other is still said",
-           not good and lines[0].startswith("ok   one") and lines[1].startswith("FAIL two")
-           and "1 of 2" in lines[-1])
-    lines, good = run(min_entries=2)
-    expect("too few entries fails", not good and lines == [
-        "FAIL chiplet-cosim lists 1 tested mixed engines, fewer than the 2 this image must "
-        "have (--min-entries in the Dockerfile)"])
-    lines, good = run(ids=(), min_entries=1)
-    expect("an empty table fails", not good and "lists 0 tested" in lines[0])
-    lines, good = run(entries_raises="the table is bad")
-    expect("a table that cannot be read fails", not good and lines == ["FAIL the table is bad"])
-    lines, good = run(engine_raises="COSIM_IVERILOG not set")
-    expect("an engine that cannot be read fails",
-           not good and lines == ["FAIL COSIM_IVERILOG not set"])
+           good and lines[0].startswith("note one: ") and lines[-1].endswith("2 model file note(s)"))
+    lines, good = judge([])
+    expect("a table without a mixed entry fails", not good and len(lines) == 1)
 
-    if package or importlib.util.find_spec("chiplet_cosim"):
-        try:
-            chiplet_cosim()
-            gone = ""
-        except ImportError as exc:
-            gone = ": %s" % exc
-        expect("chiplet-cosim has each name taken from it%s" % gone, not gone)
-    else:
-        print("--   chiplet-cosim is not installed here: the names taken from it are not checked")
+    class Refused(Exception):
+        detail = "COSIM_IVERILOG not set"
+
+    def refuse(environ, work):
+        raise Refused()
+
+    def reading(wrong=None, engine_context=lambda environ, work: ("engine", environ, work)):
+        """read() on a stand-in package that answers with what it was asked."""
+        table = types.SimpleNamespace(entries=[{"id": "g", "kind": "gate"}, {"id": "m", "kind": "mixed"}])
+        say = lambda word: lambda entry, got: ["%s %s %s" % (word, entry["id"], got[0])]
+        modules = {"chiplet_cosim": types.ModuleType("chiplet_cosim")}
+        for name, names in (
+                ("cosim_capability", {"load_table": lambda: (table, wrong),
+                                      "engine_differences": say("differs"),
+                                      "compiled_models_missing": say("compiled"),
+                                      "model_files_missing": say("missing"),
+                                      "model_files_changed": say("changed")}),
+                ("mixed_case", {"roots_from": lambda environ: ("roots", environ)}),
+                ("mixed_run", {"Refused": Refused, "engine_context": engine_context})):
+            modules["chiplet_cosim." + name] = types.SimpleNamespace(**names)
+        with mock.patch.dict(sys.modules, modules):
+            try:
+                return read({}, "work")
+            except SystemExit as exc:
+                return exc.code
+
+    expect("only mixed entries are read, the engine against the engine and files against the roots",
+           reading() == [("m", ["differs m engine"],
+                          ["compiled device model missing from this image: compiled m roots",
+                           "model file missing from this image: missing m roots"],
+                          ["changed m roots"])])
+    expect("a table that cannot be read stops with its reason",
+           str(reading(wrong=types.SimpleNamespace(detail="not JSON"))).endswith("cannot be read: not JSON"))
+    expect("an engine that cannot be read stops with its reason",
+           str(reading(engine_context=refuse)).endswith("in this image: COSIM_IVERILOG not set"))
 
     print("%d problem(s)" % len(problems))
     return 1 if problems else 0
@@ -177,18 +138,11 @@ def self_test(package=False):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--min-entries", type=int, default=1,
-                        help="fail when the table has fewer mixed entries than this")
     parser.add_argument("--self-test", action="store_true")
-    parser.add_argument("--package", action="store_true",
-                        help="with --self-test: fail where chiplet-cosim is not installed")
-    args = parser.parse_args(argv)
-    if args.package and not args.self_test:
-        parser.error("--package goes with --self-test")
-    if args.self_test:
-        return self_test(args.package)
-    with tempfile.TemporaryDirectory() as tmp:
-        lines, good = check(chiplet_cosim(), os.environ, pathlib.Path(tmp), args.min_entries)
+    if parser.parse_args(argv).self_test:
+        return self_test()
+    with tempfile.TemporaryDirectory() as work:
+        lines, good = judge(read(os.environ, pathlib.Path(work)))
     print("\n".join(lines))
     return 0 if good else 1
 
