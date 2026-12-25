@@ -1205,7 +1205,12 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # verification/verify_open.py move. pyproject.toml only keeps the six routed-geometry skips to T2,
 # no file under ci/ moves, and the version stays 0.1.0.
 #
-# This ref (e415de4) is packaging-flow dev after its pull requests 190 and 191. The LVS of a die
+# This ref (16dc581) is packaging-flow dev after the merge of one commit. verify-open opens the design
+# of a run made from a system.chiplet view only in Chiplet Studio (--view-only, which the pinned
+# Studio reads before the file); a run of a spec.py opens for editing as before. Under src/ only
+# verification/verify_open.py moves, nothing under ci/ moves and the version stays 0.1.0.
+#
+# An earlier move (e415de4) was packaging-flow dev after its pull requests 190 and 191. The LVS of a die
 # whose cells only got their names back in the compared view now counts at the die's own
 # checkpoint; one in which cells were joined still does not. The dependency floor moves to
 # chiplet-format-io 1.44.0, so this ref moves with STAGE_CHIPLET_SPEC_REF. The stored test dies
@@ -1681,7 +1686,7 @@ STAGE_PACKAGING_FLOW_PATH=packaging-flow
 # STAGE_CHIPLET_SPEC_REF holds (its build-record.json, the digest its die-contract.json names and
 # IDENTITY.sha256). Nothing under src/ or ci/ moves, pyproject.toml does not, and the version stays
 # 0.1.0.
-STAGE_PACKAGING_FLOW_REF=e415de49fcd487cc05d9193ece09bca3ead1b349
+STAGE_PACKAGING_FLOW_REF=16dc5817916c59f1329abdca778b7f6cf8685c05
 
 # The die flow: one die per command, distribution chiplet-die-flow, console script
 # `chiplet-die-flow` (chiplet_die_flow.die_cli:main). In the image the `chiplet-die-flow` on PATH is
