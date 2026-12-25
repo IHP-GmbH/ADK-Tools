@@ -2152,12 +2152,10 @@ STAGE_CHIPLET_FLOW_REF=e35bf07e28468d208cee9b87cd560d3f16a676ff
 # entry, sg13g2 with the gf180mcu 7t5v0 cells, names the same Icarus, VPI module, cocotb and
 # observer as sg13g2.stdcell.icarus13. The verify stage checks that engine against
 # sg13g2.stdcell.icarus13, which table 0.3 changed only by naming its kind, and runs none of this
-# package's tests. Each mixed entry admits runs only in the exact context it records (the hashes of
-# its tools, VPI modules, interpreter and models), and the verify stage does not check them. There
-# are three: two_tech_loop and the sd_built case at two corners, sd_built_tt and sd_built_ss, each
-# prefixed with the verify image it was recorded in; a context byte that moves makes their runs
-# refuse. The mixed case (mixed_run) reads its tools from COSIM_NGSPICE_PREFIX, COSIM_IVERILOG,
-# COSIM_LIBVVP and COSIM_COCOTB_PYTHON, which the image does not set; the mixed-signal engine's
+# package's tests. A mixed entry admits runs only on the engine it records (the hashes of its
+# tools, VPI modules and interpreter), and verify leg 17 asks chiplet-cosim whether this image's is
+# that one. The mixed case (mixed_run) reads its tools from COSIM_NGSPICE_PREFIX, COSIM_IVERILOG,
+# COSIM_LIBVVP, COSIM_COCOTB_PYTHON and COSIM_STDBUF, which the image sets; the mixed-signal engine's
 # files are linked under /opt/adk-tools/mixsim-devshell. It reads a gf180mcuD models entry's root
 # from COSIM_GF180_ROOT alone, which the image sets to /opt/adk-tools/gf180mcu/gf180mcuD:
 # design.ngspice and sm141064.ngspice at the GF180 sheet's commit, and no cell library. An
@@ -2194,11 +2192,7 @@ STAGE_CHIPLET_FLOW_REF=e35bf07e28468d208cee9b87cd560d3f16a676ff
 # chiplet_system_description.connectivity and chiplet_format_io.transistor_view, which the
 # chiplet-spec entry's tree has (description/ and reference/python). The package is
 # GPL-3.0-or-later, two modules and the copied formats staying Apache-2.0, and its build needs
-# setuptools 77 or later, which the 84.0.0 wheelhouse is. The runner's digest has moved since the
-# capability table's mixed entries were recorded, so they admit no run until entries recorded
-# against this ref replace them; that check does not compare the runner. The code that check calls
-# (mixed_run.Tools, the spinit template, mixed_case.roots_from), and the observer and gate entries
-# verify step 8 reads, are unchanged since those entries were recorded. The verify stage runs none
+# setuptools 77 or later, which the 84.0.0 wheelhouse is. The verify stage runs none
 # of select, readings or from-run.
 #
 # xschem-sheet given a die's --views (the eda-views.json copy from-run wrote) and its --contract
