@@ -111,7 +111,7 @@
       "roots": [
         "49bc22e80acf1af35bf767a28eab9fcb19bec2c9"
       ],
-      "sha": "303a224532998133ea844c6011e0fe637db61201",
+      "sha": "281fb41758c30ae2ebbe9a64a9356629d62f5f83",
       "source": "staged",
       "stage_name": "chiplet-cosim"
     },

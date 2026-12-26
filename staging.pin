@@ -2148,10 +2148,10 @@ STAGE_CHIPLET_FLOW_REF=e35bf07e28468d208cee9b87cd560d3f16a676ff
 # layout its record binds. A die at any other layout has no views there: two_die_echo_gf180's
 # CF_ECHO_BONDPAD, built on gf180mcu, and the gf180mcu chip_top mixed_gf180 places, among others.
 # The gf180mcu cell models come from CF_ECHO_CX_BONDPAD's own record (sim_model/), not from a PDK
-# root. The capability table is at version 0.3, each entry of kind gate or mixed. Its second gate
+# root. The capability table is at version 0.4, each entry of kind gate or mixed. Its second gate
 # entry, sg13g2 with the gf180mcu 7t5v0 cells, names the same Icarus, VPI module, cocotb and
 # observer as sg13g2.stdcell.icarus13. The verify stage checks that engine against
-# sg13g2.stdcell.icarus13, which table 0.3 changed only by naming its kind, and runs none of this
+# sg13g2.stdcell.icarus13, which table 0.4 keeps as it was, and runs none of this
 # package's tests. A mixed entry admits runs only on the engine it records (the hashes of its
 # tools, VPI modules and interpreter), and verify leg 17 asks chiplet-cosim whether this image's is
 # that one. The mixed case (mixed_run) reads its tools from COSIM_NGSPICE_PREFIX, COSIM_IVERILOG,
@@ -2266,7 +2266,20 @@ STAGE_CHIPLET_COSIM_PATH=chiplet-cosim
 # parameter points and records each run. pyproject.toml and the version do not change, and no
 # adk-tools check names a cosim module, so nothing else here moves with it.
 #
-# This ref (303a224) is chiplet-cosim dev after its pull requests 33 to 36. A mixed run takes nets
+# This ref (281fb41) is chiplet-cosim dev after its pull requests 37 to 41. The table of tested engines
+# (0.4) has one mixed entry, recorded with the simulator this image holds, so a mixed run, Verilog
+# with SPICE, starts here. The device models a run loads are no longer part of that entry: a
+# verdict on a model set that no recorded run loaded is marked, and a compiled model or a file of
+# the simulators that differs, the programs iverilog starts and their settings among them, stops
+# the run. A model file is read only in the forms the model files of ihp-sg13g2, ihp-sg13cmos5l and
+# gf180mcuD have; a line in any other form stops the run and is named. A mixed run compares the
+# circuit it simulates with the system file; a difference stops it, and what it cannot compare is
+# named beside the verdict. The mixed record is 0.16 and run-status 0.4. It asks for
+# chiplet-format-io 1.43.0 and chiplet-system-description 1.1.0 at least, which the chiplet-spec
+# entry below satisfies. The package version does not change. ci/check_cosim_mixed_entries.py asks
+# this table in verify leg 17.
+#
+# An earlier move (303a224) was chiplet-cosim dev after its pull requests 33 to 36. A mixed run takes nets
 # with an index, such as lane[1], and a measure on them. A run gives the warning about the edge of
 # a wire as fields too, and says when it did not measure an edge; run-status is 0.3. Net names and
 # PDK paths that ngspice would read as a command are refused before the run: only listed signs
@@ -2375,7 +2388,7 @@ STAGE_CHIPLET_COSIM_PATH=chiplet-cosim
 # SUPPORTED_PINS_VERSION, so its dependency floor moves to chiplet-format-io 1.24.0, which the
 # chiplet-spec entry below satisfies. The version (0.1.0) does not change, and no adk-tools check
 # names a cosim module, so nothing else here moves with it.
-STAGE_CHIPLET_COSIM_REF=303a224532998133ea844c6011e0fe637db61201
+STAGE_CHIPLET_COSIM_REF=281fb41758c30ae2ebbe9a64a9356629d62f5f83
 
 # chiplet-spec: the .chiplet reference reader and writer, installed as the distribution
 # chiplet-format-io from reference/python with the `strict` extra, and the system description,
