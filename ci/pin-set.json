@@ -40,7 +40,7 @@
       "NIX_VAMS_DEVSHELL_OUTPATH": "/nix/store/1dlfq2bbq2db4dc3bx897zxacf7jbkga-vams-devshell",
       "NIX_VAMS_GNUCAP_OUTPATH": "/nix/store/yawvmxraq2bapnsapsb5c2j6j0c856b4-gnucap-b6678fe-modelgen-verilog-100e746",
       "NIX_XSCHEM_OUTPATH": "/nix/store/af01dvh78hfmxljwq4v4lm56apxp25hh-xschem-3.4.8RC-8d2088e",
-      "STAGE_DIE_VIEWS_SHA256": "8b080b8dc5e075f68f7a9a83b7cf16978267fde28936e35315798b9ed2abddd2"
+      "STAGE_DIE_VIEWS_SHA256": "f90bec09dbf1a0d6e9fe1846ef2d4fcf4f65b87dbfe251e20ba1325256e474ec"
     }
   },
   "pip": {
@@ -69,7 +69,7 @@
       "roots": [
         "eb1409ef76760cb56b971ff98d5078da43a9655b"
       ],
-      "sha": "919e426222b539542219a78d165978b446d1e8f5",
+      "sha": "30f7e13726298aed754b5862b40dca1cee4a5ada",
       "source": "gitlink",
       "stage_name": null
     },
@@ -83,7 +83,7 @@
       "roots": [
         "a211c2975baa41c2c21f9be2dd2e6a68025ab8f1"
       ],
-      "sha": "0696a8f6a62964786e2150354b951978870f9070",
+      "sha": "3529962fae52edca29a8ab975078e786a0dfed24",
       "source": "integration",
       "stage_name": null
     },
@@ -111,7 +111,7 @@
       "roots": [
         "49bc22e80acf1af35bf767a28eab9fcb19bec2c9"
       ],
-      "sha": "1b591d3de9d0aaa147227617246b3f9e6e53fb16",
+      "sha": "f810b91826a364e7ff722f304f61ac6cfee0e6e2",
       "source": "staged",
       "stage_name": "chiplet-cosim"
     },
@@ -125,7 +125,7 @@
       "roots": [
         "d22efd3d4e1ba349e7f254bdf2ce280d6a5fc6f1"
       ],
-      "sha": "58a6188d9d44f600b01b1384d23d8aade14efbba",
+      "sha": "71ae8b1a135731213ac2a2d0571181e9c481d68c",
       "source": "staged",
       "stage_name": "chiplet-flow"
     },
@@ -133,13 +133,15 @@
       "export_from": {
         "kind": "sibling"
       },
-      "extra": [],
+      "extra": [
+        "6236891bbcd894c3690096f2f95848b0bd38c783"
+      ],
       "reachable": "remote",
       "remote": "https://github.com/IHP-GmbH/chiplet-system-spec.git",
       "roots": [
         "8a782eb10dfea9c351320308c69010239838eb95"
       ],
-      "sha": "6a637743073ce25ac28842321467e6ce0147d14f",
+      "sha": "3ee25a3e743f8617794fbc9227a17f9894fdde06",
       "source": "staged",
       "stage_name": "chiplet-spec"
     },
@@ -153,7 +155,7 @@
       "roots": [
         "ad532d2e689cd72e5a9483f3be5e96345948d29b"
       ],
-      "sha": "4281fe42e0041970f5a0743987a5145b7b39ac53",
+      "sha": "4c7abee1529add2205aa61aae1288de1802c881b",
       "source": "gitlink",
       "stage_name": null
     },
@@ -167,7 +169,7 @@
       "roots": [
         "8f87581a1d7390f4ce56c14fe583012a97d73614"
       ],
-      "sha": "fd348c42bd1edaefa3dc6501a90a5db7d9980960",
+      "sha": "f574bb72a72ee62e7489f6add3273821f4e765bd",
       "source": "gitlink",
       "stage_name": null
     },
@@ -181,7 +183,7 @@
       "roots": [
         "03af0dc85d4528b13b05989fa7c1f4b85e9daa1a"
       ],
-      "sha": "7e60add4f8c58c79d1b9d2ba0b6ebfd02c296b39",
+      "sha": "27fafb334f3e0f0ccd4334ac5af2278c50d0b996",
       "source": "gitlink",
       "stage_name": null
     },
@@ -209,7 +211,7 @@
       "roots": [
         "577c4e180cf419b62840ce9d3b1fea929591603a"
       ],
-      "sha": "5e7682b0ec0428ad2c57ac6eac20247bec3f974c",
+      "sha": "90c258ba5a57677aa1427a387f20b0633a1c5ce8",
       "source": "gitlink",
       "stage_name": null
     },
@@ -223,7 +225,7 @@
       "roots": [
         "07a36d25574d640be9ff51ffaf6655748aedaadb"
       ],
-      "sha": "d58055d609f30df9e5d519944aa51f2ded1db5fd",
+      "sha": "b343bc4dfe4119519124ec4ac2dca0ada4273ffb",
       "source": "staged",
       "stage_name": "interposer-pnr"
     },
@@ -252,7 +254,7 @@
       "roots": [
         "7e0160f4c889583ebb018c66a171f41eaf4dae3a"
       ],
-      "sha": "3ee518c59c7a305134637c2e94404e548e9c822d",
+      "sha": "86e26d19504f45742bedcab9f498dc9bf699aa2e",
       "source": "staged",
       "stage_name": "packaging-flow"
     }

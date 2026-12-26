@@ -1,7 +1,9 @@
-"""The demo reproducibility gate's GDS digest, on streams written here by hand."""
+"""The demo reproducibility gate, on streams and reports written here by hand."""
 
 from importlib.machinery import SourceFileLoader
 from importlib.util import module_from_spec, spec_from_loader
+import hashlib
+import json
 from pathlib import Path
 import struct
 import sys
@@ -259,6 +261,86 @@ class CompareTests(unittest.TestCase):
         diffs = gate.compare(self.tracked, self.fresh)
         self.assertEqual(len(diffs), 1)
         self.assertIn("unparseable stream", diffs[0])
+
+
+class ViaCheckReportTests(unittest.TestCase):
+    """reports/<board>_via_check.json names its layout by a hash that changes
+    with the layout's write time."""
+
+    REPORT = "reports/demo_via_check.json"
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(prefix="demo gate ")
+        self.addCleanup(self.tmp.cleanup)
+        self.tracked = self.export("tracked", t=1)
+        self.fresh = self.export("fresh", t=2)
+
+    def export(self, name, t):
+        root = Path(self.tmp.name) / name
+        for sub in ("layout", "reports"):
+            (root / sub).mkdir(parents=True)
+        layout = library([cell("TOP", [A, B, C])], t=t)
+        (root / "layout" / "demo_interposer.gds").write_bytes(layout)
+        self.write(root, {"judged": {"kind": "hyp", "sha256": "0" * 64},
+                          "layout": {"sha256": hashlib.sha256(layout).hexdigest()},
+                          "not_judged": [], "vias_checked": 17})
+        return root
+
+    def write(self, root, report):
+        (root / self.REPORT).write_text(json.dumps(report))
+
+    def edit(self, root, change):
+        report = json.loads((root / self.REPORT).read_text())
+        change(report)
+        self.write(root, report)
+
+    def only_diff(self):
+        diffs = gate.compare(self.tracked, self.fresh)
+        self.assertEqual(len(diffs), 1, diffs)
+        return diffs[0]
+
+    def test_another_write_time_is_reproducible(self):
+        self.assertNotEqual((self.tracked / self.REPORT).read_bytes(),
+                            (self.fresh / self.REPORT).read_bytes())
+        self.assertEqual(gate.compare(self.tracked, self.fresh), [])
+
+    def test_a_changed_count_is_reported(self):
+        self.edit(self.fresh, lambda r: r.update(vias_checked=16))
+        self.assertIn("differs from a fresh regen in vias_checked ", self.only_diff())
+
+    def test_another_judged_file_is_reported(self):
+        self.edit(self.fresh, lambda r: r["judged"].update(sha256="1" * 64))
+        self.assertIn("differs from a fresh regen in judged ", self.only_diff())
+
+    def test_a_report_of_another_layout_is_reported_in_either_tree(self):
+        for root, tree in ((self.tracked, "committed"), (self.fresh, "fresh")):
+            with self.subTest(tree=tree):
+                good = (root / self.REPORT).read_text()
+                self.edit(root, lambda r: r["layout"].update(sha256="2" * 64))
+                diff = self.only_diff()
+                self.assertIn("its layout hash is not that of", diff)
+                self.assertIn(tree, diff)
+                (root / self.REPORT).write_text(good)
+
+    def test_the_same_wrong_hash_in_both_trees_is_reported(self):
+        for root in (self.tracked, self.fresh):
+            self.edit(root, lambda r: r["layout"].update(sha256="2" * 64))
+        self.assertEqual(len(gate.compare(self.tracked, self.fresh)), 2)
+
+    def test_a_missing_report_is_reported(self):
+        (self.tracked / self.REPORT).unlink()
+        self.assertIn("not committed", self.only_diff())
+
+    def test_a_report_whose_layout_is_not_there_is_reported(self):
+        for root in (self.tracked, self.fresh):
+            (root / "layout" / "demo_interposer.gds").unlink()
+        self.assertEqual(len(gate.compare(self.tracked, self.fresh)), 2)
+
+    def test_a_report_without_its_layout_or_unreadable_is_reported(self):
+        for broken in ("{", "[]", '{"vias_checked": 17}', '{"layout": "x"}'):
+            with self.subTest(report=broken):
+                (self.fresh / self.REPORT).write_text(broken)
+                self.assertIn("its layout hash is not that of", self.only_diff())
 
 
 if __name__ == "__main__":

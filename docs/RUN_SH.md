@@ -22,6 +22,11 @@ and other calls set `ADK_DISPLAY=none`. `CHIPLET_FLOW_HOST` and `CHIPLET_FLOW_DI
 read by `run.sh`: each is passed into the container as it is when set, and no other caller variable
 is.
 
+`run.sh` sets `OMP_THREAD_LIMIT` in the container to the whole part of `ADK_CPUS`, at least 1
+(rounded down, so never above the CPUs). The caller's `OMP_THREAD_LIMIT` is read, not passed as it
+is: a smaller whole number is kept, and any other value is replaced. An OpenMP program that asks
+for more threads than the container's CPUs (ngspice does) so runs no more than they allow.
+
 The arguments are the command to run in the container. Options of `run.sh`'s own may lead them,
 and the first word that is not one starts the command:
 - `--examples DIR` mounts the examples checkout `DIR` read-only at `/examples`, and holds the image
@@ -37,9 +42,17 @@ and the first word that is not one starts the command:
   either one not a terminal (a pipe, a file, CI) the call stays non-interactive. A run with a TTY,
   this one or an interactive one, ends its container when the terminal hangs up (see Exit codes);
 - `--dry-run` makes every check, prints the `docker run` command on stdout as one shell-quoted
-  line, and runs nothing. It creates no `ADK_WORK` directory;
+  line, and runs nothing. It creates no `ADK_WORK` directory and no kept folder, so it
+  cannot say whether a kept folder can be made;
 - `--cwd REL` starts the command in `/work/REL` instead of `/work`. `REL` is relative, has no
-  `..`, and names a directory of `ADK_WORK` with no symlink on the way; anything else is refused.
+  `..`, and names a directory of `ADK_WORK` with no symlink on the way; anything else is refused;
+- `--vscode`, not with `--batch`, is for attaching VS Code: it gives the container a name of its own
+  and keeps the VS Code server and its extensions on the host for the next run. The name is
+  `adk-tools-<user>-<name of the work folder>-<6 characters>`, the same for every run of that work
+  folder, and a note prints it. The container ends with its shell, so keep that open. A second
+  `--vscode` container for the same work folder is refused while the first one runs; when both start
+  at the same moment, docker refuses the second by its name (exit 125). A call without the option
+  can run beside it.
 
 `bin/flow` is the launcher for one-shot calls, such as an editor task. It runs
 `bin/flow [--dry-run] [--lock FILE] [--image ID] -- <program> <args...>`, where `<program>` is `packaging-flow` or
@@ -103,6 +116,30 @@ image changes behaviour because of it.
 The value is the daemon's own ID for the image. Before it does anything else, `run.sh` asks the
 daemon for the ID of `ADK_TOOLS_IMAGE` and refuses unless it gets back the same string.
 
+## What is kept between runs
+
+Each call runs in a new container, and only `/work` stays. One more folder is kept, and a second
+with `--vscode`: chiplet-cosim's record of the sheets it wrote, which it checks before it opens a sheet in Xschem or Qucs-S. It lies
+on the host in `~/.local/state/adk-tools/work/`, or below `XDG_STATE_HOME` when that is an
+absolute path, one folder per work folder, and outside `/work`, so that a work folder from someone
+else cannot bring its own. In the container it is `/adk-state/chiplet-cosim`, and `XDG_STATE_HOME`
+is `/adk-state`.
+
+When the record cannot be kept, for example because your home is the work folder, a note says so and
+the call runs without it. If docker itself cannot read the place, as with some network homes, the
+container does not start: set `XDG_STATE_HOME` to a folder on a local disk.
+
+You can delete it, and it no longer applies when the work folder is moved. Sheets exported before
+are then refused. If such a sheet is your own, import it with `--trust-folder`. Exporting again
+gives you a new sheet, without your changes.
+
+With `--vscode`, the VS Code server and the extensions you install in the container are kept too, in
+the folder `vscode-server` beside the sheet record. It takes about 630 MB for each work folder, and
+it grows: each new version of VS Code downloads a server of its own of about that size into it. You
+can delete it when no container of that work folder runs; VS Code then downloads its server again.
+On a home that several machines share, use `--vscode` for one work folder on one machine at a time:
+docker sees only its own containers, and two servers would write the same files.
+
 ## Output
 
 `run.sh` writes nothing to stdout except the command under `--dry-run`. Everything else on stdout
@@ -113,7 +150,8 @@ comes from the command in the container.
 **A refusal** is one line starting with `error: `. It may be followed by lines indented with seven
 spaces that say how to fix it. After a refusal `run.sh` exits 1 and starts no container. The only
 thing it may leave behind is the `ADK_WORK` directory: it creates that directory before it reads
-the X cookie, and a cookie it cannot write is the one refusal that comes after that point.
+the X cookie, and only two refusals come after that point: a cookie it cannot write, and with
+`--vscode` a folder it cannot keep the VS Code server in, which may stay, empty.
 
 **The notes** are lines starting with `run.sh: `. They are printed together, once every check has
 passed, right before the container starts. The first three are fixed:
@@ -133,8 +171,9 @@ The words after either prefix say where the display came from or why there is no
 the person reading them, not part of this interface. A container with no display still starts;
 only GUI tools inside it fail.
 
-The notes that follow describe the memory cap, OpenROAD, the Nix store paths, the network and the
-release lock. Their number, order and wording are not part of this interface.
+The notes that follow describe the memory cap, OpenROAD, the Nix store paths, the network, the
+release lock, a sheet record that is not kept and `--vscode` (see What is kept between runs). Their
+number, order and wording are not part of this interface.
 
 With `ADK_STAGING_OVERLAY` set, the notes end with one line per overlay, in a fixed form:
 

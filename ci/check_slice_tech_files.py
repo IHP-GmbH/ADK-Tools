@@ -121,8 +121,10 @@ KNOWN = {
              "writes nothing"),
     ("runtime", "/opt/adk-tools/venv/bin/python3 -B /opt/adk-tools/ci/check_die_views.py "
                 "--listing /opt/adk-tools/die-views.sha256 --root /opt/adk-tools/die-views "
-                "--expect-sha256 \"$DIE_VIEWS_SHA256\" --manifest /opt/adk-tools/manifest.json"):
-        ((), "ci/check_die_views.py reads its listing, tree and manifest and writes nothing "
+                "--expect-sha256 \"$DIE_VIEWS_SHA256\" --manifest /opt/adk-tools/manifest.json "
+                "--shipped /opt/adk-tools/staging/packaging-flow"):
+        ((), "ci/check_die_views.py reads its listing, tree, manifest and the staged "
+             "packaging-flow's example dies and writes nothing "
              "outside its self-test"),
 }
 # Scripts a RUN mounts and runs with sh, by the path it runs them at, that write

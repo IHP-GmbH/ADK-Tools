@@ -29,7 +29,8 @@ two_die_interposer/
     layout/    GDS layouts + their sidecars
       two_die_interposer_interposer.gds   referenced by the .chiplet
       *.boundaries.json / *.ixn_methods.json  assembly-DRC sidecars
-    reports/   DRC reports: *_assembly_drc.lyrdb, *_cupillar_drc.json
+    reports/   DRC reports: *_assembly_drc.lyrdb, *_cupillar_drc.json,
+               and the via check: *_via_check.json
     (regenerated, git-ignored: layout/_complete.gds, .hyp, reports/assembly_drc/, logs/)
 ```
 
@@ -87,5 +88,11 @@ python3 /opt/adk-tools/chiplet_kicad_plugin/plugins/chiplet_export/tests/regener
     --board   example/kicad/two_die_interposer.kicad_pcb \
     --output-dir example/outputs
 ```
+
+The image build compares the committed `outputs/` with its own export, and the via
+check report changes with the path of the board file. To renew the committed files,
+mount this folder at `/opt/adk-tools/examples/two_die_interposer`, empty its
+`outputs/` first, and give the board and the output folder by that path. Commit all
+tracked files of that one export together.
 
 `adk-smoke` runs the same export end-to-end into a throwaway dir.

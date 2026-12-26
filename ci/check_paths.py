@@ -63,6 +63,8 @@ BUILT_EXACT = {
     "/opt/adk-tools/staging":
         "the parent of the staged trees, each COPY'd as staging/<name>; verify "
         "step 0b walks it whole",
+    "/opt/adk-tools/staging/adk-tools/ci":
+        "made by the version manifest's RUN, so the pin set's COPY does not give it the file's mode",
     # The venv used to sit in BUILT_AT_RUNTIME, where it was a PREFIX, so
     # `/opt/adk-tools/venv/bin/<anything>` was exempt with the reason "created
     # by the `python3 -m venv` RUN". That reason was true for python3 and pip
@@ -87,6 +89,8 @@ BUILT_EXACT = {
         "leg 19 sources both there",
     "/opt/adk-tools/venv/bin/packaging-flow":
         "console script from the editable install of staging/packaging-flow",
+    "/opt/adk-tools/venv/bin/chiplet-cosim":
+        "console script from the editable install of staging/chiplet-cosim",
     "/opt/adk-tools/venv/bin/chiplet-system-description":
         "console script from the editable install of staging/chiplet-spec/description",
     # COSIM_DEVSHELL: the RUN after the engine's ADD links it to the

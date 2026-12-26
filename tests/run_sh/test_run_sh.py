@@ -14,7 +14,9 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import pwd
 import re
+import shlex
 import shutil
 import signal
 import socket
@@ -93,6 +95,21 @@ if sys.argv[1:3] == ["image", "inspect"]:
                        if name.endswith(".nix-openroad") else "")
             print(os.environ.get(key, default))
     sys.exit(0)
+# run.sh --vscode's look for a container of its name: RUN_SH_TEST_CONTAINERS is
+# {"<name>": "<state>"}, and the filter is read as docker reads it, a pattern.
+if sys.argv[1:3] == ["container", "ls"]:
+    import re
+    # With RUN_SH_TEST_REMOVED, a path, the first look finds them and no later one.
+    gone = os.environ.get("RUN_SH_TEST_REMOVED")
+    if gone and os.path.exists(gone):
+        sys.exit(0)
+    if gone:
+        open(gone, "w").close()
+    pattern = sys.argv[sys.argv.index("--filter") + 1].split("=", 1)[1]
+    for name, state in json.loads(os.environ.get("RUN_SH_TEST_CONTAINERS", "{}")).items():
+        if re.search(pattern, "/" + name):
+            print(state)
+    sys.exit(int(os.environ.get("RUN_SH_TEST_LS_EXIT", "0")))
 # run.sh deletes the X cookie it mounts once docker run returns; keep a copy.
 for i, arg in enumerate(sys.argv):
     if arg == "-v" and sys.argv[i + 1].endswith(":/tmp/.Xauthority:ro"):
@@ -154,6 +171,7 @@ class StubbedLauncher:
         self.env = os.environ.copy()
         self.env.pop("ADK_TOOLS_IMAGE", None)
         self.env.pop("HOSTSLOT_ID", None)
+        self.env.pop("OMP_THREAD_LIMIT", None)  # the host's own must not reach the cases
         self.env.update({
             "PATH": str(stub_dir) + os.pathsep + self.env.get("PATH", ""),
             "RUN_SH_TEST_CALLS": str(self.calls_file),
@@ -280,7 +298,7 @@ CLOSURE_READS = [["image", "inspect", "--format",
                   '{{index .Config.Labels "%s"}}' % label, IMAGE_ID]
                  for label in (HOST_CLOSURE_LABEL, HOST_CLOSURE_SHA256_LABEL)]
 CAPS_LINE = ("run.sh: memory cap 8g (swap off), 4 CPUs "
-             "(ADK_MEM_LIMIT, ADK_CPUS)")
+             "(ADK_MEM_LIMIT, ADK_CPUS), 4 OpenMP threads")
 NO_OPENROAD_LINE = ("run.sh: no OpenROAD: route stages will refuse "
                     "(set ADK_OPENROAD)")
 LIBRELANE_LABEL = "org.ihp.adk-tools.nix-librelane"
@@ -373,7 +391,7 @@ class RunShEnv(StubbedLauncher):
         # mounts nor -t, whatever the shell running the suite has.
         for name in ("ADK_MEM_LIMIT", "ADK_CPUS", "ADK_OPENROAD",
                      "ADK_DISPLAY", "DISPLAY", "XAUTHORITY", "ADK_NETWORK",
-                     "CDPATH", "INTERCONNECT_PDK_ROOT"):
+                     "CDPATH", "INTERCONNECT_PDK_ROOT", "XDG_STATE_HOME"):
             self.env.pop(name, None)
         for name in [n for n in self.env if n.startswith("CHIPLET_FLOW_")]:
             del self.env[name]
@@ -386,13 +404,33 @@ class RunShEnv(StubbedLauncher):
             "RUN_SH_TEST_COOKIE": str(self.base / "cookie seen"),
         })
 
+    def record(self, work=None, state=None):
+        """The host folder of chiplet-cosim's sheet record for a work folder."""
+        key = hashlib.sha256(str(work or self.work).encode()).hexdigest()
+        return (state or self.home.resolve() / ".local/state") / "adk-tools/work" / key / "chiplet-cosim"
+
+    def record_argv(self, *where):
+        return ["--tmpfs", "/adk-state:mode=1777",
+                "-v", "%s:/adk-state/chiplet-cosim" % self.record(*where),
+                "-e", "XDG_STATE_HOME=/adk-state"]
+
+    def words_from_workdir(self, words):
+        """The words from -w to the image ID, without the record's, which must be there."""
+        words = words[words.index("-w"):words.index(IMAGE_ID)]
+        record = self.record_argv()
+        at = words.index(record[0])
+        self.assertEqual(words[at:at + len(record)], record)
+        return words[:at] + words[at + len(record):]
+
     def assert_nothing_created(self):
-        # No work dir and no passwd/group dir left behind.
+        # No work dir, no sheet record and no passwd/group dir left behind.
         self.assertFalse(self.work.exists())
+        self.assertFalse((self.home / ".local").exists())
         self.assertEqual(list(self.tmpdir.iterdir()), [])
 
     def remove_created(self):
         shutil.rmtree(self.work, ignore_errors=True)
+        shutil.rmtree(self.home / ".local", ignore_errors=True)
 
     @contextlib.contextmanager
     def terminal(self):
@@ -586,12 +624,14 @@ class RunShImageTests(RunShEnv, ImageRuleCases, unittest.TestCase):
             "--memory", "8g", "--memory-swap", "8g", "--cpus", "4",
             "--user", "%d:%d" % (os.getuid(), os.getgid()),
             "-e", "HOME=/tmp",
+            "-e", "OMP_THREAD_LIMIT=4",
             "-e", "ADK_TOOLS_IMAGE=%s" % IMAGE_ID,
             "-v", "%s/passwd:/etc/passwd:ro" % etc,
             "-v", "%s/group:/etc/group:ro" % etc,
             "-v", "%s:/work" % self.work,
             "-w", "/work",
             "-i",
+            *self.record_argv(),
             IMAGE_ID, *args])
         self.assertEqual(argv.count(IMAGE_ID), 1)
         self.assertFalse(etc.exists())
@@ -614,6 +654,38 @@ class RunShImageTests(RunShEnv, ImageRuleCases, unittest.TestCase):
                                      "16g", "--cpus", "2"])
         self.assertIn("run.sh: memory cap 16g (swap off), 2 CPUs",
                       result.stderr)
+
+    # (ADK_CPUS, the caller's OMP_THREAD_LIMIT or None for unset, the container's)
+    OPENMP_CASES = (
+        # the whole part of the CPU cap, at least 1
+        ("4", None, "4"), ("2", None, "2"), ("", None, "4"), ("1.5", None, "1"),
+        ("0.5", None, "1"), ("08", None, "8"), ("many", None, "1"),
+        # a smaller whole number the caller set is kept, leading zeros read as decimal
+        ("4", "2", "2"), ("16", "010", "10"), ("4", "1", "1"),
+        # anything else the caller set is replaced
+        ("4", "8", "4"), ("2", "2", "2"), ("4", "0", "4"), ("4", "many", "4"),
+        ("4", "2.5", "4"), ("16", "18446744073709551617", "16"),
+    )
+
+    def test_openmp_threads_stay_within_the_cpu_cap(self):
+        for cpus, asked, want in self.OPENMP_CASES:
+            with self.subTest(cpus=cpus, asked=asked):
+                self.reset()  # it keeps self.env, so each case sets both names
+                self.env["ADK_CPUS"] = cpus
+                self.env.pop("OMP_THREAD_LIMIT", None)
+                self.env.update({} if asked is None else {"OMP_THREAD_LIMIT": asked})
+                argv = self.run_argv(self.invoke(IMAGE_ID))
+                self.assertEqual([v for f, v in pairs(argv)
+                                  if f == "-e" and v.startswith("OMP_THREAD_LIMIT=")],
+                                 ["OMP_THREAD_LIMIT=" + want])
+
+    def test_the_container_sees_the_openmp_limit(self):
+        # through the stub's run of the command: the -e reaches the container, before the image
+        self.env.update({"ADK_CPUS": "2", "RUN_SH_TEST_EXEC": "1"})
+        result = self.invoke(IMAGE_ID, args=("sh", "-c", "echo $OMP_THREAD_LIMIT"))
+        self.assertEqual(result.stdout, "2\n")
+        self.assertIn("run.sh: memory cap 8g (swap off), 2 CPUs (ADK_MEM_LIMIT, ADK_CPUS), "
+                      "2 OpenMP threads", result.stderr)
 
     def test_an_unset_host_profile_passes_nothing(self):
         argv = self.run_argv(self.invoke(IMAGE_ID))
@@ -742,6 +814,253 @@ def lock_form_cases():
                                      indent=2) + "\n"),
         ("CRLF", canonical.replace("\n", "\r\n")),
         ("empty", ""))
+
+
+class RunShSheetRecordTests(RunShEnv, unittest.TestCase):
+    """chiplet-cosim's record of its sheets outlives the container."""
+
+    LOST = ("run.sh: chiplet-cosim's record of the sheets it writes is not kept after this run: "
+            "%s. A later run will refuse to import a sheet written in this one; export and "
+            "import it in the same run%s.")
+
+    parent_mode = 0o700
+
+    def assert_kept(self, *where):
+        result = self.invoke(IMAGE_ID)
+        argv = self.run_argv(result)
+        wanted = self.record_argv(*where)
+        at = argv.index("--tmpfs")
+        self.assertEqual(argv[at:at + len(wanted)], wanted)
+        self.assertLess(at, argv.index(IMAGE_ID))
+        self.assertNotIn("record of the sheets", result.stderr)
+        folder = self.record(*where)
+        self.assertEqual(folder.stat().st_mode & 0o777, 0o700)
+        self.assertEqual(folder.parent.stat().st_mode & 0o777, self.parent_mode)
+        return folder
+
+    def assert_lost(self, reason, end="", code=0):
+        result = self.invoke(IMAGE_ID)
+        argv = self.run_argv(result, code)
+        self.assertFalse([a for a in argv if "adk-state" in a], argv)
+        self.assertEqual([l for l in result.stderr.splitlines() if "record of the sheets" in l],
+                         [self.LOST % (reason, end)])
+
+    def test_each_work_folder_has_its_own_and_a_link_shares_its_targets(self):
+        first = self.assert_kept()
+        (first / "kept").write_text("x")
+        link = self.base / "link"
+        link.symlink_to(self.work)
+        self.calls_file.unlink()  # not reset(), which removes the record
+        self.env["ADK_WORK"] = str(link)
+        self.assertEqual(self.assert_kept(), first)
+        self.assertEqual((first / "kept").read_text(), "x")
+        self.calls_file.unlink()
+        other = self.base.resolve() / "other work"
+        self.env["ADK_WORK"] = str(other)
+        self.assert_kept(other)
+
+    def test_only_an_absolute_xdg_state_home_counts(self):
+        state = self.base.resolve() / "my state"
+        self.env["XDG_STATE_HOME"] = str(state)
+        self.assert_kept(None, state)
+        for value in ("relative/state", ""):
+            with self.subTest(value=value):
+                self.reset()
+                self.env["XDG_STATE_HOME"] = value
+                self.assert_kept()
+
+    def test_a_loose_folder_is_closed_to_others(self):
+        self.record().mkdir(parents=True)
+        self.parent_mode = self.record().parent.stat().st_mode & 0o777
+        for mode in (0o755, 0o500):
+            with self.subTest(mode=oct(mode)):
+                self.record().chmod(mode)
+                self.assert_kept()
+                self.calls_file.unlink()
+
+    def test_a_record_that_would_lie_in_the_work_folder_is_not_mounted(self):
+        # The home as the work folder, and a link that leads into it.
+        end = ", or set ADK_WORK to a folder of its own"
+        home = self.home.resolve()
+        self.env["ADK_WORK"] = str(home)
+        self.assert_lost("%s is inside ADK_WORK" % self.record(home), end)
+        self.assertFalse((home / ".local").exists())
+        self.reset()
+        self.env["ADK_WORK"] = str(self.work)
+        (self.work / "state").mkdir(parents=True)
+        (self.base / "state").symlink_to(self.work / "state")
+        self.env["XDG_STATE_HOME"] = str(self.base / "state")
+        self.assert_lost("%s is inside ADK_WORK" % self.record(None, self.work / "state"), end)
+
+    def test_a_record_that_cannot_be_kept_leaves_the_call_as_it_is(self):
+        self.env["RUN_SH_TEST_EXIT"] = "37"
+        (self.home / ".local").write_text("a file")
+        self.assert_lost("%s could not be made: Not a directory" % self.record(), code=37)
+        (self.home / ".local").unlink()
+        self.reset()
+        # A link to a folder of root, the one foreign folder a test can count on.
+        self.record().parent.mkdir(parents=True)
+        self.record().symlink_to("/usr")
+        self.assert_lost("/usr belongs to another user", code=37)
+        self.reset()
+        stub = self.base / "stub bin" / "chmod"
+        stub.write_text("#!/bin/sh\nexit 1\n")
+        stub.chmod(0o755)
+        self.assert_lost("%s cannot be written" % self.record(), code=37)
+
+    def test_a_colon_in_the_path_is_not_handed_to_docker(self):
+        state = self.base.resolve() / "st:ate"
+        self.env["XDG_STATE_HOME"] = str(state)
+        self.assert_lost("%s has a colon in its path, which docker cannot mount"
+                         % self.record(None, state))
+        self.assertFalse(state.exists())
+
+
+class RunShVscodeTests(RunShEnv, unittest.TestCase):
+    """--vscode: a container a person can find, and a kept VS Code server."""
+
+    def setUp(self):
+        super().setUp()
+        self.work = self.base.resolve() / "adk-work"
+        self.env["ADK_WORK"] = str(self.work)
+
+    def default_args(self):
+        return ["--vscode"]
+
+    def name(self, middle="adk-work", work=None):
+        user = re.sub("[^A-Za-z0-9_.-]", "-", pwd.getpwuid(os.getuid()).pw_name)
+        key = hashlib.sha256(str(work or self.work).encode()).hexdigest()
+        return "adk-tools-%s-%s-%s" % (user, middle, key[:6])
+
+    def folder(self, *where):
+        return self.record(*where).parent / "vscode-server"
+
+    def assert_refusal(self, *lines, args=None):
+        result = self.invoke(IMAGE_ID, args)
+        self.assertEqual((result.returncode, result.stdout), (1, ""), result.stderr)
+        self.assertEqual(result.stderr.splitlines(), list(lines))
+        self.assertNotIn("run", [c[0] for c in self.calls()])
+
+    def test_the_container_has_its_name_and_the_server_folder_is_kept(self):
+        result = self.invoke(IMAGE_ID)
+        argv = self.run_argv(result)
+        self.assertEqual(argv[argv.index("--name") + 1], self.name())
+        self.assertLess(argv.index("--name"), argv.index(IMAGE_ID))
+        self.assertIn(("-v", "%s:/tmp/.vscode-server" % self.folder()), pairs(argv))
+        self.assertEqual(self.folder().stat().st_mode & 0o777, 0o700)
+        self.assertEqual(self.folder().parent.stat().st_mode & 0o777, 0o700)
+        self.assertEqual([l for l in result.stderr.splitlines() if "VS Code" in l], [
+            "run.sh: VS Code: attach to the container %s; keep this shell open while you use it"
+            % self.name(),
+            "run.sh: VS Code's server and extensions are kept in %s" % self.folder()])
+
+    def test_the_option_adds_the_name_and_the_mount_and_nothing_else(self):
+        argv = self.run_argv(self.invoke(IMAGE_ID))
+        self.calls_file.unlink()
+        plain = self.run_argv(self.invoke(IMAGE_ID, []))
+        for value in (self.name(), "%s:/tmp/.vscode-server" % self.folder()):
+            at = argv.index(value)
+            del argv[at - 1:at + 1]
+        private = re.compile(r"adk-tools-etc\.[A-Za-z0-9]+")
+        self.assertEqual([private.sub("etc", a) for a in argv],
+                         [private.sub("etc", a) for a in plain])
+
+    def test_without_it_docker_is_not_asked_for_containers(self):
+        self.run_argv(self.invoke(IMAGE_ID, []))
+        self.assertNotIn("container", [c[0] for c in self.calls()])
+        self.assertFalse(self.folder().exists())
+
+    def test_a_name_docker_takes_comes_from_any_work_folder(self):
+        for given, middle in (("my chiplet (new)", "my-chiplet--new-"), ("a.b_c", "a.b_c"),
+                              ("x" * 60, "x" * 40)):
+            with self.subTest(given=given):
+                self.reset()
+                work = self.base.resolve() / given
+                self.env["ADK_WORK"] = str(work)
+                argv = self.run_argv(self.invoke(IMAGE_ID))
+                name = argv[argv.index("--name") + 1]
+                self.assertEqual(name, self.name(middle, work))
+                self.assertRegex(name, r"\A[a-zA-Z0-9][a-zA-Z0-9_.-]+\Z")
+
+    def test_a_container_of_that_name_is_refused(self):
+        for state in ("running", "paused", "restarting"):
+            with self.subTest(state=state):
+                self.reset()
+                self.env["RUN_SH_TEST_CONTAINERS"] = json.dumps({self.name(): state})
+                self.assert_refusal(
+                    "error: a container for this work folder is already running with --vscode: "
+                    + self.name(),
+                    "       Attach VS Code to that one, or leave its shell first. For a second one, "
+                    "set ADK_WORK to another folder.")
+                self.assert_nothing_created()
+        for state in ("exited", "created", "dead"):
+            with self.subTest(state=state):
+                self.reset()
+                self.env["RUN_SH_TEST_CONTAINERS"] = json.dumps({self.name(): state})
+                self.assert_refusal(
+                    "error: a stopped container still has the name " + self.name(),
+                    "       If you do not need it, remove it: docker rm " + self.name())
+                self.assert_nothing_created()
+
+    def test_only_the_whole_name_counts(self):
+        work = self.base.resolve() / "a.b"
+        self.env["ADK_WORK"] = str(work)
+        name = self.name("a.b", work)
+        self.env["RUN_SH_TEST_CONTAINERS"] = json.dumps(
+            {name + "-2": "running", "my-" + name: "running",
+             name.replace("a.b", "aXb"): "running"})
+        self.run_argv(self.invoke(IMAGE_ID))
+
+    def test_a_container_being_removed_is_waited_for(self):
+        self.env["RUN_SH_TEST_CONTAINERS"] = json.dumps({self.name(): "removing"})
+        self.env["RUN_SH_TEST_REMOVED"] = str(self.base / "removed")
+        self.run_argv(self.invoke(IMAGE_ID))
+        self.assertEqual([c[:2] for c in self.calls()].count(["container", "ls"]), 2)
+
+    def test_docker_failing_to_list_stops_the_call(self):
+        self.env["RUN_SH_TEST_LS_EXIT"] = "1"
+        self.assert_refusal()
+
+    def test_batch_is_refused(self):
+        for args in (["--vscode", "--batch"], ["--batch", "--vscode", "true"]):
+            with self.subTest(args=args):
+                self.assert_refusal(
+                    "error: --vscode does not go with --batch; a batch call ends with its command, "
+                    "and VS Code needs a container that stays", args=args)
+                self.assertEqual(self.calls(), [])
+                self.assert_nothing_created()
+
+    def test_a_dry_run_makes_no_folder_and_still_refuses_the_name(self):
+        result = self.invoke(IMAGE_ID, ["--vscode", "--dry-run"])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(" --name %s " % self.name(), result.stdout)
+        self.assertIn(":/tmp/.vscode-server ", result.stdout)
+        self.assert_nothing_created()
+        self.env["RUN_SH_TEST_CONTAINERS"] = json.dumps({self.name(): "running"})
+        self.assertEqual(self.invoke(IMAGE_ID, ["--vscode", "--dry-run"]).returncode, 1)
+
+    def test_a_folder_that_cannot_be_kept_is_refused(self):
+        def refused(folder, reason):
+            self.assert_refusal(
+                "error: --vscode cannot keep VS Code's server in %s: it %s" % (folder, reason),
+                "       Set XDG_STATE_HOME to a folder on a local disk, outside ADK_WORK.")
+            self.reset()
+        self.env["XDG_STATE_HOME"] = str(self.work / "state")
+        refused(self.folder(None, self.work / "state"), "is inside ADK_WORK")
+        state = self.base.resolve() / "st:ate"
+        self.env["XDG_STATE_HOME"] = str(state)
+        refused(self.folder(None, state), "has a colon in its path, which docker cannot mount")
+        del self.env["XDG_STATE_HOME"]
+        (self.home / ".local").write_text("a file")
+        refused(self.folder(), "could not be made: Not a directory")
+        (self.home / ".local").unlink()
+        self.folder().parent.mkdir(parents=True)
+        self.folder().symlink_to("/usr")
+        refused("/usr", "belongs to another user")
+        stub = self.base / "stub bin" / "chmod"
+        stub.write_text("#!/bin/sh\nexit 1\n")
+        stub.chmod(0o755)
+        refused(self.folder(), "cannot be written")
 
 
 class RunShLockTests(RunShEnv, unittest.TestCase):
@@ -1100,8 +1419,7 @@ class RunShStdinTests(RunShEnv, unittest.TestCase):
                 [str(ROOT / self.SCRIPT)], env=env, stdin=secondary,
                 capture_output=True, text=True, timeout=5, check=False)
         argv = self.run_argv(result)
-        at = argv.index("-w")
-        self.assertEqual(argv[at:at + 5], ["-w", "/work", "-i", "-t", IMAGE_ID])
+        self.assertEqual(self.words_from_workdir(argv), ["-w", "/work", "-i", "-t"])
 
 
 class RunShBatchTests(RunShEnv, unittest.TestCase):
@@ -1118,8 +1436,8 @@ class RunShBatchTests(RunShEnv, unittest.TestCase):
                 stdin=secondary, capture_output=True, text=True, timeout=5,
                 check=False)
         argv = self.run_argv(result)
-        at = argv.index("-w")
-        self.assertEqual(argv[at:at + 4], ["-w", "/work", IMAGE_ID, "true"])
+        self.assertEqual(self.words_from_workdir(argv), ["-w", "/work"])
+        self.assertEqual(argv[-2:], [IMAGE_ID, "true"])
         self.assertEqual(result.stderr.splitlines()[2], "run.sh: no display: --batch")
 
     def test_batch_does_not_read_adk_display(self):
@@ -1170,8 +1488,7 @@ class RunShBatchTests(RunShEnv, unittest.TestCase):
             result = self.batch_tty("sh", "-c", 'read a; echo "answer: $a"',
                                     stdin=secondary, stdout=secondary)
         argv = self.run_argv(result)
-        at = argv.index("-w")
-        self.assertEqual(argv[at:at + 5], ["-w", "/work", "-i", "-t", IMAGE_ID])
+        self.assertEqual(self.words_from_workdir(argv), ["-w", "/work", "-i", "-t"])
         self.assertIn("--cidfile", argv)
         self.assertEqual(result.stderr.splitlines()[2], "run.sh: no display: --batch")
         self.assertIn(b"answer: yes", os.read(primary, 4096))
@@ -1282,8 +1599,7 @@ class RunShBatchTests(RunShEnv, unittest.TestCase):
                 if self.calls_file.exists():
                     self.calls_file.unlink()
                 argv = self.run_argv(self.cwd_run(rel))
-                at = argv.index("-w")
-                self.assertEqual(argv[at:at + 3], ["-w", workdir, IMAGE_ID])
+                self.assertEqual(self.words_from_workdir(argv), ["-w", workdir])
 
     def test_cwd_that_leaves_work_is_refused(self):
         self.work.mkdir()
@@ -1312,7 +1628,9 @@ class RunShBatchTests(RunShEnv, unittest.TestCase):
         self.assertNotIn("run", [c[0] for c in self.calls()])
         line, = result.stdout.splitlines()
         self.assertTrue(line.startswith("docker run --rm --memory 8g "), line)
-        self.assertTrue(line.endswith(r" -w /work -i %s echo a\ b" % IMAGE_ID), line)
+        self.assertTrue(line.endswith(r" %s echo a\ b" % IMAGE_ID), line)
+        words = shlex.split(line)
+        self.assertEqual(self.words_from_workdir(words), ["-w", "/work", "-i"])
         self.assertEqual(result.stderr.splitlines()[:3], self.fixed_lines())
         self.assert_nothing_created()
 
@@ -2221,6 +2539,7 @@ class RunShDisplayTests(RunShEnv, unittest.TestCase):
     def test_a_cookie_that_cannot_be_written_stops_the_run(self):
         self.env["RUN_SH_TEST_XAUTH_FAIL"] = "1"
         result = self.invoke(IMAGE_ID)
+        self.assertFalse((self.home / ".local").exists())
         self.assertEqual(result.returncode, 1, result.stderr)
         self.assertEqual(result.stderr.splitlines()[-1],
                          "error: could not write the cookie for :18 from %s "
@@ -2962,6 +3281,7 @@ class BuildShEngineClosureTests(unittest.TestCase):
     FFTW = "/nix/store/%s-fftw-double-3.3.10" % ("2" * 32)
     GTK = "/nix/store/%s-gtk+3-3.24.49" % ("3" * 32)
     GCC = "/nix/store/%s-gcc-14.3.0" % ("4" * 32)
+    COREUTILS = "/nix/store/%s-coreutils-9.8" % ("5" * 32)
 
     def setUp(self):
         self.dir = Path(tempfile.mkdtemp())
@@ -2987,6 +3307,8 @@ class BuildShEngineClosureTests(unittest.TestCase):
             (self.dir / script).chmod(0o755)
         (self.dir / "ci").mkdir()
         (self.dir / "ci" / "check_paths.py").write_text("import sys\nsys.exit(0)\n")
+        (self.dir / "ci" / "check_commands.py").write_text(
+            "import os\nimport sys\nsys.exit(int(os.environ.get('STUB_COMMANDS_RC', '0')))\n")
         (self.dir / "ci" / "check_layer_depth.py").write_text(
             "import os\nimport sys\n"
             "open(os.environ['STUB_LAYER_ARGS'], 'w').write(' '.join(sys.argv[1:]))\n"
@@ -3001,7 +3323,7 @@ class BuildShEngineClosureTests(unittest.TestCase):
         self.mixsim = sorted(self.MIXSIM + [self.FFTW])
         self.listing(self.mixsim, name="mixsim-closure.txt")
         # The viewers' list leaves out what both engines' lists have.
-        self.viewers = sorted(self.VIEWERS + [self.GTK])
+        self.viewers = sorted(self.VIEWERS + [self.GTK, self.COREUTILS])
         self.listing(self.viewers, name="viewer-closure.txt")
         # The Verilog-AMS list leaves out what the other three have.
         self.vams = sorted(self.VAMS + [self.GCC])
@@ -3009,8 +3331,13 @@ class BuildShEngineClosureTests(unittest.TestCase):
         # The host's list is the whole closure, whatever the image's lists hold.
         self.host = sorted(self.HOST + [self.GLIBC])
         self.listing(self.host, name="host-closure.txt")
+        self.stdbuf(self.COREUTILS + "/bin/stdbuf")
         # The lock gives each host path the narHash the stub's store registers.
         self.lock(self.host)
+
+    def stdbuf(self, path):
+        (self.dir / "Dockerfile").write_text(
+            "FROM x\nENV COSIM_IVERILOG=/x/iverilog \\\n    COSIM_STDBUF=%s\n" % path)
 
     def lock(self, paths, sha256=HEX):
         (self.dir / "nix" / "host-closure.lock").write_text(
@@ -3020,7 +3347,7 @@ class BuildShEngineClosureTests(unittest.TestCase):
         (self.dir / "nix" / name).write_text(header + "".join(p + "\n" for p in paths))
 
     def build(self, closure=None, fails=None, nix_store=True, mixsim=None, osdi_rc=0,
-              viewers=None, vams=None, host=None, registered=HEX, layer_rc=0, args=()):
+              viewers=None, vams=None, host=None, registered=HEX, layer_rc=0, commands_rc=0, args=()):
         path = ("%s:" % (self.dir / "bin") if nix_store else "") + "/usr/bin:/bin"
         env = {k: v for k, v in os.environ.items() if k != "VERIFY_TAG"}
         env.update(PATH=path, STUB_ARGS=str(self.dir / "args"),
@@ -3036,6 +3363,7 @@ class BuildShEngineClosureTests(unittest.TestCase):
                    STUB_HOST_CLOSURE="\n".join(self.host if host is None else host) + "\n",
                    STUB_FAILS=fails or "", STUB_HASH=registered,
                    STUB_OSDI_ARGS=str(self.dir / "osdi-args"), STUB_OSDI_RC=str(osdi_rc),
+                   STUB_COMMANDS_RC=str(commands_rc),
                    STUB_LAYER_DEPTH_RC=str(layer_rc), STUB_LAYER_ARGS=str(self.dir / "layer-args"))
         (self.dir / "args").unlink(missing_ok=True)
         return subprocess.run(["bash", str(self.dir / "build.sh"), *args], cwd=self.dir,
@@ -3048,6 +3376,9 @@ class BuildShEngineClosureTests(unittest.TestCase):
         self.assertFalse((self.dir / "mixsim-closure.tar").exists())
         self.assertFalse((self.dir / "viewer-closure.tar").exists())
         self.assertFalse((self.dir / "vams-closure.tar").exists())
+
+    def test_a_command_without_a_wrapper_refuses_the_build(self):
+        self.assertRefused(self.build(commands_rc=1), "a command has no wrapper in bin/")
 
     def test_a_target_at_the_layer_limit_refuses_before_any_store_read(self):
         result = self.build(layer_rc=1)
@@ -3062,6 +3393,21 @@ class BuildShEngineClosureTests(unittest.TestCase):
                 self.build(args=args)
                 self.assertEqual((self.dir / "layer-args").read_text(),
                                  " ".join("--target " + t for t in targets.split()))
+
+    def test_a_stdbuf_no_list_has_is_refused_before_any_store_read(self):
+        other = "/nix/store/%s-coreutils-9.9/bin/stdbuf" % ("6" * 32)
+        for path in (other, "/usr/bin/stdbuf", self.COREUTILS + "/bin/env", ""):
+            with self.subTest(path=path):
+                self.stdbuf(path)
+                self.assertRefused(self.build(),
+                                   "COSIM_STDBUF in the Dockerfile is '%s', and no list" % path)
+                self.assertFalse((self.dir / "args").exists())
+        (self.dir / "Dockerfile").write_text("FROM x\n")
+        self.assertRefused(self.build(), "COSIM_STDBUF in the Dockerfile is ''")
+
+    def test_the_stdbuf_may_be_in_any_list_of_the_image(self):
+        self.stdbuf(self.FFTW + "/bin/stdbuf")
+        self.assertRefused(self.build(), "could not pack the engine's closure (cosim-closure.tar)")
 
     def test_the_store_closure_is_asked_of_each_list(self):
         result = self.build()
@@ -3313,8 +3659,11 @@ class StageDieViewsTests(unittest.TestCase):
                         else None))
         return out
 
-    def stage(self, *args, src="SRC", path=None):
-        env = {k: v for k, v in os.environ.items() if k != "STAGE_DIE_VIEWS_DIR"}
+    def stage(self, *args, src="SRC", path=None, shipped=None):
+        env = {k: v for k, v in os.environ.items()
+               if k not in ("STAGE_DIE_VIEWS_DIR", "STAGE_DIE_VIEWS_SHIPPED")}
+        if shipped is not None:
+            env["STAGE_DIE_VIEWS_SHIPPED"] = shipped
         if src == "SRC":
             env["STAGE_DIE_VIEWS_DIR"] = str(self.src)
         elif src is not None:
@@ -3406,6 +3755,48 @@ class StageDieViewsTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1, result.stderr)
         self.assertIn("is a symlink", result.stderr)
         self.assertIn("the copy in die-views is not what", result.stderr)
+
+    def shipped_tree(self, moved=False):
+        """Records bound to build records, and a tree of examples whose dies ship
+        them (or, MOVED, ship another one for B)."""
+        tree = self.outer / "examples"
+        for layout in (self.A, self.B):
+            build = ("build record of %s\n" % layout[:4]).encode()
+            (self.src / "records" / layout / "eda-views.json").write_text(json.dumps(
+                {"bound_to": {"layout_sha256": layout,
+                              "build_record_sha256": hashlib.sha256(build).hexdigest()}}))
+            die = tree / "ex" / "inputs" / "dies" / ("D" + layout[0])
+            die.mkdir(parents=True)
+            (die / "build-record.json").write_bytes(
+                b"emitted again\n" if moved and layout == self.B else build)
+            (die / "die-contract.json").write_text(json.dumps({"die": {"layout_sha256": layout}}))
+        self.write_listing()
+        return tree
+
+    def test_a_second_tree_whose_dies_ship_the_bound_build_records_stages(self):
+        tree = self.shipped_tree()
+        result = self.stage(shipped=str(tree))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("2 of them held to the build records %s ships, 0 of its dies have no "
+                      "record here" % tree, result.stdout)
+        self.assertTrue((self.repo / "die-views").is_dir())
+
+    def test_a_second_tree_with_another_build_record_refuses_check_included(self):
+        tree = self.shipped_tree(moved=True)
+        for args in ((), ("--check",)):
+            result = self.stage(*args, shipped=str(tree))
+            self.assertRefused(result, "is bound to build record")
+            self.assertIn("are not bound to the build records of the dies %s ships" % tree,
+                          result.stderr)
+
+    def test_the_second_tree_relative_or_a_link_refuses(self):
+        tree = self.shipped_tree()
+        self.assertRefused(self.stage(shipped="examples"),
+                           "STAGE_DIE_VIEWS_SHIPPED must be an absolute path, not examples")
+        link = self.outer / "link"
+        link.symlink_to(tree)
+        self.assertRefused(self.stage(shipped=str(link)),
+                           "is not a directory (a link is not accepted)")
 
 if __name__ == "__main__":
     unittest.main()

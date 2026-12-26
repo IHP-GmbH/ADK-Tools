@@ -1,0 +1,5 @@
+#!/bin/sh
+# The Python that holds our packages, so `python -m chiplet_cosim.cosim` and the
+# like run as our pages write them. python3 stays the system's: KiCad's own
+# scripts use it.
+exec /opt/adk-tools/venv/bin/python3 "$@"

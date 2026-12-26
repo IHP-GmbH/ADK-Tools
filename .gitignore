@@ -65,8 +65,9 @@ openroad/.venv/
 # outputs/ : the GDS layouts and their sidecars live under layout/; ignore only
 #            the heavy layout/*_complete.gds, the intermediate .hyp, the DRC
 #            working dir and the run logs. The DRC reports
-#            (reports/*_assembly_drc.lyrdb, reports/*_cupillar_drc.json) and
-#            MANIFEST.md stay tracked.
+#            (reports/*_assembly_drc.lyrdb, reports/*_cupillar_drc.json), the via
+#            check report (reports/*_via_check.json) and MANIFEST.md stay
+#            tracked.
 examples/**/outputs/layout/*_complete.gds
 examples/**/outputs/*.hyp
 examples/**/outputs/reports/assembly_drc/

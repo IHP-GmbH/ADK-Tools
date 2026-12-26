@@ -45,11 +45,29 @@ The interpreter environment is staging.pin's `NIX_PYTHON_OUTPATH` and `COSIM_DEV
 than the other, and a git on `PATH` outside the store. Each of the three must be in the shell's
 closure, read from its closureInfo's `store-paths`, with no store query. Every entry then writes the
 tool identity table from that closureInfo (`nix/tool_identity.py lane`): a row per pin in the
-closure, and git by its realpath and `--version`. It is exported as `ADK_TOOLS_TABLE`, with
-`ADK_TOOLS_CLOSURE` set to `sha256:` and the table's closure digest; that pair is how packaging-flow
-tells a run in this shell from one in the image. An evidence entry adds chiplet-cosim's row, its
-console script and the staged checkout's commit and tracked digest. A development tree can hold any
-edit, so a development entry leaves that row out, and what keys chiplet-cosim reads UNRESOLVED.
+closure (the lane's Python pin left out, as the image leaves it out), and git by its realpath and
+`--version`. Every row the image's table also has is written in the image's form: KLayout by its
+binary and `-v`, its Python module by version and package folder, and `python` by the store
+interpreter the venv's `python3` resolves to, with the venv as its tree. The tail shell adds
+`adk-verify-carrier-drc` as the image names it: the script its wrapper runs, by that file and its
+sha256, since a verification run starts it under the venv's `python3` in an emptied environment,
+never through the wrapper. The wrapper must be the one first on `PATH` and in the shell's closure,
+and its exec line must name exactly one script in the store. The table is exported as
+`ADK_TOOLS_TABLE`, with `ADK_TOOLS_CLOSURE` set to `sha256:` and the table's closure digest; that
+pair is how packaging-flow tells a run in this shell from one in the image.
+
+An evidence entry adds the rows of the staged checkouts: chiplet-cosim and assembly-lvs by their
+console scripts, commits and tracked digests, and the interposer PDK's DRC runner by the checkout's
+commit. A development tree can hold any edit, so a development entry leaves those rows out, and
+assembly.lvs, assembly.sim at gate level and system.drc read UNRESOLVED there. An evidence entry
+of the tail shell also adds `adk-drc`, by the ADK checkout's commit, as the image keys it. A run starts
+it in an emptied environment, where the tail shell's wrapper finds neither the venv nor the ADK, so
+the entry writes a launcher with both written in, `<venv>/adk-nix-tools/adk-drc`, and the row names
+it. The launcher is on no `PATH`; the wrapper stays the `adk-drc` a person types.
+
+So interposer.drc resolves in the tail shell in both modes, and assembly.drc in its evidence
+entries. In the cli and build shells both read UNRESOLVED, since those shells have neither row.
+chiplet.drc and system.terminal_map resolve in every entry.
 
 ## What it is not
 
@@ -263,9 +281,12 @@ drc) run. The `cli` and build shells are unchanged by it. It adds these packages
   and passes its arguments on whole:
   - `chiplet-export`: the plugin's `plugins/chiplet_export/chiplet_export_cli.py` under
     `tail-export-python`;
-  - `adk-drc`: `$ADK_ROOT/klayout/drc/run_drc.py` under the `cli` shell's venv interpreter;
+  - `adk-drc`: `$ADK_ROOT/klayout/drc/run_drc.py` under the `cli` shell's venv interpreter. A
+    verification run starts the evidence entry's launcher instead (see above);
   - `adk-verify-carrier-drc`: the store copy of this revision's `bin/adk-verify-carrier-drc` under
-    that interpreter, with `ADK_PYTHON` naming the same one for the deck runner it starts. Its
+    that interpreter, with `ADK_PYTHON` naming the same one for the deck runner it starts. A
+    verification run starts the script itself, with no `ADK_PYTHON`, and the script then starts
+    the deck runner under the interpreter it runs in. Its
     defaults for an argument not given are the image's `/opt/adk-tools` paths; packaging-flow gives
     every path the stage needs.
 
@@ -357,7 +378,9 @@ from the readers exists, so run them after any change under `nix/` as well.
 
 ## Tests
 
-These run without Nix and write only under a temporary directory.
+These run without Nix and write only under a temporary directory. CI runs
+`nix/test-cli-env.sh`, `nix/test_tool_identity.py` and `nix/test_tracked_tree.py`; run the rest
+by hand.
 
 ```sh
 nix/test-cli-env.sh                 # the hook's refusals, against throwaway git repositories

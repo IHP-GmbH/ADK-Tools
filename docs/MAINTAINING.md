@@ -313,7 +313,9 @@ mechanics behind its steps:
    clone of `origin` has neither the promoted `main` nor the tag) and confirm
    the baked manifest is clean. The build needs the sibling checkouts
    `staging.pin` lists (`STAGE_SIBLINGS`, by default the clone's parent
-   directory) and the die records (`STAGE_DIE_VIEWS_DIR`):
+   directory) and the die records (`STAGE_DIE_VIEWS_DIR`). Set
+   `STAGE_DIE_VIEWS_SHIPPED` to the tree of examples those records come with,
+   so the stager also holds them to the build records its dies ship:
    ```bash
    ./stage-sources.sh --check && ./stage-die-views.sh --check
    ./build.sh                                    # tags adk-tools:dev locally

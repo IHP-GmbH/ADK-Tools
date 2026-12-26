@@ -1,0 +1,19 @@
+{
+  "board_file": {
+    "compared": true,
+    "pieces_not_compared": 0,
+    "reason": null
+  },
+  "judged": {
+    "kind": "hyp",
+    "sha256": "7fbaea7d156d96abcc9570f53c97f5a1c1c33eeb2f177627d4af2e8a1aa66149"
+  },
+  "layout": {
+    "sha256": "714e156d4be2d94217db95d5170bdd43debe216cd4caa30b4b50bc1ed4b55e65"
+  },
+  "not_judged": [],
+  "schema": "adk-via-check",
+  "space_not_stated": [],
+  "version": "1.1.0",
+  "vias_checked": 17
+}

@@ -3,7 +3,7 @@
 #
 # Usage: ADK_TOOLS_IMAGE=sha256:<64 hex> ./run.sh [--examples DIR] [--lock FILE]
 #                                                 [--batch [--display] [--tty]] [--dry-run]
-#                                                 [--cwd REL]
+#                                                 [--cwd REL] [--vscode]
 #                                                 [command ...]
 #                                        (default command: interactive bash)
 #
@@ -23,11 +23,14 @@
 #                     --display. Otherwise it stays a batch call (bin/flow passes
 #                     it for the calls that ask)
 #   --dry-run         make every check, then print the docker command on stdout
-#                     instead of running it; ADK_WORK is not created
+#                     instead of running it; no folder is created
 #   --cwd REL         start the command in /work/REL rather than /work. REL is
 #                     relative, has no "..", and names a directory of ADK_WORK
 #                     with no symlink on the way (bin/flow passes the caller's
 #                     place in the workspace this way)
+#   --vscode          for attaching VS Code: give the container a name of its own and
+#                     keep the VS Code server and its extensions on the host for the
+#                     next run. The container ends with this shell, so keep it open
 #
 #   ADK_TOOLS_IMAGE   ID of the image to run, sha256:<64 hex>. Required: there
 #                     is no default, and a tag is refused (see below)
@@ -37,6 +40,10 @@
 #                     or lies inside it
 #   ADK_MEM_LIMIT     container memory cap, swap off (default: 8g)
 #   ADK_CPUS          container CPU cap (default: 4)
+#   OMP_THREAD_LIMIT  read, not passed as it is: the container's is the whole
+#                     part of ADK_CPUS, at least 1 (rounded down, so never
+#                     above the CPUs), or this value when it is a smaller
+#                     whole number
 #   ADK_OPENROAD      OpenROAD to mount, a <store>/<hash>-openroad-* path
 #                     (default: the one the image's label names, see below);
 #                     one the image's closure label does not list mounts the
@@ -56,6 +63,10 @@
 #                     when it is a local :N, else the newest ThinLinc session)
 #   ADK_NETWORK       none to run the container with no network (default:
 #                     docker's default network)
+#   XDG_STATE_HOME    read, not passed as it is: where chiplet-cosim's record of
+#                     its sheets is kept between runs, and with --vscode the
+#                     VS Code server (default, also for a relative path:
+#                     ~/.local/state); see docs/RUN_SH.md
 #   CHIPLET_FLOW_HOST, CHIPLET_FLOW_DIE_PROJECT
 #                     not read here: each passed into the container as it is
 #                     when set, never when unset. CHIPLET_FLOW_HOST is
@@ -98,12 +109,14 @@ BATCH=""
 BATCH_DISPLAY=""
 BATCH_TTY=""
 DRY_RUN=""
+VSCODE=""
 while [ $# -gt 0 ]; do
     case "$1" in
         --batch) BATCH=1; shift ;;
         --display) BATCH_DISPLAY=1; shift ;;
         --tty) BATCH_TTY=1; shift ;;
         --dry-run) DRY_RUN=1; shift ;;
+        --vscode) VSCODE=1; shift ;;
         --examples|--lock|--cwd)
             if [ $# -lt 2 ] || [ -z "$2" ]; then
                 echo "error: $1 needs a value" >&2
@@ -125,6 +138,10 @@ if [ -n "$BATCH_DISPLAY" ] && [ -z "$BATCH" ]; then
 fi
 if [ -n "$BATCH_TTY" ] && [ -z "$BATCH" ]; then
     echo "error: --tty only goes with --batch; without it the terminal is taken anyway" >&2
+    exit 1
+fi
+if [ -n "$VSCODE" ] && [ -n "$BATCH" ]; then
+    echo "error: --vscode does not go with --batch; a batch call ends with its command, and VS Code needs a container that stays" >&2
     exit 1
 fi
 # The container's stdin: the caller's, or none. A batch call takes none, unless
@@ -788,6 +805,42 @@ if [ -n "$CWD_REL" ]; then
         WORKDIR="/work/$REL"
     fi
 fi
+# What is kept for a work folder lies on the host under this key: each work folder
+# is /work inside, so what two of them keep would mix.
+WORK_KEY="$(printf '%s' "$ADK_WORK" | sha256sum | cut -d ' ' -f 1)"
+
+# --vscode: a name the person finds in VS Code's list. The user is in it because the
+# daemon is shared, and the key because two work folders can end in the same name.
+# So on this daemon the name in use also means that the server folder kept below is
+# in use. Looked for here, before ADK_WORK is made, and mounted below, once nothing
+# else can refuse.
+NAME_ARGS=()
+if [ -n "$VSCODE" ]; then
+    user="$(id -un 2> /dev/null)" || user="$(id -u)"
+    folder="${ADK_WORK##*/}"
+    VSCODE_NAME="$(printf 'adk-tools-%s-%s-%s' "$user" "${folder:0:40}" "${WORK_KEY:0:6}" \
+        | LC_ALL=C tr -c 'A-Za-z0-9_.-' '-')"
+    # A run that just ended may still be being removed: up to 10 s for docker to finish.
+    for _ in {1..20}; do
+        state="$(docker container ls --all --filter "name=^/${VSCODE_NAME//./\\.}\$" --format '{{.State}}')" || exit 1
+        [ "$state" = removing ] || break
+        sleep 0.5
+    done
+    case "$state" in
+        "") ;;
+        running|paused|restarting)
+            echo "error: a container for this work folder is already running with --vscode: $VSCODE_NAME" >&2
+            echo "       Attach VS Code to that one, or leave its shell first. For a second one, set ADK_WORK to another folder." >&2
+            exit 1
+            ;;
+        *)
+            echo "error: a stopped container still has the name $VSCODE_NAME" >&2
+            echo "       If you do not need it, remove it: docker rm $VSCODE_NAME" >&2
+            exit 1
+            ;;
+    esac
+    NAME_ARGS=(--name "$VSCODE_NAME")
+fi
 [ -n "$DRY_RUN" ] || mkdir -p "$ADK_WORK"
 
 # Hard boundaries: cap the container (and thus every process inside it,
@@ -801,6 +854,22 @@ fi
 # when one of them is killed.
 ADK_MEM_LIMIT="${ADK_MEM_LIMIT:-8g}"
 ADK_CPUS="${ADK_CPUS:-4}"
+# OpenMP threads stay within the container's CPUs. A program may ask OpenMP for
+# more threads than that (ngspice's spinit sets num_threads, 8 in the PDK's,
+# whatever OMP_NUM_THREADS says), and threads beyond --cpus are throttled by
+# the quota and spin on it; libgomp holds every parallel region to
+# OMP_THREAD_LIMIT whatever the program asks. A whole number from 1 below the
+# limit that the caller set is kept; any other value is replaced. Up to 9
+# digits, so bash arithmetic cannot wrap.
+OMP_LIMIT=1
+cpus_whole="${ADK_CPUS%%.*}"
+if [[ $cpus_whole =~ ^[0-9]{1,9}$ ]] && (( 10#$cpus_whole > 1 )); then
+    OMP_LIMIT=$(( 10#$cpus_whole ))
+fi
+if [[ ${OMP_THREAD_LIMIT:-} =~ ^[0-9]{1,9}$ ]] \
+        && (( 10#$OMP_THREAD_LIMIT >= 1 && 10#$OMP_THREAD_LIMIT < OMP_LIMIT )); then
+    OMP_LIMIT=$(( 10#$OMP_THREAD_LIMIT ))
+fi
 
 # Minimal passwd/group so the container user has a name (avoids
 # "I have no name!" prompts and user-lookup failures). A private mktemp dir
@@ -816,12 +885,14 @@ printf 'root:x:0:\nadk:x:%s:\n' "$(id -g)" > "$ETC_DIR/group"
 
 ARGS=(
     --rm
+    "${NAME_ARGS[@]}"
     --memory "$ADK_MEM_LIMIT"
     --memory-swap "$ADK_MEM_LIMIT"
     --cpus "$ADK_CPUS"
     "${NETWORK_ARGS[@]}"
     --user "$(id -u):$(id -g)"
     -e HOME=/tmp
+    -e "OMP_THREAD_LIMIT=$OMP_LIMIT"
     -e "ADK_TOOLS_IMAGE=$IMAGE"
     -v "$ETC_DIR/passwd:/etc/passwd:ro"
     -v "$ETC_DIR/group:/etc/group:ro"
@@ -894,11 +965,69 @@ if [ -n "$DISPLAY_N" ]; then
     fi
 fi
 
+# Folders kept on the host between runs, never below /work: a work folder from
+# someone else could bring its own. Made after every other refusal, so that none
+# of those leaves a folder behind.
+STATE_HOME="${XDG_STATE_HOME:-}"
+[[ $STATE_HOME == /* ]] || STATE_HOME="${HOME:-}/.local/state"
+KEPT="$STATE_HOME/adk-tools/work/$WORK_KEY"
+in_work() { [[ "$1/" == "${ADK_WORK%/}/"* ]]; }
+# keep_folder <folder, symlinks resolved>: make it, open to its
+# owner only. When it cannot be used, false, with the reason in KEEP_WHY. A dry run
+# makes nothing and looks at the path alone.
+keep_folder() {
+    local said
+    KEEP_WHY=""
+    if in_work "$1"; then
+        KEEP_WHY="is inside ADK_WORK"
+    elif [[ $1 == *:* ]]; then
+        KEEP_WHY="has a colon in its path, which docker cannot mount"
+    elif [ -n "$DRY_RUN" ]; then
+        :
+    elif ! said="$( (umask 077 && LC_ALL=C mkdir -p -- "$1") 2>&1)"; then
+        KEEP_WHY="could not be made: ${said##*: }"
+    elif [ ! -O "$1" ]; then
+        KEEP_WHY="belongs to another user"
+    elif ! chmod 700 -- "$1" 2> /dev/null; then
+        KEEP_WHY="cannot be written"
+    fi
+    [ -z "$KEEP_WHY" ]
+}
+
+# VS Code puts its server, its settings and the extensions installed in the
+# container into ~/.vscode-server, and HOME is /tmp.
+if [ -n "$VSCODE" ]; then
+    VSCODE_KEPT="$(realpath -m -- "$KEPT/vscode-server")"
+    if ! keep_folder "$VSCODE_KEPT"; then
+        echo "error: --vscode cannot keep VS Code's server in $VSCODE_KEPT: it $KEEP_WHY" >&2
+        echo "       Set XDG_STATE_HOME to a folder on a local disk, outside ADK_WORK." >&2
+        exit 1
+    fi
+    ARGS+=(-v "$VSCODE_KEPT:/tmp/.vscode-server")
+fi
+
+# chiplet-cosim opens a sheet in Xschem or Qucs-S only when its record says that
+# it wrote the sheet, and the record has to outlive the container. Of /adk-state only
+# this folder is mounted, so no other tool's state is kept; /adk-state is a tmpfs
+# because docker would make it as root, and other tools write their state there.
+RECORD="$(realpath -m -- "$KEPT/chiplet-cosim")"
+RECORD_NOTE=""
+if keep_folder "$RECORD"; then
+    ARGS+=(--tmpfs /adk-state:mode=1777
+        -v "$RECORD:/adk-state/chiplet-cosim" -e XDG_STATE_HOME=/adk-state)
+else
+    RECORD_NOTE="chiplet-cosim's record of the sheets it writes is not kept after this run: $RECORD $KEEP_WHY."
+    RECORD_NOTE+=" A later run will refuse to import a sheet written in this one; export and import it in the same run"
+    ! in_work "$RECORD" || RECORD_NOTE+=", or set ADK_WORK to a folder of its own"
+    RECORD_NOTE+="."
+fi
+
 # The first three notes are fixed (docs/RUN_SH.md): a launcher reads them.
 note "/work is $ADK_WORK"
 note "image $IMAGE, as ADK_TOOLS_IMAGE in the container"
 note "$DISPLAY_NOTE"
-note "memory cap $ADK_MEM_LIMIT (swap off), $ADK_CPUS CPUs (ADK_MEM_LIMIT, ADK_CPUS)"
+note "memory cap $ADK_MEM_LIMIT (swap off), $ADK_CPUS CPUs (ADK_MEM_LIMIT, ADK_CPUS)," \
+     "$OMP_LIMIT OpenMP threads"
 if [ -n "$CLOSURE_INSIDE" ]; then
     note "OpenROAD ${INSIDE_ENV[OPENROAD]} (the image's own, in its ENV)"
 elif [ -n "$OPENROAD_PATH" ]; then
@@ -910,6 +1039,11 @@ for n in "${STORE_NOTES[@]}"; do note "$n"; done
 [ -z "${ADK_NETWORK:-}" ] || note "no network (ADK_NETWORK=none)"
 [ -z "$LOCK_NOTE" ] || note "$LOCK_NOTE"
 [ -z "$REFERENCE_NOTE" ] || note "$REFERENCE_NOTE"
+[ -z "$RECORD_NOTE" ] || note "$RECORD_NOTE"
+if [ -n "$VSCODE" ]; then
+    note "VS Code: attach to the container $VSCODE_NAME; keep this shell open while you use it"
+    note "VS Code's server and extensions are kept in $VSCODE_KEPT"
+fi
 for n in "${OVERLAY_LINES[@]}"; do note "$n"; done
 
 # Not exec'd: the passwd/group and cookie bind-mounts must stay live for the
