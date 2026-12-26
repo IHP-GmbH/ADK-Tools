@@ -29,7 +29,7 @@ ARG JOBS=8
 # The base image every ubuntu stage starts from, pinned by digest: the
 # ubuntu:24.04 manifest index whose amd64 image (config 8bf6fbc9) the image
 # has been built on. The tag alone moves upstream, and with it every file the
-# base carries (coreutils' stdbuf among them) and the apt layers above it.
+# base carries and the apt layers above it.
 ARG UBUNTU_IMAGE=ubuntu:24.04@sha256:786a8b558f7be160c6c8c4a54f9a57274f3b4fb1491cf65146521ae77ff1dc54
 
 
@@ -627,7 +627,7 @@ ENV COSIM_DEVSHELL=/opt/adk-tools/cosim-devshell
 # engine's closure less what cosim-closure.tar already holds), checks the OSDI
 # files' bytes against nix/sg13g2-osdi.sha256, packs the listed paths into
 # mixsim-closure.tar and names the three pins as build arguments. MIXSIM_DEVSHELL
-# is where a run finds the engine: bin/ngspice, bin/iverilog, bin/vvp,
+# holds the engine a run finds through the COSIM_* paths (the runtime stage): bin/ngspice, bin/iverilog, bin/vvp,
 # lib/libvvp.so, lib/ngspice (ngspice's own: the code models, and the ivlng shim
 # and VPI module d_cosim loads) and osdi/, linked into those paths. None of it is
 # on PATH. A run gives d_cosim libvvp.so and ivlng by these absolute paths, so no
@@ -1111,6 +1111,20 @@ ENV OPENROAD=$NIX_OPENROAD_OUTPATH/bin/openroad \
 # /work they would leave files beside a person's sources. After the tool
 # identity table, so its own rule (ci/check_late_writes.py) is unchanged.
 ENV PYTHONDONTWRITEBYTECODE=1
+
+# What a mixed run (Verilog together with SPICE) starts, by the names
+# chiplet-cosim reads: the mixed-signal engine, the co-simulation interpreter,
+# and coreutils' stdbuf from the image's own store, whose bytes do not move with
+# Ubuntu's updates as /usr/bin/stdbuf's do. chiplet-cosim starts a mixed run
+# only on an engine it was tested with, and verify leg 17 asks it whether this
+# one is. build.sh checks before it builds that
+# a closure list of the image has the stdbuf path. Here and not beside the engines, so the tools image
+# stays as it is.
+ENV COSIM_NGSPICE_PREFIX=/opt/adk-tools/mixsim-devshell \
+    COSIM_IVERILOG=/opt/adk-tools/mixsim-devshell/bin/iverilog \
+    COSIM_LIBVVP=/opt/adk-tools/mixsim-devshell/lib/libvvp.so \
+    COSIM_COCOTB_PYTHON=/opt/adk-tools/cosim-devshell/bin/python3 \
+    COSIM_STDBUF=/nix/store/imad8dvhp77h0pjbckp6wvmnyhp8dpgg-coreutils-9.8/bin/stdbuf
 
 # License + third-party notices travel inside the image: it conveys GPL binaries
 # (KiCad fork, Chiplet Studio, KLayout, the plugin, gds-to-kicad), and GPL
@@ -1734,21 +1748,14 @@ RUN set -e; cd "$GF180MCU_PDK_ROOT"; \
         || { echo "gf180 pdk: no librelane config.tcl through \$PDK_ROOT/gf180mcuD"; exit 1; }; \
     echo "gf180 pdk: $(wc -l < "$list") files as listed, read-only"
 
-# 17. The check that every file chiplet-cosim's mixed capability entries pin
-#     is here with those bytes (the engine's files, the VPI modules a compiled
-#     file loads, the interpreter, libpython and cocotb, and each PDK's reached
-#     model and OSDI files) runs its self-test only: fake data, and that the
-#     installed chiplet-cosim still has each name the check takes from it. No
-#     pinned file of this image is read. The three recorded entries
-#     pin stdbuf and libstdbuf.so from coreutils 9.4-3ubuntu6.2 and this image
-#     ships 9.4-3ubuntu6.3, so none of them holds here. The full run is this
-#     command with --min-entries 3 in place of the two options, and the five
-#     COSIM_* paths the check's docstring names set; it comes back once
-#     chiplet-cosim's capability table holds mixed entries recorded against
-#     coreutils 9.4-3ubuntu6.3 and the current runner.
-#     After leg 16.
+# 17. The simulator a mixed run starts in this image (the COSIM_* paths the
+#     runtime stage sets) is one chiplet-cosim was tested with. The installed
+#     chiplet-cosim compares, with the function that refuses a run; a part that
+#     differs, or a model that is missing, stops the build. A model file with
+#     other bytes is printed and does not: such a run starts, and its result
+#     says so. As nobody, so it reads what any user can. After leg 16.
 RUN setpriv --reuid=65534 --regid=65534 --clear-groups \
-        /opt/adk-tools/venv/bin/python3 -B /opt/adk-tools/ci/check_cosim_mixed_entries.py --self-test --package
+        /opt/adk-tools/venv/bin/python3 -B /opt/adk-tools/ci/check_cosim_mixed_entries.py
 
 # 18. CHIPLET_FLOW_ROOT names the staged chiplet-flow, and the plans a builds
 #     entry reads from it are there: vehicle/plans/driver.pins.json and

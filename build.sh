@@ -312,6 +312,15 @@ MIXSIM_PATHS="$(read_list "$MIXSIM_LIST" \
 VIEWER_PATHS="$(read_list "$VIEWER_LIST" "$NIX_GTKWAVE_OUTPATH" "$NIX_GAW_OUTPATH" \
     "$NIX_XSCHEM_OUTPATH")" || exit 1
 VAMS_PATHS="$(read_list "$VAMS_LIST" "$NIX_VAMS_GNUCAP_OUTPATH" "$NIX_VAMS_DEVSHELL_OUTPATH")" || exit 1
+# The Dockerfile names the stdbuf a mixed run starts by its full store path. If
+# these lists move on without that path, only verify leg 17 would show it, after
+# the whole image is built.
+STDBUF="$(sed -nE 's/^(ENV)? *COSIM_STDBUF=([^ ]+).*/\2/p' Dockerfile)"
+grep -qxF -- "${STDBUF%/bin/stdbuf}" \
+    <<< "$COSIM_PATHS"$'\n'"$MIXSIM_PATHS"$'\n'"$VIEWER_PATHS"$'\n'"$VAMS_PATHS" || \
+    cosim_refuse "COSIM_STDBUF in the Dockerfile is '$STDBUF', and no list in nix/ that goes into the" \
+        "image has its store path. Set it to the stdbuf of a coreutils package that one of" \
+        "$COSIM_LIST, $MIXSIM_LIST, $VIEWER_LIST and $VAMS_LIST names."
 command -v nix-store > /dev/null || \
     cosim_refuse "no nix-store on PATH; $COSIM_LIST, $MIXSIM_LIST, $VIEWER_LIST, $VAMS_LIST and nix/host-closure.txt" \
         "are checked against this host's Nix store"

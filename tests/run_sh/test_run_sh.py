@@ -14,6 +14,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import pwd
 import re
 import shlex
 import shutil
@@ -94,6 +95,21 @@ if sys.argv[1:3] == ["image", "inspect"]:
                        if name.endswith(".nix-openroad") else "")
             print(os.environ.get(key, default))
     sys.exit(0)
+# run.sh --vscode's look for a container of its name: RUN_SH_TEST_CONTAINERS is
+# {"<name>": "<state>"}, and the filter is read as docker reads it, a pattern.
+if sys.argv[1:3] == ["container", "ls"]:
+    import re
+    # With RUN_SH_TEST_REMOVED, a path, the first look finds them and no later one.
+    gone = os.environ.get("RUN_SH_TEST_REMOVED")
+    if gone and os.path.exists(gone):
+        sys.exit(0)
+    if gone:
+        open(gone, "w").close()
+    pattern = sys.argv[sys.argv.index("--filter") + 1].split("=", 1)[1]
+    for name, state in json.loads(os.environ.get("RUN_SH_TEST_CONTAINERS", "{}")).items():
+        if re.search(pattern, "/" + name):
+            print(state)
+    sys.exit(int(os.environ.get("RUN_SH_TEST_LS_EXIT", "0")))
 # run.sh deletes the X cookie it mounts once docker run returns; keep a copy.
 for i, arg in enumerate(sys.argv):
     if arg == "-v" and sys.argv[i + 1].endswith(":/tmp/.Xauthority:ro"):
@@ -898,6 +914,153 @@ class RunShSheetRecordTests(RunShEnv, unittest.TestCase):
         self.assert_lost("%s has a colon in its path, which docker cannot mount"
                          % self.record(None, state))
         self.assertFalse(state.exists())
+
+
+class RunShVscodeTests(RunShEnv, unittest.TestCase):
+    """--vscode: a container a person can find, and a kept VS Code server."""
+
+    def setUp(self):
+        super().setUp()
+        self.work = self.base.resolve() / "adk-work"
+        self.env["ADK_WORK"] = str(self.work)
+
+    def default_args(self):
+        return ["--vscode"]
+
+    def name(self, middle="adk-work", work=None):
+        user = re.sub("[^A-Za-z0-9_.-]", "-", pwd.getpwuid(os.getuid()).pw_name)
+        key = hashlib.sha256(str(work or self.work).encode()).hexdigest()
+        return "adk-tools-%s-%s-%s" % (user, middle, key[:6])
+
+    def folder(self, *where):
+        return self.record(*where).parent / "vscode-server"
+
+    def assert_refusal(self, *lines, args=None):
+        result = self.invoke(IMAGE_ID, args)
+        self.assertEqual((result.returncode, result.stdout), (1, ""), result.stderr)
+        self.assertEqual(result.stderr.splitlines(), list(lines))
+        self.assertNotIn("run", [c[0] for c in self.calls()])
+
+    def test_the_container_has_its_name_and_the_server_folder_is_kept(self):
+        result = self.invoke(IMAGE_ID)
+        argv = self.run_argv(result)
+        self.assertEqual(argv[argv.index("--name") + 1], self.name())
+        self.assertLess(argv.index("--name"), argv.index(IMAGE_ID))
+        self.assertIn(("-v", "%s:/tmp/.vscode-server" % self.folder()), pairs(argv))
+        self.assertEqual(self.folder().stat().st_mode & 0o777, 0o700)
+        self.assertEqual(self.folder().parent.stat().st_mode & 0o777, 0o700)
+        self.assertEqual([l for l in result.stderr.splitlines() if "VS Code" in l], [
+            "run.sh: VS Code: attach to the container %s; keep this shell open while you use it"
+            % self.name(),
+            "run.sh: VS Code's server and extensions are kept in %s" % self.folder()])
+
+    def test_the_option_adds_the_name_and_the_mount_and_nothing_else(self):
+        argv = self.run_argv(self.invoke(IMAGE_ID))
+        self.calls_file.unlink()
+        plain = self.run_argv(self.invoke(IMAGE_ID, []))
+        for value in (self.name(), "%s:/tmp/.vscode-server" % self.folder()):
+            at = argv.index(value)
+            del argv[at - 1:at + 1]
+        private = re.compile(r"adk-tools-etc\.[A-Za-z0-9]+")
+        self.assertEqual([private.sub("etc", a) for a in argv],
+                         [private.sub("etc", a) for a in plain])
+
+    def test_without_it_docker_is_not_asked_for_containers(self):
+        self.run_argv(self.invoke(IMAGE_ID, []))
+        self.assertNotIn("container", [c[0] for c in self.calls()])
+        self.assertFalse(self.folder().exists())
+
+    def test_a_name_docker_takes_comes_from_any_work_folder(self):
+        for given, middle in (("my chiplet (new)", "my-chiplet--new-"), ("a.b_c", "a.b_c"),
+                              ("x" * 60, "x" * 40)):
+            with self.subTest(given=given):
+                self.reset()
+                work = self.base.resolve() / given
+                self.env["ADK_WORK"] = str(work)
+                argv = self.run_argv(self.invoke(IMAGE_ID))
+                name = argv[argv.index("--name") + 1]
+                self.assertEqual(name, self.name(middle, work))
+                self.assertRegex(name, r"\A[a-zA-Z0-9][a-zA-Z0-9_.-]+\Z")
+
+    def test_a_container_of_that_name_is_refused(self):
+        for state in ("running", "paused", "restarting"):
+            with self.subTest(state=state):
+                self.reset()
+                self.env["RUN_SH_TEST_CONTAINERS"] = json.dumps({self.name(): state})
+                self.assert_refusal(
+                    "error: a container for this work folder is already running with --vscode: "
+                    + self.name(),
+                    "       Attach VS Code to that one, or leave its shell first. For a second one, "
+                    "set ADK_WORK to another folder.")
+                self.assert_nothing_created()
+        for state in ("exited", "created", "dead"):
+            with self.subTest(state=state):
+                self.reset()
+                self.env["RUN_SH_TEST_CONTAINERS"] = json.dumps({self.name(): state})
+                self.assert_refusal(
+                    "error: a stopped container still has the name " + self.name(),
+                    "       If you do not need it, remove it: docker rm " + self.name())
+                self.assert_nothing_created()
+
+    def test_only_the_whole_name_counts(self):
+        work = self.base.resolve() / "a.b"
+        self.env["ADK_WORK"] = str(work)
+        name = self.name("a.b", work)
+        self.env["RUN_SH_TEST_CONTAINERS"] = json.dumps(
+            {name + "-2": "running", "my-" + name: "running",
+             name.replace("a.b", "aXb"): "running"})
+        self.run_argv(self.invoke(IMAGE_ID))
+
+    def test_a_container_being_removed_is_waited_for(self):
+        self.env["RUN_SH_TEST_CONTAINERS"] = json.dumps({self.name(): "removing"})
+        self.env["RUN_SH_TEST_REMOVED"] = str(self.base / "removed")
+        self.run_argv(self.invoke(IMAGE_ID))
+        self.assertEqual([c[:2] for c in self.calls()].count(["container", "ls"]), 2)
+
+    def test_docker_failing_to_list_stops_the_call(self):
+        self.env["RUN_SH_TEST_LS_EXIT"] = "1"
+        self.assert_refusal()
+
+    def test_batch_is_refused(self):
+        for args in (["--vscode", "--batch"], ["--batch", "--vscode", "true"]):
+            with self.subTest(args=args):
+                self.assert_refusal(
+                    "error: --vscode does not go with --batch; a batch call ends with its command, "
+                    "and VS Code needs a container that stays", args=args)
+                self.assertEqual(self.calls(), [])
+                self.assert_nothing_created()
+
+    def test_a_dry_run_makes_no_folder_and_still_refuses_the_name(self):
+        result = self.invoke(IMAGE_ID, ["--vscode", "--dry-run"])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(" --name %s " % self.name(), result.stdout)
+        self.assertIn(":/tmp/.vscode-server ", result.stdout)
+        self.assert_nothing_created()
+        self.env["RUN_SH_TEST_CONTAINERS"] = json.dumps({self.name(): "running"})
+        self.assertEqual(self.invoke(IMAGE_ID, ["--vscode", "--dry-run"]).returncode, 1)
+
+    def test_a_folder_that_cannot_be_kept_is_refused(self):
+        def refused(folder, reason):
+            self.assert_refusal(
+                "error: --vscode cannot keep VS Code's server in %s: it %s" % (folder, reason),
+                "       Set XDG_STATE_HOME to a folder on a local disk, outside ADK_WORK.")
+            self.reset()
+        self.env["XDG_STATE_HOME"] = str(self.work / "state")
+        refused(self.folder(None, self.work / "state"), "is inside ADK_WORK")
+        state = self.base.resolve() / "st:ate"
+        self.env["XDG_STATE_HOME"] = str(state)
+        refused(self.folder(None, state), "has a colon in its path, which docker cannot mount")
+        del self.env["XDG_STATE_HOME"]
+        (self.home / ".local").write_text("a file")
+        refused(self.folder(), "could not be made: Not a directory")
+        (self.home / ".local").unlink()
+        self.folder().parent.mkdir(parents=True)
+        self.folder().symlink_to("/usr")
+        refused("/usr", "belongs to another user")
+        stub = self.base / "stub bin" / "chmod"
+        stub.write_text("#!/bin/sh\nexit 1\n")
+        stub.chmod(0o755)
+        refused(self.folder(), "cannot be written")
 
 
 class RunShLockTests(RunShEnv, unittest.TestCase):
@@ -3118,6 +3281,7 @@ class BuildShEngineClosureTests(unittest.TestCase):
     FFTW = "/nix/store/%s-fftw-double-3.3.10" % ("2" * 32)
     GTK = "/nix/store/%s-gtk+3-3.24.49" % ("3" * 32)
     GCC = "/nix/store/%s-gcc-14.3.0" % ("4" * 32)
+    COREUTILS = "/nix/store/%s-coreutils-9.8" % ("5" * 32)
 
     def setUp(self):
         self.dir = Path(tempfile.mkdtemp())
@@ -3159,7 +3323,7 @@ class BuildShEngineClosureTests(unittest.TestCase):
         self.mixsim = sorted(self.MIXSIM + [self.FFTW])
         self.listing(self.mixsim, name="mixsim-closure.txt")
         # The viewers' list leaves out what both engines' lists have.
-        self.viewers = sorted(self.VIEWERS + [self.GTK])
+        self.viewers = sorted(self.VIEWERS + [self.GTK, self.COREUTILS])
         self.listing(self.viewers, name="viewer-closure.txt")
         # The Verilog-AMS list leaves out what the other three have.
         self.vams = sorted(self.VAMS + [self.GCC])
@@ -3167,8 +3331,13 @@ class BuildShEngineClosureTests(unittest.TestCase):
         # The host's list is the whole closure, whatever the image's lists hold.
         self.host = sorted(self.HOST + [self.GLIBC])
         self.listing(self.host, name="host-closure.txt")
+        self.stdbuf(self.COREUTILS + "/bin/stdbuf")
         # The lock gives each host path the narHash the stub's store registers.
         self.lock(self.host)
+
+    def stdbuf(self, path):
+        (self.dir / "Dockerfile").write_text(
+            "FROM x\nENV COSIM_IVERILOG=/x/iverilog \\\n    COSIM_STDBUF=%s\n" % path)
 
     def lock(self, paths, sha256=HEX):
         (self.dir / "nix" / "host-closure.lock").write_text(
@@ -3224,6 +3393,21 @@ class BuildShEngineClosureTests(unittest.TestCase):
                 self.build(args=args)
                 self.assertEqual((self.dir / "layer-args").read_text(),
                                  " ".join("--target " + t for t in targets.split()))
+
+    def test_a_stdbuf_no_list_has_is_refused_before_any_store_read(self):
+        other = "/nix/store/%s-coreutils-9.9/bin/stdbuf" % ("6" * 32)
+        for path in (other, "/usr/bin/stdbuf", self.COREUTILS + "/bin/env", ""):
+            with self.subTest(path=path):
+                self.stdbuf(path)
+                self.assertRefused(self.build(),
+                                   "COSIM_STDBUF in the Dockerfile is '%s', and no list" % path)
+                self.assertFalse((self.dir / "args").exists())
+        (self.dir / "Dockerfile").write_text("FROM x\n")
+        self.assertRefused(self.build(), "COSIM_STDBUF in the Dockerfile is ''")
+
+    def test_the_stdbuf_may_be_in_any_list_of_the_image(self):
+        self.stdbuf(self.FFTW + "/bin/stdbuf")
+        self.assertRefused(self.build(), "could not pack the engine's closure (cosim-closure.tar)")
 
     def test_the_store_closure_is_asked_of_each_list(self):
         result = self.build()
