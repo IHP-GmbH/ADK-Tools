@@ -155,11 +155,31 @@ class RunnerFromPackage(unittest.TestCase):
             with self.subTest(named=named):
                 self.package({"runner": named})
                 step = "" if named == "drc/link.py" else (
-                    ". Give its path relative to that folder, without '..'.")
+                    ". Give its path relative to the PDK, without '..'.")
                 said = self.refused()
                 self.assertIn(f"names the DRC runner {named}, which is not a path inside the PDK "
                               f"{self.pdk}", said)
                 self.assertTrue(said.endswith(f"{self.pdk}{step}"), said)
+
+    def test_a_rule_deck_folder_outside_the_pdk_is_refused(self):
+        """Its values decide which markers are left out of the count, so the
+        check stops before the deck runs."""
+        values = json.dumps({"rules": {"Padc_b": 40, "Padc_e": 75}})
+        outside = self.base / "outside"
+        outside.mkdir()
+        (outside / "interposer_tech_default.json").write_text(values)
+        inside = self.put("drc/rules/interposer_tech_default.json", values).parent
+        (self.pdk / "drc" / "link").symlink_to(outside)
+        self.put(NAMED, runner(["Padc.b"]))
+        for named in ("../outside", str(outside), "drc/link", str(inside), "drc/../drc/rules"):
+            with self.subTest(named=named):
+                package = self.package({"runner": NAMED, "deck_folder": named})
+                step = "" if named == "drc/link" else (
+                    ". Give its path relative to the PDK, without '..'.")
+                self.assertEqual(self.refused(), (
+                    f"carrier DRC: the technology package {package} names the rule deck folder "
+                    f"{named}, which is not a path inside the PDK {self.pdk}{step}"))
+                self.assertFalse((self.base / "run").exists())
 
     def test_a_missing_runner_is_refused_by_its_path(self):
         self.put(FIXED, runner())
@@ -177,7 +197,8 @@ class RunnerFromPackage(unittest.TestCase):
             "pitch_rules": {"IXN_spacing": 15, "IXN_pitch": 50}}}}))
         values = json.dumps({"rules": {"Padc_b": 40, "Padc_e": 75}})
         self.put(self.drc.DEFAULT_DRC["deck_folder"] + "/interposer_tech_default.json", values)
-        delegated = lambda: self.drc.delegated_bump_rules(self.gds, self.pdk, self.base / "ixn")[0]
+        delegated = lambda: self.drc.delegated_bump_rules(
+            self.gds, self.drc.rule_deck_folder(self.pdk), self.base / "ixn")[0]
         self.assertEqual(delegated(), {"Padc.b", "Padc.e"})
         for drc in ({"runner": NAMED, "deck_folder": "drc/rules"}, {"runner": NAMED}):
             with self.subTest(drc=drc):

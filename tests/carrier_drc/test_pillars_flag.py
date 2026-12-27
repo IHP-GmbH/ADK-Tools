@@ -49,7 +49,8 @@ class PillarsFlag(unittest.TestCase):
         self.manifest = {"pillars": [{"method": "fine"}]}
 
     def rules(self, pillars=None):
-        return self.drc.delegated_bump_rules(self.gds, self.pdk, self.ixn, pillars)
+        return self.drc.delegated_bump_rules(
+            self.gds, self.drc.rule_deck_folder(self.pdk), self.ixn, pillars)
 
     def test_the_default_reads_the_manifest_beside_the_gds(self):
         self.assertEqual(self.rules(), (set(), "no pillar manifest beside the GDS "

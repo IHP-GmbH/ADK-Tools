@@ -149,7 +149,7 @@ def _read_json(path, what):
         return None, f"{what} is missing or unreadable ({path}): {exc}"
 
 
-def delegated_bump_rules(gds, pdk_root, interconnect_root, pillars=None):
+def delegated_bump_rules(gds, decks, interconnect_root, pillars=None):
     """Which bump-to-bump rules this carrier delegates, and the reason either way.
 
     Delegation needs positive proof: the carrier has to carry an attachment
@@ -161,6 +161,7 @@ def delegated_bump_rules(gds, pdk_root, interconnect_root, pillars=None):
     a missing artifact can never waive a real violation; the rule then shows up
     as an unknown rule and fails the gate.
 
+    decks is the folder of the PDK's rule decks (rule_deck_folder), or None.
     pillars names the pillar manifest; None reads the one beside the GDS.
 
     Returns (rules, reason). rules is a possibly empty set.
@@ -177,7 +178,6 @@ def delegated_bump_rules(gds, pdk_root, interconnect_root, pillars=None):
     if not methods:
         return set(), f"{sidecar.name} records no attachment method"
 
-    decks = rule_deck_folder(pdk_root)
     if decks is None:
         return set(), "the technology package names no rule deck folder (drc.deck_folder)"
     tech, err = _read_json(decks / "interposer_tech_default.json", "interposer tech rules")
@@ -278,31 +278,40 @@ def package_drc(pdk_root):
     return drc if isinstance(drc, dict) else {}
 
 
+def _inside_pdk(pdk_root, what, named):
+    """The path of the PDK its technology package names as ``what``. One that
+    is not inside the PDK stops the check: a deck, or the rule values that
+    decide which markers are counted, would come from somewhere else."""
+    path = pdk_root / named
+    misspelt = Path(named).is_absolute() or ".." in Path(named).parts
+    if misspelt or not path.resolve().is_relative_to(pdk_root.resolve()):
+        # A link that leads out has the right spelling, so the step is not its.
+        step = ". Give its path relative to the PDK, without '..'." if misspelt else ""
+        raise SystemExit(f"carrier DRC: the technology package {pdk_root / TECHNOLOGY_PACKAGE} "
+                         f"names the {what} {named}, which is not a path inside the PDK "
+                         f"{pdk_root}{step}")
+    return path
+
+
 def drc_runner(pdk_root):
     """The DRC runner of the PDK at pdk_root (package_drc). A package that
-    names none, or one outside the PDK, stops the check: running some other
-    deck instead would judge the carrier by rules its PDK did not choose."""
-    package = pdk_root / TECHNOLOGY_PACKAGE
+    names none stops the check: running some other deck instead would judge
+    the carrier by rules its PDK did not choose."""
     named = package_drc(pdk_root).get("runner")
     if not isinstance(named, str) or not named:
-        raise SystemExit(f"carrier DRC: the technology package {package} names no DRC "
-                         f"runner (drc.runner), so there is no deck to run. "
+        raise SystemExit(f"carrier DRC: the technology package {pdk_root / TECHNOLOGY_PACKAGE} "
+                         f"names no DRC runner (drc.runner), so there is no deck to run. "
                          f"Name the kit's runner there.")
-    runner = pdk_root / named
-    misspelt = Path(named).is_absolute() or ".." in Path(named).parts
-    if misspelt or not runner.resolve().is_relative_to(pdk_root.resolve()):
-        # A link that leads out has the right spelling, so the step is not its.
-        step = ". Give its path relative to that folder, without '..'." if misspelt else ""
-        raise SystemExit(f"carrier DRC: the technology package {package} names the DRC "
-                         f"runner {named}, which is not a path inside the PDK {pdk_root}{step}")
-    return runner
+    return _inside_pdk(pdk_root, "DRC runner", named)
 
 
 def rule_deck_folder(pdk_root):
     """The folder of rule decks the PDK's deck reads (package_drc), or None
     when its package names none."""
     named = package_drc(pdk_root).get("deck_folder")
-    return pdk_root / named if isinstance(named, str) and named else None
+    if not isinstance(named, str) or not named:
+        return None
+    return _inside_pdk(pdk_root, "rule deck folder", named)
 
 
 def run_deck(run_drc, gds, topcell, run_dir, threads):
@@ -436,6 +445,7 @@ def main(argv=None):
                        / "two_die_interposer_interposer.gds")
     baseline_path = args.baseline or (example / "carrier_drc_baseline.json")
     run_drc = drc_runner(args.pdk_root)
+    decks = rule_deck_folder(args.pdk_root)
 
     for path, what in ((gds, "interposer GDS"), (run_drc, "PDK DRC runner"),
                        (baseline_path, "baseline")):
@@ -462,7 +472,7 @@ def main(argv=None):
     print(f"  total   : {sum(counts.values())} marker(s) "
           f"across {len(counts)} rule(s)")
 
-    delegated, reason = delegated_bump_rules(gds, args.pdk_root,
+    delegated, reason = delegated_bump_rules(gds, decks,
                                              args.interconnect_root, args.pillars)
     fired = [r for r in BUMP_TO_BUMP_RULES if counts.get(r)]
     if delegated:
