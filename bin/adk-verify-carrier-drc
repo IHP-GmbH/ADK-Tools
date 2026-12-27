@@ -34,6 +34,10 @@ markers, and zero markers against a baseline reads exactly like a clean run.
 
 One class of rule is delegated rather than compared: see BUMP_TO_BUMP_RULES.
 
+The runner is the one the PDK's technology package names (drc.runner in
+libs.tech/adk/technology.json), so a carrier from another PDK is checked by its
+own deck. A PDK without that file is run at the path IntM4TM2 keeps it at.
+
 With --margins-dir, the PDK's drc_margins.py also runs on the carrier once the
 deck is done and writes its report there, with one "margins :" line saying
 where or why not. It is advisory: the exit status is the deck's either way.
@@ -238,6 +242,36 @@ def _reported_rules(blob):
     return set(re.findall(r"['\"]([^'\"]+)['\"]", match.group(1)))
 
 
+# Where a PDK keeps its technology package, and where the runner is in a PDK
+# that has none.
+TECHNOLOGY_PACKAGE = Path("libs.tech") / "adk" / "technology.json"
+DEFAULT_RUNNER = Path("libs.tech") / "klayout" / "tech" / "drc" / "run_drc.py"
+
+
+def drc_runner(pdk_root):
+    """The DRC runner of the PDK at pdk_root: the file its technology package
+    names, or DEFAULT_RUNNER when the PDK has no package. A package that names
+    none, or one outside the PDK, stops the check: running some other deck
+    instead would judge the carrier by rules its PDK did not choose."""
+    package = pdk_root / TECHNOLOGY_PACKAGE
+    if not (package.exists() or package.is_symlink()):
+        return pdk_root / DEFAULT_RUNNER
+    document, err = _read_json(package, "the technology package")
+    if err:
+        raise SystemExit(f"carrier DRC: {err}")
+    drc = document.get("drc") if isinstance(document, dict) else None
+    named = drc.get("runner") if isinstance(drc, dict) else None
+    if not isinstance(named, str) or not named:
+        raise SystemExit(f"carrier DRC: the technology package {package} names no DRC "
+                         f"runner (drc.runner), so there is no deck to run")
+    runner = pdk_root / named
+    if Path(named).is_absolute() or \
+            not runner.resolve().is_relative_to(pdk_root.resolve()):
+        raise SystemExit(f"carrier DRC: the technology package {package} names the DRC "
+                         f"runner {named}, which is outside the PDK {pdk_root}")
+    return runner
+
+
 def run_deck(run_drc, gds, topcell, run_dir, threads):
     # A reused run dir would make the glob below sum this run's markers with
     # whatever a previous run left behind, so refuse it rather than report a
@@ -269,6 +303,10 @@ def run_deck(run_drc, gds, topcell, run_dir, threads):
     reports = sorted(Path(run_dir).glob("*.lyrdb"))
     if not reports:
         undecidable("the deck produced no report database")
+
+    if len(reports) > 1:
+        undecidable("the deck left {} report databases ({}) where one is "
+                    "expected".format(len(reports), ", ".join(r.name for r in reports)))
 
     if DECK_COMPLETION_LINE not in blob:
         undecidable("the deck never reached its completion line "
@@ -363,8 +401,7 @@ def main(argv=None):
     gds = args.gds or (example / "outputs" / "layout"
                        / "two_die_interposer_interposer.gds")
     baseline_path = args.baseline or (example / "carrier_drc_baseline.json")
-    run_drc = (args.pdk_root / "libs.tech" / "klayout" / "tech" / "drc"
-               / "run_drc.py")
+    run_drc = drc_runner(args.pdk_root)
 
     for path, what in ((gds, "interposer GDS"), (run_drc, "PDK DRC runner"),
                        (baseline_path, "baseline")):
