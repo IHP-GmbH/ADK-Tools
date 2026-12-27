@@ -36,7 +36,16 @@ One class of rule is delegated rather than compared: see BUMP_TO_BUMP_RULES.
 
 The runner is the one the PDK's technology package names (drc.runner in
 libs.tech/adk/technology.json), so a carrier from another PDK is checked by its
-own deck. A PDK without that file is run at the path IntM4TM2 keeps it at.
+own deck. A PDK without that file is run at the path IntM4TM2 keeps it at. A
+runner of any PDK is called and read the same way:
+
+  <python> <runner> --path <gds> --run_dir <folder> --threads <n> --mp 1
+                    --topcell <cell>
+
+It leaves one report in the folder, <gds stem>_<cell>_all.lyrdb, with every
+rule that ran as a category. It prints DECK_COMPLETION_LINE once the deck
+reached its end, and "Violated rules: ['A.a', ...]" when a rule fired. It exits
+0 with no violation, 1 with one and anything else when it could not run.
 
 With --margins-dir, the PDK's drc_margins.py also runs on the carrier once the
 deck is done and writes its report there, with one "margins :" line saying
@@ -162,9 +171,10 @@ def delegated_bump_rules(gds, pdk_root, interconnect_root, pillars=None):
     if not methods:
         return set(), f"{sidecar.name} records no attachment method"
 
-    tech, err = _read_json(
-        pdk_root / "libs.tech" / "klayout" / "tech" / "drc" / "rule_decks"
-        / "interposer_tech_default.json", "interposer tech rules")
+    decks = rule_deck_folder(pdk_root)
+    if decks is None:
+        return set(), "the technology package names no rule deck folder (drc.deck_folder)"
+    tech, err = _read_json(decks / "interposer_tech_default.json", "interposer tech rules")
     if err:
         return set(), err
     rules = tech.get("rules", {})
@@ -242,40 +252,53 @@ def _reported_rules(blob):
     return set(re.findall(r"['\"]([^'\"]+)['\"]", match.group(1)))
 
 
-# Where a PDK keeps its technology package, and where the runner is in a PDK
-# that has none.
+# Where a PDK keeps its technology package, and where the runner and the rule
+# decks are in a PDK that has none.
 TECHNOLOGY_PACKAGE = Path("libs.tech") / "adk" / "technology.json"
-DEFAULT_RUNNER = Path("libs.tech") / "klayout" / "tech" / "drc" / "run_drc.py"
+DEFAULT_DRC = {"runner": "libs.tech/klayout/tech/drc/run_drc.py",
+               "deck_folder": "libs.tech/klayout/tech/drc/rule_decks"}
 
 
-def drc_runner(pdk_root):
-    """The DRC runner of the PDK at pdk_root: the file its technology package
-    names, or DEFAULT_RUNNER when the PDK has no package. A package that names
-    none, or one outside the PDK, stops the check: running some other deck
-    instead would judge the carrier by rules its PDK did not choose."""
+def package_drc(pdk_root):
+    """The drc block of the PDK's technology package: empty when the package
+    states none, and DEFAULT_DRC when the PDK has no package."""
     package = pdk_root / TECHNOLOGY_PACKAGE
     if not (package.exists() or package.is_symlink()):
-        return pdk_root / DEFAULT_RUNNER
+        return DEFAULT_DRC
     document, err = _read_json(package, "the technology package")
     if err:
         raise SystemExit(f"carrier DRC: {err}")
     drc = document.get("drc") if isinstance(document, dict) else None
-    named = drc.get("runner") if isinstance(drc, dict) else None
+    return drc if isinstance(drc, dict) else {}
+
+
+def drc_runner(pdk_root):
+    """The DRC runner of the PDK at pdk_root (package_drc). A package that
+    names none, or one outside the PDK, stops the check: running some other
+    deck instead would judge the carrier by rules its PDK did not choose."""
+    package = pdk_root / TECHNOLOGY_PACKAGE
+    named = package_drc(pdk_root).get("runner")
     if not isinstance(named, str) or not named:
         raise SystemExit(f"carrier DRC: the technology package {package} names no DRC "
                          f"runner (drc.runner), so there is no deck to run")
     runner = pdk_root / named
-    if Path(named).is_absolute() or \
+    if Path(named).is_absolute() or ".." in Path(named).parts or \
             not runner.resolve().is_relative_to(pdk_root.resolve()):
         raise SystemExit(f"carrier DRC: the technology package {package} names the DRC "
-                         f"runner {named}, which is outside the PDK {pdk_root}")
+                         f"runner {named}, which is not a path inside the PDK {pdk_root}")
     return runner
 
 
+def rule_deck_folder(pdk_root):
+    """The folder of rule decks the PDK's deck reads (package_drc), or None
+    when its package names none."""
+    named = package_drc(pdk_root).get("deck_folder")
+    return pdk_root / named if isinstance(named, str) and named else None
+
+
 def run_deck(run_drc, gds, topcell, run_dir, threads):
-    # A reused run dir would make the glob below sum this run's markers with
-    # whatever a previous run left behind, so refuse it rather than report a
-    # total nobody can attribute.
+    # A reused run dir would leave more than one report below, and nobody could
+    # tell which is this run's.
     stale = sorted(Path(run_dir).glob("*.lyrdb"))
     if stale:
         raise SystemExit(
@@ -321,9 +344,7 @@ def run_deck(run_drc, gds, topcell, run_dir, threads):
     if proc.returncode == 0:
         reported = reported or set()
 
-    counts = collections.Counter()
-    for rep in reports:
-        counts.update(parse_lyrdb(rep))
+    counts = parse_lyrdb(reports[0])
 
     # Cross-check the two independent accounts of what fired. They disagree
     # only if a report was misparsed or came from somewhere other than this

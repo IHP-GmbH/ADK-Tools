@@ -127,10 +127,11 @@ class RunnerFromPackage(unittest.TestCase):
 
     def test_an_unreadable_package_is_refused(self):
         self.put(FIXED, runner())
-        for text in ("{", "[]"):
-            with self.subTest(text=text):
-                self.put("libs.tech/adk/technology.json", text)
-                self.assertIn("the technology package", self.refused())
+        package = self.put("libs.tech/adk/technology.json", "{")
+        self.assertTrue(self.refused().startswith(
+            f"carrier DRC: the technology package is missing or unreadable ({package}): "))
+        package.write_text("[]")
+        self.assertIn("names no DRC runner (drc.runner)", self.refused())
 
     def test_a_package_that_is_a_broken_link_is_refused(self):
         self.put(FIXED, runner())
@@ -144,10 +145,12 @@ class RunnerFromPackage(unittest.TestCase):
         outside.write_text(runner())
         self.put("drc/link.py", "").unlink()
         (self.pdk / "drc" / "link.py").symlink_to(outside)
-        for named in ("../outside.py", str(outside), "drc/link.py"):
+        inside = str(self.put(NAMED, runner()))
+        for named in ("../outside.py", str(outside), "drc/link.py", inside,
+                      "drc/../" + NAMED):
             with self.subTest(named=named):
                 self.package({"runner": named})
-                self.assertIn(f"names the DRC runner {named}, which is outside the PDK",
+                self.assertIn(f"names the DRC runner {named}, which is not a path inside the PDK",
                               self.refused())
 
     def test_a_missing_runner_is_refused_by_its_path(self):
@@ -155,6 +158,26 @@ class RunnerFromPackage(unittest.TestCase):
         self.package({"runner": NAMED})
         self.assertEqual(self.refused(), f"carrier DRC: PDK DRC runner not found: "
                                          f"{self.pdk / NAMED}")
+
+    def test_the_rule_values_come_from_the_named_deck_folder(self):
+        """Values in a folder the running deck does not read delegate nothing."""
+        self.gds.with_suffix(".pillars.json").write_text(json.dumps(
+            {"pillars": [{"method": "fine"}]}))
+        registry = self.base / "ixn" / "manifest" / "interconnect_methods.json"
+        registry.parent.mkdir(parents=True)
+        registry.write_text(json.dumps({"methods": {"fine": {
+            "pitch_rules": {"IXN_spacing": 15, "IXN_pitch": 50}}}}))
+        values = json.dumps({"rules": {"Padc_b": 40, "Padc_e": 75}})
+        self.put(self.drc.DEFAULT_DRC["deck_folder"] + "/interposer_tech_default.json", values)
+        delegated = lambda: self.drc.delegated_bump_rules(self.gds, self.pdk, self.base / "ixn")[0]
+        self.assertEqual(delegated(), {"Padc.b", "Padc.e"})
+        for drc in ({"runner": NAMED, "deck_folder": "drc/rules"}, {"runner": NAMED}):
+            with self.subTest(drc=drc):
+                self.package(drc)
+                self.assertEqual(delegated(), set())
+        self.package({"runner": NAMED, "deck_folder": "drc/rules"})
+        self.put("drc/rules/interposer_tech_default.json", values)
+        self.assertEqual(delegated(), {"Padc.b", "Padc.e"})
 
     def test_a_run_that_proves_nothing_is_not_a_pass(self):
         self.package({"runner": NAMED})
