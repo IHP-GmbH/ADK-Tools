@@ -88,7 +88,7 @@ def row(name, binary, path=None):
 
 
 def kind(tools, argv):
-    entry = types.SimpleNamespace(tools=tuple(tools),
+    entry = types.SimpleNamespace(tools=tuple(tools), options=(),
                                   argv_builder=lambda *args, **kwargs: [str(a) for a in argv])
     return types.SimpleNamespace(ENTRY=entry)
 
@@ -214,10 +214,24 @@ class ExecFrame(unittest.TestCase):
         def argv(inputs, outputs, options, tools, *, variables, tool_places):
             return [str(tool_places["python"]["path"] / "bin" / "python3"),
                     str(tools["intm4tm2-run-drc"]), "--path", "x"]
-        entry = types.SimpleNamespace(tools=("python", "intm4tm2-run-drc"), argv_builder=argv)
+        entry = types.SimpleNamespace(tools=("python", "intm4tm2-run-drc"), options=(),
+                                      argv_builder=argv)
         red, out = self.frame({("system.drc", "run_here"): types.SimpleNamespace(ENTRY=entry)})
         self.assertEqual(red, 0, out)
         self.assertIn(f"intm4tm2-run-drc {self.python} {self.script} --help: rc 0", out)
+
+    def test_a_builder_is_handed_a_value_for_each_option_its_kind_names(self):
+        """assembly.drc puts the adapters it reads from its options on the command."""
+        def argv(inputs, outputs, options, tools, *, variables):
+            return [str(tools["adk-drc"]), "--interposer-adapter", options["interposer_adapter"]]
+        for named, reds in ((("interposer_adapter",), 0), ((), 1)):
+            with self.subTest(named=named):
+                entry = types.SimpleNamespace(tools=("adk-drc", "klayout-python"), options=named,
+                                              argv_builder=argv)
+                red, out = self.frame({("assembly.drc", "run_here"):
+                                       types.SimpleNamespace(ENTRY=entry)})
+                self.assertEqual(red, reds, out)
+                self.assertEqual("its argv builder raised KeyError" in out, bool(reds), out)
 
     def test_a_wrapper_with_no_python_row_is_red(self):
         table = {"tools": [r for r in self.table["tools"] if r["name"] != "python"]}

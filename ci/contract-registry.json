@@ -46,7 +46,7 @@
       "consumers": [],
       "declarations": [],
       "packages": {},
-      "why": "the reference .chiplet reader and the vendored copies of it. A mirror is compared with the pin byte for byte. A copy checked elsewhere is taken at a commit its own tree declares, and that tree's suite checks it against that commit, which may be behind the pin; a byte comparison with the pin would be red on a lag that is declared and guarded, so this gate asserts the copy, the guard and the declaration are there and prints both versions. A copy that catches up with the pin returns to mirrors in the same commit. More copies are not listed here: staging.pin's inventory of the image's six chiplet_format_io copies (above STAGE_CHIPLET_SPEC_REF) names each one and what checks it, ci/check_vendored_reader.py among them."
+      "why": "the reference .chiplet reader and the vendored copies of it. A mirror is compared with the pin byte for byte. A copy checked elsewhere is taken at a commit its own tree declares, and that tree's suite checks it against that commit, which may be behind the pin; a byte comparison with the pin would be red on a lag that is declared and guarded, so this gate asserts the copy, the guard and the declaration are there and prints both versions. A copy that catches up with the pin returns to mirrors in the same commit. The image holds more copies than these: step 0b of the verify stage compares those of interposer-pnr, gds2kicad and the system description with the pin (ci/check_vendored_reader.py)."
     },
     {
       "id": "chiplet_pads_vocabulary",
