@@ -70,6 +70,10 @@ Released as part of the IHP Open ADK. The release page lists the commit of every
 repository in each release:
 https://ihp-open-adk-docs.readthedocs.io/en/latest/install/00_release.html
 
+This repository has no version number of its own: its version is the release
+tag, such as v2027.01. Each tool states its own number in its repository.
+`CITATION.cff` says how to cite this repository.
+
 ## License
 
 GPL-3.0-or-later. See `LICENSE`. A file's own `SPDX-License-Identifier` line

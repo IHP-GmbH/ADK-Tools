@@ -243,6 +243,14 @@ if ! python3 -B ci/check_commands.py >&2; then
     exit 1
 fi
 
+# The tests of IHP-Open-ADK compare its copies with the chiplet-spec commits
+# they were taken from, in the verify stage; each has to be staged.
+if ! python3 -B ci/check_spec_commits.py >&2; then
+    echo "Refusing to build: the image's checks could not read a chiplet-spec commit" >&2
+    echo "(ci/check_spec_commits.py). See the lines above." >&2
+    exit 1
+fi
+
 # Every COPY, ADD and RUN is a layer, and overlay2 refuses a stack deeper than
 # 128 at the step that crosses it, which in the verify stage is an hour in.
 # Only the targets this run builds are held to the limit.

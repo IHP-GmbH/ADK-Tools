@@ -264,8 +264,10 @@ def exec_frame(shipped, table):
             continue
         # A builder that declares tool_places is handed it, as the executor does.
         places = key.tool_places(table, entry.tools)
+        # So is each option the kind names, whose value a run gives (an adapter file, say).
+        options = {name: str(STAND_IN / "options" / name) for name in entry.options}
         try:
-            argv = builder(StandIn(), STAND_IN / "outputs", {}, dict(paths),
+            argv = builder(StandIn(), STAND_IN / "outputs", options, dict(paths),
                            variables=key.entry_variables(entry, os.environ),
                            **key.builder_keywords(builder, places))
         except Exception as exc:  # a builder that cannot run here is a failure
