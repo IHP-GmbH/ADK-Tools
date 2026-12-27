@@ -126,7 +126,8 @@ class RunnerFromPackage(unittest.TestCase):
                 package = self.package(drc)
                 self.assertEqual(self.refused(), (
                     f"carrier DRC: the technology package {package} names no DRC runner "
-                    f"(drc.runner), so there is no deck to run"))
+                    f"(drc.runner), so there is no deck to run. "
+                    f"Name the kit's runner there."))
 
     def test_an_unreadable_package_is_refused(self):
         self.put(FIXED, runner())
@@ -153,8 +154,12 @@ class RunnerFromPackage(unittest.TestCase):
                       "drc/../" + NAMED):
             with self.subTest(named=named):
                 self.package({"runner": named})
-                self.assertIn(f"names the DRC runner {named}, which is not a path inside the PDK",
-                              self.refused())
+                step = "" if named == "drc/link.py" else (
+                    ". Give its path relative to that folder, without '..'.")
+                said = self.refused()
+                self.assertIn(f"names the DRC runner {named}, which is not a path inside the PDK "
+                              f"{self.pdk}", said)
+                self.assertTrue(said.endswith(f"{self.pdk}{step}"), said)
 
     def test_a_missing_runner_is_refused_by_its_path(self):
         self.put(FIXED, runner())

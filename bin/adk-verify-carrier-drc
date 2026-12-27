@@ -286,12 +286,15 @@ def drc_runner(pdk_root):
     named = package_drc(pdk_root).get("runner")
     if not isinstance(named, str) or not named:
         raise SystemExit(f"carrier DRC: the technology package {package} names no DRC "
-                         f"runner (drc.runner), so there is no deck to run")
+                         f"runner (drc.runner), so there is no deck to run. "
+                         f"Name the kit's runner there.")
     runner = pdk_root / named
-    if Path(named).is_absolute() or ".." in Path(named).parts or \
-            not runner.resolve().is_relative_to(pdk_root.resolve()):
+    misspelt = Path(named).is_absolute() or ".." in Path(named).parts
+    if misspelt or not runner.resolve().is_relative_to(pdk_root.resolve()):
+        # A link that leads out has the right spelling, so the step is not its.
+        step = ". Give its path relative to that folder, without '..'." if misspelt else ""
         raise SystemExit(f"carrier DRC: the technology package {package} names the DRC "
-                         f"runner {named}, which is not a path inside the PDK {pdk_root}")
+                         f"runner {named}, which is not a path inside the PDK {pdk_root}{step}")
     return runner
 
 
