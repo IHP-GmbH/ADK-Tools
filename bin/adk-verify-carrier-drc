@@ -323,11 +323,11 @@ def run_deck(run_drc, gds, topcell, run_dir, threads):
     proc = subprocess.run(cmd, capture_output=True, text=True)
     blob = proc.stdout + proc.stderr
 
-    def undecidable(why):
+    def undecidable(why, step=""):
         sys.stderr.write(proc.stdout)
         sys.stderr.write(proc.stderr)
         raise SystemExit("carrier DRC: {}. The run is undecidable, which is "
-                         "not a pass.".format(why))
+                         "not a pass.{}".format(why, step))
 
     if proc.returncode not in (0, 1):
         undecidable("the deck runner exited {}".format(proc.returncode))
@@ -355,7 +355,8 @@ def run_deck(run_drc, gds, topcell, run_dir, threads):
 
     if not _rules_that_ran(reports[0]):
         undecidable(f"the report {reports[0].name} lists no rule, so nothing shows "
-                    f"that one ran")
+                    f"that one ran", " The runner has to list in the report every rule "
+                    "it ran, also those without a marker.")
     counts = parse_lyrdb(reports[0])
 
     # Cross-check the two independent accounts of what fired. They disagree

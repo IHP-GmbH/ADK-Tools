@@ -194,7 +194,10 @@ class RunnerFromPackage(unittest.TestCase):
                 (runner(code=2), "the deck runner exited 2"),
                 (runner(code=1), "the deck runner exited 1 without naming any violated rule"),
                 (runner(reports=()), "the deck produced no report database"),
-                (runner(ran=()), "lists no rule, so nothing shows that one ran"),
+                (runner(ran=()),
+                 "lists no rule, so nothing shows that one ran. The run is undecidable, which is "
+                 "not a pass. The runner has to list in the report every rule it ran, also those "
+                 "without a marker."),
                 (runner(reports=("a.lyrdb", "b.lyrdb")),
                  "the deck left 2 report databases (a.lyrdb, b.lyrdb) where one is expected")):
             with self.subTest(why=why):
