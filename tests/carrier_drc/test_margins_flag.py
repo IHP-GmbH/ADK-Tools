@@ -29,7 +29,9 @@ args = sys.argv[1:]
 run_dir = Path(args[args.index("--run_dir") + 1])
 rules = [r for r in os.environ.get("RUN_DRC_RULES", "").split(",") if r]
 items = "".join("<item><category>'%s'</category></item>" % r for r in rules)
-(run_dir / "deck.lyrdb").write_text("<report-database><items>%s</items></report-database>" % items)
+(run_dir / "deck.lyrdb").write_text(
+    "<report-database><categories><category><name>M1.a</name></category></categories>"
+    "<items>%s</items></report-database>" % items)
 print("DRC check complete for interposer backend layers")
 print("Violated rules: %r" % sorted(set(rules)))
 sys.exit(1 if rules else 0)

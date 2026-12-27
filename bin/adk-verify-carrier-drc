@@ -136,6 +136,12 @@ def parse_lyrdb(path):
     return counts
 
 
+def _rules_that_ran(path):
+    """The rules a report lists, each a category, with a marker or without."""
+    names = (c.findtext("name") for c in ET.parse(path).getroot().iterfind("categories/category"))
+    return {name.strip().strip("'") for name in names if name}
+
+
 def _read_json(path, what):
     try:
         return json.loads(Path(path).read_text()), None
@@ -344,6 +350,9 @@ def run_deck(run_drc, gds, topcell, run_dir, threads):
     if proc.returncode == 0:
         reported = reported or set()
 
+    if not _rules_that_ran(reports[0]):
+        undecidable(f"the report {reports[0].name} lists no rule, so nothing shows "
+                    f"that one ran")
     counts = parse_lyrdb(reports[0])
 
     # Cross-check the two independent accounts of what fired. They disagree

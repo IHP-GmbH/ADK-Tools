@@ -26,14 +26,17 @@ NAMED = "drc/check.py"
 COMPLETE = "DRC check complete for interposer backend layers"
 
 
-def runner(rules=(), code=None, complete=True, reports=("carrier_INTERPOSER_all.lyrdb",)):
-    """A deck runner that leaves ``reports`` with one marker per rule."""
+def runner(rules=(), code=None, complete=True, reports=("carrier_INTERPOSER_all.lyrdb",),
+           ran=("W.1", "M1.a")):
+    """A deck runner that leaves ``reports`` listing the rules ``ran``, with
+    one marker for each of ``rules``."""
+    listed = "".join(f"<category><name>{rule}</name></category>" for rule in ran)
     items = "".join(f"<item><category>'{rule}'</category></item>" for rule in rules)
     lines = [
         "import sys", "from pathlib import Path", "args = sys.argv[1:]",
         "out = Path(args[args.index('--run_dir') + 1])",
         f"for name in {list(reports)!r}:",
-        f"    (out / name).write_text({'<report-database><items>' + items + '</items></report-database>'!r})"]
+        f"    (out / name).write_text({'<report-database><categories>' + listed + '</categories><items>' + items + '</items></report-database>'!r})"]
     if complete:
         lines.append(f"print({COMPLETE!r})")
     if rules:
@@ -186,6 +189,7 @@ class RunnerFromPackage(unittest.TestCase):
                 (runner(code=2), "the deck runner exited 2"),
                 (runner(code=1), "the deck runner exited 1 without naming any violated rule"),
                 (runner(reports=()), "the deck produced no report database"),
+                (runner(ran=()), "lists no rule, so nothing shows that one ran"),
                 (runner(reports=("a.lyrdb", "b.lyrdb")),
                  "the deck left 2 report databases (a.lyrdb, b.lyrdb) where one is expected")):
             with self.subTest(why=why):
