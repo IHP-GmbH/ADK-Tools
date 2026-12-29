@@ -532,7 +532,14 @@
             ) "the locked librelane input is not staging.pin's LIBRELANE_REV";
             pkgs.applyPatches {
               name = "librelane-${librelane.shortRev}-patched";
-              src = librelane;
+              # GitHub's archive holds the submodules LibreLane does not vendor
+              # as empty folders. Without them the source is the store path
+              # NIX_LIBRELANE_OUTPATH was built from, so that path stays.
+              src = builtins.path {
+                path = librelane.outPath;
+                name = "source";
+                filter = path: type: type != "directory" || builtins.readDir path != { };
+              };
               patches = librelanePatches;
             };
           # LibreLane's standalone OpenSTA (its nix/opensta.nix, 857316ff)
