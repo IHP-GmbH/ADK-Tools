@@ -22,7 +22,8 @@ The key is the sha256 of a canonical JSON object holding:
     the build copies the working tree and not the commit;
   - the value of each build argument declared above the line: the one passed
     with --build-arg, else its default. TOOLS_IMAGE is left out: it names the
-    image this key tags.
+    image this key tags. JOBS counts with its default whatever is passed: it
+    sets how fast the tools compile, not what they are.
 
 What is below the line does not enter the key. ci/check_thin_layer.py holds
 what may stand there.
@@ -46,6 +47,7 @@ import tempfile
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MARKER = "#### thin layer:"
 NOT_KEYED = {"TOOLS_IMAGE"}
+KEYED_AT_DEFAULT = {"JOBS"}
 CHUNK = 1 << 20
 
 
@@ -193,7 +195,7 @@ def key_object(root, text, build_args):
     for name, default in sorted(declared_args(insts).items()):
         if name in NOT_KEYED:
             continue
-        args[name] = build_args.get(name, default)
+        args[name] = default if name in KEYED_AT_DEFAULT else build_args.get(name, default)
     return {
         "schema": "adk-tools-tools-key/1",
         "instructions": insts,
@@ -304,8 +306,10 @@ def self_test():
         (tmp / ".dockerignore").write_text("**/.git\nx\n")
         case(".dockerignore is", k() != k0)
         (tmp / ".dockerignore").write_text("**/.git\n")
-        case("a build argument declared above the line is", k(args={"JOBS": "16"}) != k0)
-        case("its default passed explicitly is not", k(args={"JOBS": "8"}) == k0)
+        case("a build argument declared above the line is", k(args={"SNAP": "2"}) != k0)
+        case("its default passed explicitly is not", k(args={"SNAP": "1"}) == k0)
+        case("another job count is not", k(args={"JOBS": "16"}) == k0)
+        case("another default job count is", k(base.replace("ARG JOBS=8", "ARG JOBS=9")) != k0)
         case("one declared only below the line is not", k(args={"MANIFEST_B64": "x"}) == k0)
         case("TOOLS_IMAGE is not", k(args={"TOOLS_IMAGE": "adk-tools:tools-x"}) == k0)
         case("an argument with no default takes the passed value",

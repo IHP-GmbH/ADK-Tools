@@ -56,6 +56,8 @@ The common case: a tool released a new version and you want it in the image.
 
 ```bash
 git switch dev
+# the switch leaves the tools where they were; this puts each at dev's pin
+git submodule update --init --recursive
 
 # Option A: follow the tool's branch of the same name as this one
 # (.gitmodules declares `branch = .`: on dev each tool's dev, on main its main)
@@ -64,11 +66,16 @@ git submodule update --remote tools/<name>
 # Option B: pin an exact ref (a tag or reviewed commit)
 cd tools/<name> && git fetch && git checkout <ref> && cd ../..
 
-# Rebuild through the verify gate. A broken combo does NOT tag an image.
-./build.sh
+# Stage the move, write the pin set again and commit both: build.sh refuses a
+# pin set that is not committed. Not `git commit -a`, which takes every tool
+# whose checkout moved. Match the existing message convention:
+git add tools/<name> && python3 -B ci/pin_set.py && git add ci/pin-set.json
+git commit -m "Bump <name> pin to <ref> (<one-line summary>)"
 
-# Commit the gitlink move. Match the existing message convention:
-git commit -am "Bump <name> pin to <ref> (<one-line summary>)"
+# Build through the verify gate. A broken combo does NOT tag an image. Do not
+# push its commit either: take it back with `git reset --keep HEAD~1` and
+# `git submodule update --init --recursive`.
+./build.sh
 ```
 
 Notes:
@@ -93,12 +100,10 @@ Notes:
 - On a tag checkout (`git checkout v2026.11.3`) HEAD is on no branch, so
   `--remote` refuses ("the superproject is not on any branch") instead of
   drifting. `git submodule update --init` gives the release's pins there.
-- Regenerate the pin set after staging the bump, and commit it with the
-  gitlink: `git add tools/<name> && python3 -B ci/pin_set.py`. The pin set takes
-  each tool's commit from the gitlink git has staged, not from the submodule's
-  checkout. The image is labelled with the committed pin set, and `build.sh`
-  refuses a `ci/pin-set.json` that differs from the commit or from what the
-  staged pins give.
+- The pin set takes each tool's commit from the gitlink git has staged, not from
+  the submodule's checkout, so stage the bump first. The image is labelled with
+  the committed pin set, and `build.sh` refuses a `ci/pin-set.json` that differs
+  from the commit or from what the staged pins give.
 
 ### Trying a branch of one tool
 
@@ -127,9 +132,6 @@ clone is:
 - Clones from before the demo moved into `examples/` still carry the
   removed `kicad_designs` submodule as leftovers:
   `rm -rf tools/kicad_designs .git/modules/tools/kicad_designs`
-- If the default job count changed since your last build (it keys the
-  compile layers), the heavy stages rebuild once (~40 min), then cache
-  normally again.
 - A `/work/example` from an older image stays as it is. It was the demo copied
   from this clone; the examples now come from adk-examples.
 
