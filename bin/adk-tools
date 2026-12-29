@@ -91,6 +91,25 @@ def shipped_ref(key):
         return None
 
 
+def linked_kits(root="/opt/adk-tools/IHP-Open-PDK"):
+    """(folder, commit) of each design kit linked into the PDK root: its files
+    are at the commit the pdk-source.json beside the kit states, not at the
+    slice's."""
+    try:
+        names = sorted(n for n in os.listdir(root) if os.path.islink(os.path.join(root, n)))
+    except OSError:
+        return []
+    kits = []
+    for name in names:
+        try:
+            # Opened through the link, so ".." is the folder that holds the kit.
+            with open(os.path.join(root, name, "..", "pdk-source.json")) as fh:
+                kits.append((name, json.load(fh)["parent"]["rev"][:10]))
+        except (OSError, ValueError, KeyError, TypeError):
+            kits.append((name, "-"))
+    return kits
+
+
 def main():
     try:
         with open(MANIFEST) as fh:
@@ -142,6 +161,8 @@ def main():
         if ref == "-":
             ref = shipped_ref(key) or "-"
         print(f"  {key:<16} {ref:<14} {desc}")
+    for name, ref in linked_kits():
+        print(f"  {name:<16} {ref:<14} PDK at a commit of its own $PDK_ROOT/{name}")
     print()
     print("Work area: /work (run.sh mounts ~/adk-work there); "
           "nothing is written there unless you ask.")

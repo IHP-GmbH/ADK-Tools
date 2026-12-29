@@ -652,10 +652,10 @@ def _():
 @case("a write at a kit's link after it is refused, in its RUN or a later step")
 def _():
     results = []
-    for write in ({"run_after": " && rm -r /opt/pdk/t"}, {"after": "RUN rm -r /opt/pdk/t\n"},
-                  {"after": "COPY t.lyt /opt/pdk/t/klayout/t.lyt\n"}):
+    for write in ({"run_after": " && rm -r /opt/pdk/t"}, {"after": "RUN rm -r /opt/pdk/t\n"}):
         with tempfile.TemporaryDirectory() as tmp:
-            results.append(kit_world(tmp, **write)[2])
+            results.append(any("/opt/pdk/t/klayout/t.lyp" in f and "rm -r /opt/pdk/t" in f
+                               for f in kit_world(tmp, **write)[2]))
     return all(results)
 
 

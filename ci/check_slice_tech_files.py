@@ -35,7 +35,8 @@ stage, its ARGs, ENV and WORKDIR are read, ci/shell_reader.py a RUN's shell):
     wrote; each URL is read from the local clone --clone names, never fetched;
   - in a RUN, a link KITS names, to a design kit in the image's store: a file
     below it is the one at the kit's commit in its repository, and has to be the
-    one the kit's list of files names by its sha256.
+    one the kit's list of files names by its sha256. A file that is a link in
+    that repository is refused, though the kit holds it as a file.
 
 Every step after the one that put the file in its stage, and every step of a
 stage a COPY took from that holds no such file, must be shown to leave it
