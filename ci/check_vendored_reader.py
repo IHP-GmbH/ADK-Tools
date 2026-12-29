@@ -41,7 +41,12 @@ lies outside the scanned trees, names no chiplet_format_io package (missing,
 renamed or mistyped), or would now pass as a copy (it is stale then: declare
 it a --copy or drop it).
 
+ci/vendored-readers.args holds the arguments for the staged trees, one a line, and is
+given as @FILE. build.sh runs the check with it before it builds, and the image's
+verify stage on the trees the image carries; each adds gds_to_kicad where it stands.
+
 Usage:
+    check_vendored_reader.py STAGING @ci/vendored-readers.args [--root DIR --copy DIR/...]
     check_vendored_reader.py STAGING --reference chiplet-spec/reference/python/chiplet_format_io \\
         --copy chiplet-spec/description/src/chiplet_system_description/_vendor/chiplet_format_io \\
         [--root /opt/adk-tools/gds_to_kicad \\
@@ -424,7 +429,8 @@ def self_test():
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0],
+                                 fromfile_prefix_chars="@")
     ap.add_argument("staging", nargs="?")
     ap.add_argument("--reference", metavar="PATH")
     ap.add_argument("--copy", action="append", default=[], metavar="PATH")

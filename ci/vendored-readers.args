@@ -1,0 +1,6 @@
+--reference=chiplet-spec/reference/python/chiplet_format_io
+--reference-schemas=chiplet-spec/schemas
+--copy=chiplet-spec/description/src/chiplet_system_description/_vendor/chiplet_format_io
+--copy=interposer-pnr/src/interposer_pnr/_vendor/chiplet_format_io
+--exempt=chiplet-spec/description/tests/fixtures/reader_1_2/src/chiplet_system_description/_vendor/chiplet_format_io=the frozen format 1.2 reader the description's 1.2 test runs, held to its own SHA256SUMS
+--exempt=chiplet-spec/description/tests/fixtures/reader_1_3/src/chiplet_system_description/_vendor/chiplet_format_io=the frozen connectivity form 1.3 reader the description's 1.4 form test runs, held to its own SHA256SUMS

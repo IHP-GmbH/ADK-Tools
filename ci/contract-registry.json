@@ -65,6 +65,74 @@
       "why": "chiplet-spec publishes the schema and the ADK validates against it. The two trees are only ever correct together, and no per-repository gate can see the other one."
     },
     {
+      "id": "cfio_die_contract",
+      "kind": "reader_py",
+      "owner": "spec",
+      "path": "reference/python/chiplet_format_io/die_contract.py",
+      "identity": "bytes",
+      "version_policy": null,
+      "mirrors": [
+        ["gds2kicad", "_vendor/chiplet_format_io/die_contract.py", "reads a die's contract"]
+      ],
+      "checked_elsewhere": [],
+      "producers": [],
+      "consumers": [],
+      "declarations": [],
+      "packages": {},
+      "why": "the reader of a die contract. Copies that differ would let two tools read one file in two ways."
+    },
+    {
+      "id": "cfio_footprint_ids",
+      "kind": "reader_py",
+      "owner": "spec",
+      "path": "reference/python/chiplet_format_io/footprint_ids.py",
+      "identity": "bytes",
+      "version_policy": null,
+      "mirrors": [
+        ["gds2kicad", "_vendor/chiplet_format_io/footprint_ids.py", "names the footprints it writes"]
+      ],
+      "checked_elsewhere": [],
+      "producers": [],
+      "consumers": [],
+      "declarations": [],
+      "packages": {},
+      "why": "the footprint names a KiCad sheet is given. Copies that differ would let two tools read one file in two ways."
+    },
+    {
+      "id": "cfio_pad_numbers",
+      "kind": "reader_py",
+      "owner": "spec",
+      "path": "reference/python/chiplet_format_io/pad_numbers.py",
+      "identity": "bytes",
+      "version_policy": null,
+      "mirrors": [
+        ["gds2kicad", "_vendor/chiplet_format_io/pad_numbers.py", "numbers a symbol's pins"]
+      ],
+      "checked_elsewhere": [],
+      "producers": [],
+      "consumers": [],
+      "declarations": [],
+      "packages": {},
+      "why": "the pin numbers a symbol takes from a die contract. Copies that differ would let two tools read one file in two ways."
+    },
+    {
+      "id": "cfio_pins",
+      "kind": "reader_py",
+      "owner": "spec",
+      "path": "reference/python/chiplet_format_io/pins.py",
+      "identity": "bytes",
+      "version_policy": null,
+      "mirrors": [
+        ["gds2kicad", "_vendor/chiplet_format_io/pins.py", "reads a pin list"]
+      ],
+      "checked_elsewhere": [],
+      "producers": [],
+      "consumers": [],
+      "declarations": [],
+      "packages": {},
+      "why": "the pin list's version and the words it shares with the die contract. Copies that differ would let two tools read one file in two ways."
+    },
+    {
       "id": "cfio_python_reader",
       "kind": "reader_py",
       "owner": "spec",
@@ -73,7 +141,8 @@
       "version_policy": null,
       "mirrors": [
         ["plugin", "plugins/chiplet_export/vendor/chiplet_format_io/__init__.py", "the vendored Python .chiplet reader inside the KiCad plugin, read by hyp_to_gds and the clobber guard. It caught up with the pin when the plugin re-vendored at the reader the pin carries, so it is compared here byte for byte; the plugin's own suite still pins its sha256 and the commit that carries it"],
-        ["adk", "vendor/chiplet_format_io/__init__.py", "the vendored Python .chiplet reader inside the ADK, read by its 3Dblox exporter, the resolved v2 entry and the pads-vs-pillars check. It caught up with the pin when the ADK re-vendored at the reader the pin carries, so it is compared here byte for byte; the ADK's own suite still compares it through git with the blob at the commit its vendor/README.md declares"]
+        ["adk", "vendor/chiplet_format_io/__init__.py", "the vendored Python .chiplet reader inside the ADK, read by its 3Dblox exporter, the resolved v2 entry and the pads-vs-pillars check. It caught up with the pin when the ADK re-vendored at the reader the pin carries, so it is compared here byte for byte; the ADK's own suite still compares it through git with the blob at the commit its vendor/README.md declares"],
+        ["gds2kicad", "_vendor/chiplet_format_io/__init__.py", "the converter names pads and pins with the modules beside it"]
       ],
       "checked_elsewhere": [],
       "producers": [],
@@ -81,6 +150,57 @@
       "declarations": [],
       "packages": {},
       "why": "the reference .chiplet reader and the vendored copies of it. A mirror is compared with the pin byte for byte. A copy checked elsewhere is taken at a commit its own tree declares, and that tree's suite checks it against that commit, which may be behind the pin; a byte comparison with the pin would be red on a lag that is declared and guarded, so this gate asserts the copy, the guard and the declaration are there and prints both versions. A copy that catches up with the pin returns to mirrors in the same commit. The image holds more copies than these: step 0b of the verify stage compares those of interposer-pnr, gds2kicad and the system description with the pin (ci/check_vendored_reader.py)."
+    },
+    {
+      "id": "cfio_sheet_names",
+      "kind": "reader_py",
+      "owner": "spec",
+      "path": "reference/python/chiplet_format_io/sheet_names.py",
+      "identity": "bytes",
+      "version_policy": null,
+      "mirrors": [
+        ["gds2kicad", "_vendor/chiplet_format_io/sheet_names.py", "names what goes on a sheet"]
+      ],
+      "checked_elsewhere": [],
+      "producers": [],
+      "consumers": [],
+      "declarations": [],
+      "packages": {},
+      "why": "the names a KiCad sheet carries as they are. Copies that differ would let two tools read one file in two ways."
+    },
+    {
+      "id": "cfio_supply_domains",
+      "kind": "reader_py",
+      "owner": "spec",
+      "path": "reference/python/chiplet_format_io/supply_domains.py",
+      "identity": "bytes",
+      "version_policy": null,
+      "mirrors": [
+        ["gds2kicad", "_vendor/chiplet_format_io/supply_domains.py", "reads a die's supplies"]
+      ],
+      "checked_elsewhere": [],
+      "producers": [],
+      "consumers": [],
+      "declarations": [],
+      "packages": {},
+      "why": "which supply domain each power and ground pad of a die belongs to. Copies that differ would let two tools read one file in two ways."
+    },
+    {
+      "id": "cfio_technology",
+      "kind": "reader_py",
+      "owner": "spec",
+      "path": "reference/python/chiplet_format_io/technology.py",
+      "identity": "bytes",
+      "version_policy": null,
+      "mirrors": [
+        ["gds2kicad", "_vendor/chiplet_format_io/technology.py", "names a die's technology"]
+      ],
+      "checked_elsewhere": [],
+      "producers": [],
+      "consumers": [],
+      "declarations": [],
+      "packages": {},
+      "why": "which technology each PDK is. Copies that differ would let two tools read one file in two ways."
     },
     {
       "id": "chiplet_pads_vocabulary",

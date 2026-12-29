@@ -251,6 +251,16 @@ if ! python3 -B ci/check_spec_commits.py >&2; then
     exit 1
 fi
 
+# Every .chiplet reader a staged tree or gds_to_kicad carries is the staged
+# chiplet-spec's, byte for byte. The verify stage checks the same list, late.
+if ! python3 -B ci/check_vendored_reader.py staging @ci/vendored-readers.args \
+        --root "$PWD/tools/gds_to_kicad" \
+        --copy "$PWD/tools/gds_to_kicad/_vendor/chiplet_format_io" > /dev/null; then
+    echo "Refusing to build: a carried .chiplet reader is not the pinned one. Copy it" >&2
+    echo "again in the repository named above, and move that repository's pin." >&2
+    exit 1
+fi
+
 # Every COPY, ADD and RUN is a layer, and overlay2 refuses a stack deeper than
 # 128 at the step that crosses it, which in the verify stage is an hour in.
 # Only the targets this run builds are held to the limit.
