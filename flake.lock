@@ -74,6 +74,23 @@
         "type": "github"
       }
     },
+    "ihp-open-pdk-sg13cmos5l": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794317551,
+        "narHash": "sha256-iv1N3E7AyB2h5x2nK4a7KHIioi1M5Z0Z+nstfeYzl+8=",
+        "owner": "IHP-GmbH",
+        "repo": "IHP-Open-PDK",
+        "rev": "cc9afba57e0ec1b5ba77e6bbb638ba9dbe5866b8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "IHP-GmbH",
+        "repo": "IHP-Open-PDK",
+        "rev": "cc9afba57e0ec1b5ba77e6bbb638ba9dbe5866b8",
+        "type": "github"
+      }
+    },
     "kicad-fork": {
       "flake": false,
       "locked": {
@@ -167,6 +184,23 @@
         "type": "github"
       }
     },
+    "pycell4klayout-api-sg13cmos5l": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1793964601,
+        "narHash": "sha256-3RsLdhnksyNBLHpoM5VE+VhnWD+vgqsl9uJxb7+VhAU=",
+        "owner": "IHP-GmbH",
+        "repo": "pycell4klayout-api",
+        "rev": "9373e63ef0df0fecdb9e3eb8f44b56dbd1e0291b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "IHP-GmbH",
+        "repo": "pycell4klayout-api",
+        "rev": "9373e63ef0df0fecdb9e3eb8f44b56dbd1e0291b",
+        "type": "github"
+      }
+    },
     "pypreprocessor": {
       "flake": false,
       "locked": {
@@ -187,6 +221,7 @@
     "root": {
       "inputs": {
         "ihp-open-pdk": "ihp-open-pdk",
+        "ihp-open-pdk-sg13cmos5l": "ihp-open-pdk-sg13cmos5l",
         "kicad-fork": "kicad-fork",
         "librelane": "librelane",
         "nix-eda": "nix-eda",
@@ -195,6 +230,7 @@
           "nixpkgs"
         ],
         "pycell4klayout-api": "pycell4klayout-api",
+        "pycell4klayout-api-sg13cmos5l": "pycell4klayout-api-sg13cmos5l",
         "pypreprocessor": "pypreprocessor"
       }
     }

@@ -180,12 +180,12 @@ RUN --mount=type=bind,source=docker/apt-snapshot,target=/run/apt-snapshot \
 # instantiates its via_stack for vias) + tech files + the DRC deck tree
 # (tech/drc without its docs/, images/ and testing/), which packaging-flow's
 # chiplet.drc reads below $PDK_ROOT; verify step 13 holds that the deck still
-# finds every file it reads in what is left. Plus sg13cmos5l's layer sheet,
-# the one ihp-sg13cmos5l file packaging-flow's technology table names (verify
-# step check_tech_files reads every sheet that table names), and the technology
-# file beside it, which packaging-flow's tests hold to sit next to each sheet. A few MB, not the multi-GB PDK; the sg13g2-models
-# stage adds the ngspice files a mixed co-simulation case reaches. pycell4klayout-api and pypreprocessor are
-# submodules of IHP-Open-PDK. pypreprocessor is cloned here at SG13G2_REF's gitlink.
+# finds every file it reads in what is left. Nothing of ihp-sg13cmos5l: that kit
+# is at a commit of its own and the runtime stage links it in whole. A few MB,
+# not the multi-GB PDK; the sg13g2-models stage adds the ngspice files a mixed
+# co-simulation case reaches. pycell4klayout-api and pypreprocessor are
+# submodules of IHP-Open-PDK. pypreprocessor is cloned here at SG13G2_REF's
+# gitlink.
 # pycell4klayout-api is pinned on its own at PYCELL_API_REF (99f469aa),
 # behind that PDK's gitlink (2ffdf79f), until a PDK pin change aligns the
 # two with an A/B. The PDK's Apache-2.0 LICENSE ships with the slice.
@@ -223,8 +223,6 @@ RUN --mount=type=bind,source=docker/apt-snapshot,target=/run/apt-snapshot \
         ihp-sg13g2/libs.tech/klayout/tech/sg13g2.lyt \
         ihp-sg13g2/libs.tech/klayout/tech/sg13g2.lyp \
         ihp-sg13g2/libs.tech/klayout/tech/sg13g2.map \
-        ihp-sg13cmos5l/libs.tech/klayout/tech/sg13cmos5l.lyp \
-        ihp-sg13cmos5l/libs.tech/klayout/tech/sg13cmos5l.lyt \
         ihp-sg13g2/libs.tech/klayout/tech/drc \
     && rm -r /pdk/ihp-sg13g2/libs.tech/klayout/tech/drc/docs \
         /pdk/ihp-sg13g2/libs.tech/klayout/tech/drc/images \
@@ -1018,7 +1016,13 @@ COPY --chmod=0444 ci/pin-set.json ci/resource_guard.py /opt/adk-tools/ci/
 RUN --network=none --mount=type=bind,source=host-closure.tar,target=/run/host-closure.tar \
     tar --extract --file /run/host-closure.tar --directory / \
         --numeric-owner --same-owner --same-permissions
-COPY --chmod=0444 nix/host-closure.txt nix/host-closure.lock /opt/adk-tools/nix/
+# In the same COPY, one layer for the four: nix/build-env.sh, which
+# bin/chiplet-die-flow sources for adk_nix_die_build_env, the PDK a die build
+# reads, the same function the Nix build shell sets it with, so the two are one
+# copy (the table's chiplet-die-flow row names this file as its tree); and the
+# list of the ihp-sg13cmos5l kit's files.
+COPY --chmod=0444 nix/host-closure.txt nix/host-closure.lock nix/build-env.sh \
+     nix/sg13cmos5l-pdk.sha256 /opt/adk-tools/nix/
 
 # The sg13g2 IO cells' Verilog model, which chiplet-cosim compiles into every RTL
 # co-simulation of a modelled die (its die_sources refuses without it), and the four
@@ -1053,11 +1057,27 @@ RUN --network=none set -e; \
     cmp "$s/$pr/dantenna.sym" "$d/$pr/dantenna.sym"; \
     cmp "$s/$pr/dpantenna.sym" "$d/$pr/dpantenna.sym"
 
-# nix/build-env.sh, which bin/chiplet-die-flow sources for adk_nix_die_build_env:
-# the PDK a die build reads, the same function the Nix build shell sets it
-# with, so the two are one copy. Before the table, whose chiplet-die-flow row
-# names this file as its tree.
-COPY --chmod=0444 nix/build-env.sh /opt/adk-tools/nix/build-env.sh
+# The ihp-sg13cmos5l kit, for a die built in that process: IHP-Open-PDK dev at
+# the commit below, the parts a die build, its DRC and its LVS read, each link of
+# the parent written as the file it leads to (nix/sg13cmos5l-pdk.nix, which reads
+# its commit from this line). It is in this image's store (the closure unpacked
+# above), named by ADK_NIX_SG13CMOS5L_PDK below. nix/sg13cmos5l-pdk.sha256 names
+# each of its files, so a person holds the kit to it with sha256sum -c; verify
+# step 22 holds that the kit is exactly that list.
+#
+# $PDK_ROOT/ihp-sg13cmos5l is a link to it, so the rule files and the layer sheet
+# a check opens below $PDK_ROOT are the kit's own, and a rule file that reads one
+# of ihp-sg13g2 by a relative path gets the one beside the kit, at the kit's
+# commit. ci/check_slice_tech_files.py reads the link by the row that names its
+# command (KITS).
+ARG SG13CMOS5L_REF=cc9afba57e0ec1b5ba77e6bbb638ba9dbe5866b8
+ARG NIX_SG13CMOS5L_PDK_OUTPATH
+RUN --network=none set -e; \
+    test -n "$NIX_SG13CMOS5L_PDK_OUTPATH"; \
+    test "$(printf '%s\n' "$NIX_SG13CMOS5L_PDK_OUTPATH" | sed 's/.*-//')" = "$(printf '%s\n' "$SG13CMOS5L_REF" | cut -c1-7)"; \
+    grep -qxF "$NIX_SG13CMOS5L_PDK_OUTPATH" /opt/adk-tools/nix/host-closure.txt; \
+    test -d "$NIX_SG13CMOS5L_PDK_OUTPATH/ihp-sg13cmos5l"; \
+    ln -sT "$NIX_SG13CMOS5L_PDK_OUTPATH/ihp-sg13cmos5l" "$PDK_ROOT/ihp-sg13cmos5l"
 
 # The tool identity table (formats/adk-tools-tool-identity.v1.schema.json),
 # /opt/adk-tools/tool-identity.json: each tool of this image named by its
@@ -1098,11 +1118,13 @@ ARG NIX_OPENROAD_OUTPATH
 ARG NIX_LIBRELANE_OUTPATH
 ARG NIX_LIBRELANE_PYTHON
 ARG NIX_SG13G2_PDK_OUTPATH
+ARG NIX_SG13CMOS5L_PDK_OUTPATH
 ARG LAUNCHER_SHA256
 ENV OPENROAD=$NIX_OPENROAD_OUTPATH/bin/openroad \
     ADK_NIX_LIBRELANE=$NIX_LIBRELANE_OUTPATH \
     ADK_NIX_LIBRELANE_PYTHON=$NIX_LIBRELANE_PYTHON \
     ADK_NIX_SG13G2_PDK=$NIX_SG13G2_PDK_OUTPATH \
+    ADK_NIX_SG13CMOS5L_PDK=$NIX_SG13CMOS5L_PDK_OUTPATH \
     CHIPLET_FLOW_LIBRELANE_LAUNCHER=/opt/adk-tools/librelane-launcher/librelane \
     CHIPLET_FLOW_LIBRELANE_LAUNCHER_SHA256=$LAUNCHER_SHA256
 
@@ -1208,6 +1230,7 @@ COPY ci/check_vendored_reader.py \
      ci/check_vams_engine.py \
      ci/check_kind_contracts.py \
      ci/check_gf180_deck.py \
+     ci/check_kit_files.py \
      gf180mcu-pdk.sha256 \
      ci/check_cosim_mixed_entries.py \
      ci/check_die_build_env.sh \
@@ -1811,5 +1834,15 @@ RUN /opt/adk-tools/venv/bin/python3 -B /opt/adk-tools/ci/check_store_closure.py 
 #     file its ENV sha256 names; the wrapper hands a build-die that PDK and the
 #     launcher pair unchanged; nothing under /nix/store is writable as nobody or
 #     other than root's. It prints each value it checks.
+#
+# 22. The ihp-sg13cmos5l kit a die build reads (ci/check_kit_files.py): below
+#     ADK_NIX_SG13CMOS5L_PDK are exactly the files its list names, each with
+#     its sha256, and no link, so a rule file that is missing, changed or a
+#     link into another kit is named and stops the build. The folder below
+#     $PDK_ROOT is the kit's. In one RUN with step 21, for one layer.
 RUN bash /opt/adk-tools/ci/check_store_tools.sh --list /opt/adk-tools/nix/host-closure.txt \
-        --nix-lib /opt/adk-tools/nix --die-flow /usr/local/bin/chiplet-die-flow
+        --nix-lib /opt/adk-tools/nix --die-flow /usr/local/bin/chiplet-die-flow \
+    && test "$PDK_ROOT/ihp-sg13cmos5l" -ef "$ADK_NIX_SG13CMOS5L_PDK/ihp-sg13cmos5l" \
+    && setpriv --reuid=65534 --regid=65534 --clear-groups \
+        /opt/adk-tools/venv/bin/python3 -B /opt/adk-tools/ci/check_kit_files.py \
+        --root "$ADK_NIX_SG13CMOS5L_PDK" --list /opt/adk-tools/nix/sg13cmos5l-pdk.sha256

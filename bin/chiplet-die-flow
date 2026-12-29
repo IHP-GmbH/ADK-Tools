@@ -21,9 +21,10 @@
 # test_the_pdk_root_given_replaces_the_environment_for_the_build), so this
 # reads no argument; PDK and LIBRELANE_CHECKOUT stay as set here. The die's
 # PDK still comes from its configuration's PDK key, and that tree holds
-# ihp-sg13g2 only: a die configured for another PDK, gf180mcuD among them,
-# finds no such PDK under that root and its build fails, rather than building
-# against the wrong PDK. With no ADK_NIX_SG13G2_PDK (an
+# ihp-sg13g2 only: a die configured for another PDK finds no such PDK under
+# that root and its build fails, rather than building against the wrong PDK.
+# Such a die is given its own root: --pdk-root "$ADK_NIX_SG13CMOS5L_PDK" for
+# ihp-sg13cmos5l, and the one its owner names for gf180mcuD. With no ADK_NIX_SG13G2_PDK (an
 # image without its own tools, launched without the host's store) nothing changes here.
 #
 # Only build-die is switched. A die-view of a die built here reads the same

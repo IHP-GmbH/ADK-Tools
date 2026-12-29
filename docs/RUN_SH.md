@@ -266,6 +266,10 @@ no Nix on the host: it mounts nothing under `/nix`, passes none of those six var
 ignores `ADK_OPENROAD` with a note. One note names the label, and one per variable gives the
 image's value.
 
+Such an image also holds the ihp-sg13cmos5l kit. `$PDK_ROOT/ihp-sg13cmos5l` is that kit, and
+`ADK_NIX_SG13CMOS5L_PDK` is the PDK root to give a die build of that process
+(`--pdk-root "$ADK_NIX_SG13CMOS5L_PDK"`).
+
 These are refusals, with exit 1 and nothing created: a label whose value is not 64 lower-case
 hex digits (an empty one included), an image whose ENV lacks one of the six variables, and a
 `CHIPLET_FLOW_LIBRELANE_LAUNCHER_SHA256` that is not the image's

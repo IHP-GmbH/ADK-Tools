@@ -14,6 +14,7 @@
       "KICAD_LIBS_TAG": "9.0.9.1",
       "PYCELL_API_REF": "99f469aa348201536b2f3b55c69e58969bd4847b",
       "PYPREPROCESSOR_REF": "cf1ff9bad0fb5338cf1c5b990b2b816b1ea01a64",
+      "SG13CMOS5L_REF": "cc9afba57e0ec1b5ba77e6bbb638ba9dbe5866b8",
       "SG13G2_REF": "22f43352dd8219f9007eb659e422e0d5fe28c5fb"
     },
     "staging_pin": {
@@ -35,6 +36,7 @@
       "NIX_MIXSIM_NGSPICE_OUTPATH": "/nix/store/mjipfrxz15vc3ls2m9yiy0zw987vp38m-ngspice-45",
       "NIX_OPENROAD_OUTPATH": "/nix/store/ihqbw193x4qgdal58v4fczbaq1j3pc03-openroad-2026-02-17",
       "NIX_PYTHON_OUTPATH": "/nix/store/w2333a98nw88y34dgxlnh7wx7k206zq3-python3-3.13.9-env",
+      "NIX_SG13CMOS5L_PDK_OUTPATH": "/nix/store/mb3j9sj3dsrcbymf954wj4pcjbmfzr1q-ihp-sg13cmos5l-kit-cc9afba",
       "NIX_SG13G2_OSDI_OUTPATH": "/nix/store/bqybbdzg654w8zs64fkvhb17jznpjjnn-sg13g2-osdi-22f4335",
       "NIX_SG13G2_PDK_OUTPATH": "/nix/store/hx96lf7n4m0if0nl48m5ydj90rvga8z2-ihp-open-pdk-22f4335",
       "NIX_VAMS_DEVSHELL_OUTPATH": "/nix/store/1dlfq2bbq2db4dc3bx897zxacf7jbkga-vams-devshell",

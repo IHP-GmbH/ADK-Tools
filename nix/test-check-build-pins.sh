@@ -113,6 +113,8 @@ g "$pdk" commit -q -m parent
 sg13g2="$(g "$pdk" rev-parse HEAD)"
 g "$pdk" update-index --cacheinfo "160000,$pypre,ihp-sg13g2/libs.tech/klayout/python/pycell4klayout-api"
 g "$pdk" commit -q -m "move a gitlink"
+sg13cmos5l="$(g "$pdk" rev-parse HEAD)"
+g "$pdk" commit -q --allow-empty -m "a commit no pin names"
 
 # LibreLane: one commit with a submodule path, and two patches that only
 # apply in order (the second edits a line the first adds).
@@ -155,16 +157,19 @@ LIBRELANE_PATCHED_REV=${2:-$patched}
 NIX_OPENROAD_OUTPATH="$openroad"
 EOF
 }
-write_dockerfile() { printf 'FROM x\nARG SG13G2_REF=%s\nARG PYCELL_API_REF=%s\n' "${1:-$sg13g2}" "$pypre" > "$at/Dockerfile"; }
+write_dockerfile() { printf 'FROM x\nARG SG13G2_REF=%s\nARG PYCELL_API_REF=%s\nARG SG13CMOS5L_REF=%s\n' "${1:-$sg13g2}" "$pypre" "${2:-$sg13cmos5l}" > "$at/Dockerfile"; }
 # write_lock [<input> <rev> [<owner/repo>]]: the lock, with one input changed.
 write_lock() {
-    python3 - "$at/flake.lock" "$llrev" "$sg13g2" "$pycell" "$pypre" "$@" <<'EOF'
+    python3 - "$at/flake.lock" "$llrev" "$sg13g2" "$pycell" "$pypre" "$sg13cmos5l" "$@" <<'EOF'
 import json, sys
-out, ll, pdk, pycell, pypre = sys.argv[1:6]
+out, ll, pdk, pycell, pypre, cmos5l = sys.argv[1:7]
 inputs = {"librelane": (ll, "librelane/librelane"), "ihp-open-pdk": (pdk, "IHP-GmbH/IHP-Open-PDK"),
           "pycell4klayout-api": (pycell, "IHP-GmbH/pycell4klayout-api"),
-          "pypreprocessor": (pypre, "IHP-GmbH/pypreprocessor")}
-extra = sys.argv[6:]
+          "pypreprocessor": (pypre, "IHP-GmbH/pypreprocessor"),
+          "ihp-open-pdk-sg13cmos5l": (cmos5l, "IHP-GmbH/IHP-Open-PDK"),
+          # The moved gitlink: the second parent's pycell path is at another commit.
+          "pycell4klayout-api-sg13cmos5l": (pypre, "IHP-GmbH/pycell4klayout-api")}
+extra = sys.argv[7:]
 if extra:
     name = extra[0]
     if len(extra) == 1:
@@ -261,6 +266,15 @@ setup; write_lock pypreprocessor
 expect 1 "lock without a submodule input" run
 setup; write_dockerfile "$(g "$pdk" rev-parse HEAD)"
 expect 1 "Dockerfile names a commit the lock does not" run
+setup; write_dockerfile "$sg13g2" "$(g "$pdk" rev-parse HEAD)"
+expect 1 "Dockerfile names another ihp-sg13cmos5l commit than the lock" run
+expect_out "... refused for that parent" "ihp-open-pdk-sg13cmos5l is $sg13cmos5l, the Dockerfile's SG13CMOS5L_REF is"
+setup; write_dockerfile "$sg13g2" "$(h32 5 | tr a-j 0-9)00000000"
+expect 1 "a PDK clone without SG13CMOS5L_REF" run
+setup; write_lock ihp-open-pdk-sg13cmos5l
+expect 1 "lock without the ihp-sg13cmos5l parent" run
+setup; write_lock pycell4klayout-api-sg13cmos5l "$pycell"
+expect 1 "lock ihp-sg13cmos5l submodule at the ihp-sg13g2 parent's gitlink" run
 setup; printf 'ARG SG13G2_REF=%s\nARG SG13G2_REF=%s\n' "$sg13g2" "$sg13g2" > "$at/Dockerfile"
 expect 1 "two SG13G2_REF lines" run
 setup; printf 'LIBRELANE_REV=%s\n' "$llrev" >> "$at/staging.pin"

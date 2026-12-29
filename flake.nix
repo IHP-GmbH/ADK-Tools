@@ -154,6 +154,15 @@
     pycell4klayout-api.flake = false;
     pypreprocessor.url = "github:IHP-GmbH/pypreprocessor/cf1ff9bad0fb5338cf1c5b990b2b816b1ea01a64";
     pypreprocessor.flake = false;
+    # The ihp-sg13cmos5l kit a die build reads, for packages.sg13cmos5l-pdk:
+    # IHP-Open-PDK at a later commit than ihp-open-pdk above, since the kit
+    # changed after it, and the PyCell API at that commit's gitlink. Its
+    # pypreprocessor gitlink is the one above. The Dockerfile's SG13CMOS5L_REF
+    # names the same commit and the evaluation refuses any other.
+    ihp-open-pdk-sg13cmos5l.url = "github:IHP-GmbH/IHP-Open-PDK/cc9afba57e0ec1b5ba77e6bbb638ba9dbe5866b8";
+    ihp-open-pdk-sg13cmos5l.flake = false;
+    pycell4klayout-api-sg13cmos5l.url = "github:IHP-GmbH/pycell4klayout-api/9373e63ef0df0fecdb9e3eb8f44b56dbd1e0291b";
+    pycell4klayout-api-sg13cmos5l.flake = false;
     # The KiCad fork at this repository's tools/kicad gitlink, for
     # packages.kicad-fork-base only. The gitlink stays the owner:
     # nix/check-kicad-pin.sh refuses a lock whose rev is not the gitlink's or
@@ -178,6 +187,8 @@
       ihp-open-pdk,
       pycell4klayout-api,
       pypreprocessor,
+      ihp-open-pdk-sg13cmos5l,
+      pycell4klayout-api-sg13cmos5l,
       kicad-fork,
       ...
     }:
@@ -616,6 +627,31 @@
               };
             };
 
+          # PDK_ROOT for the die builds with PDK=ihp-sg13cmos5l: the parts of
+          # that kit a die build, its DRC and its LVS read, each link written
+          # as the file it leads to (nix/sg13cmos5l-pdk.nix). The evaluation
+          # refuses a parent other than the Dockerfile's SG13CMOS5L_REF.
+          sg13cmos5l-pdk =
+            assert lib.assertMsg (
+              ihp-open-pdk-sg13cmos5l.rev == readPin ./Dockerfile "ARG SG13CMOS5L_REF=([0-9a-f]{40})"
+            ) "the locked ihp-open-pdk-sg13cmos5l input is not the Dockerfile's SG13CMOS5L_REF";
+            pkgs.callPackage ./nix/sg13cmos5l-pdk.nix {
+              parent = {
+                input = "ihp-open-pdk-sg13cmos5l";
+                src = ihp-open-pdk-sg13cmos5l;
+              };
+              submodules = {
+                "ihp-sg13g2/libs.tech/klayout/python/pycell4klayout-api" = {
+                  input = "pycell4klayout-api-sg13cmos5l";
+                  src = pycell4klayout-api-sg13cmos5l;
+                };
+                "ihp-sg13g2/libs.tech/klayout/python/pypreprocessor" = {
+                  input = "pypreprocessor";
+                  src = pypreprocessor;
+                };
+              };
+            };
+
           # The co-simulation engine the image ships (chiplet-cosim's
           # COSIM_DEVSHELL): Icarus, cocotb 2.0.0 and a python3.13 with cocotb
           # in its own site-packages, which the harness check reads. These are
@@ -952,6 +988,7 @@
             librelane-src
             librelane-python
             sg13g2-pdk
+            sg13cmos5l-pdk
             cosim-iverilog
             cosim-cocotb
             cosim-python

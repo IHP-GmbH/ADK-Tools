@@ -276,6 +276,15 @@ NIX_LIBRELANE_OUTPATH="/nix/store/8bj13r4a4wwmsdgpf47z5v93fhm5jyjl-python3.13-li
 NIX_LIBRELANE_PYTHON_OUTPATH="/nix/store/jys2hxxpx11x2nbv3rvmhaks224nixmq-python3-3.13.9-env"
 NIX_SG13G2_PDK_OUTPATH="/nix/store/hx96lf7n4m0if0nl48m5ydj90rvga8z2-ihp-open-pdk-22f4335"
 
+# The ihp-sg13cmos5l kit a die build reads as its own PDK_ROOT: packages.sg13cmos5l-pdk, the parts
+# of IHP-Open-PDK at the Dockerfile's SG13CMOS5L_REF that a die build, its DRC and its LVS read,
+# each link written as the file it leads to (nix/sg13cmos5l-pdk.nix). Derived and held like the
+# three above. It has a root of its own, and not a folder in the sg13g2 tree, because a root states
+# one IHP-Open-PDK commit in its pdk-source.json and the two kits are at different ones. The runtime
+# image carries it, names it ADK_NIX_SG13CMOS5L_PDK and links $PDK_ROOT/ihp-sg13cmos5l to its kit;
+# nix/sg13cmos5l-pdk.sha256 lists its files.
+NIX_SG13CMOS5L_PDK_OUTPATH="/nix/store/mb3j9sj3dsrcbymf954wj4pcjbmfzr1q-ihp-sg13cmos5l-kit-cc9afba"
+
 # ----------------------------------------------------------------------
 # The Nix lane's interpreter, not in the image
 # ----------------------------------------------------------------------

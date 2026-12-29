@@ -382,7 +382,7 @@ the tag comes before the build.
   a given commit reproduces the exact tool set.
 - Non-submodule pins that also gate reproducibility live as `ARG`s in the
   `Dockerfile`: `UBUNTU_IMAGE`, `KICAD_LIBS_TAG`, `SG13G2_REF`,
-  `PYCELL_API_REF`, `PYPREPROCESSOR_REF`, `KLAYOUT_PIP` and the other `*_PIP`
+  `SG13CMOS5L_REF`, `PYCELL_API_REF`, `PYPREPROCESSOR_REF`, `KLAYOUT_PIP` and the other `*_PIP`
   versions. Bump these deliberately, in their own commit, and re-verify.
 - The base image is pinned by digest (`UBUNTU_IMAGE`, an `ubuntu:24.04`
   manifest index). Every apt package comes from the Ubuntu snapshot at
