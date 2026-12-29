@@ -386,14 +386,16 @@ the tag comes before the build.
   versions. Bump these deliberately, in their own commit, and re-verify.
 - To move the ihp-sg13cmos5l kit: write the new commit in `SG13CMOS5L_REF` and in
   the flake's `ihp-open-pdk-sg13cmos5l`, that commit's gitlink in
-  `pycell4klayout-api-sg13cmos5l`, and run `nix flake lock`. Build
+  `pycell4klayout-api-sg13cmos5l`, and run `nix flake lock`. The kit shares the input
+  `pypreprocessor` with SG13G2; if the new commit's gitlink differs, `nix/check-build-pins.sh`
+  refuses it and the kit needs an input of its own there too. Build
   `.#sg13cmos5l-pdk`; it stops when a setting name in `renamed` of
   `nix/sg13cmos5l-pdk.nix` no longer fits. Then write its path in `staging.pin`,
   its row in `nix/host-closure.txt` and `nix/host-closure.lock`, its files with
   `ci/check_kit_files.py --root <the path> --write nix/sg13cmos5l-pdk.sha256`, and
-  the pin set with `ci/pin_set.py`. The same steps follow a change of
-  `nix/pdk-kit.nix`: the path moves, and the list holds `pdk-source.json`, which
-  states it.
+  the pin set with `ci/pin_set.py`. The same steps from the build on follow whatever
+  else moves the kit's path, such as a change of the script `nix/pdk-kit.nix` writes or of
+  nixpkgs: the list holds `pdk-source.json`, which states the path.
 - The base image is pinned by digest (`UBUNTU_IMAGE`, an `ubuntu:24.04`
   manifest index). Every apt package comes from the Ubuntu snapshot at
   `APT_SNAPSHOT`, and `docker/apt.lock` and `docker/pip.lock` hold what the

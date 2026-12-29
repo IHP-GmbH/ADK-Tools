@@ -6,6 +6,7 @@ import shutil
 import sys
 
 MANIFEST = "/opt/adk-tools/manifest.json"
+PDK_ROOT = "/opt/adk-tools/IHP-Open-PDK"
 
 # command -> (tool key in manifest, one-line description). Refs come from the
 # "tools" map: submodules of this repository, built into the image.
@@ -75,7 +76,7 @@ DATA = [
 # deleting the .git it read it from. The interposer PDK has no .shipped-ref: its
 # layouts carry its version, and the manifest records its commit.
 SHIPPED_REF_FILES = {
-    "IHP-Open-PDK": "/opt/adk-tools/IHP-Open-PDK/.shipped-ref",
+    "IHP-Open-PDK": PDK_ROOT + "/.shipped-ref",
     "gf180mcu": "/opt/adk-tools/gf180mcu/.shipped-ref",
 }
 
@@ -91,19 +92,22 @@ def shipped_ref(key):
         return None
 
 
-def linked_kits(root="/opt/adk-tools/IHP-Open-PDK"):
-    """(folder, commit) of each design kit linked into the PDK root: its files
-    are at the commit the pdk-source.json beside the kit states, not at the
-    slice's."""
+def linked_kits():
+    """(folder, commit) of each design kit linked into the PDK root. A kit has a
+    pdk-source.json beside it, which states the commit its files are at; a
+    linked folder without one is no kit of its own commit and has its row above."""
     try:
-        names = sorted(n for n in os.listdir(root) if os.path.islink(os.path.join(root, n)))
+        names = sorted(n for n in os.listdir(PDK_ROOT) if os.path.islink(os.path.join(PDK_ROOT, n)))
     except OSError:
         return []
     kits = []
     for name in names:
+        # Opened through the link, so ".." is the folder that holds the kit.
+        statement = os.path.join(PDK_ROOT, name, "..", "pdk-source.json")
+        if not os.path.exists(statement):
+            continue
         try:
-            # Opened through the link, so ".." is the folder that holds the kit.
-            with open(os.path.join(root, name, "..", "pdk-source.json")) as fh:
+            with open(statement) as fh:
                 kits.append((name, json.load(fh)["parent"]["rev"][:10]))
         except (OSError, ValueError, KeyError, TypeError):
             kits.append((name, "-"))
@@ -162,7 +166,7 @@ def main():
             ref = shipped_ref(key) or "-"
         print(f"  {key:<16} {ref:<14} {desc}")
     for name, ref in linked_kits():
-        print(f"  {name:<16} {ref:<14} PDK at a commit of its own $PDK_ROOT/{name}")
+        print(f"  {name:<16} {ref:<14} Design kit                $PDK_ROOT/{name}")
     print()
     print("Work area: /work (run.sh mounts ~/adk-work there); "
           "nothing is written there unless you ask.")
