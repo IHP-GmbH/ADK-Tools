@@ -18,6 +18,7 @@ import json
 from pathlib import Path
 import sys
 import tempfile
+import types
 import unittest
 from unittest import mock
 
@@ -100,6 +101,22 @@ class RunnerFromPackage(unittest.TestCase):
         code, text = self.gate()
         self.assertEqual(code, 1)
         self.assertIn(f"  deck    : {fixed}\n", text)
+
+    def test_a_library_from_before_the_keys_is_said(self):
+        """The pinned one until the pins move, or a developer's own venv."""
+        old = types.ModuleType("chiplet_format_io.technology_package")
+        old.__file__ = "/venv/chiplet_format_io/technology_package.py"
+        old.load_manifest = lambda root, *, on_warn=None: self.fail("it was used")
+        parent = types.ModuleType("chiplet_format_io")
+        parent.technology_package = old
+        self.package()
+        with mock.patch.dict(sys.modules, {parent.__name__: parent, old.__name__: old}):
+            said = self.refused_before_the_deck()
+        self.assertEqual(said, (
+            f"carrier DRC: the chiplet_format_io of the Python that runs this command "
+            f"({sys.executable}) is too old to say which keys of a technology package this command "
+            "does not use. It is in /venv/chiplet_format_io. Set ADK_PYTHON to a Python with a "
+            "newer one. In the ADK-Tools image that is /opt/adk-tools/venv/bin/python3."))
 
     @needs_the_reader
     def test_a_package_with_no_deck_is_refused(self):

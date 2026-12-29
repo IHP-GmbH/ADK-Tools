@@ -30,6 +30,9 @@ NAMED = (
      "the .chiplet reader was taken"),
     ("tests/test_chiplet2dbx.py", re.compile(r'^MOUNT_PLANE_PIN = "([0-9a-f]{7,40})"', re.M),
      "the mount-plane test cases were taken"),
+    ("tests/fixtures/assembly_rules.PROVENANCE.txt",
+     re.compile(r"^Pinned commit: +([0-9a-f]{40})$", re.M),
+     "the reader of an interposer's assembly rules was taken"),
 )
 
 
@@ -68,36 +71,40 @@ def self_test():
     pinned = "0fe9fb2476902d0b871def2147e9a3197c7e0362"
     cases_commit = "6236891bbcd894c3690096f2f95848b0bd38c783"
     reader_commit = "73e474996071cfaf58be1be532cac3554cb3c115"
+    rules_commit = "14686c1b1cd6c7601aee0af25441778645144164"
     files = {"vendor/README.md": "The reader is a copy of chiplet-spec's,\nat `73e4749` (sha256 `a5`).\n",
-             "tests/test_chiplet2dbx.py": f'X = 1\nMOUNT_PLANE_PIN = "{cases_commit}"\n'}
+             "tests/test_chiplet2dbx.py": f'X = 1\nMOUNT_PLANE_PIN = "{cases_commit}"\n',
+             "tests/fixtures/assembly_rules.PROVENANCE.txt":
+                 f"Copies.\n\nPinned commit:  {rules_commit}\n\nMove it.\n"}
 
-    readme, test = files
+    readme, test, rules = files
 
-    def run(changed={}, sha=pinned, extra=(cases_commit, reader_commit)):
+    def run(changed={}, sha=pinned, extra=(cases_commit, reader_commit, rules_commit)):
         return check({"sha": sha, "extra": list(extra)}, {**files, **changed}.__getitem__)
 
     def gone(path):
         raise FileNotFoundError(path)
 
-    missing = run(extra=[cases_commit])
+    missing = run(extra=[cases_commit, rules_commit])
     twice = run({readme: files[readme] * 2})
     none = run({test: "X = 1\n"})
     unread = check({"sha": pinned, "extra": []}, gone)
     cases = [
-        ("both commits among the extra ones pass", run() == []),
+        ("all commits among the extra ones pass", run() == []),
         ("the commit missing in that build is named, alone", missing == [
             "tools/adk/vendor/README.md: the .chiplet reader was taken from chiplet-spec commit "
             "73e4749, but the image would not carry that commit. Add its full id (git rev-parse in "
             "a chiplet-spec clone prints it) to STAGE_CHIPLET_SPEC_EXTRA_REFS in staging.pin, "
             "then run python3 ci/pin_set.py."]),
-        ("the pinned commit itself counts", run(sha=reader_commit, extra=[cases_commit]) == []),
-        ("with no extra commit both are named", len(run(extra=[])) == 2),
+        ("the pinned commit itself counts", run(sha=reader_commit, extra=[cases_commit, rules_commit]) == []),
+        ("with no extra commit all are named",
+         [line.split(":")[0] for line in run(extra=[])] == [f"{ADK}/{path}" for path in files]),
         ("the commit may stand anywhere in its line",
          run({readme: "The reader is a copy at `73e4749`.\n"}) == []),
         ("a file that names none fails", len(none) == 1
          and f"{test}: expected one line" in none[0] and "found 0." in none[0]),
         ("files that are not there are named, each once",
-         [line.split(":")[0] for line in unread] == [f"{ADK}/{readme}", f"{ADK}/{test}"]
+         [line.split(":")[0] for line in unread] == [f"{ADK}/{path}" for path in (readme, test, rules)]
          and all("cannot read this file" in line for line in unread)),
         ("a file that names two fails", len(twice) == 1 and "found 2." in twice[0]),
     ]

@@ -56,6 +56,7 @@ where or why not. It is advisory: the exit status is the deck's either way.
 """
 import argparse
 import collections
+import inspect
 import json
 import os
 import re
@@ -280,8 +281,8 @@ class CarrierDeck(NamedTuple):
 
 
 def _package_reader():
-    """The library that reads a technology package. Imported only for a PDK
-    that has one."""
+    """The library that reads a technology package, of a release that takes the
+    keys this command does not obey. Imported only for a PDK that has one."""
     try:
         from chiplet_format_io import technology_package
     except ImportError as exc:
@@ -289,6 +290,13 @@ def _package_reader():
             f"carrier DRC: the Python that runs this command ({sys.executable}) has no "
             f"chiplet_format_io, the library that reads a technology package. Set ADK_PYTHON to "
             f"a Python that has it. In the ADK-Tools image that is {_IMAGE_PY}.") from exc
+    if "obeys" not in inspect.signature(technology_package.load_manifest).parameters:
+        raise SystemExit(
+            f"carrier DRC: the chiplet_format_io of the Python that runs this command "
+            f"({sys.executable}) is too old to say which keys of a technology package this "
+            f"command does not use. It is in {Path(technology_package.__file__).parent}. Set "
+            f"ADK_PYTHON to a Python with a newer one. In the ADK-Tools image that is "
+            f"{_IMAGE_PY}.")
     return technology_package
 
 
