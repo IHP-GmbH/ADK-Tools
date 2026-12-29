@@ -334,8 +334,8 @@ NIX_COSIM_DEVSHELL_OUTPATH="/nix/store/kcxwxk9fj86r0l2ih49hk3gihk6la9sk-cosim-de
 # the ivlng shim in ngspice's lib/ngspice, given libvvp and the VPI module by absolute path, so no
 # loader path search is involved (the flake's checks.mixsim-explicit-paths shows it).
 #
-# The OSDI files are not reproducible from their recipe by every compiler run, so their identity
-# is their bytes: nix/sg13g2-osdi.sha256 names the six files' sha256, and build.sh refuses unless
+# The store path of the OSDI files names their recipe, not what it gave, so they are held by their
+# bytes: nix/sg13g2-osdi.sha256 names the six files' sha256, and build.sh refuses unless
 # the store path below holds exactly them. A rebuild of that path with other bytes is another
 # engine, and the file and this line move together.
 #

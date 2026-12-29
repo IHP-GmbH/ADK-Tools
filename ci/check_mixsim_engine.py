@@ -5,8 +5,8 @@
 
 The image carries ngspice 45, an Icarus built with libvvp and the six sg13g2
 OSDI models as Nix store paths (staging.pin, "Mixed-signal engine"), and
-MIXSIM_DEVSHELL links into them. The OSDI files are not reproducible from their
-recipe by every compiler run, so their identity is their bytes, which
+MIXSIM_DEVSHELL links into them. The store path of the OSDI files names their
+recipe, not what it gave, so they are held by their bytes, which
 nix/sg13g2-osdi.sha256 names.
 
 Checked in this order. Every failure is reported, and a check that depends on

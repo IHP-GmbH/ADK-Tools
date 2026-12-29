@@ -703,20 +703,19 @@
             meta.platforms = [ "x86_64-linux" ];
           };
 
-          # The OSDI compiler: OpenVAF-Reloaded 20260616 (commit 44cfee3b,
-          # GPL-3.0), built from its public source with LLVM 18.1.8, as upstream's
-          # own release binary of that commit was; that binary is no longer on
-          # upstream's download page. The fetched source has no .git, which
-          # upstream reads its version from, so the version line `git describe`
-          # gave the release is written in. Upstream compiles its C runtime with the
-          # clang in the LLVM prefix, and an import library for Windows targets
-          # with $CC, which here is gcc and knows no such target: that one is
-          # given the same clang. Both are the unwrapped clang, because the
-          # wrapper's hardening flags would go into every compiled model. A
-          # build tool; it ships nowhere.
+          # The OSDI compiler: OpenVAF-Reloaded (GPL-3.0), built from its public
+          # source with LLVM 18, because upstream keeps no lasting download of its
+          # binaries. Plain nixpkgs, whose LLVM and Rust are in the public cache.
+          # The clang in the LLVM prefix is the unwrapped one: upstream compiles
+          # its C runtime with it, and the wrapper's hardening flags would go into
+          # every compiled model. A build tool; it ships nowhere.
           openvaf-reloaded =
             let
               plain = nixpkgs.legacyPackages.${system};
+              version = "20260616";
+              rev = "44cfee3bc0e4ec6f187f11de7a34e6c751b57aa7";
+              # What upstream's `git describe` gives at this commit.
+              described = "${version}-0-g${builtins.substring 0 8 rev}";
               llvm = plain.llvmPackages_18;
               llvm-prefix = plain.symlinkJoin {
                 name = "openvaf-llvm-prefix-${llvm.llvm.version}";
@@ -729,17 +728,20 @@
             in
             plain.rustPlatform.buildRustPackage {
               pname = "openvaf-reloaded";
-              version = "20260616";
+              inherit version;
               src = plain.fetchFromGitHub {
                 owner = "OpenVAF";
                 repo = "OpenVAF-Reloaded";
-                rev = "44cfee3bc0e4ec6f187f11de7a34e6c751b57aa7";
+                inherit rev;
                 hash = "sha256-V/19CFdWo6SioEkOJmfZwlS+am5/8pqegVyq2s9PVdY=";
               };
               cargoHash = "sha256-PchAbZN2a3mUMt3UUt7QiihoWSn8xBzg7w/v/7LWv2Q=";
+              # The fetched source has no .git, which upstream reads its version
+              # from. The second place builds an import library for Windows targets
+              # with $CC, here a gcc that knows no such target.
               postPatch = ''
                 substituteInPlace openvaf/openvaf-driver/build.rs \
-                  --replace-fail '_ => "unknown".to_string()' '_ => "20260616-0-g44cfee3b".to_string()'
+                  --replace-fail '_ => "unknown".to_string()' '_ => "${described}".to_string()'
                 substituteInPlace openvaf/target/build.rs \
                   --replace-fail 'env::var("CC").unwrap_or_else(|_| "clang".to_string())' '"${llvm-prefix}/bin/clang".to_string()'
               '';
@@ -763,7 +765,7 @@
               doCheck = false;
               doInstallCheck = true;
               installCheckPhase = ''
-                [ "$($out/bin/openvaf-r --version)" = "OpenVAF-Reloaded 20260616-0-g44cfee3b" ]
+                [ "$($out/bin/openvaf-r --version)" = "OpenVAF-Reloaded ${described}" ]
               '';
               meta.platforms = [ "x86_64-linux" ];
             };
@@ -777,9 +779,8 @@
           # six files, each there and not empty, never on an exit code.
           # openvaf-r links each model by running `ld` from PATH, and fails
           # without one, so binutils' own ld is given, not the wrapper that adds
-          # the store's flags. The compiler built here and upstream's release
-          # binary of the same commit give the same six files; their identity is
-          # still those bytes (nix/sg13g2-osdi.sha256), not this recipe.
+          # the store's flags. The store path names this recipe, not its result,
+          # so the six files are held by their bytes (nix/sg13g2-osdi.sha256).
           sg13g2-osdi = pkgs.runCommand "sg13g2-osdi-${ihp-open-pdk.shortRev}" {
             nativeBuildInputs = [
               openvaf-reloaded
