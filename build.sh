@@ -191,7 +191,7 @@ if [[ ! "$NIX_SG13G2_PDK_OUTPATH" =~ ^/nix/store/[0-9a-z]{32}-ihp-open-pdk-[0-9a
     echo "is not a /nix/store/<hash>-ihp-open-pdk-<7 hex> path, and the image labels it for run.sh." >&2
     exit 1
 fi
-# The co-simulation engine's four, the mixed-signal engine's three, the two
+# The ihp-sg13cmos5l kit, the co-simulation engine's four, the mixed-signal engine's three, the two
 # viewers and the Verilog-AMS engine's two, which the image does carry (below).
 # engine_pin <variable> <store name, an ERE> <what it names>
 engine_pin() {
@@ -384,19 +384,16 @@ fi
 # an older run.sh, which binds each listed path from the host on its own, never
 # mounts the whole store over the image's.
 HOST_LIST=nix/host-closure.txt
-HOST_PATHS="$(read_list "$HOST_LIST" "$NIX_OPENROAD_OUTPATH" "$NIX_LIBRELANE_OUTPATH" \
-    "$NIX_LIBRELANE_PYTHON_OUTPATH" "$NIX_SG13G2_PDK_OUTPATH" "$NIX_SG13CMOS5L_PDK_OUTPATH")" || exit 1
-HOST_CLOSURE="$(nix-store --query --requisites "$NIX_OPENROAD_OUTPATH" "$NIX_LIBRELANE_OUTPATH" \
-    "$NIX_LIBRELANE_PYTHON_OUTPATH" "$NIX_SG13G2_PDK_OUTPATH" "$NIX_SG13CMOS5L_PDK_OUTPATH" \
-    | LC_ALL=C sort -u)" || \
+HOST_OUTPATHS=("$NIX_OPENROAD_OUTPATH" "$NIX_LIBRELANE_OUTPATH" "$NIX_LIBRELANE_PYTHON_OUTPATH"
+               "$NIX_SG13G2_PDK_OUTPATH" "$NIX_SG13CMOS5L_PDK_OUTPATH")
+HOST_PATHS="$(read_list "$HOST_LIST" "${HOST_OUTPATHS[@]}")" || exit 1
+HOST_CLOSURE="$(nix-store --query --requisites "${HOST_OUTPATHS[@]}" | LC_ALL=C sort -u)" || \
     cosim_refuse "OpenROAD, LibreLane, its interpreter, the sg13g2 PDK or the ihp-sg13cmos5l kit is" \
         "not in this host's Nix store (nix build .#openroad .#librelane .#librelane-python" \
         ".#sg13g2-pdk .#sg13cmos5l-pdk in this flake)"
 if [ "$HOST_CLOSURE" != "$HOST_PATHS" ]; then
     diff <(echo "$HOST_PATHS") <(echo "$HOST_CLOSURE") >&2 || true
-    cosim_refuse "$HOST_LIST is not the store's closure of $NIX_OPENROAD_OUTPATH," \
-        "$NIX_LIBRELANE_OUTPATH, $NIX_LIBRELANE_PYTHON_OUTPATH, $NIX_SG13G2_PDK_OUTPATH and" \
-        "$NIX_SG13CMOS5L_PDK_OUTPATH" \
+    cosim_refuse "$HOST_LIST is not the store's closure of ${HOST_OUTPATHS[*]}" \
         "('<' listed, '>' the store's)"
 fi
 HOST_CLOSURE_LABEL=org.ihp.adk-tools.nix-host-closure

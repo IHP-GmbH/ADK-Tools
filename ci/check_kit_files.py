@@ -26,10 +26,11 @@ from pathlib import Path
 ROW = re.compile(r"([0-9a-f]{64})  (\S.*)")
 
 
-def rows_of(path):
-    """{path below the root: sha256}; ValueError on a list of another shape."""
+def rows_in(text, path):
+    """{path below the root: sha256} of a list's text; ValueError, which names
+    the list by path, on another shape."""
     rows, last = {}, ""
-    for n, line in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), 1):
+    for n, line in enumerate(text.splitlines(), 1):
         if line.startswith("#"):
             continue
         row = ROW.fullmatch(line)
@@ -44,6 +45,10 @@ def rows_of(path):
     if not rows:
         raise ValueError(f"{path}: names no file")
     return rows
+
+
+def rows_of(path):
+    return rows_in(Path(path).read_text(encoding="utf-8"), path)
 
 
 def sha256(path):

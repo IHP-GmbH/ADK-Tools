@@ -88,6 +88,7 @@ import tempfile
 from dataclasses import dataclass, field
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import check_kit_files  # noqa: E402
 import check_tech_files  # noqa: E402
 from dockerfile import (UNSETTLED, Dockerfile, Unmodelled as Refused,  # noqa: E402
                         copy_step, norm, resolve, run_text, under)
@@ -582,11 +583,11 @@ class Reader:
             if step.word in ("COPY", "ADD"):
                 got, later = self.copy(stage, reads[i], path, want), reads[i + 1:]
             elif step.word == "RUN":
-                got, later = self.kit(stage, reads[i], path, want)
+                got, rest = self.kit(stage, reads[i], path, want)
                 if got is None:
                     got, later = self.checkout(stage, reads[i], path, want), reads[i:]
                 else:
-                    later = [later] + reads[i + 1:]
+                    later = [rest, *reads[i + 1:]]
             if got is not None:
                 self.links[stage, path] = self.after(stage, later, path, got[1],
                                                      got[2] if len(got) > 2 else None)
@@ -689,13 +690,14 @@ class Reader:
         return Source(clone, ref, rel)
 
     def kit(self, stage, read, path, want):
-        """((Source, the link), the commands of the RUN after it) when a kit's
-        link in this RUN puts path there, else (None, None)."""
+        """((Source, the link), the Read of the RUN's commands after it) when a
+        kit's link in this RUN puts path there, else (None, None)."""
         for n, cmd in enumerate(read.commands):
             kit = self.kits.get((stage, " ".join(cmd.raw.split())))
             if kit is None:
                 continue
-            [(_, at)] = made_links(cmd)
+            links = made_links(cmd)
+            at = links[0][1] if len(links) == 1 else None
             if at is None:
                 raise Refused("stage %s: %r links a kit where this reader cannot settle"
                               % (stage, cmd.raw))
@@ -716,8 +718,10 @@ class Reader:
         listing = self.context.source(kit.listing)
         if listing is None or listing.kind() != "blob":
             raise Refused("the build context has no %s, the list of a kit's files" % kit.listing)
-        rows = dict(reversed(line.split("  ", 1)) for line in listing.blob().decode().splitlines()
-                    if "  " in line and not line.startswith("#"))
+        try:
+            rows = check_kit_files.rows_in(listing.blob().decode(), kit.listing)
+        except ValueError as exc:
+            raise Refused(str(exc)) from None
         got = hashlib.sha256(source.blob()).hexdigest()
         if rows.get(source.rel) != got:
             raise Refused("%s has the sha256 %s, and %s names %s"

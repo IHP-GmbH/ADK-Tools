@@ -86,8 +86,6 @@ for var in LIBRELANE_REV LIBRELANE_PATCHED_REV; do
     esac || adk_nix_die "pins: $pin sets $var to something other than its literal"
 done
 patches="$(adk_nix_pin "$pin" LIBRELANE_PATCHES)" || adk_nix_die "pins: $pin does not source cleanly"
-sg13g2_rev="$(one_rev "$at/Dockerfile" "ARG SG13G2_REF=")" || exit 1
-sg13cmos5l_rev="$(one_rev "$at/Dockerfile" "ARG SG13CMOS5L_REF=")" || exit 1
 
 # --- lock ------------------------------------------------------------------
 
@@ -115,26 +113,24 @@ gitmodule_repo() {
     done | sed -E 's#^(https://|git@)github\.com[:/]##; s#\.git$##; s#/$##' | tr 'A-Z' 'a-z'
 }
 
-adk_nix_git -C "$pdk_git" cat-file -e "$sg13g2_rev^{commit}" 2>/dev/null || \
-    adk_nix_die "pins: $pdk_git does not hold SG13G2_REF $sg13g2_rev"
-adk_nix_git -C "$pdk_git" cat-file -e "$sg13cmos5l_rev^{commit}" 2>/dev/null || \
-    adk_nix_die "pins: $pdk_git does not hold SG13CMOS5L_REF $sg13cmos5l_rev"
-
 read -r got repo <<< "$(locked librelane)"
 [ "${got:-}" = "$librelane_rev" ] || \
     adk_nix_die "pins: flake.lock's librelane is ${got:-missing}, staging.pin's LIBRELANE_REV is $librelane_rev"
 # One PDK parent and the two submodules its package copies.
-# check_parent <Dockerfile ARG> <its rev> <the parent's input> <pycell4klayout-api's input>
+# check_parent <Dockerfile ARG> <the parent's input> <pycell4klayout-api's> <pypreprocessor's>
 check_parent() {
-    local ref="$1" rev="$2" parent="$3" pycell="$4" got repo sub input path link want_repo
+    local ref="$1" parent="$2" rev got repo sub input path link want_repo
+    rev="$(one_rev "$at/Dockerfile" "ARG $ref=")" || exit 1
+    adk_nix_git -C "$pdk_git" cat-file -e "$rev^{commit}" 2>/dev/null || \
+        adk_nix_die "pins: $pdk_git does not hold $ref $rev"
     read -r got repo <<< "$(locked "$parent")"
     [ "${got:-}" = "$rev" ] || \
         adk_nix_die "pins: flake.lock's $parent is ${got:-missing}, the Dockerfile's $ref is $rev"
     [ "${repo,,}" = ihp-gmbh/ihp-open-pdk ] || adk_nix_die "pins: flake.lock's $parent is from $repo"
     for sub in pycell4klayout-api pypreprocessor; do
-        input="$sub"
-        [ "$sub" != pycell4klayout-api ] || input="$pycell"
         path="ihp-sg13g2/libs.tech/klayout/python/$sub"
+        input="$3"
+        [ "$sub" = pycell4klayout-api ] || input="$4"
         link="$(adk_nix_git -C "$pdk_git" ls-tree "$rev" -- "$path" | awk '$2 == "commit" { print $3 }')"
         [[ "$link" =~ ^[0-9a-f]{40}$ ]] || adk_nix_die "pins: no gitlink at $path in $ref $rev"
         read -r got repo <<< "$(locked "$input")"
@@ -146,8 +142,8 @@ check_parent() {
         adk_nix_note "pins: $input $link is $ref's gitlink, from $repo"
     done
 }
-check_parent SG13G2_REF "$sg13g2_rev" ihp-open-pdk pycell4klayout-api
-check_parent SG13CMOS5L_REF "$sg13cmos5l_rev" ihp-open-pdk-sg13cmos5l pycell4klayout-api-sg13cmos5l
+check_parent SG13G2_REF ihp-open-pdk pycell4klayout-api pypreprocessor
+check_parent SG13CMOS5L_REF ihp-open-pdk-sg13cmos5l pycell4klayout-api-sg13cmos5l pypreprocessor
 adk_nix_note "pins: lock agrees with staging.pin, the Dockerfile and the parent's gitlinks"
 
 # --- openroad --------------------------------------------------------------

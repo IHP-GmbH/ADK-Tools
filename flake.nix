@@ -180,15 +180,11 @@
   };
 
   outputs =
-    {
+    inputs@{
       self,
       nix-eda,
       librelane,
       ihp-open-pdk,
-      pycell4klayout-api,
-      pypreprocessor,
-      ihp-open-pdk-sg13cmos5l,
-      pycell4klayout-api-sg13cmos5l,
       kicad-fork,
       ...
     }:
@@ -602,55 +598,53 @@
           # never on its PATH.
           librelane-python = librelane-patched.pythonModule.withPackages (_: [ librelane-patched ]);
 
-          # PDK_ROOT for the die builds, with PDK=ihp-sg13g2: the three PDK
-          # inputs copied into one tree with the repository's layout, and
-          # pdk-source.json at its root stating them (nix/sg13g2-pdk.nix). The
-          # evaluation refuses a parent other than the Dockerfile's SG13G2_REF.
-          sg13g2-pdk =
-            assert lib.assertMsg (
-              ihp-open-pdk.rev == readPin ./Dockerfile "ARG SG13G2_REF=([0-9a-f]{40})"
-            ) "the locked ihp-open-pdk input is not the Dockerfile's SG13G2_REF";
-            pkgs.callPackage ./nix/sg13g2-pdk.nix {
-              parent = {
-                input = "ihp-open-pdk";
-                src = ihp-open-pdk;
+          # PDK_ROOT for the die builds of one PDK: `recipe` on the parent and
+          # the two submodules, each the input of that name. The evaluation
+          # refuses a parent other than the one the Dockerfile's `ref` names.
+          pdkRoot =
+            {
+              recipe,
+              ref,
+              parent,
+              pycell4klayout-api,
+              pypreprocessor,
+            }:
+            let
+              from = input: {
+                inherit input;
+                src = inputs.${input};
               };
+            in
+            assert lib.assertMsg (
+              inputs.${parent}.rev == readPin ./Dockerfile "ARG ${ref}=([0-9a-f]{40})"
+            ) "the locked ${parent} input is not the Dockerfile's ${ref}";
+            pkgs.callPackage recipe {
+              parent = from parent;
               submodules = {
-                "ihp-sg13g2/libs.tech/klayout/python/pycell4klayout-api" = {
-                  input = "pycell4klayout-api";
-                  src = pycell4klayout-api;
-                };
-                "ihp-sg13g2/libs.tech/klayout/python/pypreprocessor" = {
-                  input = "pypreprocessor";
-                  src = pypreprocessor;
-                };
+                "ihp-sg13g2/libs.tech/klayout/python/pycell4klayout-api" = from pycell4klayout-api;
+                "ihp-sg13g2/libs.tech/klayout/python/pypreprocessor" = from pypreprocessor;
               };
             };
 
-          # PDK_ROOT for the die builds with PDK=ihp-sg13cmos5l: the parts of
-          # that kit a die build, its DRC and its LVS read, each link written
-          # as the file it leads to (nix/sg13cmos5l-pdk.nix). The evaluation
-          # refuses a parent other than the Dockerfile's SG13CMOS5L_REF.
-          sg13cmos5l-pdk =
-            assert lib.assertMsg (
-              ihp-open-pdk-sg13cmos5l.rev == readPin ./Dockerfile "ARG SG13CMOS5L_REF=([0-9a-f]{40})"
-            ) "the locked ihp-open-pdk-sg13cmos5l input is not the Dockerfile's SG13CMOS5L_REF";
-            pkgs.callPackage ./nix/sg13cmos5l-pdk.nix {
-              parent = {
-                input = "ihp-open-pdk-sg13cmos5l";
-                src = ihp-open-pdk-sg13cmos5l;
-              };
-              submodules = {
-                "ihp-sg13g2/libs.tech/klayout/python/pycell4klayout-api" = {
-                  input = "pycell4klayout-api-sg13cmos5l";
-                  src = pycell4klayout-api-sg13cmos5l;
-                };
-                "ihp-sg13g2/libs.tech/klayout/python/pypreprocessor" = {
-                  input = "pypreprocessor";
-                  src = pypreprocessor;
-                };
-              };
-            };
+          # PDK=ihp-sg13g2: the three PDK inputs copied into one tree with the
+          # repository's layout, and pdk-source.json at its root stating them.
+          sg13g2-pdk = pdkRoot {
+            recipe = ./nix/sg13g2-pdk.nix;
+            ref = "SG13G2_REF";
+            parent = "ihp-open-pdk";
+            pycell4klayout-api = "pycell4klayout-api";
+            pypreprocessor = "pypreprocessor";
+          };
+
+          # PDK=ihp-sg13cmos5l: the parts of that kit a die build, its DRC and
+          # its LVS read, each link written as the file it leads to.
+          sg13cmos5l-pdk = pdkRoot {
+            recipe = ./nix/sg13cmos5l-pdk.nix;
+            ref = "SG13CMOS5L_REF";
+            parent = "ihp-open-pdk-sg13cmos5l";
+            pycell4klayout-api = "pycell4klayout-api-sg13cmos5l";
+            pypreprocessor = "pypreprocessor";
+          };
 
           # The co-simulation engine the image ships (chiplet-cosim's
           # COSIM_DEVSHELL): Icarus, cocotb 2.0.0 and a python3.13 with cocotb
