@@ -6,7 +6,11 @@ The PDK here keeps its runner where IntM4TM2 does not. The first case also puts
 a runner that finds nothing at IntM4TM2's path: a gate that still took the fixed
 path would read clean on the planted marker.
 
-Usage: python3 -B -m unittest discover -s tests/carrier_drc
+chiplet_format_io reads the package. Its own tests hold what it refuses; the cases
+here hold that the refusal reaches the user in the library's words and that no deck
+runs after it.
+
+Usage: PYTHONPATH=<chiplet-spec>/reference/python python3 -B -m unittest discover -s tests/carrier_drc
 """
 import contextlib
 import io
@@ -15,11 +19,14 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
-from carrier_gate import load, put_klayout_on_path, runner
+from carrier_gate import load, needs_the_reader, put_klayout_on_path, runner, write_package
 
 FIXED = "libs.tech/klayout/tech/drc/run_drc.py"
 NAMED = "drc/check.py"
+DECKS = "drc/rules"
+
 
 class RunnerFromPackage(unittest.TestCase):
 
@@ -42,9 +49,13 @@ class RunnerFromPackage(unittest.TestCase):
         path.write_text(text)
         return path
 
-    def package(self, drc, **version):
-        return self.put("libs.tech/adk/technology.json",
-                        json.dumps({**(version or {"schema_version": "1.5"}), "drc": drc}))
+    def package(self, version="1.5", **drc):
+        """A package whose runner is NAMED and whose decks are in DECKS, but for
+        what ``drc`` says."""
+        (self.pdk / DECKS).mkdir(parents=True, exist_ok=True)
+        self.put("drc/main.drc", "")
+        return write_package(self.pdk, version, drc={
+            "main_deck": "drc/main.drc", "runner": NAMED, "deck_folder": DECKS, **drc})
 
     def gate(self, *more):
         out, err = io.StringIO(), io.StringIO()
@@ -61,18 +72,25 @@ class RunnerFromPackage(unittest.TestCase):
         self.assertIsInstance(stop.exception.code, str)
         return stop.exception.code
 
+    def refused_before_the_deck(self):
+        said = self.refused()
+        self.assertFalse((self.base / "run").exists())
+        return said
+
+    @needs_the_reader
     def test_the_named_runner_is_the_one_that_runs(self):
         self.put(FIXED, runner())
         named = self.put(NAMED, runner(["W.1"]))
-        self.package({"runner": NAMED})
+        self.package()
         code, text = self.gate()
         self.assertEqual(code, 1)
         self.assertIn(f"  deck    : {named}\n", text)
         self.assertIn("NEW       W.1: 1 marker(s), not in the baseline", text)
 
+    @needs_the_reader
     def test_a_clean_carrier_of_that_pdk_passes(self):
         self.put(NAMED, runner())
-        self.package({"runner": NAMED})
+        self.package()
         code, text = self.gate()
         self.assertEqual(code, 0)
         self.assertIn("carrier DRC OK", text)
@@ -83,116 +101,93 @@ class RunnerFromPackage(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn(f"  deck    : {fixed}\n", text)
 
-    def test_a_package_naming_no_runner_is_refused(self):
+    @needs_the_reader
+    def test_a_package_with_no_deck_is_refused(self):
         self.put(FIXED, runner())
-        for drc in (None, {}, {"runner": ""}, {"runner": None}, []):
-            with self.subTest(drc=drc):
-                package = self.package(drc)
-                self.assertEqual(self.refused(), (
-                    f"carrier DRC: the technology package {package} names no DRC runner "
-                    f"(drc.runner), so there is no deck to run. "
-                    f"Name the kit's runner there."))
+        package = write_package(self.pdk)
+        self.assertEqual(self.refused_before_the_deck(), (
+            f"carrier DRC: PACKAGE_VALUE_MISSING: where=drc.runner: the package kit at {self.pdk} "
+            f"names no drc.runner in {package}. There is no deck to run. "
+            f"Name the kit's runner there."))
 
-    def test_an_unreadable_package_is_refused(self):
+    @needs_the_reader
+    def test_what_the_library_refuses_is_refused_in_its_words(self):
+        """Nothing of the package is judged here a second time."""
+        from chiplet_format_io import technology_package as reader
         self.put(FIXED, runner())
-        package = self.put("libs.tech/adk/technology.json", "{")
-        self.assertTrue(self.refused().startswith(
-            f"carrier DRC: the technology package is missing or unreadable ({package}): "))
-        for text in ("[]", "null", "5"):
-            with self.subTest(text=text):
-                package.write_text(text)
-                self.assertIn("states no schema_version", self.refused())
-
-    def test_a_package_of_another_version_is_refused_before_the_deck_runs(self):
         self.put(NAMED, runner())
-        for version, why in (
-                ({"schema_version": "2.0"},
-                 "states schema_version 2.0, and this command reads version 1. Use a release of "
-                 "ADK-Tools that reads version 2, or a release of the kit whose package states "
-                 "version 1."),
-                ({"schema_version": "0.9"},
-                 "states schema_version 0.9, and this command reads version 1. Use a release of "
-                 "ADK-Tools that reads version 0, or a release of the kit whose package states "
-                 "version 1."),
-                ({"schema_version": "10.1"},
-                 "states schema_version 10.1, and this command reads version 1. Use a release of "
-                 "ADK-Tools that reads version 10, or a release of the kit whose package states "
-                 "version 1."),
-                ({"schema": "technology-package"},
-                 "states no schema_version, so its format is not known. This command reads "
-                 "version 1. Add the version the package was written for, for example "
-                 '"schema_version": "1.5".'),
-                *(({"schema_version": value},
-                   f"states schema_version {shown}. It has to be two or three whole numbers "
-                   'with dots, in quotes, such as "1.5". This command reads version 1.')
-                  for value, shown in ((1.5, "1.5"), (None, "null"), ("1", '"1"'), ("one", '"one"'),
-                                       ("1.5 ", '"1.5 "'), ("1.5.0.1", '"1.5.0.1"'),
-                                       ("1.\u0665", '"1.\\u0665"')))):
-            with self.subTest(version=version):
-                package = self.package({"runner": NAMED}, **version)
-                self.assertEqual(self.refused(),
-                                 f"carrier DRC: the technology package {package} {why}")
-                self.assertFalse((self.base / "run").exists())
-
-    def test_every_version_1_is_read(self):
-        self.put(NAMED, runner())
-        for version in ("1.0", "1.5", "1.6", "1.12", "1.5.2"):
-            with self.subTest(version=version):
-                self.package({"runner": NAMED}, schema_version=version)
-                for left in (self.base / "run").glob("*"):
-                    left.unlink()
-                self.assertEqual(self.gate()[0], 0)
-
-    def test_a_package_that_is_a_broken_link_is_refused(self):
-        self.put(FIXED, runner())
-        package = self.package({})
-        package.unlink()
-        package.symlink_to(self.base / "gone.json")
-        self.assertIn("the technology package is missing or unreadable", self.refused())
-
-    def test_a_runner_outside_the_pdk_is_refused(self):
-        outside = self.base / "outside.py"
-        outside.write_text(runner())
-        self.put("drc/link.py", "").unlink()
-        (self.pdk / "drc" / "link.py").symlink_to(outside)
-        inside = str(self.put(NAMED, runner()))
-        for named in ("../outside.py", str(outside), "drc/link.py", inside,
-                      "drc/../" + NAMED):
-            with self.subTest(named=named):
-                self.package({"runner": named})
-                step = "" if named == "drc/link.py" else (
-                    ". Give its path relative to the PDK, without '..'.")
-                said = self.refused()
-                self.assertIn(f"names the DRC runner {named}, which is not a path inside the PDK "
-                              f"{self.pdk}", said)
-                self.assertTrue(said.endswith(f"{self.pdk}{step}"), said)
-
-    def test_a_rule_deck_folder_outside_the_pdk_is_refused(self):
-        """Its values decide which markers are left out of the count, so the
-        check stops before the deck runs."""
-        values = json.dumps({"rules": {"Padc_b": 40, "Padc_e": 75}})
         outside = self.base / "outside"
         outside.mkdir()
-        (outside / "interposer_tech_default.json").write_text(values)
-        inside = self.put("drc/rules/interposer_tech_default.json", values).parent
-        (self.pdk / "drc" / "link").symlink_to(outside)
-        self.put(NAMED, runner(["Padc.b"]))
-        for named in ("../outside", str(outside), "drc/link", str(inside), "drc/../drc/rules"):
-            with self.subTest(named=named):
-                package = self.package({"runner": NAMED, "deck_folder": named})
-                step = "" if named == "drc/link" else (
-                    ". Give its path relative to the PDK, without '..'.")
-                self.assertEqual(self.refused(), (
-                    f"carrier DRC: the technology package {package} names the rule deck folder "
-                    f"{named}, which is not a path inside the PDK {self.pdk}{step}"))
-                self.assertFalse((self.base / "run").exists())
+        (outside / "check.py").write_text(runner())
+        (self.pdk / "link").symlink_to(outside)
+        cases = [({"version": version}, "PACKAGE_SCHEMA_VERSION")
+                 for version in ("3.0", "0.9", "10.1", "1", 1.5, None)]
+        cases += [({"runner": ""}, "PACKAGE_SCHEMA_INVALID"),
+                  ({"runner": "drc/gone.py"}, "PACKAGE_MEMBER_MISSING"),
+                  ({"deck_folder": "drc/gone"}, "PACKAGE_MEMBER_MISSING")]
+        cases += [({key: named + tail}, "PACKAGE_MEMBER_PATH")
+                  for key, tail in (("runner", "/check.py"), ("deck_folder", ""))
+                  for named in ("../outside", str(outside), "link", "drc/../link", "$HOME")]
+        for stated, message_id in cases:
+            with self.subTest(**stated):
+                self.package(**stated)
+                with self.assertRaises(reader.TechnologyPackageError) as caught:
+                    manifest = reader.load_manifest(self.pdk, obeys=self.drc.OBEYED_KEYS)
+                    for key in ("drc.runner", "drc.deck_folder"):
+                        reader.package_member(self.pdk, manifest, key)
+                self.assertEqual(caught.exception.message_id, message_id)
+                self.assertEqual(self.refused_before_the_deck(), f"carrier DRC: {caught.exception}")
 
-    def test_a_missing_runner_is_refused_by_its_path(self):
+    @needs_the_reader
+    def test_an_unreadable_package_is_refused_and_not_taken_for_none(self):
         self.put(FIXED, runner())
-        self.package({"runner": NAMED})
-        self.assertEqual(self.refused(), f"carrier DRC: PDK DRC runner not found: "
-                                         f"{self.pdk / NAMED}")
+        package = self.package()
+        for text in ("{", "[]", "null"):
+            with self.subTest(text=text):
+                package.write_text(text)
+                self.assertTrue(self.refused_before_the_deck().startswith(
+                    f"carrier DRC: PACKAGE_MANIFEST_UNREADABLE: {package}: "))
+        package.unlink()
+        package.symlink_to(self.base / "gone.json")
+        self.assertTrue(self.refused_before_the_deck().startswith(
+            f"carrier DRC: PACKAGE_MANIFEST_MISSING: {package} "))
 
+    @needs_the_reader
+    def test_every_version_the_library_takes_is_read(self):
+        """Red when the format gains a key a tool must obey: look at what it means
+        for this command, then name it in OBEYED_KEYS."""
+        from chiplet_format_io import technology_package_version as versions
+        self.assertEqual(set(self.drc.OBEYED_KEYS), set(versions.OBEYED_SINCE) - {"requires_reader"})
+        self.put(NAMED, runner())
+        for version, newer in (("1.0", False), ("1.5", False), ("1.12", True)):
+            with self.subTest(version=version), contextlib.redirect_stderr(io.StringIO()) as err:
+                self.package(version)
+                self.assertEqual(self.drc.carrier_deck(self.pdk),
+                                 (self.pdk / NAMED, self.pdk / DECKS))
+                self.assertEqual("carrier DRC: note: " in err.getvalue(), newer)
+
+    @needs_the_reader
+    def test_a_package_with_assembly_rules_of_its_own_is_read(self):
+        self.put(NAMED, runner())
+        package = self.package("2.0")
+        document = json.loads(package.read_text())
+        document.update(assembly_rules={"path": "drc/main.drc"},
+                        adapters={"interposer": "kit", "interconnect": "kit"},
+                        outline_layer="Outline")
+        package.write_text(json.dumps(document))
+        self.assertEqual(self.gate()[0], 0)
+
+    def test_a_python_without_the_library_is_refused_by_its_name(self):
+        self.put(FIXED, runner())
+        write_package(self.pdk)
+        with mock.patch.dict(sys.modules, {"chiplet_format_io": None}):
+            self.assertEqual(self.refused_before_the_deck(), (
+                f"carrier DRC: the Python that runs this command ({sys.executable}) has no "
+                f"chiplet_format_io, the library that reads a technology package. Set ADK_PYTHON "
+                f"to a Python that has it. In the ADK-Tools image that is "
+                f"/opt/adk-tools/venv/bin/python3."))
+
+    @needs_the_reader
     def test_the_rule_values_come_from_the_named_deck_folder(self):
         """Values in a folder the running deck does not read delegate nothing."""
         self.gds.with_suffix(".pillars.json").write_text(json.dumps(
@@ -204,13 +199,11 @@ class RunnerFromPackage(unittest.TestCase):
         values = json.dumps({"rules": {"Padc_b": 40, "Padc_e": 75}})
         self.put(self.drc.DEFAULT_DRC["deck_folder"] + "/interposer_tech_default.json", values)
         delegated = lambda: self.drc.delegated_bump_rules(
-            self.gds, self.drc.rule_deck_folder(self.pdk), self.base / "ixn")[0]
+            self.gds, self.drc.carrier_deck(self.pdk).folder, self.base / "ixn")[0]
         self.assertEqual(delegated(), {"Padc.b", "Padc.e"})
-        for drc in ({"runner": NAMED, "deck_folder": "drc/rules"}, {"runner": NAMED}):
-            with self.subTest(drc=drc):
-                self.package(drc)
-                self.assertEqual(delegated(), set())
-        self.package({"runner": NAMED, "deck_folder": "drc/rules"})
+        self.put(NAMED, runner())
+        self.package()
+        self.assertEqual(delegated(), set())
         self.put("drc/rules/interposer_tech_default.json", values)
         self.assertEqual(delegated(), {"Padc.b", "Padc.e"})
         # The whole command reads that folder too: IntM4TM2's values are removed.
@@ -225,8 +218,7 @@ class RunnerFromPackage(unittest.TestCase):
     def test_a_rule_of_the_baseline_that_did_not_run_is_not_a_pass(self):
         """Its count would read as an improvement to 0, and an update of the
         baseline would drop it."""
-        self.package({"runner": NAMED})
-        self.put(NAMED, runner(["W.1"], ran=("W.1",)))
+        self.put(FIXED, runner(["W.1"], ran=("W.1",)))
         for counted, why in (
                 ({"W.1": 1, "M1.a": 2},
                  "the baseline counts M1.a, and the report carrier_INTERPOSER_all.lyrdb does not "
@@ -248,8 +240,7 @@ class RunnerFromPackage(unittest.TestCase):
                     self.assertEqual(self.baseline.read_text(), text)
 
     def test_a_rule_that_ran_and_found_less_is_an_improvement(self):
-        self.package({"runner": NAMED})
-        self.put(NAMED, runner(["W.1"]))
+        self.put(FIXED, runner(["W.1"]))
         self.baseline.write_text(json.dumps({"expected": {"W.1": {"count": 1},
                                                           "M1.a": {"count": 2}}}))
         code, text = self.gate()
@@ -257,7 +248,6 @@ class RunnerFromPackage(unittest.TestCase):
         self.assertIn("IMPROVED  M1.a: 2 -> 0.", text)
 
     def test_a_run_that_proves_nothing_is_not_a_pass(self):
-        self.package({"runner": NAMED})
         for text, why in (
                 (runner(complete=False), "the deck never reached its completion line"),
                 (runner(code=2), "the deck runner exited 2"),
@@ -272,7 +262,7 @@ class RunnerFromPackage(unittest.TestCase):
             with self.subTest(why=why):
                 for left in (self.base / "run").glob("*"):
                     left.unlink()
-                self.put(NAMED, text)
+                self.put(FIXED, text)
                 message = self.refused()
                 self.assertIn(why, message)
                 self.assertIn("undecidable, which is not a pass", message)

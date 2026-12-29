@@ -37,9 +37,9 @@ One class of rule is delegated rather than compared: see BUMP_TO_BUMP_RULES.
 
 The runner is the one the PDK's technology package names (drc.runner in
 libs.tech/adk/technology.json), so a carrier from another PDK is checked by its
-own deck. A package whose schema_version is not 1.x is refused. A PDK without
-that file is run at the path IntM4TM2 keeps it at. A runner of any PDK is called
-and read the same way:
+own deck. chiplet_format_io reads the package, as it does for every other tool,
+and what it refuses stops the check. A PDK without that file is run at the path
+IntM4TM2 keeps it at. A runner of any PDK is called and read the same way:
 
   <python> <runner> --path <gds> --run_dir <folder> --threads <n> --mp 1
                     --topcell <cell>
@@ -63,13 +63,15 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import warnings
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from typing import NamedTuple
 
-# The interpreter the PDK's runners start under: ADK_PYTHON when set, else the
-# image's venv where there is one, else the interpreter running this script. A
-# verification run sets no ADK_PYTHON and starts this script under the venv's
-# python3, so outside the image the runners get the same venv.
+# The interpreter this script and the PDK's runners run under: ADK_PYTHON when
+# set, else the image's venv where there is one, else the interpreter that
+# started this script. A verification run sets no ADK_PYTHON and starts this
+# script under the venv's python3, so outside the image it stays there.
 _IMAGE_PY = "/opt/adk-tools/venv/bin/python3"
 PY = os.environ.get("ADK_PYTHON")
 if PY is None:
@@ -164,7 +166,7 @@ def delegated_bump_rules(gds, decks, interconnect_root, pillars=None):
     a missing artifact can never waive a real violation; the rule then shows up
     as an unknown rule and fails the gate.
 
-    decks is the folder of the PDK's rule decks (rule_deck_folder), or None.
+    decks is the folder of the PDK's rule decks (carrier_deck).
     pillars names the pillar manifest; None reads the one beside the GDS.
 
     Returns (rules, reason). rules is a possibly empty set.
@@ -181,8 +183,6 @@ def delegated_bump_rules(gds, decks, interconnect_root, pillars=None):
     if not methods:
         return set(), f"{sidecar.name} records no attachment method"
 
-    if decks is None:
-        return set(), "the technology package names no rule deck folder (drc.deck_folder)"
     tech, err = _read_json(decks / "interposer_tech_default.json", "interposer tech rules")
     if err:
         return set(), err
@@ -264,81 +264,57 @@ def _reported_rules(blob):
 # Where a PDK keeps its technology package, and where the runner and the rule
 # decks are in a PDK that has none.
 TECHNOLOGY_PACKAGE = Path("libs.tech") / "adk" / "technology.json"
-PACKAGE_MAJOR = 1
 DEFAULT_DRC = {"runner": "libs.tech/klayout/tech/drc/run_drc.py",
                "deck_folder": "libs.tech/klayout/tech/drc/rule_decks"}
 
-
-def _check_package_version(package, document):
-    """Stop at a technology package whose schema_version is not 1.x: another
-    major may give the keys read here another meaning. Any minor is read."""
-    states = f"carrier DRC: the technology package {package} states"
-    reads = f"this command reads version {PACKAGE_MAJOR}."
-    if not isinstance(document, dict) or "schema_version" not in document:
-        raise SystemExit(f"{states} no schema_version, so its format is not known. "
-                         f"{reads.capitalize()} Add the version the package was written for, "
-                         'for example "schema_version": "1.5".')
-    version = document["schema_version"]
-    match = isinstance(version, str) and re.fullmatch(r"([0-9]+)\.[0-9]+(\.[0-9]+)?", version)
-    if not match:
-        raise SystemExit(f"{states} schema_version {json.dumps(version)}. It has to be two or "
-                         'three whole numbers with dots, in quotes, such as "1.5". '
-                         f"{reads.capitalize()}")
-    major = int(match.group(1))
-    if major != PACKAGE_MAJOR:
-        raise SystemExit(f"{states} schema_version {version}, and {reads} Use a release of "
-                         f"ADK-Tools that reads version {major}, or a release of the kit whose "
-                         f"package states version {PACKAGE_MAJOR}.")
+# The keys of a package that a tool must obey and this one has no use for: it
+# runs the PDK's own deck on a finished layout, and places and draws nothing.
+OBEYED_KEYS = ("assembly_rules", "attach.landings", "outline_layer")
 
 
-def package_drc(pdk_root):
-    """The drc block of the PDK's technology package: empty when the package
-    states none, and DEFAULT_DRC when the PDK has no package."""
+class CarrierDeck(NamedTuple):
+    """What the PDK says about its own DRC: the runner, and the folder of rule
+    decks that runner reads."""
+    runner: Path
+    folder: Path
+
+
+def _package_reader():
+    """The library that reads a technology package. Imported only for a PDK
+    that has one."""
+    try:
+        from chiplet_format_io import technology_package
+    except ImportError as exc:
+        raise SystemExit(
+            f"carrier DRC: the Python that runs this command ({sys.executable}) has no "
+            f"chiplet_format_io, the library that reads a technology package. Set ADK_PYTHON to "
+            f"a Python that has it. In the ADK-Tools image that is {_IMAGE_PY}.") from exc
+    return technology_package
+
+
+def carrier_deck(pdk_root):
+    """The deck the PDK's technology package names, or IntM4TM2's paths for a
+    PDK that has no package. A package that cannot be read, or names no runner
+    of its own, stops the check: running some other deck instead would judge
+    the carrier by rules its PDK did not choose."""
     package = pdk_root / TECHNOLOGY_PACKAGE
     if not (package.exists() or package.is_symlink()):
-        return DEFAULT_DRC
-    document, err = _read_json(package, "the technology package")
-    if err:
-        raise SystemExit(f"carrier DRC: {err}")
-    _check_package_version(package, document)
-    drc = document.get("drc")
-    return drc if isinstance(drc, dict) else {}
-
-
-def _inside_pdk(pdk_root, what, named):
-    """The path of the PDK its technology package names as ``what``. One that
-    is not inside the PDK stops the check: a deck, or the rule values that
-    decide which markers are counted, would come from somewhere else."""
-    path = pdk_root / named
-    not_relative = Path(named).is_absolute() or ".." in Path(named).parts
-    if not_relative or not path.resolve().is_relative_to(pdk_root.resolve()):
-        # A link that leads out is written correctly: no advice on the path.
-        step = ". Give its path relative to the PDK, without '..'." if not_relative else ""
-        raise SystemExit(f"carrier DRC: the technology package {pdk_root / TECHNOLOGY_PACKAGE} "
-                         f"names the {what} {named}, which is not a path inside the PDK "
-                         f"{pdk_root}{step}")
-    return path
-
-
-def drc_runner(pdk_root):
-    """The DRC runner of the PDK at pdk_root (package_drc). A package that
-    names none stops the check: running some other deck instead would judge
-    the carrier by rules its PDK did not choose."""
-    named = package_drc(pdk_root).get("runner")
-    if not isinstance(named, str) or not named:
-        raise SystemExit(f"carrier DRC: the technology package {pdk_root / TECHNOLOGY_PACKAGE} "
-                         f"names no DRC runner (drc.runner), so there is no deck to run. "
-                         f"Name the kit's runner there.")
-    return _inside_pdk(pdk_root, "DRC runner", named)
-
-
-def rule_deck_folder(pdk_root):
-    """The folder of rule decks the PDK's deck reads (package_drc), or None
-    when its package names none."""
-    named = package_drc(pdk_root).get("deck_folder")
-    if not isinstance(named, str) or not named:
-        return None
-    return _inside_pdk(pdk_root, "rule deck folder", named)
+        return CarrierDeck(pdk_root / DEFAULT_DRC["runner"], pdk_root / DEFAULT_DRC["deck_folder"])
+    reader = _package_reader()
+    said = []
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")  # the same words come through on_warn
+            manifest = reader.load_manifest(pdk_root, obeys=OBEYED_KEYS, on_warn=said.append)
+        deck = CarrierDeck(reader.package_member(pdk_root, manifest, "drc.runner"),
+                           reader.package_member(pdk_root, manifest, "drc.deck_folder"))
+    except reader.TechnologyPackageError as exc:
+        step = ("" if exc.message_id != "PACKAGE_VALUE_MISSING" else
+                ". There is no deck to run. Name the kit's runner there.")
+        raise SystemExit(f"carrier DRC: {exc}{step}") from exc
+    for words in said:
+        print(f"carrier DRC: note: {words}", file=sys.stderr)
+    return deck
 
 
 def run_deck(run_drc, gds, topcell, run_dir, threads, compared):
@@ -482,8 +458,7 @@ def main(argv=None):
     gds = args.gds or (example / "outputs" / "layout"
                        / "two_die_interposer_interposer.gds")
     baseline_path = args.baseline or (example / "carrier_drc_baseline.json")
-    run_drc = drc_runner(args.pdk_root)
-    decks = rule_deck_folder(args.pdk_root)
+    run_drc, decks = carrier_deck(args.pdk_root)
 
     for path, what in ((gds, "interposer GDS"), (run_drc, "PDK DRC runner"),
                        (baseline_path, "baseline")):
@@ -565,5 +540,22 @@ def main(argv=None):
     return 0
 
 
+# Set for the second start only, so that a PY whose sys.executable is another
+# path, as a wrapper's is, does not start it a third time.
+_STARTED_UNDER_PY = "ADK_CARRIER_DRC_STARTED_UNDER_PY"
+
+
+def _run_under_py():
+    """Start this script again under PY when another interpreter runs it. Found
+    on PATH, it starts under the system's python3, and in the image only the
+    venv has the library that reads the technology package."""
+    second = os.environ.pop(_STARTED_UNDER_PY, None)
+    python = shutil.which(PY)
+    if second or python is None or os.path.abspath(python) == sys.executable:
+        return
+    os.execve(python, [python, *sys.argv], {**os.environ, _STARTED_UNDER_PY: "1"})
+
+
 if __name__ == "__main__":
+    _run_under_py()
     sys.exit(main())

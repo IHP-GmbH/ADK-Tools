@@ -222,6 +222,16 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq python3-tk
           pip install "${args[@]}"
 
+      - name: Test the carrier DRC gate with the library that reads the package
+        # ci.yml runs these tests too, but holds no chiplet-spec, so the cases
+        # whose PDK has a technology package skip there. The import comes first:
+        # without the library they would skip here as well.
+        env:
+          PYTHONPATH: ${{ github.workspace }}/chiplet-spec/reference/python
+        run: |
+          python -c "import chiplet_format_io.technology_package, jsonschema"
+          python -B -m unittest discover -s adk-tools/tests/carrier_drc -v
+
       - name: Run the suites with every sibling root on disk
         # `|| true` on purpose: a suite is allowed to have skips that are not in
         # the manifest, and the verdict is the manifest check below, which is
