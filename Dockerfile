@@ -1482,7 +1482,14 @@ RUN adk-verify-demo-reproducible \
 #     export change that puts geometry off the 5 nm grid, off 0/45/90, or under
 #     a width or space minimum fails the image build. The baseline is a debt
 #     list with per-rule notes, not a waiver; see the file.
-RUN /opt/adk-tools/venv/bin/python3 /usr/local/bin/adk-verify-carrier-drc
+#     Then its tests, here because only the image holds chiplet-spec's reader of
+#     the technology package, which the script has to agree with. The import on
+#     its own comes first: without the reader those tests would skip.
+RUN --mount=type=bind,source=bin,target=/tmp/gate/bin \
+    --mount=type=bind,source=tests/carrier_drc,target=/tmp/gate/tests/carrier_drc \
+    /opt/adk-tools/venv/bin/python3 /usr/local/bin/adk-verify-carrier-drc \
+    && /opt/adk-tools/venv/bin/python3 -c "import chiplet_format_io.technology_package" \
+    && /opt/adk-tools/venv/bin/python3 -B -m unittest discover -s /tmp/gate/tests/carrier_drc
 
 # 4d. chiplet-flow's view XOR under this image's KLayout. An emitted die whose
 #     LVS read a fill-expanded view records the verdict of an XOR of that view
