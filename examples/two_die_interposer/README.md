@@ -5,6 +5,8 @@ steps, the writers, adk-smoke, carrier DRC, the reproducibility check). It is
 not an example for users: those live in the adk-examples repository, and
 `run.sh --examples` mounts them.
 
+It is an early example, and a later release will replace it.
+
 Reference heterogeneous-design project for the adk-tools flow: two dies mounted
 on an IntM4TM2 interposer, connected through cu-pillar / micro-bump interconnect
 (2.5D), with wire-bond I/O pads at the interposer edge. It doubles as the

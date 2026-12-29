@@ -12,13 +12,12 @@ What it does: run every deck of the interposer PDK (offgrid, angle, the metal
 and via tables, pad, cu-pillar, slits, LBE) on the exported interposer GDS,
 count the markers per rule, and compare against a committed baseline.
 
-Why a baseline and not zero: the export is on grid and angle-clean today, but
-the reference board still carries geometry the process does not allow (see the
-baseline file's per-rule notes). A gate that demanded zero would be switched
-off within a week; a gate that pins the exact known set fails the moment a
-change makes anything worse, and the baseline is a debt list in the repository
-rather than a rumour. Driving it to zero is the point; every entry says what it
-would take.
+Why a baseline file: a board with known markers can still be held to them. The
+gate then fails the moment a change makes anything worse, and the file lists what
+is left and what closing it takes. A rule with no marker left stays in the file
+with a count of 0, because the report has to list every rule named there: a deck
+that no longer runs it is then not read as a clean board. Whether a rule that the
+file does not name ran is not checked.
 
 Exit status: 0 when no rule exceeds its baseline and no unknown rule appears,
 1 otherwise. Improvements never fail the build, but they are reported loudly so
@@ -474,7 +473,7 @@ def main(argv=None):
                          "the verdict.")
     ap.add_argument("--update-baseline", action="store_true",
                     help="Rewrite the baseline counts from this run, keeping "
-                         "every note. Never run this to make a red gate green "
+                         "every rule and note. Never run this to make a red gate green "
                          "without reading what changed.")
     args = ap.parse_args(argv)
 
@@ -525,13 +524,9 @@ def main(argv=None):
 
     if args.update_baseline:
         spec = baseline.setdefault("expected", {})
-        for rule in sorted(set(spec) | set(counts)):
-            n = counts.get(rule, 0)
-            if n == 0:
-                spec.pop(rule, None)
-                continue
+        for rule in sorted((set(spec) | set(counts)) - delegated):
             entry = spec.setdefault(rule, {})
-            entry["count"] = n
+            entry["count"] = counts.get(rule, 0)
             entry.setdefault("why", "TODO: say what this is and how it goes away")
         baseline_path.write_text(json.dumps(baseline, indent=2) + "\n")
         print(f"  baseline rewritten: {baseline_path}")
@@ -546,7 +541,7 @@ def main(argv=None):
         elif n < expected[rule]:
             improvements.append((rule, expected[rule], n))
     for rule, n in sorted(expected.items()):
-        if rule not in counts:
+        if n and rule not in counts:
             improvements.append((rule, n, 0))
 
     for rule, was, now in improvements:
