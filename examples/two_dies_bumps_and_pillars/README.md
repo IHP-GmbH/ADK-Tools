@@ -50,7 +50,6 @@ and was not extracted from the layout.
 | `outputs/<method>/system.oas` | the finished system: interposer, attachment and both dies |
 | `outputs/<method>/interposer.oas` | the finished interposer alone, with its metal fill |
 | `outputs/<method>/system.boundaries.json`, `system.ixn_methods.json` | the die outlines and the attachment method, as the assembly rules read them |
-| `outputs/no_known_findings.json` | tells the interposer check that no finding is expected |
 | `outputs/<method>.sha256` | the hashes of that folder |
 | `scripts/same_interposer.py` | compares the interposer file with the interposer in the system file |
 | `scripts/openings_by_hand.py` | compares the pad openings of the dies with those of an interposer |
@@ -87,27 +86,35 @@ Open a layout in KLayout, or read one of the two `.chiplet` files: they are plai
 
 ### Run the released rules on the finished layouts
 
-This needs the image of the release v2026.12.1 and the `run.sh` of the same
-release: a clone at that tag in `ADK_TOOLS_ROOT`, the image's ID in
-`ADK_TOOLS_IMAGE`. Copy this folder into the work folder that `run.sh` mounts at
-`/work` (`ADK_WORK`, `~/adk-work` by default), then for solder bumps:
+This needs KLayout, Python and two public repositories at the release v2026.12.1,
+not the ADK-Tools image. On Ubuntu 24.04, whose own KLayout package is too old
+(the rules ask for 0.29.11 or newer):
 
-    out=/work/two_dies_bumps_and_pillars/outputs
-    "$ADK_TOOLS_ROOT/run.sh" adk-drc --path $out/sbump/system.oas \
+    sudo apt-get install -y git curl python3-venv
+    curl -fLO https://www.klayout.org/downloads/Ubuntu-24/klayout_0.30.5-1_amd64.deb
+    sudo apt-get install -y ./klayout_0.30.5-1_amd64.deb
+    python3 -m venv ~/adk-venv
+    ~/adk-venv/bin/pip install klayout==0.30.5 PyYAML==6.0.3
+    git clone --branch v2026.12.1 https://github.com/IHP-GmbH/IHP-Open-ADK.git ~/rules/IHP-Open-ADK
+    git clone --branch v2026.12.1 https://github.com/IHP-GmbH/OpenIntM4TM2.git ~/rules/OpenIntM4TM2
+
+Then, in this folder, the assembly rules on the system and the interposer rules
+on the interposer, here for solder bumps:
+
+    ~/adk-venv/bin/python3 ~/rules/IHP-Open-ADK/klayout/drc/run_drc.py \
+        --path outputs/sbump/system.oas \
         --interposer-adapter intm4tm2 --interconnect-adapter ihp_sbump \
-        --interconnect-methods $out/sbump/system.ixn_methods.json \
-        --manifest $out/sbump/system.boundaries.json \
-        --run_dir /work/check/sbump --report /work/check/sbump.lyrdb
-    "$ADK_TOOLS_ROOT/run.sh" adk-verify-carrier-drc --topcell INTERPOSER \
-        --gds $out/sbump/interposer.oas --run-dir /work/check/sbump_interposer \
-        --pdk-root /opt/adk-tools/OpenIntM4TM2 \
-        --interconnect-root /opt/adk-tools/IHP-Interconnect-IntM4TM2 \
-        --baseline $out/no_known_findings.json
+        --interconnect-methods outputs/sbump/system.ixn_methods.json \
+        --manifest outputs/sbump/system.boundaries.json \
+        --run_dir ~/rules/check/sbump --report ~/rules/check/sbump.lyrdb
+    ~/adk-venv/bin/python3 ~/rules/OpenIntM4TM2/libs.tech/klayout/tech/drc/run_drc.py \
+        --path outputs/sbump/interposer.oas --topcell INTERPOSER \
+        --run_dir ~/rules/check/sbump_interposer
 
 For copper pillars, write `pillar` for `sbump` and `ihp_cupillar` for
 `ihp_sbump`. Each command ends with exit code 0. The first prints
 `ADK DRC PASSED: No violations detected`, the second
-`total   : 0 marker(s) across 0 rule(s)`.
+`DRC PASSED: No violations detected`.
 
 ### Compare the layouts with each other
 
