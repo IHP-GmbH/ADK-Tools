@@ -14,6 +14,40 @@
   ],
   "artifacts": [
     {
+      "id": "adapter_id_cases",
+      "kind": "vocabulary",
+      "owner": "spec",
+      "path": "conformance/fixtures/adapter_id_cases.json",
+      "identity": "bytes",
+      "version_policy": null,
+      "mirrors": [
+        ["adk", "tests/fixtures/adapter_id_cases.json", "the ADK runs each case through its adapter registry"]
+      ],
+      "checked_elsewhere": [],
+      "producers": [],
+      "consumers": [],
+      "declarations": [],
+      "packages": {},
+      "why": "which adapter ids every tool takes and refuses."
+    },
+    {
+      "id": "assembly_rules_cases",
+      "kind": "vocabulary",
+      "owner": "spec",
+      "path": "conformance/fixtures/assembly_rules_cases.json",
+      "identity": "bytes",
+      "version_policy": null,
+      "mirrors": [
+        ["adk", "tests/fixtures/assembly_rules_cases.json", "the ADK runs each case through its own command"]
+      ],
+      "checked_elsewhere": [],
+      "producers": [],
+      "consumers": [],
+      "declarations": [],
+      "packages": {},
+      "why": "what every tool does with an interposer's own assembly rules file. A tool that runs older cases can refuse a file another one takes and stay green."
+    },
+    {
       "id": "boundary_manifest_schema",
       "kind": "schema",
       "owner": "spec",
@@ -210,6 +244,109 @@
       "declarations": [],
       "packages": {},
       "why": "chiplet-spec publishes the schema and the ADK validates against it. The two trees are only ever correct together, and no per-repository gate can see the other one."
+    },
+    {
+      "id": "technology_manifest_cases",
+      "kind": "vocabulary",
+      "owner": "spec",
+      "path": "conformance/fixtures/technology_manifest_cases.json",
+      "identity": "bytes",
+      "version_policy": null,
+      "mirrors": [
+        ["plugin", "plugins/chiplet_export/tests/fixtures/technology_manifest_cases.json", "the exporter runs each case with no schema package installed"]
+      ],
+      "checked_elsewhere": [],
+      "producers": [],
+      "consumers": [],
+      "declarations": [],
+      "packages": {},
+      "why": "what every tool refuses in a technology package, and in which words."
+    },
+    {
+      "id": "technology_package_landings",
+      "kind": "reader_py",
+      "owner": "spec",
+      "path": "reference/python/chiplet_format_io/technology_package_landings.py",
+      "identity": "bytes",
+      "version_policy": null,
+      "mirrors": [
+        ["plugin", "plugins/chiplet_export/vendor/package_rules/technology_package_landings.py", "read by the exporter in KiCad's own Python"]
+      ],
+      "checked_elsewhere": [],
+      "producers": [],
+      "consumers": [],
+      "declarations": [],
+      "packages": {},
+      "why": "the shapes of a landing, read by every tool that draws or places one. Copies that differ would let two tools read one package in two ways."
+    },
+    {
+      "id": "technology_package_manifest",
+      "kind": "reader_py",
+      "owner": "spec",
+      "path": "reference/python/chiplet_format_io/technology_package_manifest.py",
+      "identity": "bytes",
+      "version_policy": null,
+      "mirrors": [
+        ["plugin", "plugins/chiplet_export/vendor/package_rules/technology_package_manifest.py", "read by the exporter in KiCad's own Python"]
+      ],
+      "checked_elsewhere": [],
+      "producers": [],
+      "consumers": [],
+      "declarations": [],
+      "packages": {},
+      "why": "the one way a technology package is opened. Copies that differ would let two tools read one package in two ways."
+    },
+    {
+      "id": "technology_package_rules_file",
+      "kind": "reader_py",
+      "owner": "spec",
+      "path": "reference/python/chiplet_format_io/technology_package_rules_file.py",
+      "identity": "bytes",
+      "version_policy": null,
+      "mirrors": [
+        ["adk", "vendor/technology_package_rules_file.py", "loaded by its path when the assembly DRC is given such a file"],
+        ["plugin", "plugins/chiplet_export/vendor/package_rules/technology_package_rules_file.py", "read by the exporter in KiCad's own Python"]
+      ],
+      "checked_elsewhere": [],
+      "producers": [],
+      "consumers": [],
+      "declarations": [],
+      "packages": {},
+      "why": "the one reader of an interposer's own assembly rules file. Copies that differ would let two tools read one package in two ways."
+    },
+    {
+      "id": "technology_package_version",
+      "kind": "reader_py",
+      "owner": "spec",
+      "path": "reference/python/chiplet_format_io/technology_package_version.py",
+      "identity": "bytes",
+      "version_policy": null,
+      "mirrors": [
+        ["plugin", "plugins/chiplet_export/vendor/package_rules/technology_package_version.py", "read by the exporter in KiCad's own Python"]
+      ],
+      "checked_elsewhere": [],
+      "producers": [],
+      "consumers": [],
+      "declarations": [],
+      "packages": {},
+      "why": "the versions of the technology package a tool takes, which package-versions holds the pinned packages to. Copies that differ would let two tools read one package in two ways."
+    },
+    {
+      "id": "top_level_blocks_cases",
+      "kind": "vocabulary",
+      "owner": "spec",
+      "path": "conformance/fixtures/top_level_blocks_cases.json",
+      "identity": "bytes",
+      "version_policy": null,
+      "mirrors": [
+        ["plugin", "plugins/chiplet_export/tests/fixtures/top_level_blocks_cases.json", "the exporter runs each case through its own grammar of the top-level blocks"]
+      ],
+      "checked_elsewhere": [],
+      "producers": [],
+      "consumers": [],
+      "declarations": [],
+      "packages": {},
+      "why": "how every tool finds the top-level blocks of a .chiplet."
     }
   ],
   "twin_exempt": [],

@@ -39,6 +39,10 @@ The contracts, and what each one is for:
                         escapes on the day it is added. The directories scanned
                         are derived from the registry, so a mirror in a new
                         directory brings that directory into the scan with it.
+  package-versions      every technology package of the pin set is of a major
+                        that the pinned library takes. An older major leaves
+                        the library only after the last package has left it, and
+                        a package takes a newer one only after the tools do.
   gitmodules-track      every pin, in `.gitmodules` and in
                         `ci/integration-refs.json`, follows the branch this
                         superproject is on (`--track`). The declaration is git's
@@ -669,10 +673,55 @@ def _notes(ctx, name):
     return ctx.setdefault("notes", {}).setdefault(name, [])
 
 
+#: Where the technology package of an interposer PDK is, in its own repository.
+TECHNOLOGY_PACKAGE = "libs.tech/adk/technology.json"
+
+
+def package_majors(blob):
+    """The majors of the technology package the library takes, out of the source of its
+    version module. A name in the tuple is one of the module's own constants."""
+    known = {}
+    for node in ast.parse(blob).body:
+        value, targets = getattr(node, "value", None), getattr(node, "targets", ())
+        parts = value.elts if isinstance(value, ast.Tuple) else [value]
+        said = tuple(known[e.id][0] if isinstance(e, ast.Name) and e.id in known
+                     else getattr(e, "value", None) for e in parts)
+        for target in targets:
+            known[getattr(target, "id", None)] = said
+    accepted = known.get("ACCEPTED_TECHNOLOGY_PACKAGE_VERSIONS", ())
+    return sorted({v.split(".")[0] for v in accepted if isinstance(v, str)})
+
+
+def contract_package_versions(trees):
+    """Every pinned technology package is of a major the pinned library takes. The tools
+    carry that library's bytes (identical-files), so one reading of it speaks for them."""
+    owner = next(a for a in REGISTRY.artifacts if a.id == "technology_package_version")
+    blob = trees.read(owner.owner, owner.path)
+    majors = package_majors(blob) if blob else []
+    if not majors:
+        return ["%s:%s states no accepted versions this check reads, so no package can be "
+                "held to them" % (owner.owner, owner.path)]
+    out, found = [], 0
+    for rid in sorted(D.layout):
+        package = trees.read(rid, TECHNOLOGY_PACKAGE)
+        if package is None:
+            continue
+        found += 1
+        stated = json.loads(package).get("schema_version")
+        if str(stated).split(".")[0] not in majors:
+            out.append("%s:%s is of version %s, and the tools of this pin set take %s. Move the "
+                       "package first, then end the older version in chiplet-spec; or move the "
+                       "tools first, then the package."
+                       % (rid, TECHNOLOGY_PACKAGE, stated, " and ".join(m + ".x" for m in majors)))
+    return out if found else ["no pinned repository holds %s, so nothing was held to the "
+                              "versions" % TECHNOLOGY_PACKAGE]
+
+
 CONTRACTS = [
     ("identical-files",
      lambda t, ctx: contract_identical_files(t, _notes(ctx, "identical-files"))),
     ("undeclared-twins", lambda t, ctx: contract_undeclared_twins(t)),
+    ("package-versions", lambda t, ctx: contract_package_versions(t)),
     ("gitmodules-track", lambda t, ctx: contract_gitmodules_track(t, ctx["track"])),
     ("ci-gate", lambda t, ctx: contract_ci_gate(ctx["fetch"], ctx["load_yaml"])),
     ("klayout", lambda t, ctx: contract_klayout(t)),
@@ -1078,6 +1127,25 @@ def self_test(load_yaml):
     expect("two files with one name in one tree only pass",
            "undeclared-twins",
            mutate(**{"spec|schemas/stackup.schema.json": "a\n"}), False)
+
+    # package-versions
+    def packages(stated, accepted='("1.5", NEWEST)'):
+        rel = next(a.path for a in REGISTRY.artifacts if a.id == "technology_package_version")
+        return mutate(**{
+            "spec|" + rel: 'NEWEST = "2.0"\nACCEPTED_TECHNOLOGY_PACKAGE_VERSIONS = %s\n' % accepted,
+            "interposer|" + TECHNOLOGY_PACKAGE:
+                None if stated is None else json.dumps({"schema_version": stated})})
+    for stated in ("1.5", "2.0"):
+        expect("a package of %s passes while both are taken" % stated,
+               "package-versions", packages(stated), False)
+    expect("1.x cannot end while a pinned package is 1.x", "package-versions",
+           packages("1.5", "(NEWEST,)"), True, "is of version 1.5")
+    expect("a package cannot move before the tools", "package-versions",
+           packages("2.0", '("1.5",)'), True, "is of version 2.0")
+    expect("a library that states no versions fails", "package-versions",
+           packages("1.5", "None"), True, "states no accepted versions")
+    expect("a pin set without a package fails", "package-versions",
+           packages(None), True, "nothing was held")
 
     # gitmodules-track
     expect("every relative submodule passes on dev", "gitmodules-track", base, False)
