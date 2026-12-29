@@ -135,8 +135,10 @@ class RunnerFromPackage(unittest.TestCase):
         package = self.put("libs.tech/adk/technology.json", "{")
         self.assertTrue(self.refused().startswith(
             f"carrier DRC: the technology package is missing or unreadable ({package}): "))
-        package.write_text("[]")
-        self.assertIn("states no schema_version", self.refused())
+        for text in ("[]", "null", "5"):
+            with self.subTest(text=text):
+                package.write_text(text)
+                self.assertIn("states no schema_version", self.refused())
 
     def test_a_package_of_another_version_is_refused_before_the_deck_runs(self):
         self.put(NAMED, runner())
@@ -144,6 +146,10 @@ class RunnerFromPackage(unittest.TestCase):
                 ({"schema_version": "2.0"},
                  "states schema_version 2.0, and this command reads version 1. Use a release of "
                  "ADK-Tools that reads version 2, or a release of the kit whose package states "
+                 "version 1."),
+                ({"schema_version": "0.9"},
+                 "states schema_version 0.9, and this command reads version 1. Use a release of "
+                 "ADK-Tools that reads version 0, or a release of the kit whose package states "
                  "version 1."),
                 ({"schema_version": "10.1"},
                  "states schema_version 10.1, and this command reads version 1. Use a release of "
@@ -244,7 +250,7 @@ class RunnerFromPackage(unittest.TestCase):
         self.package({"runner": NAMED, "deck_folder": "drc/rules"})
         self.put("drc/rules/interposer_tech_default.json", values)
         self.assertEqual(delegated(), {"Padc.b", "Padc.e"})
-        # The whole command reads that folder too: IntM4TM2's then holds none.
+        # The whole command reads that folder too: IntM4TM2's values are removed.
         (self.pdk / self.drc.DEFAULT_DRC["deck_folder"] / "interposer_tech_default.json").unlink()
         self.put(NAMED, runner(["Padc.b"]))
         code, text = self.gate()

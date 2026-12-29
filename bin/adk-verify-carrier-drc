@@ -273,7 +273,7 @@ def _check_package_version(package, document):
     major may give the keys read here another meaning. Any minor is read."""
     states = f"carrier DRC: the technology package {package} states"
     reads = f"this command reads version {PACKAGE_MAJOR}."
-    if "schema_version" not in document:
+    if not isinstance(document, dict) or "schema_version" not in document:
         raise SystemExit(f"{states} no schema_version, so its format is not known. "
                          f"{reads.capitalize()} Add the version the package was written for, "
                          'for example "schema_version": "1.5".')
@@ -299,8 +299,6 @@ def package_drc(pdk_root):
     document, err = _read_json(package, "the technology package")
     if err:
         raise SystemExit(f"carrier DRC: {err}")
-    if not isinstance(document, dict):
-        document = {}
     _check_package_version(package, document)
     drc = document.get("drc")
     return drc if isinstance(drc, dict) else {}
