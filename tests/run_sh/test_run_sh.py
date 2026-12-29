@@ -3538,8 +3538,8 @@ class BuildShEngineClosureTests(unittest.TestCase):
         self.assertRefused(self.build(fails="vams-devshell"),
                            "the Verilog-AMS engine is not in this host's Nix store")
         self.assertRefused(self.build(fails="openroad-2026-02-17"),
-                           "OpenROAD, LibreLane, its interpreter or the sg13g2 PDK is not in "
-                           "this host's Nix store")
+                           "OpenROAD, LibreLane, its interpreter, the sg13g2 PDK or the "
+                           "ihp-sg13cmos5l kit is not in this host's Nix store")
 
     def test_osdi_files_other_than_the_list_are_refused(self):
         self.assertRefused(self.build(osdi_rc=1),

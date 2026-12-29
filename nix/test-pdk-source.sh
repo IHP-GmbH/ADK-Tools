@@ -2,9 +2,10 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2026 IHP GmbH
 #
-# Tests for nix/pdk-source.nix, nix/sg13g2-pdk.nix and nix/sg13cmos5l-pdk.nix on stub inputs: stand-in
-# parent and submodule trees with made-up revs and narHashes, never the real
-# PDK, so nothing is fetched.
+# Tests for nix/pdk-source.nix, nix/sg13g2-pdk.nix and nix/pdk-kit.nix, the
+# last through nix/sg13cmos5l-pdk.nix, on stub inputs: stand-in parent and
+# submodule trees with made-up revs and narHashes, never the real PDK, so
+# nothing is fetched.
 #
 # The first part evaluates the statement with nix-instantiate alone. The
 # second builds the two packages on those stubs with the nixpkgs flake.lock
@@ -366,11 +367,11 @@ kit_parent() {
         done
     done
     mkdir -p "$d/$kit/libs.tech/"{klayout/{python,sg13cmos5l_tests,tech/drc/{docs,testing}},librelane/sg13cmos5l_stdcell,magic,netgen,xschem}
-    for tool in klayout/sg13cmos5l_tests klayout/tech/drc/docs klayout/tech/drc/testing magic netgen xschem; do
+    for tool in klayout/tech/drc klayout/sg13cmos5l_tests klayout/tech/drc/docs klayout/tech/drc/testing magic netgen xschem; do
         echo "$tool" >"$d/$kit/libs.tech/$tool/file"
     done
     echo readme >"$d/$kit/libs.tech/klayout/README.md"
-    ln -s ../../../../ihp-sg13g2/README "$d/$kit/libs.tech/klayout/shared.lym"
+    ln -s ../../../ihp-sg13g2/README "$d/$kit/libs.tech/klayout/shared.lym"
     ln -s "../../../../$sub_a" "../../../../$sub_b" "$d/$kit/libs.tech/klayout/python/"
     printf 'set ::env(KLAYOUT_%s_DEFINES) x\n' DRC DENSITY ANTENNA LVS >"$d/$tcl"
     echo 'set ::env(CELL_LIBS) y' >"$d/$cell_tcl"
@@ -435,8 +436,10 @@ refuse_kit kit-prune "a parent without a folder the kit leaves out" "tech/drc/do
     'rm -r "$kit/libs.tech/klayout/tech/drc/docs"'
 refuse_kit kit-sub "a parent whose submodule folder holds files" "pycell4klayout-api: not the empty folder of a submodule" \
     'echo x >"$sub_a/file"'
-refuse_kit kit-link "a parent with a link that leads nowhere" "No such file" \
+refuse_kit kit-link "a parent with a link that leads nowhere" "magic/broken.*No such file" \
     'ln -s nowhere "$kit/libs.tech/magic/broken"'
+refuse_kit kit-empty "a parent with nothing beside the folders the kit leaves out" "an empty folder is left: .*tech/drc" \
+    'rm "$kit/libs.tech/klayout/tech/drc/file"'
 
 echo "pdk-source: $passed passed, $failed failed"
 [ "$failed" -eq 0 ]
