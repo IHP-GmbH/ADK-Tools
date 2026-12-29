@@ -8,22 +8,12 @@ interpreter it is running in, that venv's.
 
 Usage: python3 -B -m unittest discover -s tests/carrier_drc
 """
-from importlib.machinery import SourceFileLoader
-from importlib.util import module_from_spec, spec_from_loader
 import os
-from pathlib import Path
 import sys
 import unittest
 from unittest import mock
 
-SCRIPT = Path(__file__).resolve().parents[2] / "bin" / "adk-verify-carrier-drc"
-
-
-def load():
-    loader = SourceFileLoader("adk_verify_carrier_drc_interpreter", str(SCRIPT))
-    module = module_from_spec(spec_from_loader(loader.name, loader))
-    loader.exec_module(module)
-    return module
+from carrier_gate import load
 
 
 class Interpreter(unittest.TestCase):

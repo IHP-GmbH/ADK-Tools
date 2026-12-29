@@ -9,48 +9,17 @@ path would read clean on the planted marker.
 Usage: python3 -B -m unittest discover -s tests/carrier_drc
 """
 import contextlib
-from importlib.machinery import SourceFileLoader
-from importlib.util import module_from_spec, spec_from_loader
 import io
 import json
-import os
 from pathlib import Path
 import sys
 import tempfile
 import unittest
-from unittest import mock
 
-SCRIPT = Path(__file__).resolve().parents[2] / "bin" / "adk-verify-carrier-drc"
+from carrier_gate import load, put_klayout_on_path, runner
+
 FIXED = "libs.tech/klayout/tech/drc/run_drc.py"
 NAMED = "drc/check.py"
-COMPLETE = "DRC check complete for interposer backend layers"
-
-
-def runner(rules=(), code=None, complete=True, reports=("carrier_INTERPOSER_all.lyrdb",),
-           ran=("W.1", "M1.a")):
-    """A deck runner that leaves ``reports`` listing the rules ``ran``, with
-    one marker for each of ``rules``."""
-    listed = "".join(f"<category><name>{rule}</name></category>" for rule in ran)
-    items = "".join(f"<item><category>'{rule}'</category></item>" for rule in rules)
-    lines = [
-        "import sys", "from pathlib import Path", "args = sys.argv[1:]",
-        "out = Path(args[args.index('--run_dir') + 1])",
-        f"for name in {list(reports)!r}:",
-        f"    (out / name).write_text({'<report-database><categories>' + listed + '</categories><items>' + items + '</items></report-database>'!r})"]
-    if complete:
-        lines.append(f"print({COMPLETE!r})")
-    if rules:
-        lines.append(f"print({'Violated rules: ' + repr(sorted(rules))!r})")
-    lines.append(f"sys.exit({(1 if rules else 0) if code is None else code})")
-    return "\n".join(lines) + "\n"
-
-
-def load():
-    loader = SourceFileLoader("adk_verify_carrier_drc_package", str(SCRIPT))
-    module = module_from_spec(spec_from_loader(loader.name, loader))
-    loader.exec_module(module)
-    return module
-
 
 class RunnerFromPackage(unittest.TestCase):
 
@@ -63,13 +32,7 @@ class RunnerFromPackage(unittest.TestCase):
         self.gds.write_text("")
         self.baseline = self.base / "baseline.json"
         self.baseline.write_text(json.dumps({"expected": {}}))
-        bindir = self.base / "bin"
-        bindir.mkdir()
-        (bindir / "klayout").write_text("#!/bin/sh\n")
-        (bindir / "klayout").chmod(0o755)
-        path = mock.patch.dict(os.environ, {"PATH": f"{bindir}:{os.environ.get('PATH', '')}"})
-        path.start()
-        self.addCleanup(path.stop)
+        put_klayout_on_path(self, self.base)
         self.drc = load()
         self.drc.PY = sys.executable
 

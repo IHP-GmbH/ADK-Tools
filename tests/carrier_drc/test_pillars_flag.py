@@ -6,23 +6,12 @@ not sit at <gds stem>.pillars.json; the chain's argv names no --pillars and
 keeps reading the file beside the GDS.
 """
 
-from importlib.machinery import SourceFileLoader
-from importlib.util import module_from_spec, spec_from_loader
 import json
 from pathlib import Path
 import tempfile
 import unittest
 
-
-ROOT = Path(__file__).resolve().parents[2]
-SCRIPT = ROOT / "bin" / "adk-verify-carrier-drc"
-
-
-def load():
-    loader = SourceFileLoader("adk_verify_carrier_drc", str(SCRIPT))
-    module = module_from_spec(spec_from_loader(loader.name, loader))
-    loader.exec_module(module)
-    return module
+from carrier_gate import SCRIPT, load
 
 
 def write(path, doc):
