@@ -249,8 +249,8 @@ if ! nix-store --check-validity "$nixpkgs" 2>/dev/null; then
     echo "FAIL: the locked nixpkgs ($nixpkgs) is not in the store; not fetching it"
     exit 1
 fi
-# The package a build is of; the ihp-sg13cmos5l part below sets the other one.
-package=sg13g2-pdk.nix
+# The package a build is of; the parts below set the others.
+package="$here/sg13g2-pdk.nix"
 build_expr() {
     cat <<NIX
 { parent, args }:
@@ -261,7 +261,7 @@ let
   a = builtins.fromJSON args;
   store = name: src: src // { outPath = builtins.path { path = src.outPath; inherit name; }; };
 in
-pkgs.callPackage $here/$package {
+pkgs.callPackage $package {
   parent = a.parent // { src = store "stub-parent" (a.parent.src // { outPath = parent; }); };
   submodules = builtins.mapAttrs (p: s: s // { src = store "stub-sub" s.src; }) a.submodules;
 }
@@ -346,7 +346,7 @@ expect_out "... named" "$sub_a: not empty in the parent tree"
 
 # ---- the ihp-sg13cmos5l kit ------------------------------------------------
 
-package=sg13cmos5l-pdk.nix
+package="$here/sg13cmos5l-pdk.nix"
 kit=ihp-sg13cmos5l
 tcl="$kit/libs.tech/librelane/config.tcl"
 cell_tcl="$kit/libs.tech/librelane/sg13cmos5l_stdcell/config.tcl"
@@ -440,6 +440,24 @@ refuse_kit kit-link "a parent with a link that leads nowhere" "magic/broken.*No 
     'ln -s nowhere "$kit/libs.tech/magic/broken"'
 refuse_kit kit-empty "a parent with nothing beside the folders the kit leaves out" "an empty folder is left: .*tech/drc" \
     'rm "$kit/libs.tech/klayout/tech/drc/file"'
+
+# A kit that leaves out, links and renames nothing.
+package="$work/plain-kit.nix"
+cat >"$package" <<NIX
+{ callPackage, parent, submodules }:
+callPackage $here/pdk-kit.nix {
+  inherit parent submodules;
+  pdk = "$kit";
+  parts = [ "LICENSE" ];
+  pruned = [ ];
+  linkedSubmodules = { };
+  renamed = { };
+}
+NIX
+expect 0 "a kit that renames no setting builds" build "$kit_good"
+out="$(tail -n 1 "$work/last.out")"
+expect 0 "... with its part and its statement" test -s "$out/LICENSE" -a -s "$out/pdk-source.json"
+expect 1 "... and no list of adapted files" test -e "$out/adapted-files.json"
 
 echo "pdk-source: $passed passed, $failed failed"
 [ "$failed" -eq 0 ]

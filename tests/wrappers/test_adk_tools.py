@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2026 IHP GmbH
-"""The kits bin/adk-tools lists: each link in the PDK root, at the kit's own commit."""
+"""The kits bin/adk-tools lists: each link in the PDK root with a statement beside it, at its commit."""
 import contextlib
 import importlib.machinery
 import importlib.util
