@@ -31,8 +31,24 @@ requires the runner to name the rules it found, cross-checks that list against
 the report database, and refuses a run directory that already holds reports. A
 deck that crashed, half-loaded or was never reached would otherwise count zero
 markers, and zero markers against a baseline reads exactly like a clean run.
+For the same reason the report has to list every rule the baseline counts.
 
 One class of rule is delegated rather than compared: see BUMP_TO_BUMP_RULES.
+
+The runner is the one the PDK's technology package names (drc.runner in
+libs.tech/adk/technology.json), so a carrier from another PDK is checked by its
+own deck. A package whose schema_version is not 1.x is refused. A PDK without
+that file is run at the path IntM4TM2 keeps it at. A runner of any PDK is called
+and read the same way:
+
+  <python> <runner> --path <gds> --run_dir <folder> --threads <n> --mp 1
+                    --topcell <cell>
+
+It leaves exactly one *.lyrdb report in the folder, with every rule that ran as
+a category. It prints DECK_COMPLETION_LINE once the deck reached its end, and
+"Violated rules: ['A.a', ...]" when a rule fired. It exits 0 with no violation
+and 1 with one. Any other code, or 1 without the "Violated rules" line, is read
+as a run that failed.
 
 With --margins-dir, the PDK's drc_margins.py also runs on the carrier once the
 deck is done and writes its report there, with one "margins :" line saying
@@ -123,6 +139,12 @@ def parse_lyrdb(path):
     return counts
 
 
+def _rules_that_ran(path):
+    """The rules a report lists, each a category, with a marker or without."""
+    names = (c.findtext("name") for c in ET.parse(path).getroot().iterfind("categories/category"))
+    return {name.strip().strip("'") for name in names if name}
+
+
 def _read_json(path, what):
     try:
         return json.loads(Path(path).read_text()), None
@@ -130,7 +152,7 @@ def _read_json(path, what):
         return None, f"{what} is missing or unreadable ({path}): {exc}"
 
 
-def delegated_bump_rules(gds, pdk_root, interconnect_root, pillars=None):
+def delegated_bump_rules(gds, decks, interconnect_root, pillars=None):
     """Which bump-to-bump rules this carrier delegates, and the reason either way.
 
     Delegation needs positive proof: the carrier has to carry an attachment
@@ -142,6 +164,7 @@ def delegated_bump_rules(gds, pdk_root, interconnect_root, pillars=None):
     a missing artifact can never waive a real violation; the rule then shows up
     as an unknown rule and fails the gate.
 
+    decks is the folder of the PDK's rule decks (rule_deck_folder), or None.
     pillars names the pillar manifest; None reads the one beside the GDS.
 
     Returns (rules, reason). rules is a possibly empty set.
@@ -158,9 +181,9 @@ def delegated_bump_rules(gds, pdk_root, interconnect_root, pillars=None):
     if not methods:
         return set(), f"{sidecar.name} records no attachment method"
 
-    tech, err = _read_json(
-        pdk_root / "libs.tech" / "klayout" / "tech" / "drc" / "rule_decks"
-        / "interposer_tech_default.json", "interposer tech rules")
+    if decks is None:
+        return set(), "the technology package names no rule deck folder (drc.deck_folder)"
+    tech, err = _read_json(decks / "interposer_tech_default.json", "interposer tech rules")
     if err:
         return set(), err
     rules = tech.get("rules", {})
@@ -222,8 +245,8 @@ def delegated_bump_rules(gds, pdk_root, interconnect_root, pillars=None):
 
 
 # The deck's own last line, and the runner's own summary of what fired. Both
-# are needed because run_drc.py's exit code cannot tell the two apart: it
-# returns 1 for "violations found" and also calls sys.exit(1) on a dozen
+# are needed because the exit code of IntM4TM2's runner cannot tell the two
+# apart: it returns 1 for "violations found" and also calls sys.exit(1) on a dozen
 # distinct error paths. An exit of 1 with neither of these lines present is a
 # failed run wearing the exit code of a successful one.
 DECK_COMPLETION_LINE = "DRC check complete for interposer backend layers"
@@ -231,17 +254,97 @@ _VIOLATED_RULES_RE = re.compile(r"Violated rules:\s*\[(.*?)\]")
 
 
 def _reported_rules(blob):
-    """The rule set run_drc.py says it found, or None if it never said."""
+    """The rule set the runner says it found, or None if it never said."""
     match = _VIOLATED_RULES_RE.search(blob)
     if match is None:
         return None
     return set(re.findall(r"['\"]([^'\"]+)['\"]", match.group(1)))
 
 
-def run_deck(run_drc, gds, topcell, run_dir, threads):
-    # A reused run dir would make the glob below sum this run's markers with
-    # whatever a previous run left behind, so refuse it rather than report a
-    # total nobody can attribute.
+# Where a PDK keeps its technology package, and where the runner and the rule
+# decks are in a PDK that has none.
+TECHNOLOGY_PACKAGE = Path("libs.tech") / "adk" / "technology.json"
+PACKAGE_MAJOR = 1
+DEFAULT_DRC = {"runner": "libs.tech/klayout/tech/drc/run_drc.py",
+               "deck_folder": "libs.tech/klayout/tech/drc/rule_decks"}
+
+
+def _check_package_version(package, document):
+    """Stop at a technology package whose schema_version is not 1.x: another
+    major may give the keys read here another meaning. Any minor is read."""
+    states = f"carrier DRC: the technology package {package} states"
+    reads = f"this command reads version {PACKAGE_MAJOR}."
+    if not isinstance(document, dict) or "schema_version" not in document:
+        raise SystemExit(f"{states} no schema_version, so its format is not known. "
+                         f"{reads.capitalize()} Add the version the package was written for, "
+                         'for example "schema_version": "1.5".')
+    version = document["schema_version"]
+    match = isinstance(version, str) and re.fullmatch(r"([0-9]+)\.[0-9]+(\.[0-9]+)?", version)
+    if not match:
+        raise SystemExit(f"{states} schema_version {json.dumps(version)}. It has to be two or "
+                         'three whole numbers with dots, in quotes, such as "1.5". '
+                         f"{reads.capitalize()}")
+    major = int(match.group(1))
+    if major != PACKAGE_MAJOR:
+        raise SystemExit(f"{states} schema_version {version}, and {reads} Use a release of "
+                         f"ADK-Tools that reads version {major}, or a release of the kit whose "
+                         f"package states version {PACKAGE_MAJOR}.")
+
+
+def package_drc(pdk_root):
+    """The drc block of the PDK's technology package: empty when the package
+    states none, and DEFAULT_DRC when the PDK has no package."""
+    package = pdk_root / TECHNOLOGY_PACKAGE
+    if not (package.exists() or package.is_symlink()):
+        return DEFAULT_DRC
+    document, err = _read_json(package, "the technology package")
+    if err:
+        raise SystemExit(f"carrier DRC: {err}")
+    _check_package_version(package, document)
+    drc = document.get("drc")
+    return drc if isinstance(drc, dict) else {}
+
+
+def _inside_pdk(pdk_root, what, named):
+    """The path of the PDK its technology package names as ``what``. One that
+    is not inside the PDK stops the check: a deck, or the rule values that
+    decide which markers are counted, would come from somewhere else."""
+    path = pdk_root / named
+    not_relative = Path(named).is_absolute() or ".." in Path(named).parts
+    if not_relative or not path.resolve().is_relative_to(pdk_root.resolve()):
+        # A link that leads out is written correctly: no advice on the path.
+        step = ". Give its path relative to the PDK, without '..'." if not_relative else ""
+        raise SystemExit(f"carrier DRC: the technology package {pdk_root / TECHNOLOGY_PACKAGE} "
+                         f"names the {what} {named}, which is not a path inside the PDK "
+                         f"{pdk_root}{step}")
+    return path
+
+
+def drc_runner(pdk_root):
+    """The DRC runner of the PDK at pdk_root (package_drc). A package that
+    names none stops the check: running some other deck instead would judge
+    the carrier by rules its PDK did not choose."""
+    named = package_drc(pdk_root).get("runner")
+    if not isinstance(named, str) or not named:
+        raise SystemExit(f"carrier DRC: the technology package {pdk_root / TECHNOLOGY_PACKAGE} "
+                         f"names no DRC runner (drc.runner), so there is no deck to run. "
+                         f"Name the kit's runner there.")
+    return _inside_pdk(pdk_root, "DRC runner", named)
+
+
+def rule_deck_folder(pdk_root):
+    """The folder of rule decks the PDK's deck reads (package_drc), or None
+    when its package names none."""
+    named = package_drc(pdk_root).get("deck_folder")
+    if not isinstance(named, str) or not named:
+        return None
+    return _inside_pdk(pdk_root, "rule deck folder", named)
+
+
+def run_deck(run_drc, gds, topcell, run_dir, threads, compared):
+    """Run the deck and return its marker counts and its reports. ``compared``
+    are the rules of the baseline: each has to have run."""
+    # In a reused run dir a report of an earlier run could be read as this one's.
     stale = sorted(Path(run_dir).glob("*.lyrdb"))
     if stale:
         raise SystemExit(
@@ -257,11 +360,11 @@ def run_deck(run_drc, gds, topcell, run_dir, threads):
     proc = subprocess.run(cmd, capture_output=True, text=True)
     blob = proc.stdout + proc.stderr
 
-    def undecidable(why):
+    def undecidable(why, step=""):
         sys.stderr.write(proc.stdout)
         sys.stderr.write(proc.stderr)
         raise SystemExit("carrier DRC: {}. The run is undecidable, which is "
-                         "not a pass.".format(why))
+                         "not a pass.{}".format(why, step))
 
     if proc.returncode not in (0, 1):
         undecidable("the deck runner exited {}".format(proc.returncode))
@@ -269,6 +372,10 @@ def run_deck(run_drc, gds, topcell, run_dir, threads):
     reports = sorted(Path(run_dir).glob("*.lyrdb"))
     if not reports:
         undecidable("the deck produced no report database")
+
+    if len(reports) > 1:
+        undecidable("the deck left {} report databases ({}) where one is "
+                    "expected".format(len(reports), ", ".join(r.name for r in reports)))
 
     if DECK_COMPLETION_LINE not in blob:
         undecidable("the deck never reached its completion line "
@@ -283,9 +390,21 @@ def run_deck(run_drc, gds, topcell, run_dir, threads):
     if proc.returncode == 0:
         reported = reported or set()
 
-    counts = collections.Counter()
-    for rep in reports:
-        counts.update(parse_lyrdb(rep))
+    ran = _rules_that_ran(reports[0])
+    if not ran:
+        undecidable(f"the report {reports[0].name} lists no rule, so nothing shows "
+                    f"that one ran", " The runner has to list in the report every rule "
+                    "it ran, also those without a marker.")
+    absent = sorted(set(compared) - ran)
+    if absent:
+        that, it, this, take = (
+            ("that rule", "it", "this rule", "it") if len(absent) == 1 else
+            ("those rules", "they", "these rules", "them"))
+        undecidable(f"the baseline counts {', '.join(absent)}, and the report {reports[0].name} "
+                    f"does not list {that}, so nothing shows that {it} ran",
+                    f" The runner has to list every rule it ran. If the deck no longer has {this}, "
+                    f"take {take} out of the baseline.")
+    counts = parse_lyrdb(reports[0])
 
     # Cross-check the two independent accounts of what fired. They disagree
     # only if a report was misparsed or came from somewhere other than this
@@ -363,8 +482,8 @@ def main(argv=None):
     gds = args.gds or (example / "outputs" / "layout"
                        / "two_die_interposer_interposer.gds")
     baseline_path = args.baseline or (example / "carrier_drc_baseline.json")
-    run_drc = (args.pdk_root / "libs.tech" / "klayout" / "tech" / "drc"
-               / "run_drc.py")
+    run_drc = drc_runner(args.pdk_root)
+    decks = rule_deck_folder(args.pdk_root)
 
     for path, what in ((gds, "interposer GDS"), (run_drc, "PDK DRC runner"),
                        (baseline_path, "baseline")):
@@ -374,16 +493,19 @@ def main(argv=None):
     if not shutil.which("klayout"):
         raise SystemExit("carrier DRC: no klayout on PATH")
 
+    delegated, reason = delegated_bump_rules(gds, decks,
+                                             args.interconnect_root, args.pillars)
     baseline = json.loads(baseline_path.read_text())
     expected = {rule: int(spec["count"])
-                for rule, spec in baseline.get("expected", {}).items()}
+                for rule, spec in baseline.get("expected", {}).items()
+                if rule not in delegated}
 
     # The reports are kept, temp dir or not: on a red gate the marker
     # coordinates are the only way to see what moved.
     run_dir = args.run_dir or Path(tempfile.mkdtemp(prefix="carrier-drc-"))
     run_dir.mkdir(parents=True, exist_ok=True)
     counts, reports = run_deck(run_drc, gds, args.topcell, run_dir,
-                               args.threads)
+                               args.threads, expected)
 
     print(f"carrier DRC on {gds}")
     print(f"  deck    : {run_drc}")
@@ -391,13 +513,9 @@ def main(argv=None):
     print(f"  total   : {sum(counts.values())} marker(s) "
           f"across {len(counts)} rule(s)")
 
-    delegated, reason = delegated_bump_rules(gds, args.pdk_root,
-                                             args.interconnect_root, args.pillars)
     fired = [r for r in BUMP_TO_BUMP_RULES if counts.get(r)]
     if delegated:
         moved = sum(counts.pop(r, 0) for r in delegated)
-        for rule in delegated:
-            expected.pop(rule, None)
         print(f"  DELEGATED {', '.join(sorted(delegated))}: {moved} marker(s) "
               f"not counted here. Reason: {reason}.")
     elif fired:
