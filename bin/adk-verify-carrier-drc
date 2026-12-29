@@ -31,6 +31,7 @@ requires the runner to name the rules it found, cross-checks that list against
 the report database, and refuses a run directory that already holds reports. A
 deck that crashed, half-loaded or was never reached would otherwise count zero
 markers, and zero markers against a baseline reads exactly like a clean run.
+For the same reason the report has to list every rule the baseline counts.
 
 One class of rule is delegated rather than compared: see BUMP_TO_BUMP_RULES.
 
@@ -340,7 +341,9 @@ def rule_deck_folder(pdk_root):
     return _inside_pdk(pdk_root, "rule deck folder", named)
 
 
-def run_deck(run_drc, gds, topcell, run_dir, threads):
+def run_deck(run_drc, gds, topcell, run_dir, threads, compared):
+    """Run the deck and return its marker counts and its reports. ``compared``
+    are the rules of the baseline: each has to have run."""
     # In a reused run dir a report of an earlier run could be read as this one's.
     stale = sorted(Path(run_dir).glob("*.lyrdb"))
     if stale:
@@ -387,10 +390,20 @@ def run_deck(run_drc, gds, topcell, run_dir, threads):
     if proc.returncode == 0:
         reported = reported or set()
 
-    if not _rules_that_ran(reports[0]):
+    ran = _rules_that_ran(reports[0])
+    if not ran:
         undecidable(f"the report {reports[0].name} lists no rule, so nothing shows "
                     f"that one ran", " The runner has to list in the report every rule "
                     "it ran, also those without a marker.")
+    absent = sorted(set(compared) - ran)
+    if absent:
+        that, it, this, take = (
+            ("that rule", "it", "this rule", "it") if len(absent) == 1 else
+            ("those rules", "they", "these rules", "them"))
+        undecidable(f"the baseline counts {', '.join(absent)}, and the report {reports[0].name} "
+                    f"does not list {that}, so nothing shows that {it} ran",
+                    f" The runner has to list every rule it ran. If the deck no longer has {this}, "
+                    f"take {take} out of the baseline.")
     counts = parse_lyrdb(reports[0])
 
     # Cross-check the two independent accounts of what fired. They disagree
@@ -480,16 +493,19 @@ def main(argv=None):
     if not shutil.which("klayout"):
         raise SystemExit("carrier DRC: no klayout on PATH")
 
+    delegated, reason = delegated_bump_rules(gds, decks,
+                                             args.interconnect_root, args.pillars)
     baseline = json.loads(baseline_path.read_text())
     expected = {rule: int(spec["count"])
-                for rule, spec in baseline.get("expected", {}).items()}
+                for rule, spec in baseline.get("expected", {}).items()
+                if rule not in delegated}
 
     # The reports are kept, temp dir or not: on a red gate the marker
     # coordinates are the only way to see what moved.
     run_dir = args.run_dir or Path(tempfile.mkdtemp(prefix="carrier-drc-"))
     run_dir.mkdir(parents=True, exist_ok=True)
     counts, reports = run_deck(run_drc, gds, args.topcell, run_dir,
-                               args.threads)
+                               args.threads, expected)
 
     print(f"carrier DRC on {gds}")
     print(f"  deck    : {run_drc}")
@@ -497,13 +513,9 @@ def main(argv=None):
     print(f"  total   : {sum(counts.values())} marker(s) "
           f"across {len(counts)} rule(s)")
 
-    delegated, reason = delegated_bump_rules(gds, decks,
-                                             args.interconnect_root, args.pillars)
     fired = [r for r in BUMP_TO_BUMP_RULES if counts.get(r)]
     if delegated:
         moved = sum(counts.pop(r, 0) for r in delegated)
-        for rule in delegated:
-            expected.pop(rule, None)
         print(f"  DELEGATED {', '.join(sorted(delegated))}: {moved} marker(s) "
               f"not counted here. Reason: {reason}.")
     elif fired:

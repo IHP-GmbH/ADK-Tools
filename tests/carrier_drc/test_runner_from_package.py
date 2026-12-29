@@ -46,18 +46,18 @@ class RunnerFromPackage(unittest.TestCase):
         return self.put("libs.tech/adk/technology.json",
                         json.dumps({**(version or {"schema_version": "1.5"}), "drc": drc}))
 
-    def gate(self):
+    def gate(self, *more):
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             code = self.drc.main([
                 "--gds", str(self.gds), "--baseline", str(self.baseline), "--pdk-root",
                 str(self.pdk), "--interconnect-root", str(self.base / "ixn"), "--run-dir",
-                str(self.base / "run")])
+                str(self.base / "run"), *more])
         return code, out.getvalue()
 
-    def refused(self):
+    def refused(self, *more):
         with self.assertRaises(SystemExit) as stop:
-            self.gate()
+            self.gate(*more)
         self.assertIsInstance(stop.exception.code, str)
         return stop.exception.code
 
@@ -215,10 +215,46 @@ class RunnerFromPackage(unittest.TestCase):
         self.assertEqual(delegated(), {"Padc.b", "Padc.e"})
         # The whole command reads that folder too: IntM4TM2's values are removed.
         (self.pdk / self.drc.DEFAULT_DRC["deck_folder"] / "interposer_tech_default.json").unlink()
+        # A delegated rule is not compared, so the report need not list it.
+        self.baseline.write_text(json.dumps({"expected": {"Padc.e": {"count": 3}}}))
         self.put(NAMED, runner(["Padc.b"]))
         code, text = self.gate()
         self.assertEqual(code, 0)
         self.assertIn("  DELEGATED Padc.b, Padc.e: 1 marker(s) not counted here.", text)
+
+    def test_a_rule_of_the_baseline_that_did_not_run_is_not_a_pass(self):
+        """Its count would read as an improvement to 0, and an update of the
+        baseline would drop it."""
+        self.package({"runner": NAMED})
+        self.put(NAMED, runner(["W.1"], ran=("W.1",)))
+        for counted, why in (
+                ({"W.1": 1, "M1.a": 2},
+                 "the baseline counts M1.a, and the report carrier_INTERPOSER_all.lyrdb does not "
+                 "list that rule, so nothing shows that it ran. The run is undecidable, which is "
+                 "not a pass. The runner has to list every rule it ran. If the deck no longer has "
+                 "this rule, take it out of the baseline."),
+                ({"V1.b": 1, "M1.a": 0},
+                 "the baseline counts M1.a, V1.b, and the report carrier_INTERPOSER_all.lyrdb does "
+                 "not list those rules, so nothing shows that they ran. The run is undecidable, "
+                 "which is not a pass. The runner has to list every rule it ran. If the deck no "
+                 "longer has these rules, take them out of the baseline.")):
+            text = json.dumps({"expected": {rule: {"count": n} for rule, n in counted.items()}})
+            self.baseline.write_text(text)
+            for more in ((), ("--update-baseline",)):
+                with self.subTest(counted=counted, more=more):
+                    for left in (self.base / "run").glob("*"):
+                        left.unlink()
+                    self.assertEqual(self.refused(*more), f"carrier DRC: {why}")
+                    self.assertEqual(self.baseline.read_text(), text)
+
+    def test_a_rule_that_ran_and_found_less_is_an_improvement(self):
+        self.package({"runner": NAMED})
+        self.put(NAMED, runner(["W.1"]))
+        self.baseline.write_text(json.dumps({"expected": {"W.1": {"count": 1},
+                                                          "M1.a": {"count": 2}}}))
+        code, text = self.gate()
+        self.assertEqual(code, 0)
+        self.assertIn("IMPROVED  M1.a: 2 -> 0.", text)
 
     def test_a_run_that_proves_nothing_is_not_a_pass(self):
         self.package({"runner": NAMED})
