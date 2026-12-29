@@ -64,7 +64,7 @@
 #       The mixed-signal engine, apart from the co-simulation one: an Icarus
 #       with libvvp at the same rev, nixpkgs' ngspice 45, and the six sg13g2
 #       OSDI models compiled at the PDK input for generic x86-64 by
-#       OpenVAF-Reloaded (a build tool, pinned by sha256, shipped nowhere;
+#       OpenVAF-Reloaded (a build tool, built from source, shipped nowhere;
 #       OpenVAF 23.5.0 only builds the scan's native control). The checks read
 #       the OSDI files' instructions and version, load them in that ngspice,
 #       and run Icarus under it by explicit library paths. The image carries
@@ -704,38 +704,69 @@
           };
 
           # The OSDI compiler: OpenVAF-Reloaded 20260616 (commit 44cfee3b,
-          # GPL-3.0), upstream's Linux release binary from the project's
-          # download page. It is pinned twice: by the tarball's sha256 (the
-          # fetch) and by the extracted binary's, checked before the binary is
-          # patched to the store's loader. A build tool; it ships nowhere.
-          openvaf-reloaded = pkgs.stdenv.mkDerivation {
-            pname = "openvaf-reloaded";
-            version = "20260616";
-            src = pkgs.fetchurl {
-              url = "https://fides.fe.uni-lj.si/openvaf/download/openvaf-reloaded-20260616-linux_x64.tar.gz";
-              hash = "sha256-vUhUpuW1XxxkoLhT2QIW0eOWHS9tOsVyElWX0ouGcwE=";
+          # GPL-3.0), built from its public source with LLVM 18.1.8, as upstream's
+          # own release binary of that commit was; that binary is no longer on
+          # upstream's download page. The fetched source has no .git, which
+          # upstream reads its version from, so the version line `git describe`
+          # gave the release is written in. Upstream compiles its C runtime with the
+          # clang in the LLVM prefix, and an import library for Windows targets
+          # with $CC, which here is gcc and knows no such target: that one is
+          # given the same clang. Both are the unwrapped clang, because the
+          # wrapper's hardening flags would go into every compiled model. A
+          # build tool; it ships nowhere.
+          openvaf-reloaded =
+            let
+              plain = nixpkgs.legacyPackages.${system};
+              llvm = plain.llvmPackages_18;
+              llvm-prefix = plain.symlinkJoin {
+                name = "openvaf-llvm-prefix-${llvm.llvm.version}";
+                paths = [
+                  llvm.llvm.dev
+                  llvm.llvm
+                  llvm.clang-unwrapped
+                ];
+              };
+            in
+            plain.rustPlatform.buildRustPackage {
+              pname = "openvaf-reloaded";
+              version = "20260616";
+              src = plain.fetchFromGitHub {
+                owner = "OpenVAF";
+                repo = "OpenVAF-Reloaded";
+                rev = "44cfee3bc0e4ec6f187f11de7a34e6c751b57aa7";
+                hash = "sha256-V/19CFdWo6SioEkOJmfZwlS+am5/8pqegVyq2s9PVdY=";
+              };
+              cargoHash = "sha256-PchAbZN2a3mUMt3UUt7QiihoWSn8xBzg7w/v/7LWv2Q=";
+              postPatch = ''
+                substituteInPlace openvaf/openvaf-driver/build.rs \
+                  --replace-fail '_ => "unknown".to_string()' '_ => "20260616-0-g44cfee3b".to_string()'
+                substituteInPlace openvaf/target/build.rs \
+                  --replace-fail 'env::var("CC").unwrap_or_else(|_| "clang".to_string())' '"${llvm-prefix}/bin/clang".to_string()'
+              '';
+              nativeBuildInputs = [ llvm-prefix ];
+              buildInputs = [
+                plain.libffi
+                plain.libxml2
+                plain.zlib
+                plain.ncurses
+              ];
+              env.LLVM_SYS_181_PREFIX = "${llvm-prefix}";
+              # The release profile asks for debug information and incremental
+              # compilation, which cost time and disk and change no result.
+              env.CARGO_PROFILE_RELEASE_DEBUG = "false";
+              env.CARGO_PROFILE_RELEASE_INCREMENTAL = "false";
+              buildNoDefaultFeatures = true;
+              buildFeatures = [ "llvm18" ];
+              buildAndTestSubdir = "openvaf/openvaf-driver";
+              # Upstream's tests build every crate a second time; what matters
+              # here is what it compiles, and sg13g2-osdi's checks read that.
+              doCheck = false;
+              doInstallCheck = true;
+              installCheckPhase = ''
+                [ "$($out/bin/openvaf-r --version)" = "OpenVAF-Reloaded 20260616-0-g44cfee3b" ]
+              '';
+              meta.platforms = [ "x86_64-linux" ];
             };
-            sourceRoot = ".";
-            nativeBuildInputs = [ pkgs.autoPatchelfHook ];
-            buildInputs = [
-              pkgs.stdenv.cc.cc.lib
-              pkgs.zlib
-              pkgs.zstd
-              pkgs.ncurses
-            ];
-            dontStrip = true;
-            installPhase = ''
-              runHook preInstall
-              echo "e99b7fb384524916f1f23649a451d73e77e7ab78b04b62ef730e8a21d7b31a9d  openvaf-r" | sha256sum -c -
-              install -Dm755 openvaf-r $out/bin/openvaf-r
-              runHook postInstall
-            '';
-            doInstallCheck = true;
-            installCheckPhase = ''
-              [ "$($out/bin/openvaf-r --version)" = "OpenVAF-Reloaded 20260616-0-g44cfee3b" ]
-            '';
-            meta.platforms = [ "x86_64-linux" ];
-          };
 
           # The six OSDI models the sg13g2 ngspice init loads, compiled from
           # the Verilog-A sources at the ihp-open-pdk input (the Dockerfile's
@@ -746,8 +777,9 @@
           # six files, each there and not empty, never on an exit code.
           # openvaf-r links each model by running `ld` from PATH, and fails
           # without one, so binutils' own ld is given, not the wrapper that adds
-          # the store's flags. No compiler here gives the same bytes twice: the
-          # files' identity is the bytes a build shipped, not this recipe.
+          # the store's flags. The compiler built here and upstream's release
+          # binary of the same commit give the same six files; their identity is
+          # still those bytes (nix/sg13g2-osdi.sha256), not this recipe.
           sg13g2-osdi = pkgs.runCommand "sg13g2-osdi-${ihp-open-pdk.shortRev}" {
             nativeBuildInputs = [
               openvaf-reloaded

@@ -349,7 +349,7 @@ NIX_COSIM_DEVSHELL_OUTPATH="/nix/store/kcxwxk9fj86r0l2ih49hk3gihk6la9sk-cosim-de
 # directory, the six files' sha256 and both engines live.
 NIX_MIXSIM_NGSPICE_OUTPATH="/nix/store/mjipfrxz15vc3ls2m9yiy0zw987vp38m-ngspice-45"
 NIX_MIXSIM_IVERILOG_OUTPATH="/nix/store/r95n1sqiyfmpnw4jy3znxb91a8khy84g-iverilog-libvvp-s20250103-60-gdb82380ce"
-NIX_SG13G2_OSDI_OUTPATH="/nix/store/anybmg3w0nlzrl57xms9r9hpai93x4sl-sg13g2-osdi-22f4335"
+NIX_SG13G2_OSDI_OUTPATH="/nix/store/bqybbdzg654w8zs64fkvhb17jznpjjnn-sg13g2-osdi-22f4335"
 
 # ----------------------------------------------------------------------
 # Waveform viewers, shipped in the image
