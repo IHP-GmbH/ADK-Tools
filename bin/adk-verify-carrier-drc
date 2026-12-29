@@ -42,10 +42,11 @@ runner of any PDK is called and read the same way:
   <python> <runner> --path <gds> --run_dir <folder> --threads <n> --mp 1
                     --topcell <cell>
 
-It leaves one report in the folder, <gds stem>_<cell>_all.lyrdb, with every
-rule that ran as a category. It prints DECK_COMPLETION_LINE once the deck
-reached its end, and "Violated rules: ['A.a', ...]" when a rule fired. It exits
-0 with no violation, 1 with one and anything else when it could not run.
+It leaves exactly one *.lyrdb report in the folder, with every rule that ran as
+a category. It prints DECK_COMPLETION_LINE once the deck reached its end, and
+"Violated rules: ['A.a', ...]" when a rule fired. It exits 0 with no violation
+and 1 with one. Any other code, or 1 without the "Violated rules" line, is read
+as a run that failed.
 
 With --margins-dir, the PDK's drc_margins.py also runs on the carrier once the
 deck is done and writes its report there, with one "margins :" line saying
@@ -242,8 +243,8 @@ def delegated_bump_rules(gds, decks, interconnect_root, pillars=None):
 
 
 # The deck's own last line, and the runner's own summary of what fired. Both
-# are needed because run_drc.py's exit code cannot tell the two apart: it
-# returns 1 for "violations found" and also calls sys.exit(1) on a dozen
+# are needed because the exit code of IntM4TM2's runner cannot tell the two
+# apart: it returns 1 for "violations found" and also calls sys.exit(1) on a dozen
 # distinct error paths. An exit of 1 with neither of these lines present is a
 # failed run wearing the exit code of a successful one.
 DECK_COMPLETION_LINE = "DRC check complete for interposer backend layers"
@@ -251,7 +252,7 @@ _VIOLATED_RULES_RE = re.compile(r"Violated rules:\s*\[(.*?)\]")
 
 
 def _reported_rules(blob):
-    """The rule set run_drc.py says it found, or None if it never said."""
+    """The rule set the runner says it found, or None if it never said."""
     match = _VIOLATED_RULES_RE.search(blob)
     if match is None:
         return None
@@ -283,10 +284,10 @@ def _inside_pdk(pdk_root, what, named):
     is not inside the PDK stops the check: a deck, or the rule values that
     decide which markers are counted, would come from somewhere else."""
     path = pdk_root / named
-    misspelt = Path(named).is_absolute() or ".." in Path(named).parts
-    if misspelt or not path.resolve().is_relative_to(pdk_root.resolve()):
-        # A link that leads out has the right spelling, so the step is not its.
-        step = ". Give its path relative to the PDK, without '..'." if misspelt else ""
+    not_relative = Path(named).is_absolute() or ".." in Path(named).parts
+    if not_relative or not path.resolve().is_relative_to(pdk_root.resolve()):
+        # A link that leads out is written correctly: no advice on the path.
+        step = ". Give its path relative to the PDK, without '..'." if not_relative else ""
         raise SystemExit(f"carrier DRC: the technology package {pdk_root / TECHNOLOGY_PACKAGE} "
                          f"names the {what} {named}, which is not a path inside the PDK "
                          f"{pdk_root}{step}")
@@ -315,8 +316,7 @@ def rule_deck_folder(pdk_root):
 
 
 def run_deck(run_drc, gds, topcell, run_dir, threads):
-    # A reused run dir would leave more than one report below, and nobody could
-    # tell which is this run's.
+    # In a reused run dir a report of an earlier run could be read as this one's.
     stale = sorted(Path(run_dir).glob("*.lyrdb"))
     if stale:
         raise SystemExit(

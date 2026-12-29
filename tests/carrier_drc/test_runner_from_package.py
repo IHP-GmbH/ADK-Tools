@@ -2,9 +2,9 @@
 # SPDX-FileCopyrightText: 2026 IHP GmbH
 """adk-verify-carrier-drc starts the DRC runner the PDK's technology package names.
 
-The PDK here keeps its runner where IntM4TM2 does not, and most cases put a
-second runner at IntM4TM2's path that finds nothing: a gate that still took the
-fixed path would read clean on the planted marker.
+The PDK here keeps its runner where IntM4TM2 does not. The first case also puts
+a runner that finds nothing at IntM4TM2's path: a gate that still took the fixed
+path would read clean on the planted marker.
 
 Usage: python3 -B -m unittest discover -s tests/carrier_drc
 """
@@ -207,6 +207,12 @@ class RunnerFromPackage(unittest.TestCase):
         self.package({"runner": NAMED, "deck_folder": "drc/rules"})
         self.put("drc/rules/interposer_tech_default.json", values)
         self.assertEqual(delegated(), {"Padc.b", "Padc.e"})
+        # The whole command reads that folder too: IntM4TM2's then holds none.
+        (self.pdk / self.drc.DEFAULT_DRC["deck_folder"] / "interposer_tech_default.json").unlink()
+        self.put(NAMED, runner(["Padc.b"]))
+        code, text = self.gate()
+        self.assertEqual(code, 0)
+        self.assertIn("  DELEGATED Padc.b, Padc.e: 1 marker(s) not counted here.", text)
 
     def test_a_run_that_proves_nothing_is_not_a_pass(self):
         self.package({"runner": NAMED})
