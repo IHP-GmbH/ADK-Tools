@@ -79,8 +79,9 @@ class RunnerFromPackage(unittest.TestCase):
         path.write_text(text)
         return path
 
-    def package(self, drc):
-        return self.put("libs.tech/adk/technology.json", json.dumps({"drc": drc}))
+    def package(self, drc, **version):
+        return self.put("libs.tech/adk/technology.json",
+                        json.dumps({**(version or {"schema_version": "1.5"}), "drc": drc}))
 
     def gate(self):
         out, err = io.StringIO(), io.StringIO()
@@ -135,7 +136,43 @@ class RunnerFromPackage(unittest.TestCase):
         self.assertTrue(self.refused().startswith(
             f"carrier DRC: the technology package is missing or unreadable ({package}): "))
         package.write_text("[]")
-        self.assertIn("names no DRC runner (drc.runner)", self.refused())
+        self.assertIn("states no schema_version", self.refused())
+
+    def test_a_package_of_another_version_is_refused_before_the_deck_runs(self):
+        self.put(NAMED, runner())
+        for version, why in (
+                ({"schema_version": "2.0"},
+                 "states schema_version 2.0, and this command reads version 1. Use a release of "
+                 "ADK-Tools that reads version 2, or a release of the kit whose package states "
+                 "version 1."),
+                ({"schema_version": "10.1"},
+                 "states schema_version 10.1, and this command reads version 1. Use a release of "
+                 "ADK-Tools that reads version 10, or a release of the kit whose package states "
+                 "version 1."),
+                ({"schema": "technology-package"},
+                 "states no schema_version, so its format is not known. This command reads "
+                 "version 1. Add the version the package was written for, for example "
+                 '"schema_version": "1.5".'),
+                *(({"schema_version": value},
+                   f"states schema_version {shown}. It has to be two or three whole numbers "
+                   'with dots, in quotes, such as "1.5". This command reads version 1.')
+                  for value, shown in ((1.5, "1.5"), (None, "null"), ("1", '"1"'), ("one", '"one"'),
+                                       ("1.5 ", '"1.5 "'), ("1.5.0.1", '"1.5.0.1"'),
+                                       ("1.\u0665", '"1.\\u0665"')))):
+            with self.subTest(version=version):
+                package = self.package({"runner": NAMED}, **version)
+                self.assertEqual(self.refused(),
+                                 f"carrier DRC: the technology package {package} {why}")
+                self.assertFalse((self.base / "run").exists())
+
+    def test_every_version_1_is_read(self):
+        self.put(NAMED, runner())
+        for version in ("1.0", "1.5", "1.6", "1.12", "1.5.2"):
+            with self.subTest(version=version):
+                self.package({"runner": NAMED}, schema_version=version)
+                for left in (self.base / "run").glob("*"):
+                    left.unlink()
+                self.assertEqual(self.gate()[0], 0)
 
     def test_a_package_that_is_a_broken_link_is_refused(self):
         self.put(FIXED, runner())
