@@ -32,6 +32,14 @@ fixtures under `tests/nix-tail/nix-2.30.1/` are output of an earlier tree kept
 byte for byte: five of them carry the SPDX line they were recorded with
 (`Apache-2.0` or `GPL-3.0-or-later`), and those lines stay.
 
+The four die layouts under `examples/two_dies_bumps_and_pillars/dies/`, and the
+system layouts under its `outputs/`, are ours
+(`GPL-3.0-or-later`) and hold standard cells of the IHP Open PDK
+(https://github.com/IHP-GmbH/IHP-Open-PDK), at `22f43352`, which keep their
+`Apache-2.0` licence (text in `formats/LICENSE`). The interposers under
+`outputs/` hold the seal ring and wire-bond pads of OpenIntM4TM2 and the bumps
+and pillars of IHP-Interconnect-IntM4TM2, both `Apache-2.0` as well.
+
 ## Redistribution obligation
 
 The image contains **GPL-licensed programs**: the KiCad fork, Chiplet Studio,

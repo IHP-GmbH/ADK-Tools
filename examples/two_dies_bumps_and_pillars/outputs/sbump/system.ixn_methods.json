@@ -1,0 +1,18 @@
+{
+ "schema": "adk-ixn-methods",
+ "version": "1.0.0",
+ "generator": "chiplet_kicad_plugin/orchestrator",
+ "assembly_gds": "cf_link_pair.draft_complete.gds",
+ "source_chiplet": "cf_link_pair.draft.chiplet",
+ "methods": {
+  "sbump_sac305": {
+   "dies": [
+    "U1",
+    "U2"
+   ],
+   "IXN_spacing": 70.0,
+   "IXN_pitch": 130.0,
+   "IXN_pad_size": 60.0
+  }
+ }
+}

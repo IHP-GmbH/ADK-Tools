@@ -1,0 +1,222 @@
+{
+  "version": "1.0",
+  "chiplet_name": "LINK_DRIVER",
+  "source": "final/def/LINK_DRIVER.def",
+  "source_type": "built_def_config_gds",
+  "dbu_um": 0.001,
+  "coordinate_frame": "die-local DEF frame, Y up; the flip-chip footprint mirrors X",
+  "geometry": "pin centre and size are the passivation opening's bounding box; electrode_dbu is the plate's",
+  "gds_source": "layout.gds",
+  "identity": {
+    "alias": "authored port name with the assigner's ordinal; never a key",
+    "alias_rule": "coupon contact assigner: nearest die edge; sides right, top, left, bottom; ascending along the edge; repeated port labels gain _0, _1, ... in that order",
+    "electrical": "net, direction and role from the authored port contract, checked against DEF PINS",
+    "primary": "DEF instance name: the CHIPLET_BONDPADS key and the endpoint id prefix"
+  },
+  "die_bbox_dbu": {
+    "x_min": 0.0,
+    "y_min": 0.0,
+    "x_max": 800000.0,
+    "y_max": 800000.0
+  },
+  "pins": [
+    {
+      "name": "PAD_STATUS",
+      "type": "output",
+      "side": "right",
+      "pad_index": 0,
+      "center_x_dbu": 683000.0,
+      "center_y_dbu": 400000.0,
+      "width_dbu": 35000.0,
+      "height_dbu": 35000.0,
+      "port": "STATUS",
+      "ordinal": 0,
+      "net": "STATUS",
+      "direction": "OUTPUT",
+      "role": "SIGNAL",
+      "alias": "STATUS",
+      "electrode_dbu": [
+        643000,
+        359995,
+        723000,
+        440005
+      ]
+    },
+    {
+      "name": "PAD_CLK",
+      "type": "input",
+      "side": "top",
+      "pad_index": 1,
+      "center_x_dbu": 188440.0,
+      "center_y_dbu": 682995.0,
+      "width_dbu": 35000.0,
+      "height_dbu": 35000.0,
+      "port": "CLK",
+      "ordinal": 0,
+      "net": "CLK",
+      "direction": "INPUT",
+      "role": "SIGNAL",
+      "alias": "CLK",
+      "electrode_dbu": [
+        148440,
+        642990,
+        228440,
+        723000
+      ]
+    },
+    {
+      "name": "PAD_VDD",
+      "type": "power_in",
+      "side": "top",
+      "pad_index": 2,
+      "center_x_dbu": 329480.0,
+      "center_y_dbu": 682995.0,
+      "width_dbu": 35000.0,
+      "height_dbu": 35000.0,
+      "port": "VDD",
+      "ordinal": 0,
+      "net": "VDD",
+      "direction": "INOUT",
+      "role": "POWER",
+      "alias": "VDD",
+      "electrode_dbu": [
+        289480,
+        642990,
+        369480,
+        723000
+      ]
+    },
+    {
+      "name": "PAD_VSS",
+      "type": "power_in",
+      "side": "top",
+      "pad_index": 3,
+      "center_x_dbu": 470520.0,
+      "center_y_dbu": 682995.0,
+      "width_dbu": 35000.0,
+      "height_dbu": 35000.0,
+      "port": "VSS",
+      "ordinal": 0,
+      "net": "VSS",
+      "direction": "INOUT",
+      "role": "GROUND",
+      "alias": "VSS",
+      "electrode_dbu": [
+        430520,
+        642990,
+        510520,
+        723000
+      ]
+    },
+    {
+      "name": "PAD_RSTN",
+      "type": "input",
+      "side": "top",
+      "pad_index": 4,
+      "center_x_dbu": 611560.0,
+      "center_y_dbu": 682995.0,
+      "width_dbu": 35000.0,
+      "height_dbu": 35000.0,
+      "port": "RSTN",
+      "ordinal": 0,
+      "net": "RSTN",
+      "direction": "INPUT",
+      "role": "SIGNAL",
+      "alias": "RSTN",
+      "electrode_dbu": [
+        571560,
+        642990,
+        651560,
+        723000
+      ]
+    },
+    {
+      "name": "PAD_FCLK",
+      "type": "output",
+      "side": "bottom",
+      "pad_index": 5,
+      "center_x_dbu": 188440.0,
+      "center_y_dbu": 117005.0,
+      "width_dbu": 35000.0,
+      "height_dbu": 35000.0,
+      "port": "d2d_fclk",
+      "ordinal": 0,
+      "net": "d2d_fclk",
+      "direction": "OUTPUT",
+      "role": "SIGNAL",
+      "alias": "d2d_fclk",
+      "electrode_dbu": [
+        148440,
+        77000,
+        228440,
+        157010
+      ]
+    },
+    {
+      "name": "PAD_F",
+      "type": "output",
+      "side": "bottom",
+      "pad_index": 6,
+      "center_x_dbu": 329480.0,
+      "center_y_dbu": 117005.0,
+      "width_dbu": 35000.0,
+      "height_dbu": 35000.0,
+      "port": "d2d_f",
+      "ordinal": 0,
+      "net": "d2d_f",
+      "direction": "OUTPUT",
+      "role": "SIGNAL",
+      "alias": "d2d_f",
+      "electrode_dbu": [
+        289480,
+        77000,
+        369480,
+        157010
+      ]
+    },
+    {
+      "name": "PAD_R",
+      "type": "input",
+      "side": "bottom",
+      "pad_index": 7,
+      "center_x_dbu": 470520.0,
+      "center_y_dbu": 117005.0,
+      "width_dbu": 35000.0,
+      "height_dbu": 35000.0,
+      "port": "d2d_r",
+      "ordinal": 0,
+      "net": "d2d_r",
+      "direction": "INPUT",
+      "role": "SIGNAL",
+      "alias": "d2d_r",
+      "electrode_dbu": [
+        430520,
+        77000,
+        510520,
+        157010
+      ]
+    },
+    {
+      "name": "PAD_FRSTN",
+      "type": "output",
+      "side": "bottom",
+      "pad_index": 8,
+      "center_x_dbu": 611560.0,
+      "center_y_dbu": 117005.0,
+      "width_dbu": 35000.0,
+      "height_dbu": 35000.0,
+      "port": "d2d_frst_n",
+      "ordinal": 0,
+      "net": "d2d_frst_n",
+      "direction": "OUTPUT",
+      "role": "SIGNAL",
+      "alias": "d2d_frst_n",
+      "electrode_dbu": [
+        571560,
+        77000,
+        651560,
+        157010
+      ]
+    }
+  ]
+}

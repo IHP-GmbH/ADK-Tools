@@ -1,0 +1,170 @@
+{
+  "schema": "die-output-contract",
+  "version": "1.2",
+  "die": {
+    "name": "LINK_DRIVER",
+    "layout": "layout.gds",
+    "layout_sha256": "719b20611d4b58ac91b2ba28e14637fff1e10c7c716e34a19eca4d9d281f85c1",
+    "top_cell": "LINK_DRIVER",
+    "dbu_um": 0.001,
+    "bbox_um": [
+      0.0,
+      0.0,
+      800.0,
+      800.0
+    ],
+    "frame": "die_local_gds_origin"
+  },
+  "process": {
+    "pdk": "ihp-sg13g2",
+    "pdk_version": "22f43352dd8219f9007eb659e422e0d5fe28c5fb"
+  },
+  "build_record": {
+    "path": "build-record.json",
+    "sha256": "ce83cbd79779e941e08be9f6f7af7e6221d99346ae228298e2e9ba75808d0f98"
+  },
+  "inventory": {
+    "kind": "pins_json",
+    "path": "pins.json",
+    "sha256": "784a6d82757c8e088a16c93aa027fb6c4fc90938c216158ae13c826d84e0c0ed"
+  },
+  "terminals": [
+    {
+      "name": "PAD_STATUS",
+      "pad_index": 0,
+      "role": "signal",
+      "direction": "output",
+      "port": "STATUS",
+      "ordinal": 0,
+      "opening": {
+        "purpose": "aperture",
+        "gds_layer": 9,
+        "gds_datatype": 0,
+        "shape": "circle"
+      }
+    },
+    {
+      "name": "PAD_CLK",
+      "pad_index": 1,
+      "role": "signal",
+      "direction": "input",
+      "port": "CLK",
+      "ordinal": 0,
+      "opening": {
+        "purpose": "aperture",
+        "gds_layer": 9,
+        "gds_datatype": 0,
+        "shape": "circle"
+      }
+    },
+    {
+      "name": "PAD_VDD",
+      "pad_index": 2,
+      "role": "power",
+      "direction": "bidir",
+      "port": "VDD",
+      "ordinal": 0,
+      "opening": {
+        "purpose": "aperture",
+        "gds_layer": 9,
+        "gds_datatype": 0,
+        "shape": "circle"
+      },
+      "supply_domain": "VDD"
+    },
+    {
+      "name": "PAD_VSS",
+      "pad_index": 3,
+      "role": "ground",
+      "direction": "bidir",
+      "port": "VSS",
+      "ordinal": 0,
+      "opening": {
+        "purpose": "aperture",
+        "gds_layer": 9,
+        "gds_datatype": 0,
+        "shape": "circle"
+      },
+      "supply_domain": "VSS"
+    },
+    {
+      "name": "PAD_RSTN",
+      "pad_index": 4,
+      "role": "signal",
+      "direction": "input",
+      "port": "RSTN",
+      "ordinal": 0,
+      "opening": {
+        "purpose": "aperture",
+        "gds_layer": 9,
+        "gds_datatype": 0,
+        "shape": "circle"
+      }
+    },
+    {
+      "name": "PAD_FCLK",
+      "pad_index": 5,
+      "role": "signal",
+      "direction": "output",
+      "port": "d2d_fclk",
+      "ordinal": 0,
+      "opening": {
+        "purpose": "aperture",
+        "gds_layer": 9,
+        "gds_datatype": 0,
+        "shape": "circle"
+      }
+    },
+    {
+      "name": "PAD_F",
+      "pad_index": 6,
+      "role": "signal",
+      "direction": "output",
+      "port": "d2d_f",
+      "ordinal": 0,
+      "opening": {
+        "purpose": "aperture",
+        "gds_layer": 9,
+        "gds_datatype": 0,
+        "shape": "circle"
+      }
+    },
+    {
+      "name": "PAD_R",
+      "pad_index": 7,
+      "role": "signal",
+      "direction": "input",
+      "port": "d2d_r",
+      "ordinal": 0,
+      "opening": {
+        "purpose": "aperture",
+        "gds_layer": 9,
+        "gds_datatype": 0,
+        "shape": "circle"
+      }
+    },
+    {
+      "name": "PAD_FRSTN",
+      "pad_index": 8,
+      "role": "signal",
+      "direction": "output",
+      "port": "d2d_frst_n",
+      "ordinal": 0,
+      "opening": {
+        "purpose": "aperture",
+        "gds_layer": 9,
+        "gds_datatype": 0,
+        "shape": "circle"
+      }
+    }
+  ],
+  "supply_domains": {
+    "VDD": {
+      "volts": 1.2
+    },
+    "VSS": {
+      "volts": 0.0
+    }
+  },
+  "generator": "chiplet-die-flow emit-ready-die"
+}

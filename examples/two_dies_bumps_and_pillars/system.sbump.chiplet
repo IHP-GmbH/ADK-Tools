@@ -1,0 +1,37 @@
+# Two small dies on an IntM4TM2 carrier, attached with solder bumps. The same system on copper pillars is
+# system.pillar.chiplet; it differs in the attachment method, the route entry and the two die folders.
+# The carrier size, the die positions and the edges were written by packaging-flow place and are kept as they came out.
+format_version: "1.2"
+_metadata:
+  finalize_required: true
+  finalizer: "packaging-flow run"
+assembly:
+  name: cf_link_pair
+  description: "A one-bit link between two ihp-sg13g2 dies, a driver and an echo, flipped onto an IntM4TM2 carrier: ten nets, sixteen die pads, six wire-bond pads"
+  units: um
+interposer:
+  adapter: intm4tm2
+system:
+  carrier: {technology: intm4tm2, top_cell: CF_CARRIER, size: [1300, 2600]}
+  dies:
+    - {id: U1, die: dies/LINK_DRIVER_SBUMP, at: [780, 1782], rotation: 0, method: sbump_sac305, thickness: 750}
+    - {id: U2, die: dies/LINK_ECHO_SBUMP, at: [780, 780], rotation: 0, method: sbump_sac305, thickness: 750}
+  # One carrier net per link signal, pad to pad.
+  links:
+    - {a: U1.d2d_fclk, b: U2.d2d_fclk, net: d2d_fclk}
+    - {a: U1.d2d_frst_n, b: U2.d2d_frst_n, net: d2d_frst_n}
+    - {a: U1.d2d_f, b: U2.d2d_f, net: d2d_f}
+    - {a: U1.d2d_r, b: U2.d2d_r, net: d2d_r}
+  rails:
+    - {name: VDD, class: power, volts: 1.2, ports: [U1.VDD, U2.VDD]}
+    - {name: VSS, class: ground, ports: [U1.VSS, U2.VSS]}
+  external:
+    profile: intm4tm2_wire_bond_v0
+    edges:
+      north: [U1.RSTN, VSS, VDD, U1.CLK]
+      south: [U2.INVERT]
+      west: [U1.STATUS]
+flow:
+  packaging_flow:
+    route: {tech: ihp_sg13g2_intm4tm2_rdl2_sbump, interconnect_adapter: ihp_sbump}
+    checks: {template: signoff}

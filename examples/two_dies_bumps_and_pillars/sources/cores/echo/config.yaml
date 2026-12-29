@@ -1,0 +1,48 @@
+# LibreLane project of LINK_ECHO_core, built through chiplet_die_flow's core flow with a real
+# receiver buffer behind every input pad. The names of the top, the parameter, the
+# kept instances and nets, the port diodes and the clock are checked against
+# core_contract.json.
+meta:
+  version: 3
+  flow: Classic
+PDK: ihp-sg13g2
+STD_CELL_LIBRARY: sg13g2_stdcell
+DESIGN_NAME: LINK_ECHO_core
+VERILOG_FILES: [dir::inputs/LINK_ECHO_core.v]
+SYNTH_PARAMETERS: [SG13G2_BONDPAD_RX=1]
+RSZ_DONT_TOUCH_LIST:
+  - sg13g2_bondpad_rx.rx_frst_n
+  - sg13g2_bondpad_rx.rx_d2d_f
+  - sg13g2_bondpad_rx.rx_invert
+RSZ_DONT_TOUCH_RX: '^(d2d_frst_n|d2d_f|invert)$'
+DIODE_ON_PORTS: in
+CLOCK_PORT: d2d_fclk
+CLOCK_NET: d2d_fclk
+CLOCK_PERIOD: 20
+PNR_SDC_FILE: dir::inputs/core.sdc
+SIGNOFF_SDC_FILE: dir::inputs/core.sdc
+FALLBACK_SDC: dir::inputs/core.sdc
+VDD_NETS: [VDD]
+GND_NETS: [VSS]
+FP_SIZING: absolute
+DIE_AREA: [0, 0, 160, 160]
+CORE_AREA: [10, 10, 150, 150]
+PL_TARGET_DENSITY_PCT: 40
+PDN_MULTILAYER: false
+PDN_CORE_RING: false
+PDN_ENABLE_PINS: true
+RT_MAX_LAYER: TopMetal1
+PRIMARY_GDSII_STREAMOUT_TOOL: klayout
+RUN_KLAYOUT_DRC: true
+ERROR_ON_KLAYOUT_ANTENNA: true
+# LVS runs on the whole die, not on the core.
+RUN_LVS: false
+RUN_EQY: false
+KLAYOUT_DRC_OPTIONS:
+  no_recommended: "true"
+  run_mode: deep
+  threads: 2
+KLAYOUT_ANTENNA_OPTIONS:
+  threads: 2
+DRT_THREADS: 2
+STA_THREADS: 2

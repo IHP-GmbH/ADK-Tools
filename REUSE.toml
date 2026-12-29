@@ -18,3 +18,18 @@ SPDX-License-Identifier = "Apache-2.0"
 path = "tests/nix-tail/nix-2.30.1/**"
 SPDX-FileCopyrightText = "2026 IHP GmbH"
 SPDX-License-Identifier = "GPL-3.0-or-later"
+
+# The two small dies and the systems made from them. The design is ours; the
+# layouts also hold cells of the IHP Open PDK, which keep Apache-2.0. The hashes
+# beside the dies pin their bytes. A file's own SPDX line wins.
+[[annotations]]
+path = "examples/two_dies_bumps_and_pillars/**"
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 IHP GmbH"
+SPDX-License-Identifier = "GPL-3.0-or-later"
+
+[[annotations]]
+path = ["examples/two_dies_bumps_and_pillars/dies/**", "examples/two_dies_bumps_and_pillars/outputs/**"]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 IHP GmbH"
+SPDX-License-Identifier = "GPL-3.0-or-later AND Apache-2.0"

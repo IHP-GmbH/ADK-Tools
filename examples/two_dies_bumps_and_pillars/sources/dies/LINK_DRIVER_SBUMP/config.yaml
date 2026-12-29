@@ -1,0 +1,107 @@
+# The driver die of a one-bit link between two dies: SG13G2, bond pads only, nine flip-chip
+# pads at 141.04 um, the four link pads on the bottom side. The supply pads sit in the middle of
+# the top row, where their links meet the supply rings; STATUS is on the right side.
+meta:
+  version: 2
+  flow: Chiplet
+DESIGN_NAME: LINK_DRIVER
+PDK: ihp-sg13g2
+VERILOG_FILES: [dir::inputs/LINK_DRIVER.v]
+VERILOG_DEFINES: [USE_POWER_PINS]
+VERILOG_POWER_DEFINE: USE_POWER_PINS
+EXTRA_LEFS: [dir::inputs/bondpad_fc80_sg13g2.chiplet.lef]
+EXTRA_GDS: [dir::inputs/bondpad_fc80_sg13g2.gds]
+EXTRA_CDLS: [dir::inputs/LINK_DRIVER_core.cdl, dir::bondpad.cdl]
+PAD_CDLS: []
+MACROS:
+  LINK_DRIVER_core:
+    instances:
+      u_core:
+        location: [320, 320]
+        orientation: N
+    gds: [dir::inputs/LINK_DRIVER_core.gds]
+    lef: [dir::inputs/LINK_DRIVER_core.lef]
+    vh: [dir::inputs/LINK_DRIVER_core.vh]
+    nl: [dir::inputs/LINK_DRIVER_core.nl.v]
+    pnl: [dir::inputs/LINK_DRIVER_core.pnl.v]
+    spef:
+      nom_*: [dir::inputs/LINK_DRIVER_core.nom.spef]
+    lib:
+      nom_fast_1p32V_m40C: [dir::inputs/LINK_DRIVER_core__nom_fast_1p32V_m40C.lib]
+      nom_typ_1p20V_25C: [dir::inputs/LINK_DRIVER_core__nom_typ_1p20V_25C.lib]
+      nom_slow_1p08V_125C: [dir::inputs/LINK_DRIVER_core__nom_slow_1p08V_125C.lib]
+
+FP_SIZING: absolute
+DIE_AREA: [0, 0, 800, 800]
+CORE_AREA: [215, 215, 585, 585]
+VDD_NETS: [VDD]
+GND_NETS: [VSS]
+PAD_BONDPAD_NAME: bondpad_fc80_sg13g2
+CHIPLET_INTERFACE: dir::interface.py
+CHIPLET_SIGNAL_ACCESS: transient_facing_global
+GRT_ANTENNA_REPAIR_JUMPER_ONLY: true
+GRT_ANTENNA_REPAIR_DIODE_ONLY: false
+DIODE_ON_PORTS: none
+RUN_HEURISTIC_DIODE_INSERTION: false
+
+# The pads of a row stand 141.04 um apart, 43 steps of the 3.28 um TopMetal1 tracks: the router
+# finds the wire access of a pad once for all pads of a row, so they share one phase of the tracks.
+CHIPLET_BONDPADS:
+  PAD_CLK: {port: CLK, location: [148.44, 642.99]}
+  PAD_VDD: {port: VDD, location: [289.48, 642.99]}
+  PAD_VSS: {port: VSS, location: [430.52, 642.99]}
+  PAD_RSTN: {port: RSTN, location: [571.56, 642.99]}
+  PAD_STATUS: {port: STATUS, location: [643, 359.995]}
+  PAD_FCLK: {port: d2d_fclk, location: [148.44, 77]}
+  PAD_F: {port: d2d_f, location: [289.48, 77]}
+  PAD_R: {port: d2d_r, location: [430.52, 77]}
+  PAD_FRSTN: {port: d2d_frst_n, location: [571.56, 77]}
+
+PDN_CONNECT_MACROS_TO_GRID: true
+PDN_MACRO_CONNECTIONS: [u_core VDD VSS VDD VSS]
+PDN_MULTILAYER: true
+PDN_HPITCH: 135
+PDN_HOFFSET: 13.22
+PDN_EXTEND_TO: core_ring
+PDN_CORE_RING: true
+PDN_CORE_RING_CONNECT_TO_PADS: true
+PDN_CORE_RING_VWIDTH: 15
+PDN_CORE_RING_HWIDTH: 15
+PDN_CORE_RING_VSPACING: 5
+PDN_CORE_RING_HSPACING: 5
+PDN_CORE_RING_VOFFSET: 4.5
+PDN_CORE_RING_HOFFSET: 4.5
+PDN_ENABLE_PINS: false
+
+CLOCK_PORT: CLK
+CLOCK_NET: CLK
+CLOCK_PERIOD: 20
+PNR_SDC_FILE: dir::link_driver.sdc
+SIGNOFF_SDC_FILE: dir::link_driver.sdc
+FALLBACK_SDC: dir::link_driver.sdc
+STA_MACRO_PRIORITIZE_NL: true
+RUN_CTS: false
+RUN_POST_GPL_DESIGN_REPAIR: false
+RUN_POST_GRT_DESIGN_REPAIR: false
+RUN_POST_CTS_RESIZER_TIMING: false
+RUN_POST_GRT_RESIZER_TIMING: false
+DESIGN_REPAIR_BUFFER_INPUT_PORTS: false
+DESIGN_REPAIR_BUFFER_OUTPUT_PORTS: false
+PL_TARGET_DENSITY_PCT: 40
+
+PRIMARY_GDSII_STREAMOUT_TOOL: klayout
+RUN_KLAYOUT_DRC: true
+ERROR_ON_KLAYOUT_DENSITY: true
+RUN_LVS: true
+DRT_THREADS: 2
+KLAYOUT_DRC_THREADS: 2
+KLAYOUT_DENSITY_THREADS: 2
+KLAYOUT_DRC_OPTIONS:
+  no_recommended: "true"
+  run_mode: deep
+  threads: 2
+KLAYOUT_DENSITY_OPTIONS:
+  threads: 2
+KLAYOUT_ANTENNA_OPTIONS:
+  threads: 2
+STA_THREADS: 2

@@ -1,0 +1,4 @@
+* Passive one-terminal artwork reference; no transistor. Continuity is checked on the final metal.
+.SUBCKT bondpad_fc80_sg13g2 pad
+*.PININFO pad:B
+.ENDS bondpad_fc80_sg13g2

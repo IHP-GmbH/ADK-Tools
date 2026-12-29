@@ -1,0 +1,282 @@
+{
+  "schema": "chiplet-flow-librelane-build-record/v1",
+  "origin": "librelane-cli",
+  "status": "built-not-qualified",
+  "qualified": false,
+  "design": "LINK_DRIVER",
+  "flow": "Chiplet",
+  "librelane_version": "3.0.0rc0",
+  "process": {
+    "pdk": "ihp-sg13g2",
+    "pdk_version": "22f43352dd8219f9007eb659e422e0d5fe28c5fb",
+    "pdk_inputs": {
+      "count": 32,
+      "sha256": "a4c79c8816e0040dd1aae99dbe6213619ac4974771ae1fe5c005d9e48e563345",
+      "declared_by": "chiplet.inputs-before.json"
+    },
+    "pdk_version_from": {
+      "path": "pdk-source.json",
+      "sha256": "2d79aca5c07f35a5d4f379646bd544455da24d81536e243d6c8a7369bc00da0f"
+    }
+  },
+  "layout": {
+    "path": "layout.gds",
+    "sha256": "719b20611d4b58ac91b2ba28e14637fff1e10c7c716e34a19eca4d9d281f85c1",
+    "top_cell": "LINK_DRIVER",
+    "built_as": "final/gds/LINK_DRIVER.gds"
+  },
+  "bound": [
+    {
+      "path": "resolved.json",
+      "sha256": "5f7a5519e825e7206622fe1a53a11f7559eea7576b7795f34bddc3ecd470b289",
+      "content_sha256": "6e4676a4f52974b631787fe0e17bc1b2bfa9695b52c9a0ee3ff14cee82b84df0",
+      "digest_map": {}
+    },
+    {
+      "path": "chiplet.build-observations.json",
+      "sha256": "9dd00974fb0f7fcbefebe1f37895ed3df19aea0ae956b4c23cc17956b03064c0",
+      "content_sha256": "9c2c0b0c097eb1280b85da8dbb05d89ba14fb86e624372cdd3932136bb1848de",
+      "digest_map": {
+        "719b20611d4b58ac91b2ba28e14637fff1e10c7c716e34a19eca4d9d281f85c1": "canon:719b20611d4b58ac91b2ba28e14637fff1e10c7c716e34a19eca4d9d281f85c1",
+        "a6d874a91ca4a227fa46811fc0e39325cf2efe307956dcff534fc026ef215074": "canon:5ebd638737c41cc783698f3e513ce8cc603163969034998596fdec1f35f7017a"
+      }
+    },
+    {
+      "path": "chiplet.inputs-before.json",
+      "sha256": "5aa56218205c89ea0b0e9295d4b7d606b404d3fa527fd9a8c6e28b8c137317fd",
+      "content_sha256": "f071020b42e7e7091065a770ef35055d5883dadb7fc76e58ddcd0217627512bc",
+      "digest_map": {
+        "4281a855377b6a1ca46356e9391258dc14e8efc3b8051a65befc0fe9db3c7825": "canon:90174026e4dca77c02f6b64b7aca58c679a7c52e5378132a087440291ad01879",
+        "ab9f2802c78935d4463093c24860f9d3f244057a839179fb19fc0243a18cf3f4": "canon:2dd8b2522edcf542e68afd4a82f33f5cc8a3cdb91e4772ec98d9b50bd6639224",
+        "a6d874a91ca4a227fa46811fc0e39325cf2efe307956dcff534fc026ef215074": "canon:5ebd638737c41cc783698f3e513ce8cc603163969034998596fdec1f35f7017a",
+        "a64ed4c3c601847f6f43d7e45c8c7c691214c7c5718459d105cb0dfd9b951839": "canon:a8ccafdff81952dcac2d1f4b912749637b8809efac4a5ede677c12a152793865",
+        "feaddb9df9634afcb372fde4035090a2b0a85a7097e5f37a7e86a42c74b9a1e9": "canon:feaddb9df9634afcb372fde4035090a2b0a85a7097e5f37a7e86a42c74b9a1e9"
+      }
+    },
+    {
+      "path": "final/def/LINK_DRIVER.def",
+      "sha256": "c978124e8b9ed4a5c808ac1abc6e9cbfe1f33f4d8271b989b503678563d1c0d8"
+    },
+    {
+      "path": "57-chipletflow-bondpadfiller/rewritten/LINK_DRIVER.gds",
+      "sha256": "719b20611d4b58ac91b2ba28e14637fff1e10c7c716e34a19eca4d9d281f85c1"
+    },
+    {
+      "path": "59-klayout-antenna/config.json",
+      "sha256": "d214f93d164a2a57bd93b5d0b64d462c8b312dd0e2d2c75b29d7c968d08164d0"
+    },
+    {
+      "path": "59-klayout-antenna/state_in.json",
+      "sha256": "3ce56ab9df216a7f8fecce6e464b5882bb16ef956bcc8a40c400591c603755fc"
+    },
+    {
+      "path": "59-klayout-antenna/state_out.json",
+      "sha256": "56271ebeae2f8bb08721323e05a65054fac3588bda3704157a46e3308a281f41"
+    },
+    {
+      "path": "61-klayout-density/config.json",
+      "sha256": "a4c085afe1626074f77a2b578bcf1a5bdaf7266e84cec7f26cf36212bc851366"
+    },
+    {
+      "path": "61-klayout-density/state_in.json",
+      "sha256": "56271ebeae2f8bb08721323e05a65054fac3588bda3704157a46e3308a281f41"
+    },
+    {
+      "path": "61-klayout-density/state_out.json",
+      "sha256": "bb9860baabfe928adb1081a2da0b5c6f3e68c0f585a342b04829d06a6bd4380e"
+    },
+    {
+      "path": "63-klayout-drc/config.json",
+      "sha256": "c382c6647be5ea1a95be72cfbc77acc8c6c50e978356dc821709c5a04d0331e2"
+    },
+    {
+      "path": "63-klayout-drc/state_in.json",
+      "sha256": "bb9860baabfe928adb1081a2da0b5c6f3e68c0f585a342b04829d06a6bd4380e"
+    },
+    {
+      "path": "63-klayout-drc/state_out.json",
+      "sha256": "37076fd4b0cc695fd89f1e2ae29144050e4b4d7aac33bc2cbe82d9f61983aba9"
+    },
+    {
+      "path": "64-chipletflow-seconddrc/config.json",
+      "sha256": "e61700c3ed3a3dc5515786f22fabbba8eef815a369ba72e743c87739dd41cd80"
+    },
+    {
+      "path": "64-chipletflow-seconddrc/state_in.json",
+      "sha256": "37076fd4b0cc695fd89f1e2ae29144050e4b4d7aac33bc2cbe82d9f61983aba9"
+    },
+    {
+      "path": "64-chipletflow-seconddrc/state_out.json",
+      "sha256": "d4523b50c4eadbb8eb18cca541a1d7721eb12ac7ed37b35b6e39f2a4a47a5b12"
+    },
+    {
+      "path": "68-openroad-writecdl/LINK_DRIVER.cdl",
+      "sha256": "31ee4736a887685a3b664a49b3b590b23914dbc3978d6093d55ba5ee7a2ba113"
+    },
+    {
+      "path": "68-openroad-writecdl/state_out.json",
+      "sha256": "a9abcef158562e5f022f36ffbdaa4a9c3b15738051ced2ddc1cfe4b90e15b79f"
+    },
+    {
+      "path": "69-chipletflow-bondpadlvs/LINK_DRIVER.lvs-view.gds",
+      "sha256": "65dfd49a949cbd16af02baf18a7e3e6abcb6fbd1fe441cee7a6f5723b184a2c5"
+    },
+    {
+      "path": "69-chipletflow-bondpadlvs/LINK_DRIVER.spice",
+      "sha256": "a89df0a248ca64e1e5e29c1c9adaeac436ed8fca0825976ac6b69f6206b24953"
+    },
+    {
+      "path": "69-chipletflow-bondpadlvs/chipletflow-bondpadlvs.log",
+      "sha256": "e2d59fa8ce2a3d954f2dcefdae2cfa6b6e0ad144e6a7c4367685175e7510490f"
+    },
+    {
+      "path": "69-chipletflow-bondpadlvs/config.json",
+      "sha256": "e680c67517a319061c180b61cb62a3523cb1cee7d2dc3db2c06274361082ec64"
+    },
+    {
+      "path": "69-chipletflow-bondpadlvs/deck-tree.json",
+      "sha256": "fb8e3f3fab93089a0a06b4e7c69cf098eb8f74b75cd467e073e5bc1473369998"
+    },
+    {
+      "path": "69-chipletflow-bondpadlvs/fill-normalization.json",
+      "sha256": "f69eedf297ca2799090f086e055a1ab28d09b35dac6585dc58e65bf037365acd"
+    },
+    {
+      "path": "69-chipletflow-bondpadlvs/lvs-deck.log",
+      "sha256": "1fb83090e3f75b5bb7cc293a4055e721ee329a80288ac0a4681fc051297dab13"
+    },
+    {
+      "path": "69-chipletflow-bondpadlvs/reports/lvs.klayout.lvsdb",
+      "sha256": "fb3fb6026d58c1c1177e58826e80fc178a8507674fa513fa6a1be65e5a51ec5e"
+    },
+    {
+      "path": "69-chipletflow-bondpadlvs/state_in.json",
+      "sha256": "a9abcef158562e5f022f36ffbdaa4a9c3b15738051ced2ddc1cfe4b90e15b79f"
+    },
+    {
+      "path": "final/metrics.json",
+      "sha256": "020073903d721673a0dac873503ad221b7a04acbb29c64a895ccb2370d8c3b1b"
+    }
+  ],
+  "limitations": [
+    "pdk_version is the upstream parent revision named by pdk-source.json at emit time, not a commit the run recorded or an authenticated identity of the whole materialized PDK tree",
+    "pdk_inputs attests the 32 declared inputs under PDK_ROOT, re-digested at emit time and outside the fetched and omitted submodule paths listed by pdk-source.json, of 50 file inputs the run declared; the others resolve outside PDK_ROOT or name no path, and are bound only through chiplet.inputs-before.json",
+    "no fabrication or process closure proof",
+    "LVS compares device connectivity against the die's own P&R export; not pad-to-route continuity; not RTL equivalence; whether the core is compared at device level depends on that reference and is not checked. For a view with the fill expanded or with cells given their library names back, an XOR shows the view keeps the shipped bytes' flat geometry and texts under the top cell; that the deck extracts the same netlist from the shipped hierarchy is not measured, and label correctness is not checked. DRC, density and antenna runsets are named, not digested. Recorded by this build, not authenticated, and not re-checked at admission.",
+    "supply_domains states the nominal voltage per domain as authored in the supply-volts file the record binds; not read from the run, not measured"
+  ],
+  "pad_master": {
+    "name": "bondpad_cp35_sg13g2",
+    "gds_sha256": "feaddb9df9634afcb372fde4035090a2b0a85a7097e5f37a7e86a42c74b9a1e9",
+    "plate_layer": "TopMetal2",
+    "width_um": 80,
+    "height_um": 80.01,
+    "mark_layer": [
+      41,
+      35
+    ]
+  },
+  "view": {
+    "schema": "chiplet-flow-die-view/v3",
+    "provenance_checked": [
+      "def",
+      "config"
+    ]
+  },
+  "checks": {
+    "version": "1.0",
+    "layout_sha256": "719b20611d4b58ac91b2ba28e14637fff1e10c7c716e34a19eca4d9d281f85c1",
+    "drc": {
+      "errors": 0,
+      "input_sha256": "719b20611d4b58ac91b2ba28e14637fff1e10c7c716e34a19eca4d9d281f85c1",
+      "runset": "ihp-sg13g2/libs.tech/klayout/tech/drc/ihp-sg13g2.drc",
+      "options": {
+        "no_recommended": true,
+        "run_mode": "deep",
+        "threads": 2
+      }
+    },
+    "density": {
+      "errors": 0,
+      "input_sha256": "719b20611d4b58ac91b2ba28e14637fff1e10c7c716e34a19eca4d9d281f85c1",
+      "runset": "ihp-sg13g2/libs.tech/klayout/tech/drc/rule_decks/density.drc",
+      "options": {
+        "threads": 2
+      }
+    },
+    "antenna": {
+      "errors": 0,
+      "input_sha256": "719b20611d4b58ac91b2ba28e14637fff1e10c7c716e34a19eca4d9d281f85c1",
+      "runset": "ihp-sg13g2/libs.tech/klayout/tech/drc/rule_decks/antenna.drc",
+      "options": {
+        "threads": 2
+      }
+    },
+    "drc_extra": {
+      "errors": 0,
+      "input_sha256": "719b20611d4b58ac91b2ba28e14637fff1e10c7c716e34a19eca4d9d281f85c1",
+      "runset": "ihp-sg13g2/libs.tech/klayout/tech/drc/rule_decks/sg13g2_maximal.drc",
+      "options": {
+        "no_recommended": true,
+        "run_mode": "deep",
+        "threads": 2
+      }
+    },
+    "lvs": {
+      "verdict": "0",
+      "view": "fill_flattened+masters_renamed",
+      "fabricated_sha256": "719b20611d4b58ac91b2ba28e14637fff1e10c7c716e34a19eca4d9d281f85c1",
+      "deck_tree_sha256": "873c60eb53ffd5f5a7ab3e9fd755b31af21c9e38269588ed5454bf81f6c3f28b",
+      "script": "sg13g2.lvs",
+      "script_in_own_dir": true,
+      "reference": [
+        {
+          "role": "design",
+          "root": "run",
+          "path": "68-openroad-writecdl/LINK_DRIVER.cdl",
+          "sha256": "31ee4736a887685a3b664a49b3b590b23914dbc3978d6093d55ba5ee7a2ba113"
+        },
+        {
+          "role": "cell",
+          "root": "pdk",
+          "path": "ihp-sg13g2/libs.ref/sg13g2_stdcell/cdl/sg13g2_stdcell.cdl",
+          "sha256": "6f629dc6b0d21df83fba7deb462a11217dd4b0737e99cd18a0a05ab876667c9a"
+        },
+        {
+          "role": "extra",
+          "root": "design",
+          "path": "inputs/LINK_DRIVER_core.cdl",
+          "sha256": "bc4df783180811c23b0b6071602675504aad65446e1c79244fca15cc4c6ad52b"
+        },
+        {
+          "role": "extra",
+          "root": "design",
+          "path": "bondpad.cdl",
+          "sha256": "00c26925e2249671d3dc0acd8de6ee4cad146575eece1bd71f7ac8f4e8e71b9b"
+        }
+      ],
+      "run_checks": {
+        "deck_log": "pass",
+        "options": "pass",
+        "deck_input": "pass",
+        "ports": "pass",
+        "view_receipt": "pass",
+        "view_rehash": "pass",
+        "view_xor": "pass",
+        "design_cdl": "pass",
+        "deck_tree_at_build": "pass"
+      }
+    }
+  },
+  "supply_volts": {
+    "path": "supply_volts.json",
+    "sha256": "05c41f0df3a5d84d1054a02026e3de7caada27f2b4b4bc01a180c2e3453d730d"
+  },
+  "emitted_under": {
+    "generator": "chiplet-die-flow emit-ready-die",
+    "reader_release": "1.45.0",
+    "reader_capability": 5,
+    "emitter_revision": "57dfef032e63948ef2e08790846875abab4f6092",
+    "klayout_version": "KLayout 0.30.6"
+  }
+}

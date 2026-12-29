@@ -1,0 +1,35 @@
+{
+  "schema": "chiplet-flow-core-contract/v1",
+  "top": "LINK_ECHO_core",
+  "clock_port": "d2d_fclk",
+  "inputs": [
+    "d2d_fclk",
+    "d2d_frst_n",
+    "d2d_f",
+    "invert"
+  ],
+  "outputs": [
+    "d2d_r"
+  ],
+  "receivers": {
+    "d2d_frst_n": "sg13g2_bondpad_rx.rx_frst_n",
+    "d2d_f": "sg13g2_bondpad_rx.rx_d2d_f",
+    "invert": "sg13g2_bondpad_rx.rx_invert"
+  },
+  "receiver_scope": "sg13g2_bondpad_rx.",
+  "masters": {
+    "receiver": "sg13g2_buf_8",
+    "diode": "sg13g2_antennanp",
+    "clock": "sg13g2_buf_16"
+  },
+  "areas": {
+    "receiver_gate": 0.7254,
+    "min_clock_gate": 0.417018,
+    "min_diode": 0.16
+  },
+  "rtl": {
+    "parameter": "SG13G2_BONDPAD_RX",
+    "generate_block": "sg13g2_bondpad_rx"
+  },
+  "permitted_output_aliases": {}
+}
