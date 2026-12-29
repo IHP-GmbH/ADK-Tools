@@ -383,21 +383,38 @@
       "why": "what every tool refuses in a technology package, and in which words."
     },
     {
-      "id": "technology_package_landings",
+      "id": "technology_package_stated",
       "kind": "reader_py",
       "owner": "spec",
-      "path": "reference/python/chiplet_format_io/technology_package_landings.py",
+      "path": "reference/python/chiplet_format_io/technology_package_stated.py",
       "identity": "bytes",
       "version_policy": null,
       "mirrors": [
-        ["plugin", "plugins/chiplet_export/vendor/package_rules/technology_package_landings.py", "read by the exporter in KiCad's own Python"]
+        ["plugin", "plugins/chiplet_export/vendor/package_rules/technology_package_stated.py", "read by the exporter in KiCad's own Python"]
       ],
       "checked_elsewhere": [],
       "producers": [],
       "consumers": [],
       "declarations": [],
       "packages": {},
-      "why": "the shapes of a landing, read by every tool that draws or places one. Copies that differ would let two tools read one package in two ways."
+      "why": "what a package of version 2 has to state, and the shapes of a landing, read by every tool that draws or places one. Copies that differ would let two tools read one package in two ways."
+    },
+    {
+      "id": "technology_package_members",
+      "kind": "reader_py",
+      "owner": "spec",
+      "path": "reference/python/chiplet_format_io/technology_package_members.py",
+      "identity": "bytes",
+      "version_policy": null,
+      "mirrors": [
+        ["plugin", "plugins/chiplet_export/vendor/package_rules/technology_package_members.py", "read by the exporter in KiCad's own Python"]
+      ],
+      "checked_elsewhere": [],
+      "producers": [],
+      "consumers": [],
+      "declarations": [],
+      "packages": {},
+      "why": "whether the path of a member travels with the package, and where it leads. A copy that differs would open a file that the package's check refuses."
     },
     {
       "id": "technology_package_manifest",

@@ -157,7 +157,7 @@ class RunnerFromPackage(unittest.TestCase):
         """Red when the format gains a key a tool must obey: look at what it means
         for this command, then name it in OBEYED_KEYS."""
         from chiplet_format_io import technology_package_version as versions
-        self.assertEqual(set(self.drc.OBEYED_KEYS), set(versions.OBEYED_SINCE) - {"requires_reader"})
+        self.assertEqual(set(self.drc.OBEYED_KEYS), set(versions.OBEYED_KEYS))
         self.put(NAMED, runner())
         for version, newer in (("1.0", False), ("1.5", False), ("1.12", True)):
             with self.subTest(version=version), contextlib.redirect_stderr(io.StringIO()) as err:
