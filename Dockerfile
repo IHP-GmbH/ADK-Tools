@@ -365,8 +365,8 @@ RUN ref="$(cat /gf180mcu/.shipped-ref)" \
 ############################################################################
 # The gf180mcuD pieces a LibreLane build of a gf180mcuD die reads: the
 # gf180mcu_fd_sc_mcu7t5v0 views, its three 3v30 liberty corners and the three
-# 5 V ones the PDK's own settings name (LibreLane stops when a file they name is
-# missing, also when the design sets other libraries), the gf180mcu_fd_io views
+# 5 V ones the PDK's own LIB names (LibreLane stops when one is missing, also
+# when the design sets other libraries), the gf180mcu_fd_io views
 # the PDK's librelane config globs (a glob with no match stops the config load,
 # so they ship though no PDK pad is placed), the librelane, magic and netgen
 # tech folders, the KLayout lyt and map, the script and cell that draw the seal
@@ -745,7 +745,7 @@ COPY --from=gf180mcu-decks /gf180mcu/gf180mcuD/libs.tech/klayout/tech/drc /opt/a
 COPY --from=gf180mcu-decks /gf180mcu/gf180mcuD/libs.tech/klayout/tech/lvs /opt/adk-tools/gf180mcu/gf180mcuD/libs.tech/klayout/tech/lvs
 # The gf180mcuD pieces a LibreLane build reads (the gf180mcu-pdk stage), in the
 # same tree, so GF180MCU_PDK_ROOT is the root a gf180mcuD die build passes with
-# --manual-pdk. That stage holds the listed files and pdk-source.json alone, and
+# --manual-pdk. The folder holds the listed files and pdk-source.json alone, and
 # none is a file the sheet, the models or the decks ship. The verify stage's
 # GF180 PDK leg holds the tree to gf180mcu-pdk.sha256.
 COPY --from=gf180mcu-pdk /gf180mcu-pdk /opt/adk-tools/gf180mcu
@@ -1762,7 +1762,7 @@ RUN setpriv --reuid=65534 --regid=65534 --clear-groups \
 # 16. The gf180mcuD pieces a LibreLane build reads are the ones
 #     gf180mcu-pdk.sha256 lists, byte for byte and no file more, below
 #     GF180MCU_PDK_ROOT, beside the sheet, the models and the decks; every path is root's, no file is writable, and no
-#     folder is writable by anyone but root (a folder a COPY makes is 0755),
+#     folder is writable by anyone but root,
 #     and the PDK's librelane config resolves through $PDK_ROOT/gf180mcuD too.
 #     Each refusal says which of these failed. Modes hold the tree read-only for
 #     every uid but 0; root writes it whatever the modes say. run.sh runs the

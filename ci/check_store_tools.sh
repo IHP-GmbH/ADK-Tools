@@ -18,7 +18,7 @@
 #     without a word;
 #   - as nobody, the die flow reads that PDK's version, which a ready die
 #     records, and LibreLane loads its settings for a chip and runs the first
-#     step: it stops when a file the settings name is missing;
+#     step: it stops when a file one of its variables names is missing;
 #   - the die flow's wrapper (bin/chiplet-die-flow) hands a build-die
 #     PDK_ROOT=ADK_NIX_SG13G2_PDK, PDK=ihp-sg13g2, no LIBRELANE_CHECKOUT, and
 #     the launcher pair unchanged: it is run as nobody with ADK_TOOLS at a copy

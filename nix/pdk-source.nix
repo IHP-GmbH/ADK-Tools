@@ -4,8 +4,8 @@
 # The statement a materialized sg13g2 PDK tree makes about its own sources:
 # pdk-source.json at the tree root, format adk-tools-pdk-source/v1
 # (docs/E2E_BUILD_VARIANT.md, "Store-PDK identity"). Every PDK tree of the flake
-# gets it from here; the Dockerfile's gf180mcu-pdk stage writes the one tree that
-# is no flake input. Builtins only, so nix/test-pdk-source.sh evaluates it on stub
+# gets it from here; the Dockerfile's gf180mcu-pdk stage writes its own, for a
+# PDK that is no flake input. Builtins only, so nix/test-pdk-source.sh evaluates it on stub
 # inputs, without nixpkgs and without a fetch.
 #
 #   parent      { input = "<flake input name>"; src = <that input>; }
