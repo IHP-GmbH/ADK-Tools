@@ -11,14 +11,17 @@ ring. For every PDK below the roots ADK_DIE_PDK_ROOTS names this holds:
   - every cell of every library the PDK registers in KLayout has shapes at its
     default parameters, and no error text. The libraries and cells are the ones
     KLayout lists; a library it has without any PDK is not looked at. A PDK with
-    a macro that runs when KLayout starts and no library fails.
+    a macro that runs when KLayout starts and no library fails: its library did
+    not register.
   - LibreLane's seal ring step draws a ring that closes around the die, at the
     same distance from its four edges, and draws the same with the KLayout on
     PATH, whose Python is the user's, as with LibreLane's own. (A script that is
-    no KLayout macro runs in LibreLane's Python both times.)
+    no KLayout macro runs in LibreLane's Python both times.) A PDK whose settings
+    name no seal ring script fails.
 
-No PDK, library, cell or layer is named here. KLayout finds a PDK's files where
-IHP's PDKs and gf180mcuD have them, in libs.tech/klayout and its tech folder.
+No PDK, library, cell or layer is named here. KLayout is told to look for a PDK's
+files in libs.tech/klayout and its tech folder, where IHP's PDKs and gf180mcuD
+have them.
 
 Usage: check_kit_cells.py              (reads ADK_DIE_PDK_ROOTS, ADK_NIX_LIBRELANE
                                         and ADK_NIX_LIBRELANE_PYTHON, as the image sets them)
@@ -36,7 +39,7 @@ from pathlib import Path
 
 MACRO = Path(__file__).resolve().with_name("draw_library_cells.py")
 AT_START = re.compile(r"<autorun(-early)?>true</autorun")
-DIE = (900, 700)  # um, wide enough for the corners of a ring
+DIE, EDGE = (900, 700), 100  # um: wide enough for the corners of a ring, and from the die's edge to its core
 STEP = "KLayout.SealRing"
 SCRIPT = "KLAYOUT_SEALRING_SCRIPT"
 LIMIT_S = 300  # one start of KLayout or LibreLane; the longest takes some seconds
@@ -114,23 +117,21 @@ def check_cells(root, pdk, own, home):
 # ---------------------------------------------------------------- the ring
 
 
-def ring_of(path, drawn_with):
+def ring_of(path):
     """{layer: [its merged polygons as text, whether one closes around the die]}"""
     import klayout.db as db
 
     def around(polygon):
-        """Whether it is a ring with the die's middle in its hole, as far from each edge of the die."""
+        """Whether it is a ring around the die's middle, between the die's edge and
+        its core, at the same distance from all four edges."""
         if polygon.inside(die.center()) or not db.Polygon(list(polygon.each_point_hull())).inside(die.center()):
             return False
         box = polygon.bbox()
         gaps = (box.left - die.left, box.bottom - die.bottom, die.right - box.right, die.top - box.top)
-        return max(gaps) - min(gaps) <= 0.01 / layout.dbu  # um
+        return min(gaps) >= 0 and max(gaps) < EDGE / layout.dbu and max(gaps) - min(gaps) <= 0.01 / layout.dbu
 
     layout, rings = db.Layout(), {}
-    try:
-        layout.read(str(path))
-    except RuntimeError as exc:
-        raise Fault(f"the seal ring drawn with {drawn_with} is a layout that cannot be read: {exc}") from exc
+    layout.read(str(path))
     die = db.DBox(0, 0, *DIE).to_itype(layout.dbu)
     for index in layout.layer_indexes():
         region = db.Region()
@@ -144,17 +145,26 @@ def ring_of(path, drawn_with):
 
 
 def ring(drawn_with, tag, command, root, pdk, home, **env):
-    """The ring LibreLane's step draws when started with command, as ring_of gives it."""
+    """The ring LibreLane's step draws when started with command, as ring_of gives it.
+    The step sees the PDK variables of this environment, as in a die build."""
     what = f"LibreLane's step {STEP} with {drawn_with}"
     run(what, [*command, "--manual-pdk", "--pdk-root", root, "--pdk", pdk, "--run-tag", tag,
                "--with-initial-state", "state.json", "--only", STEP, "config.json"], home, **env)
     folder = Path(home, "runs", tag)
     if not json.loads(Path(folder, "resolved.json").read_text(encoding="utf-8")).get(SCRIPT):
         raise Fault(f"LibreLane's settings of this PDK give no {SCRIPT}, so a die gets no seal ring")
+    log = "The step's log: " + tail("".join(p.read_text(errors="replace") for p in sorted(folder.glob("*/*.log"))))
     drawn = sorted(folder.glob("*/die.gds"))
     if len(drawn) != 1:
-        raise Fault(f"{what} left {len(drawn)} layouts, not one")
-    return ring_of(drawn[0], drawn_with)
+        raise Fault(f"{what} left {len(drawn)} layouts, not one. {log}")
+    try:
+        rings = ring_of(drawn[0])
+    except RuntimeError as exc:
+        raise Fault(f"the seal ring drawn with {drawn_with} is a layout that cannot be read: {exc}. {log}") from exc
+    if not any(closed for _shapes, closed in rings.values()):
+        raise Fault(f"the seal ring drawn with {drawn_with} does not close around the die, evenly on all sides, "
+                    f"on any layer. Layers with a shape: {' '.join(sorted(rings)) or 'none'}. {log}")
+    return rings
 
 
 def empty_die(home):
@@ -168,7 +178,7 @@ def empty_die(home):
     Path(home, "config.json").write_text(json.dumps({
         "meta": {"version": 2, "flow": "Chip"}, "DESIGN_NAME": "die", "VERILOG_FILES": ["dir::die.v"],
         "FP_SIZING": "absolute", "DIE_AREA": [0, 0, *DIE],
-        "CORE_AREA": [100, 100, DIE[0] - 100, DIE[1] - 100]}))
+        "CORE_AREA": [EDGE, EDGE, DIE[0] - EDGE, DIE[1] - EDGE]}))
 
 
 def check_ring(root, pdk, librelane, python, home):
@@ -179,20 +189,13 @@ def check_ring(root, pdk, librelane, python, home):
     Path(home, "bin").mkdir()
     Path(home, "bin/klayout").symlink_to(shutil.which("klayout"))
     path = f"{Path(home, 'bin')}:{Path(python).parent}:{os.environ['PATH']}"
-    drawn = {}
-    for drawn_with, tag, command, env in (
-            ("the KLayout on PATH", "user", [python, "-m", "librelane"], {"PATH": path}),
-            ("LibreLane's own KLayout", "own", [Path(librelane, "bin/librelane")], {})):
-        drawn[drawn_with] = ring(drawn_with, tag, command, root, pdk, home, **env)
-    faults = [f"the seal ring drawn with {drawn_with} does not close around the die, evenly on all sides, "
-              f"on any layer. Layers with a shape: {' '.join(sorted(rings)) or 'none'}"
-              for drawn_with, rings in drawn.items() if not any(closed for _shapes, closed in rings.values())]
-    user, own = drawn.values()
+    user = ring("the KLayout on PATH", "user", [python, "-m", "librelane"], root, pdk, home, PATH=path)
+    own = ring("LibreLane's own KLayout", "own", [Path(librelane, "bin/librelane")], root, pdk, home)
     differ = sorted(layer for layer in {*user, *own} if user.get(layer) != own.get(layer))
-    if differ and not faults:
-        faults.append("the KLayout on PATH and LibreLane's own draw different seal rings, "
-                      f"on layers {' '.join(differ)}")
-    return faults, f"its seal ring closes on {sum(closed for _shapes, closed in user.values())} layers"
+    if differ:
+        raise Fault("the KLayout on PATH and LibreLane's own draw different seal rings, "
+                    f"on layers {' '.join(differ)}")
+    return [], f"its seal ring closes on {sum(closed for _shapes, closed in user.values())} layers"
 
 
 # --------------------------------------------------------------- every PDK
@@ -222,7 +225,8 @@ def check(with_ring):
         root = os.environ.get(name, "")
         pdks = sorted(p.parent.parent.name for p in Path(root).glob("*/libs.tech/librelane")) if root else []
         if not pdks:
-            fault(name, f"no PDK LibreLane builds with: no folder {root or '(not set)'}/<pdk>/libs.tech/librelane")
+            fault(name, f"no PDK LibreLane builds with: no folder {root}/<pdk>/libs.tech/librelane" if root
+                  else "is not set, and ADK_DIE_PDK_ROOTS lists it")
         for pdk in pdks:
             right = []
             parts = [lambda home: check_cells(root, pdk, own, home)]
@@ -244,8 +248,9 @@ def check(with_ring):
 
 # --------------------------------------------------------------- self-test
 
-# One program stands in for klayout, LibreLane and its Python, and does what
-# STAND_IN_MODE says once a PDK is there: the words of the one fault it gives.
+# One program stands in for klayout, LibreLane and its Python. What it does for
+# the last PDK of the last root, by STAND_IN_MODE, and the words of the one fault
+# to come. The other PDKs are sound.
 CELLS = {
     "good": (),
     "empty": ("cell ring of library dev is empty", "TypeError: x"),
@@ -258,33 +263,42 @@ RINGS = {
     "good": (),
     "no script": (f"give no {SCRIPT}",),
     "turned": ("drawn with the KLayout on PATH does not close", "Layers with a shape: 39/0"),
+    "plate": ("drawn with the KLayout on PATH does not close", "Layers with a shape: 39/0"),
+    "in the core": ("drawn with the KLayout on PATH does not close", "Layers with a shape: 39/0"),
     "open": ("drawn with the KLayout on PATH does not close", "Layers with a shape: 39/0"),
     "blank": ("drawn with the KLayout on PATH does not close", "Layers with a shape: none"),
-    "unreadable": ("drawn with the KLayout on PATH is a layout that cannot be read",),
+    "unreadable": ("drawn with the KLayout on PATH is a layout that cannot be read", "The step's log: TypeError: x"),
     "wider": ("draw different seal rings, on layers 39/0",),
     "no layout": ("with the KLayout on PATH left 0 layouts",),
 }
 STAND_IN = """#!{python}
-import json, os, sys
+import json, os, shutil, sys
 from pathlib import Path
-mode = os.environ["STAND_IN_MODE"]
 if "--run-tag" in sys.argv:
-    tag = sys.argv[sys.argv.index("--run-tag") + 1]
-    mode = mode if tag == "user" or mode == "no script" else "good"
+    tag, pdk = (sys.argv[sys.argv.index(word) + 1] for word in ("--run-tag", "--pdk"))
+    mode = os.environ["STAND_IN_MODE"] if pdk == "tested" else "good"
+    if tag == "own" and mode != "no script":
+        mode = "good"
+    users = Path(shutil.which("klayout")).resolve() == Path("{users}")
+    if tag == "user" and not (users and Path(sys.argv[0]).name == "python3"):
+        mode = "another klayout"
     folder = Path("runs", tag, "1-ring")
     folder.mkdir(parents=True)
     Path("runs", tag, "resolved.json").write_text(json.dumps(
         {{"{script}": None if mode == "no script" else "x"}}))
+    Path(folder, "ring.log").write_text("TypeError: x")
     if mode == "unreadable":
         Path(folder, "die.gds").write_bytes(b"no layout")
-    elif mode != "no layout":
+    elif mode not in ("no layout", "another klayout"):
         import klayout.db as db
         layout = db.Layout()
         cell, layer = layout.create_cell("die"), layout.layer(39, 0)
         width = 30 if mode == "wider" else 20
         wide, high = (700, 900) if mode == "turned" else (900, 700)
-        shape = db.DPolygon(db.DBox(0, 0, wide, high))
-        shape.insert_hole(db.DBox(width, width, wide - width, high - width))
+        out = 200 if mode == "in the core" else 0
+        shape = db.DPolygon(db.DBox(out, out, wide - out, high - out))
+        if mode != "plate":
+            shape.insert_hole(db.DBox(out + width, out + width, wide - out - width, high - out - width))
         if mode == "open":
             shape = db.DBox(0, 0, 900, width)
         if mode != "blank":
@@ -292,7 +306,8 @@ if "--run-tag" in sys.argv:
         layout.write(str(folder / "die.gds"))
     sys.exit()
 given = dict(word.split("=", 1) for word in sys.argv if "=" in word)
-with_pdk, ring = "pdk/libs.tech" in os.environ.get("KLAYOUT_PATH", ""), given.get("cell") == "ring"
+with_pdk, ring = "/libs.tech/klayout" in os.environ.get("KLAYOUT_PATH", ""), given.get("cell") == "ring"
+mode = os.environ["STAND_IN_MODE"] if with_pdk and os.environ["PDK"] == "tested" else "good"
 if with_pdk and mode == "unregistered":
     print("ImportError: y")
 if ring and mode == "empty":
@@ -307,7 +322,7 @@ if not (ring and mode == "silent"):
 
 
 def self_test():
-    """main() itself, over one PDK and the stand-in."""
+    """main() itself, over two roots with three PDKs and the stand-in."""
     import contextlib
     import io
     try:
@@ -318,20 +333,23 @@ def self_test():
     cases = 0
     before = dict(os.environ)
     with tempfile.TemporaryDirectory() as tmp:
-        program = STAND_IN.format(python=sys.executable, script=SCRIPT)
-        for name in ("klayout", "python3", "bin/librelane"):
-            Path(tmp, name).parent.mkdir(exist_ok=True)
+        users = Path(tmp, "bin/klayout").resolve()
+        program = STAND_IN.format(python=sys.executable, script=SCRIPT, users=users)
+        for name in ("bin/klayout", "librelane/bin/librelane", "librelane/bin/klayout", "python/python3",
+                     "python/klayout"):
+            Path(tmp, name).parent.mkdir(parents=True, exist_ok=True)
             Path(tmp, name).write_text(program)
             Path(tmp, name).chmod(0o755)
-        tech = Path(tmp, "root/pdk/libs.tech")
-        for folder in ("librelane", "klayout/tech/pymacros"):
-            Path(tech, folder).mkdir(parents=True)
-        Path(tech, "klayout/tech/pymacros/start.lym").write_text("<autorun>true</autorun>")
-        sound = {"PATH": f"{tmp}:{before['PATH']}", "ADK_DIE_PDK_ROOTS": "A_ROOT", "A_ROOT": f"{tmp}/root",
-                 "ADK_NIX_LIBRELANE": tmp, "ADK_NIX_LIBRELANE_PYTHON": f"{tmp}/python3"}
+        for pdk in ("a/sound", "b/other", "b/tested"):
+            for folder in ("librelane", "klayout/tech/pymacros"):
+                Path(tmp, pdk, "libs.tech", folder).mkdir(parents=True)
+            Path(tmp, pdk, "libs.tech/klayout/tech/pymacros/start.lym").write_text("<autorun>true</autorun>")
+        sound = {"PATH": f"{tmp}/bin:{before['PATH']}", "ADK_DIE_PDK_ROOTS": "A_ROOT B_ROOT",
+                 "A_ROOT": f"{tmp}/a", "B_ROOT": f"{tmp}/b", "ADK_NIX_LIBRELANE": f"{tmp}/librelane",
+                 "ADK_NIX_LIBRELANE_PYTHON": f"{tmp}/python/python3"}
         tries = [({"STAND_IN_MODE": mode}, words) for mode, words in {**CELLS, **rings}.items()]
         tries += [({"STAND_IN_MODE": "good", **env}, words) for env, words in (
-            ({"A_ROOT": ""}, ("A_ROOT: no PDK", "(not set)")), ({"A_ROOT": tmp}, ("A_ROOT: no PDK", tmp)),
+            ({"A_ROOT": ""}, ("A_ROOT: is not set",)), ({"A_ROOT": tmp}, ("A_ROOT: no PDK", tmp)),
             ({"ADK_DIE_PDK_ROOTS": ""}, ("have to be set",)), ({"ADK_NIX_LIBRELANE": ""}, ("have to be set",)),
             ({"PATH": f"{tmp}/none"}, ("without a PDK", "KLayout did not start")))]
         for env, words in tries:
@@ -339,7 +357,7 @@ def self_test():
             os.environ.update({**sound, **env})
             try:
                 with contextlib.redirect_stderr(said), contextlib.redirect_stdout(io.StringIO()):
-                    code = main([], with_ring=bool(rings))
+                    code = main([]) if rings else main([], with_ring=False)
             finally:
                 os.environ.clear()
                 os.environ.update(before)

@@ -1865,7 +1865,8 @@ RUN bash /opt/adk-tools/ci/check_store_tools.sh --list /opt/adk-tools/nix/host-c
 #     same with the image's klayout, whose Python has tkinter, as with
 #     LibreLane's own. An empty cell or ring ends with exit code 0, so nothing
 #     else would tell. Each cell is the first one its KLayout process draws:
-#     about a minute. The self-test first: a hosted job cannot read a ring.
+#     about a minute. The self-test runs here too, since the hosted one has no
+#     klayout.db and leaves the ring out.
 RUN for mode in --self-test ""; do \
         setpriv --reuid=65534 --regid=65534 --clear-groups \
             /opt/adk-tools/venv/bin/python3 -B /opt/adk-tools/ci/check_kit_cells.py $mode || exit 1; \
