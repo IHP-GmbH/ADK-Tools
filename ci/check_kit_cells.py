@@ -97,7 +97,8 @@ def cell_fault(library, name, home, env):
         return f"{which}: {exc}"
     if error:
         return f"{which} has an error: {tail(error)}"
-    return None if layers else f"{which} is empty. KLayout's output: {tail(said)}"
+    return None if layers else (f"{which} is empty. This copy of the PDK may lack a file the cell's code reads. "
+                              f"KLayout's output: {tail(said)}")
 
 
 def check_cells(root, pdk, own, home):
@@ -110,7 +111,8 @@ def check_cells(root, pdk, own, home):
         return ([fault for cell in cells if (fault := cell_fault(*cell, home, env))],
                 f"{len(cells)} library cells drawn, none empty")
     if any(AT_START.search(lym.read_text(encoding="utf-8")) for lym in tech.glob("**/*.lym")):
-        return [f"KLayout runs a macro of it at start and has no library of it. KLayout's output: {tail(said)}"], ""
+        return ["this PDK has a macro that KLayout runs at start, but KLayout then has no cell library from it. "
+                f"KLayout's output: {tail(said)}"], ""
     return [], "registers no library of cells"
 
 
@@ -122,17 +124,17 @@ def ring_of(path):
     import klayout.db as db
 
     def around(polygon):
-        """Whether it is a ring around the die's middle, between the die's edge and
-        its core, at the same distance from all four edges."""
-        if polygon.inside(die.center()) or not db.Polygon(list(polygon.each_point_hull())).inside(die.center()):
+        """Whether it is a ring between the die's edge and its core, at the same distance from all four edges."""
+        hull, inner = db.Region(db.Polygon(list(polygon.each_point_hull()))), db.Region(die.enlarged(-edge, -edge))
+        if inner.inside(hull).is_empty() or not (inner & db.Region(polygon)).is_empty():
             return False
         box = polygon.bbox()
         gaps = (box.left - die.left, box.bottom - die.bottom, die.right - box.right, die.top - box.top)
-        return min(gaps) >= 0 and max(gaps) < EDGE / layout.dbu and max(gaps) - min(gaps) <= 0.01 / layout.dbu
+        return min(gaps) >= 0 and max(gaps) - min(gaps) <= 0.01 / layout.dbu
 
     layout, rings = db.Layout(), {}
     layout.read(str(path))
-    die = db.DBox(0, 0, *DIE).to_itype(layout.dbu)
+    die, edge = db.DBox(0, 0, *DIE).to_itype(layout.dbu), round(EDGE / layout.dbu)
     for index in layout.layer_indexes():
         region = db.Region()
         for top in layout.top_cells():
@@ -163,7 +165,8 @@ def ring(drawn_with, tag, command, root, pdk, home, **env):
         raise Fault(f"the seal ring drawn with {drawn_with} is a layout that cannot be read: {exc}. {log}") from exc
     if not any(closed for _shapes, closed in rings.values()):
         raise Fault(f"the seal ring drawn with {drawn_with} does not close around the die, evenly on all sides, "
-                    f"on any layer. Layers with a shape: {' '.join(sorted(rings)) or 'none'}. {log}")
+                    f"on any layer. Layers with a shape: {' '.join(sorted(rings)) or 'none'}. If none has one, "
+                    f"this copy of the PDK may lack a file the ring's script reads. {log}")
     return rings
 
 
@@ -257,7 +260,7 @@ CELLS = {
     "error": ("cell ring of library dev has an error", "no such width"),
     "stops": ("cell ring of library dev", "exit code 3"),
     "silent": ("cell ring of library dev", "wrote no result"),
-    "unregistered": ("has no library of it", "ImportError: y"),
+    "unregistered": ("has no cell library from it", "ImportError: y"),
 }
 RINGS = {
     "good": (),
@@ -265,6 +268,9 @@ RINGS = {
     "turned": ("drawn with the KLayout on PATH does not close", "Layers with a shape: 39/0"),
     "plate": ("drawn with the KLayout on PATH does not close", "Layers with a shape: 39/0"),
     "in the core": ("drawn with the KLayout on PATH does not close", "Layers with a shape: 39/0"),
+    "over the core": ("drawn with the KLayout on PATH does not close", "Layers with a shape: 39/0"),
+    "outside": ("drawn with the KLayout on PATH does not close", "Layers with a shape: 39/0"),
+    "uneven": ("drawn with the KLayout on PATH does not close", "Layers with a shape: 39/0"),
     "open": ("drawn with the KLayout on PATH does not close", "Layers with a shape: 39/0"),
     "blank": ("drawn with the KLayout on PATH does not close", "Layers with a shape: none"),
     "unreadable": ("drawn with the KLayout on PATH is a layout that cannot be read", "The step's log: TypeError: x"),
@@ -293,14 +299,18 @@ if "--run-tag" in sys.argv:
         import klayout.db as db
         layout = db.Layout()
         cell, layer = layout.create_cell("die"), layout.layer(39, 0)
-        width = 30 if mode == "wider" else 20
+        width = {{"wider": 30, "over the core": 200}}.get(mode, 20)
         wide, high = (700, 900) if mode == "turned" else (900, 700)
-        out = 200 if mode == "in the core" else 0
+        out = {{"in the core": 200, "outside": -50, "uneven": 20}}.get(mode, 0)
         shape = db.DPolygon(db.DBox(out, out, wide - out, high - out))
         if mode != "plate":
             shape.insert_hole(db.DBox(out + width, out + width, wide - out - width, high - out - width))
         if mode == "open":
-            shape = db.DBox(0, 0, 900, width)
+            shape = db.DPolygon([db.DPoint(x, y) for x, y in (
+                (0, 0), (900, 0), (900, 300), (880, 300), (880, 20), (20, 20), (20, 680), (880, 680), (880, 400),
+                (900, 400), (900, 700), (0, 700))])
+        if mode == "uneven":
+            shape = shape.moved(10, 0)
         if mode != "blank":
             cell.shapes(layer).insert(shape)
         layout.write(str(folder / "die.gds"))
