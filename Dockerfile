@@ -336,11 +336,13 @@ RUN ref="$(cat /gf180mcu/.shipped-ref)" \
 # GF180MCU DRC and LVS decks: gf180mcuD/libs.tech/klayout/tech/drc and
 # tech/lvs at the ref the sheet stage shipped, so GF180MCU_REF stays the one
 # pin. Each folder's testing/ is left out, as the sg13g2 deck's is (it is
-# 251M of regression layouts the decks never read), so the shipped LVS tree is
-# not the full tree a die's build record digests. Only the listed blobs are
+# 251M of regression layouts the decks never read), so the shipped LVS tree
+# has another digest than the PDK's own, and a row of its own in the
+# ready-die reader's table (verify step 24). Only the listed blobs are
 # fetched. Each folder is checked by the digest of its shipped tree: the
 # sha256 of `sha256sum` over its files, sorted by path, as written below. No
-# file in either folder is a link, since a deck kind refuses one below its tree.
+# file in either folder is a link, since a deck kind refuses one below its
+# tree.
 FROM gf180mcu-sheet AS gf180mcu-decks
 ARG GF180MCU_DRC_TREE_SHA256=23044fc3905f9eca7f5e25d51b0deab231ef653265c6be79d9e78d7952288d4f
 ARG GF180MCU_LVS_TREE_SHA256=56f55fda31bc915102d5d463ae8d6ceb79110d5abee0b3afd379e81835ee838d
@@ -1238,6 +1240,7 @@ COPY ci/check_vendored_reader.py \
      ci/check_kind_contracts.py \
      ci/check_gf180_deck.py \
      ci/check_kit_files.py \
+     ci/check_lvs_decks.py \
      gf180mcu-pdk.sha256 \
      ci/check_cosim_mixed_entries.py \
      ci/check_die_build_env.sh \
@@ -1867,7 +1870,17 @@ RUN bash /opt/adk-tools/ci/check_store_tools.sh --list /opt/adk-tools/nix/host-c
 #     else would tell. Each cell is the first one its KLayout process draws:
 #     about a minute. The self-test runs here too, since the hosted one has no
 #     klayout.db and leaves the ring out.
+#
+# 24. The LVS rules of every PDK below $PDK_ROOT and below each root
+#     ADK_DIE_PDK_ROOTS lists are rules whose result counts
+#     (ci/check_lvs_decks.py): each folder has a row in chiplet-spec's table
+#     and in the die flow's, by the digest the die flow itself takes. A PDK no
+#     die build should read, an older copy beside the one meant, is found too.
+#     In one RUN with step 23, for one layer.
 RUN for mode in --self-test ""; do \
         setpriv --reuid=65534 --regid=65534 --clear-groups \
             /opt/adk-tools/venv/bin/python3 -B /opt/adk-tools/ci/check_kit_cells.py $mode || exit 1; \
-    done
+    done \
+    && set -- "$PDK_ROOT" && for name in $ADK_DIE_PDK_ROOTS; do set -- "$@" "$(printenv "$name")"; done \
+    && setpriv --reuid=65534 --regid=65534 --clear-groups \
+        /opt/adk-tools/venv/bin/python3 -B /opt/adk-tools/ci/check_lvs_decks.py "$@"
