@@ -1861,11 +1861,12 @@ RUN bash /opt/adk-tools/ci/check_store_tools.sh --list /opt/adk-tools/nix/host-c
 # 23. The parametric cells and the seal ring of each PDK a die is built with
 #     (ci/check_kit_cells.py), for each root ADK_DIE_PDK_ROOTS lists, as nobody:
 #     no cell of its KLayout libraries is empty at its default parameters, and
-#     LibreLane's seal ring step draws a ring that closes, the same with the
-#     image's klayout, whose Python has tkinter, as with LibreLane's own. An
-#     empty cell or ring ends with exit code 0, so nothing else would tell.
-#     Each cell is the first one its KLayout process draws: about a minute.
-RUN set --; for name in $ADK_DIE_PDK_ROOTS; do set -- "$@" "$(printenv "$name")"; done; \
-    exec setpriv --reuid=65534 --regid=65534 --clear-groups \
-        /opt/adk-tools/venv/bin/python3 -B /opt/adk-tools/ci/check_kit_cells.py \
-        --librelane "$ADK_NIX_LIBRELANE" --librelane-python "$ADK_NIX_LIBRELANE_PYTHON" "$@"
+#     LibreLane's seal ring step draws a ring that closes around the die, the
+#     same with the image's klayout, whose Python has tkinter, as with
+#     LibreLane's own. An empty cell or ring ends with exit code 0, so nothing
+#     else would tell. Each cell is the first one its KLayout process draws:
+#     about a minute. The self-test first: a hosted job cannot read a ring.
+RUN for mode in --self-test ""; do \
+        setpriv --reuid=65534 --regid=65534 --clear-groups \
+            /opt/adk-tools/venv/bin/python3 -B /opt/adk-tools/ci/check_kit_cells.py $mode || exit 1; \
+    done

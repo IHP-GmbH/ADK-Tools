@@ -239,8 +239,8 @@ adds these packages:
   defined on a port that enters through an IO cell reaches no register: define it on the cell's
   core-side pin in the design's SDC file. Each changed file says so in its first line, and
   `adapted-files.json` at the root names all three with their sha256 before and after. Every other
-  file is the parent's, byte for byte; one of them, a file of ihp-sg13g2, lies in the kit's own
-  folder, where its parametric cells look for it. No shell sets it; the image names it
+  file is the parent's, byte for byte; one of them, ihp-sg13g2's `parameters.tcl`, lies in the kit's
+  own folder, where its parametric cells look for it. No shell sets it; the image names it
   `ADK_NIX_SG13CMOS5L_PDK` and links `$PDK_ROOT/ihp-sg13cmos5l` to the kit in it, and
   `nix/sg13cmos5l-pdk.sha256` lists its files (`ci/check_kit_files.py`). The image build draws every
   parametric cell and the seal ring from each PDK a die is built with (`ci/check_kit_cells.py`).
