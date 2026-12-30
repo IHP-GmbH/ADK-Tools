@@ -232,12 +232,15 @@ adds these packages:
 - `packages.sg13cmos5l-pdk`: `PDK_ROOT` for a die build with `PDK=ihp-sg13cmos5l`: the parts of
   IHP-Open-PDK at the Dockerfile's `SG13CMOS5L_REF` that such a build, its DRC and its LVS read,
   with each link of the parent written as the file it leads to and a `pdk-source.json` of its own.
-  Three LibreLane settings files have setting names changed: two to the names this LibreLane reads,
-  and `PAD_LIBS` of the IO cells to `PAD_LIBS_BY_CORNER`, a name it does not read, since it stops
-  on that map of corners. The timing of the PDK's IO cells is then not read; a file a design names
-  in `EXTRA_LIBS` is read in every corner. Each changed file says so in its first line, and
+  Three LibreLane settings files have setting names changed. In two, the new names are the ones
+  this LibreLane reads. In the IO cells' file `PAD_LIBS` becomes `PAD_LIBS_BY_CORNER`, which it
+  does not read, so a die build does not load the timing of the PDK's IO cells
+  (`nix/sg13cmos5l-pdk.nix` says why). No path through an IO cell is timed then, and a clock
+  defined on a port that enters through an IO cell reaches no register: define it on the cell's
+  core-side pin in the design's SDC file. Each changed file says so in its first line, and
   `adapted-files.json` at the root names all three with their sha256 before and after. Every other
-  file is the parent's, byte for byte. No shell sets it; the image names it
+  file is the parent's, byte for byte; one of them, a file of ihp-sg13g2, lies in the kit's own
+  folder, where its parametric cells look for it. No shell sets it; the image names it
   `ADK_NIX_SG13CMOS5L_PDK` and links `$PDK_ROOT/ihp-sg13cmos5l` to the kit in it, and
   `nix/sg13cmos5l-pdk.sha256` lists its files (`ci/check_kit_files.py`).
 - `packages.librelane-python`: LibreLane's own Python with that LibreLane package and the Python

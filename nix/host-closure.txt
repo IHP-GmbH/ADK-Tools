@@ -75,6 +75,7 @@
 /nix/store/65fq81iyvrzw8hyycfxbxvsq0h9vysfb-python3.13-semver-3.0.4
 /nix/store/691ws1brdzki5wqdh0lr25p9fx25nvsl-unbound-1.24.2-lib
 /nix/store/69z4djpm373sz0xphbsshq2l7vrkwv13-compiler-rt-libc-21.1.2-dev
+/nix/store/6ajwq4qxxykhyq7dj34ydhadwxiqj72a-ihp-sg13cmos5l-kit-cc9afba
 /nix/store/6b249f65yvn45irgjbps1s2f33i9if6w-libarchive-3.8.2-lib
 /nix/store/6g2x8240kcrzvhr4g0j1vb486vc3xrhy-libxau-1.0.12-dev
 /nix/store/6hvi64vadcp7gfbjf8nhymby44h0qz9i-libtiff-4.7.1
@@ -174,7 +175,6 @@
 /nix/store/g5zmwyqs0b1nqjlvg415jpr3xrdwqcxj-gdk-pixbuf-2.44.4
 /nix/store/g76z7r10b7l8cs212wxclxm6ybv4l0k7-python3.13-pyopenssl-25.1.0-dev
 /nix/store/g7afjp4fwicdygnv1cip7llg13p6rxfv-libxv-1.0.13
-/nix/store/gb3cvpvysk53xsjjnj6dk81sjhp63ypm-ihp-sg13cmos5l-kit-cc9afba
 /nix/store/ggxfzhsmd3m54fac5xph7kva38k44mc2-nghttp3-1.12.0
 /nix/store/gi4cz4ir3zlwhf1azqfgxqdnczfrwsr7-glibc-2.40-66-dev
 /nix/store/gmpw5fapb46sm5fxirwsyl1zicx2mrax-alsa-lib-1.2.14

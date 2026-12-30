@@ -8,7 +8,8 @@
 #
 # Two paths of ihp-sg13g2 are in the tree under their own names: the default
 # rule values, which ihp-sg13cmos5l.drc opens by a relative path, and the
-# submodules, which the statement names where the parent declares them.
+# submodules, which the statement names where the parent declares them. One file
+# of ihp-sg13g2 is in the kit's own folder (`placed`).
 {
   lib,
   callPackage,
@@ -57,6 +58,16 @@ let
     "${pdk}/libs.tech/klayout/python/pypreprocessor" =
       "ihp-sg13g2/libs.tech/klayout/python/pypreprocessor";
   };
+  # The Python API of the parametric cells takes the folder of the one
+  # parameters.tcl below the kit's klayout folder as the place of the callbacks,
+  # and without that file some cells come out empty, the seal ring among them,
+  # in a KLayout whose Python has tkinter. In the parent the API is a link into
+  # ihp-sg13g2 and finds the file there. The other callbacks of ihp-sg13g2 stay
+  # out: in the parent this kit does not run them either.
+  placed = {
+    "${pdk}/libs.tech/klayout/python/sg13cmos5l_pycell_lib/callbacks/parameters.tcl" =
+      "ihp-sg13g2/libs.tech/klayout/python/sg13g2_pycell_lib/callbacks/parameters.tcl";
+  };
   # The parent writes two of these files for a LibreLane that has renamed some
   # settings; this flake's reads the older names and refuses the kit without
   # them.
@@ -65,8 +76,9 @@ let
   # per corner. LibreLane 3.0.0rc0 reads that map as a plain list
   # (scripts/openroad/common/io.tcl), takes a corner's name for a file and
   # stops the build. Under a name LibreLane does not know it is not read: a
-  # build goes through, without the timing of these cells. This row goes when
-  # this flake's LibreLane reads PAD_LIBS per corner.
+  # build goes through, and no path through an IO cell is timed (docs/NIX.md).
+  # This row goes when this flake's LibreLane reads PAD_LIBS per corner; the
+  # build of the kit cannot see that, whoever moves LIBRELANE_REV looks.
   renamed = {
     "${pdk}/libs.tech/librelane/config.tcl" = {
       KLAYOUT_DRC_DEFINES = "KLAYOUT_DRC_OPTIONS";
@@ -90,6 +102,7 @@ callPackage ./pdk-kit.nix {
     parts
     pruned
     linkedSubmodules
+    placed
     renamed
     ;
 }

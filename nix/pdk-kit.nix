@@ -10,6 +10,7 @@
 #   parts             the files and folders of the parent that are copied
 #   pruned            what is left out of them again
 #   linkedSubmodules  { link of the kit = submodule path it leads to; }
+#   placed            { file written = file of the parent it is a copy of; }
 #   renamed           { file = { name in the parent = name written; }; }
 #
 # No link is in the tree. A kit shares files with another through links; each
@@ -17,13 +18,17 @@
 # come from another commit's kit and no path leaves the tree.
 #
 # Every byte is the parent's, or a submodule's at the commit the statement
-# names, except in the files of `renamed`: the parent may write a setting by a
-# name this flake's LibreLane does not read. Only the names change, each file
-# says so in its first line, and the build stops when a name to change is
-# missing or the name to write is already there, so a move of the parent or of
-# LibreLane cannot pass this unseen. adapted-files.json at the root names each
-# with its sha256 in the parent and here; a kit that renames nothing has no
-# such file.
+# names, except in the files of `renamed`: a setting the parent writes by a name
+# this flake's LibreLane does not read gets the name it reads, and one it cannot
+# take gets a name it does not know, which drops it. Only the names change, each
+# file says so in its first line, and the build stops when a name to change is
+# missing or the name to write is already there, so a move of the parent cannot
+# pass this unseen. A move of LibreLane can: the kit's file says what to look at.
+# adapted-files.json at the root names each with its sha256 in the parent and
+# here; a kit that renames nothing has no such file.
+#
+# A file of `placed` is a file of the parent, unchanged, in another place, for a
+# reader that looks for it there. The build stops when that place is taken.
 #
 # parent and submodules as nix/pdk-source.nix takes them.
 {
@@ -35,6 +40,7 @@
   parts,
   pruned,
   linkedSubmodules,
+  placed,
   renamed,
 }:
 let
@@ -71,6 +77,12 @@ runCommandLocal "${pdk}-kit-${builtins.substring 0 7 statement.parent.rev}" { } 
     rmdir ${arg link}
     cp -r ${arg path} ${arg link}
   '') linkedSubmodules
+  + each (path: inParent: ''
+    [ ! -e ${arg path} ] || fail ${arg "${path}: is already there"}
+    mkdir -p "$(dirname ${arg path})"
+    cp -L ${parent.src}/${arg inParent} ${arg path}
+    chmod u+w ${arg path}
+  '') placed
   + lib.optionalString adapts ''
     comma=
     printf '{"files":[' > adapted-files.json

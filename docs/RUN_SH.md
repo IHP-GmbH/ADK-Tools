@@ -270,6 +270,8 @@ An image whose ENV names `ADK_NIX_SG13CMOS5L_PDK` also holds the ihp-sg13cmos5l 
 v2026.12.1 do not. `$PDK_ROOT/ihp-sg13cmos5l` is that kit, and the variable is the PDK root to give
 a die build of that process (`--pdk-root "$ADK_NIX_SG13CMOS5L_PDK"`). `ADK_DIE_PDK_ROOTS` lists the
 variables that name such a root, one PDK in each; `chiplet-die-flow build-die` names them in a note.
+A build with that kit does not load the timing of the PDK's IO cells; what that means for a design's
+clock is in [NIX.md](NIX.md), under `packages.sg13cmos5l-pdk`.
 
 These are refusals, with exit 1 and nothing created: a label whose value is not 64 lower-case
 hex digits (an empty one included), an image whose ENV lacks one of the six variables, and a

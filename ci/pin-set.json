@@ -37,7 +37,7 @@
       "NIX_MIXSIM_NGSPICE_OUTPATH": "/nix/store/mjipfrxz15vc3ls2m9yiy0zw987vp38m-ngspice-45",
       "NIX_OPENROAD_OUTPATH": "/nix/store/ihqbw193x4qgdal58v4fczbaq1j3pc03-openroad-2026-02-17",
       "NIX_PYTHON_OUTPATH": "/nix/store/w2333a98nw88y34dgxlnh7wx7k206zq3-python3-3.13.9-env",
-      "NIX_SG13CMOS5L_PDK_OUTPATH": "/nix/store/gb3cvpvysk53xsjjnj6dk81sjhp63ypm-ihp-sg13cmos5l-kit-cc9afba",
+      "NIX_SG13CMOS5L_PDK_OUTPATH": "/nix/store/6ajwq4qxxykhyq7dj34ydhadwxiqj72a-ihp-sg13cmos5l-kit-cc9afba",
       "NIX_SG13G2_OSDI_OUTPATH": "/nix/store/bqybbdzg654w8zs64fkvhb17jznpjjnn-sg13g2-osdi-22f4335",
       "NIX_SG13G2_PDK_OUTPATH": "/nix/store/6qwzxhs0y0dz41hdmq7hisxai7sq89dm-ihp-open-pdk-22f4335",
       "NIX_VAMS_DEVSHELL_OUTPATH": "/nix/store/1dlfq2bbq2db4dc3bx897zxacf7jbkga-vams-devshell",
