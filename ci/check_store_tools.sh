@@ -13,8 +13,9 @@
 #   - the PDK tree holds LibreLane's config.tcl, the interpreter is a regular
 #     executable file and not a link, and the launcher is the file its ENV
 #     sha256 names;
-#   - each root ADK_DIE_PDK_ROOTS lists holds one PDK: a build finds a die's PDK
-#     by its name, so a second one there would be built on without a word;
+#   - each root ADK_DIE_PDK_ROOTS lists holds one PDK LibreLane can build with: it
+#     finds a die's PDK by its name, so a second one there would be built on
+#     without a word;
 #   - the die flow's wrapper (bin/chiplet-die-flow) hands a build-die
 #     PDK_ROOT=ADK_NIX_SG13G2_PDK, PDK=ihp-sg13g2, no LIBRELANE_CHECKOUT, and
 #     the launcher pair unchanged: it is run as nobody with ADK_TOOLS at a copy
@@ -116,8 +117,8 @@ check() {
     local tech held
     for name in $ADK_DIE_PDK_ROOTS; do
         held=()
-        for tech in "${!name:-}"/*/libs.tech; do
-            [ ! -d "$tech" ] || { tech="${tech%/libs.tech}"; held+=("${tech##*/}"); }
+        for tech in "${!name:-}"/*/libs.tech/librelane; do
+            [ ! -d "$tech" ] || { tech="${tech%/libs.tech/librelane}"; held+=("${tech##*/}"); }
         done
         [ "${#held[@]}" -eq 1 ] || \
             fail "$name (${!name:-not set}) holds ${#held[@]} PDKs (${held[*]}); a root a die is built with holds one"
@@ -244,7 +245,12 @@ self_test() {
     mv "$work/config.tcl" "$pdk/ihp-sg13g2/libs.tech/librelane/config.tcl"
     chmod u-w "$pdk/ihp-sg13g2/libs.tech/librelane"
     chmod u+w "$pdk"
-    mkdir -p "$pdk/ihp-other/libs.tech"
+    mkdir -p "$pdk/ihp-other/libs.tech/klayout"
+    chmod -R a-w "$pdk"
+    expect ok "a root with files of another PDK that LibreLane does not build with" true
+    chmod -R u+w "$pdk/ihp-other"
+    chmod u+w "$pdk"
+    mkdir "$pdk/ihp-other/libs.tech/librelane"
     expect "holds 2 PDKs (ihp-other ihp-sg13g2)" "a root with a second PDK" true
     rm -r "$pdk/ihp-other"
     expect "NOT_SET (not set) holds 0 PDKs" "a listed root the ENV does not set" \

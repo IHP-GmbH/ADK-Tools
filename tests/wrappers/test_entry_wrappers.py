@@ -200,12 +200,13 @@ class ChipletDieFlowWrapperTests(unittest.TestCase):
         note = self.root_note(': --pdk-root "$CCC_PDK" for pdk-c', "ihp-sg13g2, pdk-b")
         self.assertEqual(self.receipt("build-die", stderr=note), self.store_env())
 
-    def test_the_image_sets_each_root_it_lists(self):
+    def test_the_image_lists_the_roots_its_env_sets(self):
         env = " ".join(re.findall(r"^ENV ((?:.*\\\n)*.*)$", (ROOT / "Dockerfile").read_text(), re.M))
         listed = re.findall(r'\bADK_DIE_PDK_ROOTS="([^"]+)"', env)
         self.assertEqual(len(listed), 1)
         for name in listed[0].split():
             self.assertRegex(env, r"(?<!\S)%s=\S" % name)
+        self.assertLessEqual(set(re.findall(r"\b(ADK_NIX_\w+_PDK)=", env)), set(listed[0].split()))
 
     def test_the_environment_is_build_env_sh_s(self):
         # One copy: what the wrapper hands on is what adk_nix_die_build_env
