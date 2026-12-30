@@ -242,7 +242,8 @@ adds these packages:
   file is the parent's, byte for byte; one of them, a file of ihp-sg13g2, lies in the kit's own
   folder, where its parametric cells look for it. No shell sets it; the image names it
   `ADK_NIX_SG13CMOS5L_PDK` and links `$PDK_ROOT/ihp-sg13cmos5l` to the kit in it, and
-  `nix/sg13cmos5l-pdk.sha256` lists its files (`ci/check_kit_files.py`).
+  `nix/sg13cmos5l-pdk.sha256` lists its files (`ci/check_kit_files.py`). The image build draws every
+  parametric cell and the seal ring from each PDK a die is built with (`ci/check_kit_cells.py`).
 - `packages.librelane-python`: LibreLane's own Python with that LibreLane package and the Python
   packages it depends on, no other, the interpreter chiplet-flow's core preparation takes beside
   `$ADK_NIX_LIBRELANE/bin/librelane`. In the build shell's closure, not on its `PATH`.

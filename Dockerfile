@@ -1243,6 +1243,8 @@ COPY ci/check_vendored_reader.py \
      ci/check_die_build_env.sh \
      ci/check_store_closure.py \
      ci/check_store_tools.sh \
+     ci/check_kit_cells.py \
+     ci/draw_library_cells.py \
      /opt/adk-tools/ci/
 COPY nix/test_tracked_tree.py nix/cli-env.sh /opt/adk-tools/nix/
 
@@ -1855,3 +1857,15 @@ RUN bash /opt/adk-tools/ci/check_store_tools.sh --list /opt/adk-tools/nix/host-c
     && setpriv --reuid=65534 --regid=65534 --clear-groups \
         /opt/adk-tools/venv/bin/python3 -B /opt/adk-tools/ci/check_kit_files.py \
         --root "$ADK_NIX_SG13CMOS5L_PDK" --list /opt/adk-tools/nix/sg13cmos5l-pdk.sha256
+
+# 23. The parametric cells and the seal ring of each PDK a die is built with
+#     (ci/check_kit_cells.py), for each root ADK_DIE_PDK_ROOTS lists, as nobody:
+#     no cell of its KLayout libraries is empty at its default parameters, and
+#     LibreLane's seal ring step draws a ring that closes, the same with the
+#     image's klayout, whose Python has tkinter, as with LibreLane's own. An
+#     empty cell or ring ends with exit code 0, so nothing else would tell.
+#     Each cell is the first one its KLayout process draws: about a minute.
+RUN set --; for name in $ADK_DIE_PDK_ROOTS; do set -- "$@" "$(printenv "$name")"; done; \
+    exec setpriv --reuid=65534 --regid=65534 --clear-groups \
+        /opt/adk-tools/venv/bin/python3 -B /opt/adk-tools/ci/check_kit_cells.py \
+        --librelane "$ADK_NIX_LIBRELANE" --librelane-python "$ADK_NIX_LIBRELANE_PYTHON" "$@"

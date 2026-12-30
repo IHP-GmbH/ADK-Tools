@@ -60,8 +60,8 @@ let
   };
   # The Python API of the parametric cells takes the folder of the one
   # parameters.tcl below the kit's klayout folder as the place of the callbacks,
-  # and without that file some cells come out empty, the seal ring among them,
-  # in a KLayout whose Python has tkinter. In the parent the API is a link into
+  # and without that file the first cell a KLayout process draws comes out empty,
+  # a seal ring too, when its Python has tkinter. In the parent the API is a link into
   # ihp-sg13g2 and finds the file there. The other callbacks of ihp-sg13g2 stay
   # out: in the parent this kit does not run them either.
   placed = {
