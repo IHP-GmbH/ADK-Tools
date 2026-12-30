@@ -72,8 +72,8 @@ DATA = [
 # The SG13G2 slice is fetched by the Dockerfile rather than carried as a
 # submodule, so build.sh's manifest never sees it and it would print a dash.
 # The Dockerfile writes what it actually fetched here, before deleting the .git
-# it read it from. The interposer PDK has no .shipped-ref: its
-# layouts carry its version, and the manifest records its commit.
+# it read it from. The interposer PDK has no .shipped-ref: its layouts carry its
+# version, and the manifest records its commit.
 SHIPPED_REF_FILES = {
     "IHP-Open-PDK": PDK_ROOT + "/.shipped-ref",
 }
@@ -93,7 +93,7 @@ def shipped_ref(key):
 def linked_kits():
     """(folder, commit) of each design kit linked into the PDK root. A kit has a
     pdk-source.json beside it, which states the commit its files are at; a
-    linked folder without one is no kit of its own commit and has its row above."""
+    linked folder without one is no kit of its own commit."""
     try:
         names = sorted(n for n in os.listdir(PDK_ROOT) if os.path.islink(os.path.join(PDK_ROOT, n)))
     except OSError:

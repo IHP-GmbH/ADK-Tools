@@ -39,7 +39,7 @@ class LinkedKits(unittest.TestCase):
         self.assertEqual(listing.linked_kits(), [("a", "a" * 10), ("b", "b" * 10)])
 
     def test_a_link_without_a_statement_is_no_kit(self):
-        self.link("gf180mcuD")
+        self.link("a")
         self.assertEqual(listing.linked_kits(), [])
 
     def test_a_statement_that_cannot_be_read(self):
