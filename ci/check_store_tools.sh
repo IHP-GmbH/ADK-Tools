@@ -15,7 +15,8 @@
 #     sha256 names;
 #   - each root ADK_DIE_PDK_ROOTS lists holds one PDK LibreLane can build with: it
 #     finds a die's PDK by its name, so a second one there would be built on
-#     without a word;
+#     without a word; and that LibreLane, as nobody, loads the PDK's settings for
+#     its chip flow, which opens each file they name, and runs its first step;
 #   - the die flow's wrapper (bin/chiplet-die-flow) hands a build-die
 #     PDK_ROOT=ADK_NIX_SG13G2_PDK, PDK=ihp-sg13g2, no LIBRELANE_CHECKOUT, and
 #     the launcher pair unchanged: it is run as nobody with ADK_TOOLS at a copy
@@ -114,6 +115,12 @@ check() {
     [ "$sha" = "$CHIPLET_FLOW_LIBRELANE_LAUNCHER_SHA256" ] || \
         fail "$CHIPLET_FLOW_LIBRELANE_LAUNCHER is sha256 $sha, not its ENV's $CHIPLET_FLOW_LIBRELANE_LAUNCHER_SHA256"
 
+    # A design of one wire, in a folder nobody can write its run into.
+    mkdir "$home/one"
+    chmod 1777 "$home/one"
+    echo 'module one(input a, output b); assign b = a; endmodule' > "$home/one/one.v"
+    echo '{"meta": {"version": 2, "flow": "Chip"}, "DESIGN_NAME": "one", "VERILOG_FILES": ["dir::one.v"]}' \
+        > "$home/one/config.json"
     local tech held
     for name in $ADK_DIE_PDK_ROOTS; do
         held=()
@@ -122,7 +129,12 @@ check() {
         done
         [ "${#held[@]}" -eq 1 ] || \
             fail "$name (${!name:-not set}) holds ${#held[@]} PDKs (${held[*]}); a root a die is built with holds one"
-        echo "store tools: $name holds ${held[0]}"
+        out="$(cd "$home/one" && env HOME="$home/home" "${as[@]}" "$ADK_NIX_LIBRELANE/bin/librelane" \
+            --manual-pdk --pdk-root "${!name}" --pdk "${held[0]}" --run-tag "$name" \
+            --to Verilator.Lint config.json 2>&1)" || \
+            fail "LibreLane cannot load the settings of ${held[0]} in $name (${!name}):" \
+                "$(sed -n '/ERROR/,$p' <<< "$out")"
+        echo "store tools: $name holds ${held[0]}, whose settings LibreLane loads"
     done
 
     # What the wrapper hands a build-die: the real wrapper and build-env.sh,
@@ -182,7 +194,14 @@ self_test() {
     mkdir -p "$openroad/bin" "$librelane/bin" "$python_pkg/bin" \
         "$pdk/ihp-sg13g2/libs.tech/librelane" "$work/launcher"
     printf '#!/bin/sh\necho "OpenROAD v-test"\n' > "$openroad/bin/openroad"
-    printf '#!/bin/sh\necho "LibreLane v-test"\n' > "$librelane/bin/librelane"
+    # Loading a PDK's settings stops at a file they name and the PDK lacks.
+    cat > "$librelane/bin/librelane" <<'SH'
+#!/bin/sh
+[ "$1" != --version ] || { echo "LibreLane v-test"; exit 0; }
+[ "$1 $2 $4 $6 $8 $9" = "--manual-pdk --pdk-root --pdk --run-tag --to Verilator.Lint" ] || exit 2
+[ -f one.v ] && [ -w . ] || exit 3
+! grep missing "$3/$5/libs.tech/librelane/config.tcl" || { echo "ERROR a file does not exist"; exit 1; }
+SH
     printf '#!/bin/sh\n' > "$python_pkg/bin/python3.13"
     ln -s python3.13 "$python_pkg/bin/python3"
     touch "$pdk/ihp-sg13g2/libs.tech/librelane/config.tcl"
@@ -244,6 +263,14 @@ self_test() {
     chmod u+w "$pdk/ihp-sg13g2/libs.tech/librelane"
     mv "$work/config.tcl" "$pdk/ihp-sg13g2/libs.tech/librelane/config.tcl"
     chmod u-w "$pdk/ihp-sg13g2/libs.tech/librelane"
+    chmod u+w "$pdk/ihp-sg13g2/libs.tech/librelane/config.tcl"
+    echo "missing" > "$pdk/ihp-sg13g2/libs.tech/librelane/config.tcl"
+    chmod u-w "$pdk/ihp-sg13g2/libs.tech/librelane/config.tcl"
+    expect "LibreLane cannot load the settings of ihp-sg13g2 in ADK_NIX_SG13G2_PDK ($pdk): ERROR" \
+        "a PDK whose settings name a file it lacks" true
+    chmod u+w "$pdk/ihp-sg13g2/libs.tech/librelane/config.tcl"
+    : > "$pdk/ihp-sg13g2/libs.tech/librelane/config.tcl"
+    chmod u-w "$pdk/ihp-sg13g2/libs.tech/librelane/config.tcl"
     chmod u+w "$pdk"
     mkdir -p "$pdk/ihp-other/libs.tech/klayout"
     chmod -R a-w "$pdk"

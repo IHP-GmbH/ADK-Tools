@@ -365,17 +365,24 @@ RUN ref="$(cat /gf180mcu/.shipped-ref)" \
 
 ############################################################################
 # The gf180mcuD pieces a LibreLane build of a gf180mcuD die reads: the
-# gf180mcu_fd_sc_mcu7t5v0 views and its three 3v30 liberty corners, the
+# gf180mcu_fd_sc_mcu7t5v0 views, its three 3v30 liberty corners and the three
+# 5 V ones the PDK's own settings name (LibreLane opens those before a design's
+# LIB replaces them), the
 # gf180mcu_fd_io views the PDK's librelane config globs (a glob with no match
 # stops the config load, so they ship though no PDK pad is placed), the
-# librelane, magic and netgen tech folders, the KLayout lyt and map, and
-# SOURCES. Not the whole gf180mcuD: no 9t5v0, SRAM macros, 5 V liberty or
-# deck test data. gf180mcu-pdk.sha256 lists every file by its sha256 at the
+# librelane, magic and netgen tech folders, the KLayout lyt and map, the script
+# and cell that draw the seal ring, and SOURCES. Not the whole gf180mcuD: no
+# 9t5v0, SRAM macros or deck test data. gf180mcu-pdk.sha256 lists every file by its sha256 at the
 # ref the sheet stage shipped; only those blobs are fetched, and the stage
 # fails on a missing file, other bytes or one more file. Read-only, so a run
 # cannot write a file the list lacks into the tree. A fresh folder, so no
 # file of the sheet's lands in it.
+# pdk-source.json states the commit the files are at, in the form the design
+# kits of nix/ state theirs, since no .git is kept: a ready die records it as its
+# PDK version. GF180MCU_NAR_HASH is `nix hash path` over the whole tree at
+# GF180MCU_REF, and moves with it.
 FROM gf180mcu-sheet AS gf180mcu-pdk
+ARG GF180MCU_NAR_HASH=sha256-lHvHfZ4k5nzrYWwGV08emdn2ObRpqG6no1feElnI/fg=
 COPY gf180mcu-pdk.sha256 /gf180mcu-pdk.sha256
 RUN ref="$(cat /gf180mcu/.shipped-ref)" \
     && git init -q /gf180mcu-pdk \
@@ -389,7 +396,9 @@ RUN ref="$(cat /gf180mcu/.shipped-ref)" \
     && sha256sum -c --strict --quiet /gf180mcu-pdk.sha256 \
     && [ "$(find gf180mcuD ! -type d | LC_ALL=C sort)" = "$(cut -c67- /gf180mcu-pdk.sha256)" ] \
     && test -z "$(find gf180mcuD ! -type d ! -type f)" \
-    && chmod -R a-w gf180mcuD
+    && printf '{"format":"adk-tools-pdk-source/v1","materialized_at":"/opt/adk-tools/gf180mcu","not_fetched":[],"parent":{"input":"wafer-space/gf180mcu","narHash":"%s","rev":"%s"},"submodules":[]}\n' \
+        "${GF180MCU_NAR_HASH}" "${ref}" > pdk-source.json \
+    && chmod -R a-w gf180mcuD pdk-source.json
 
 ############################################################################
 # The tools: everything below /opt/adk-tools and /usr this repository does not
@@ -739,6 +748,7 @@ COPY --from=gf180mcu-decks /gf180mcu/gf180mcuD/libs.tech/klayout/tech/lvs /opt/a
 # --manual-pdk. One COPY per folder or file of its own: none writes a path the
 # sheet, the models or the decks ship. The verify stage's GF180 PDK leg holds
 # the tree to gf180mcu-pdk.sha256.
+COPY --from=gf180mcu-pdk /gf180mcu-pdk/pdk-source.json /opt/adk-tools/gf180mcu/pdk-source.json
 COPY --from=gf180mcu-pdk /gf180mcu-pdk/gf180mcuD/SOURCES /opt/adk-tools/gf180mcu/gf180mcuD/SOURCES
 COPY --from=gf180mcu-pdk /gf180mcu-pdk/gf180mcuD/libs.ref /opt/adk-tools/gf180mcu/gf180mcuD/libs.ref
 COPY --from=gf180mcu-pdk /gf180mcu-pdk/gf180mcuD/libs.tech/librelane /opt/adk-tools/gf180mcu/gf180mcuD/libs.tech/librelane
@@ -746,6 +756,8 @@ COPY --from=gf180mcu-pdk /gf180mcu-pdk/gf180mcuD/libs.tech/magic /opt/adk-tools/
 COPY --from=gf180mcu-pdk /gf180mcu-pdk/gf180mcuD/libs.tech/netgen /opt/adk-tools/gf180mcu/gf180mcuD/libs.tech/netgen
 COPY --from=gf180mcu-pdk /gf180mcu-pdk/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt /opt/adk-tools/gf180mcu/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt
 COPY --from=gf180mcu-pdk /gf180mcu-pdk/gf180mcuD/libs.tech/klayout/tech/gf180mcu.map /opt/adk-tools/gf180mcu/gf180mcuD/libs.tech/klayout/tech/gf180mcu.map
+COPY --from=gf180mcu-pdk /gf180mcu-pdk/gf180mcuD/libs.tech/klayout/tech/scripts /opt/adk-tools/gf180mcu/gf180mcuD/libs.tech/klayout/tech/scripts
+COPY --from=gf180mcu-pdk /gf180mcu-pdk/gf180mcuD/libs.tech/klayout/tech/pymacros /opt/adk-tools/gf180mcu/gf180mcuD/libs.tech/klayout/tech/pymacros
 RUN ln -sT /opt/adk-tools/gf180mcu/gf180mcuD "$PDK_ROOT/gf180mcuD"
 
 # What the tools image holds, by version: every dpkg package and every Python
@@ -1768,14 +1780,15 @@ RUN set -e; cd "$GF180MCU_PDK_ROOT"; \
     list=/opt/adk-tools/ci/gf180mcu-pdk.sha256; \
     set -- gf180mcuD/SOURCES gf180mcuD/libs.ref gf180mcuD/libs.tech/librelane \
         gf180mcuD/libs.tech/magic gf180mcuD/libs.tech/netgen \
-        gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt gf180mcuD/libs.tech/klayout/tech/gf180mcu.map; \
+        gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt gf180mcuD/libs.tech/klayout/tech/gf180mcu.map \
+        gf180mcuD/libs.tech/klayout/tech/scripts gf180mcuD/libs.tech/klayout/tech/pymacros; \
     sha256sum -c --strict --quiet "$list" \
         || { echo "gf180 pdk: a file's bytes are not the ones $list lists"; exit 1; }; \
     find "$@" ! -type d | LC_ALL=C sort > /tmp/gf180-found; \
     cut -c67- "$list" | diff /tmp/gf180-found - > /tmp/gf180-diff \
         || { head -n 20 /tmp/gf180-diff; echo "gf180 pdk: the files here are not the ones $list lists"; exit 1; }; \
     rm -f /tmp/gf180-found /tmp/gf180-diff; \
-    bad="$(find "$@" ! -user root -o -perm /022 -o ! -type d -perm /222)"; \
+    bad="$(find "$@" pdk-source.json ! -user root -o -perm /022 -o ! -type d -perm /222)"; \
     [ -z "$bad" ] \
         || { printf '%s\n' "$bad" | head -n 20; echo "gf180 pdk: writable or not root's"; exit 1; }; \
     test -f "$PDK_ROOT/gf180mcuD/libs.tech/librelane/config.tcl" \
