@@ -57,8 +57,16 @@ let
     "${pdk}/libs.tech/klayout/python/pypreprocessor" =
       "ihp-sg13g2/libs.tech/klayout/python/pypreprocessor";
   };
-  # The parent writes these for a LibreLane that has renamed some settings;
-  # this flake's reads the older names and refuses the kit without them.
+  # The parent writes two of these files for a LibreLane that has renamed some
+  # settings; this flake's reads the older names and refuses the kit without
+  # them.
+  #
+  # PAD_LIBS, in the IO cells' file, is the timing of the IO cells, one library
+  # per corner. LibreLane 3.0.0rc0 reads that map as a plain list
+  # (scripts/openroad/common/io.tcl), takes a corner's name for a file and
+  # stops the build. Under a name LibreLane does not know it is not read: a
+  # build goes through, without the timing of these cells. This row goes when
+  # this flake's LibreLane reads PAD_LIBS per corner.
   renamed = {
     "${pdk}/libs.tech/librelane/config.tcl" = {
       KLAYOUT_DRC_DEFINES = "KLAYOUT_DRC_OPTIONS";
@@ -68,6 +76,9 @@ let
     };
     "${pdk}/libs.tech/librelane/sg13cmos5l_stdcell/config.tcl" = {
       CELL_LIBS = "LIB";
+    };
+    "${pdk}/libs.tech/librelane/sg13cmos5l_io/config.tcl" = {
+      PAD_LIBS = "PAD_LIBS_BY_CORNER";
     };
   };
 in

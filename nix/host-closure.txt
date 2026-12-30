@@ -174,6 +174,7 @@
 /nix/store/g5zmwyqs0b1nqjlvg415jpr3xrdwqcxj-gdk-pixbuf-2.44.4
 /nix/store/g76z7r10b7l8cs212wxclxm6ybv4l0k7-python3.13-pyopenssl-25.1.0-dev
 /nix/store/g7afjp4fwicdygnv1cip7llg13p6rxfv-libxv-1.0.13
+/nix/store/gb3cvpvysk53xsjjnj6dk81sjhp63ypm-ihp-sg13cmos5l-kit-cc9afba
 /nix/store/ggxfzhsmd3m54fac5xph7kva38k44mc2-nghttp3-1.12.0
 /nix/store/gi4cz4ir3zlwhf1azqfgxqdnczfrwsr7-glibc-2.40-66-dev
 /nix/store/gmpw5fapb46sm5fxirwsyl1zicx2mrax-alsa-lib-1.2.14
@@ -254,7 +255,6 @@
 /nix/store/m36rw6nxkkn1zi9bc3lmdsmj36k9hz8a-clang-21.1.2-lib
 /nix/store/m7nlazm9x6y21ppwgb2ahp09ymfp6l5w-tclreadline-2.4.1
 /nix/store/m80p5vq3zj2bh0q84qdcns6f35p959q9-klayout-0.30.6-python
-/nix/store/mb3j9sj3dsrcbymf954wj4pcjbmfzr1q-ihp-sg13cmos5l-kit-cc9afba
 /nix/store/md8sxjzdq1fysha0nq8f0qmmr7lmzaqz-python3.13-pycparser-2.23
 /nix/store/mdyzl9y9p78yfi59c71nwp2fc7q8d5l9-cgl-0.60.9
 /nix/store/mksjrww90mpalw8146zks13h7viqmcs6-qtdeclarative-5.15.18-bin

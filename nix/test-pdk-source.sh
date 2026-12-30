@@ -361,6 +361,7 @@ package="$here/sg13cmos5l-pdk.nix"
 kit=ihp-sg13cmos5l
 tcl="$kit/libs.tech/librelane/config.tcl"
 cell_tcl="$kit/libs.tech/librelane/sg13cmos5l_stdcell/config.tcl"
+io_tcl="$kit/libs.tech/librelane/sg13cmos5l_io/config.tcl"
 
 # A stub parent the kit can be cut from: a file in each part it takes, the
 # links it follows, what it leaves out, and one folder it does not name.
@@ -377,7 +378,7 @@ kit_parent() {
             echo "$lib $view" >"$d/$kit/libs.ref/sg13cmos5l_$lib/$view/cells"
         done
     done
-    mkdir -p "$d/$kit/libs.tech/"{klayout/{python,sg13cmos5l_tests,tech/drc/{docs,testing}},librelane/sg13cmos5l_stdcell,magic,netgen,xschem}
+    mkdir -p "$d/$kit/libs.tech/"{klayout/{python,sg13cmos5l_tests,tech/drc/{docs,testing}},librelane/{sg13cmos5l_stdcell,sg13cmos5l_io},magic,netgen,xschem}
     for tool in klayout/tech/drc klayout/sg13cmos5l_tests klayout/tech/drc/docs klayout/tech/drc/testing magic netgen xschem; do
         echo "$tool" >"$d/$kit/libs.tech/$tool/file"
     done
@@ -386,10 +387,11 @@ kit_parent() {
     ln -s "../../../../$sub_a" "../../../../$sub_b" "$d/$kit/libs.tech/klayout/python/"
     printf 'set ::env(KLAYOUT_%s_DEFINES) x\n' DRC DENSITY ANTENNA LVS >"$d/$tcl"
     echo 'set ::env(CELL_LIBS) y' >"$d/$cell_tcl"
+    printf '%s\n' 'set ::env(PAD_LIBS) [dict create]' 'dict set ::env(PAD_LIBS) "*_typ" "typ.lib"' >"$d/$io_tcl"
     echo "$d"
 }
 kit_good="$(kit_parent kit)"
-export kit tcl cell_tcl kit_good
+export kit tcl cell_tcl io_tcl kit_good
 only_its_own "$kit_good" ihp-sg13cmos5l-kit
 
 check_kit() {
@@ -400,7 +402,7 @@ kit, parent = e["kit"], e["kit_good"]
 read = lambda root, path: open(os.path.join(root, path), "rb").read()
 files = {os.path.relpath(os.path.join(at, name), out) for at, _, names in os.walk(out) for name in names}
 assert not [p for p in files if os.path.islink(os.path.join(out, p))]
-assert len(files) == 27, sorted(files)
+assert len(files) == 28, sorted(files)
 assert read(out, kit + "/libs.tech/klayout/shared.lym") == b"parent file\n"
 for left_out in ("klayout/README.md", "klayout/sg13cmos5l_tests", "klayout/tech/drc/docs",
                  "klayout/tech/drc/testing", "xschem"):
@@ -410,7 +412,7 @@ for path, want in ((e["sub_a"], b"sub-a\n"), (e["sub_b"], b"sub-b\n")):
     assert read(out, path + "/marker") == read(out, linked + "/marker") == want
 listed = json.loads(read(out, "adapted-files.json"))
 assert listed["parent_rev"] == e["rev_p"] == json.loads(read(out, "pdk-source.json"))["parent"]["rev"]
-assert [row["path"] for row in listed["files"]] == [e["tcl"], e["cell_tcl"]]
+assert [row["path"] for row in listed["files"]] == [e["tcl"], e["io_tcl"], e["cell_tcl"]]
 for row in listed["files"]:
     before, after = read(parent, row["path"]), read(out, row["path"])
     first, rest = after.split(b"\n", 1)
@@ -425,7 +427,7 @@ PY
 }
 expect 0 "the stub ihp-sg13cmos5l kit builds" build "$kit_good"
 out="$(tail -n 1 "$work/last.out")"
-expect 0 "... with its parts, no link, and the two settings files renamed" check_kit "$out"
+expect 0 "... with its parts, no link, and the three settings files with changed names" check_kit "$out"
 for name in pdk-source adapted-files; do
     expect 0 "... its $name.json conforms to its schema" python3 "$here/../tests/formats/check_format.py" \
         "$here/../formats/adk-tools-pdk-${name#pdk-}.v1.schema.json" "$out/$name.json"

@@ -103,7 +103,7 @@ license differs.
 | KiCad official symbol library (`kicad-symbols`, tag `9.0.9.1`) | `CC-BY-SA-4.0` with the KiCad library exception | https://gitlab.com/kicad/libraries/kicad-symbols |
 | KiCad official footprint library (`kicad-footprints`, tag `9.0.9.1`) | `CC-BY-SA-4.0` with the KiCad library exception | https://gitlab.com/kicad/libraries/kicad-footprints |
 | IHP-Open-PDK SG13G2 KLayout slice (`sg13g2_pycell_lib`, `.lyt`/`.lyp`/`.map`) | `Apache-2.0` | https://github.com/IHP-GmbH/IHP-Open-PDK |
-| IHP-Open-PDK ihp-sg13cmos5l kit for die builds (the store path `ADK_NIX_SG13CMOS5L_PDK` names, with its `LICENSE` and `AUTHORS`; two LibreLane settings files changed, listed in its `adapted-files.json`) | `Apache-2.0`; its copies of pycell4klayout-api and pypreprocessor as in the two rows below | https://github.com/IHP-GmbH/IHP-Open-PDK |
+| IHP-Open-PDK ihp-sg13cmos5l kit for die builds (the store path `ADK_NIX_SG13CMOS5L_PDK` names, with its `LICENSE` and `AUTHORS`; three LibreLane settings files changed, listed in its `adapted-files.json`) | `Apache-2.0`; its copies of pycell4klayout-api and pypreprocessor as in the two rows below | https://github.com/IHP-GmbH/IHP-Open-PDK |
 | pycell4klayout-api (SG13G2 PCell API; PDK slice) | `GPL-3.0-only` | https://github.com/IHP-GmbH/pycell4klayout-api |
 | pypreprocessor (SG13G2 PCell preprocessor; PDK slice) | `MIT` | https://github.com/IHP-GmbH/pypreprocessor |
 | KLayout Python module (`klayout` PyPI wheel, pinned `KLAYOUT_PIP`; worker venv) | `GPL-2.0-or-later` | https://github.com/KLayout/klayout |
