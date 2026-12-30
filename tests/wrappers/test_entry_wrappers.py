@@ -141,13 +141,20 @@ class ChipletDieFlowWrapperTests(unittest.TestCase):
                                 capture_output=True, text=True, timeout=5, check=False)
         return result
 
-    def receipt(self, *args, stderr=""):
+    def receipt(self, *args, stderr=None):
+        """What the flow was started with. Its stdout is the flow's alone, whatever is noted."""
         result = self.invoke(*args)
         self.assertEqual(result.returncode, 0, result.stderr)
+        if stderr is None:
+            stderr = self.root_note() if args[:1] == ("build-die",) else ""
         self.assertEqual(result.stderr, stderr)
         receipt = json.loads(result.stdout)
         self.assertEqual(receipt["argv"], list(args))
         return receipt["env"]
+
+    def root_note(self, others=" with --pdk-root", held="ihp-sg13g2"):
+        return ("chiplet-die-flow: note: without --pdk-root, build-die reads the PDK in %s, which "
+                "holds %s. For a die of another PDK give its root%s\n" % (self.pdk, held, others))
 
     def unchanged(self):
         return {"PDK_ROOT": "/opt/adk-tools/IHP-Open-PDK", "PDK": None,
@@ -170,6 +177,35 @@ class ChipletDieFlowWrapperTests(unittest.TestCase):
             with self.subTest(given=given):
                 self.assertEqual(self.receipt("build-die", "--instance", "u_a", *given),
                                  self.store_env())
+
+    def test_the_note_names_a_root_for_each_other_pdk_of_the_image(self):
+        kits = self.pdk.parent
+        self.env["ADK_DIE_PDK_ROOTS"] = "BBB_ROOT ADK_NIX_SG13G2_PDK CCC_PDK DDD_PDK EMPTY_PDK NOT_SET"
+        for name, tree, folders in (
+                ("CCC_PDK", "ccc", ("pdk-c/libs.tech/librelane",
+                                            "ihp-sg13g2/libs.tech/librelane")),
+                # A tree no die can be built with, a variable that names none, and
+                # one the image does not list.
+                ("DDD_PDK", "ddd", ("pdk-d/libs.tech/klayout",)),
+                ("EMPTY_PDK", None, ()),
+                ("KKK_PDK", "kkk", ("pdk-k/libs.tech/librelane",)),
+                ("BBB_ROOT", "b b", ("pdk-b/libs.tech/librelane",))):
+            for folder in folders:
+                (kits / tree / folder).mkdir(parents=True)
+            self.env[name] = str(kits / tree) if tree else ""
+        note = self.root_note(': --pdk-root "$BBB_ROOT" for pdk-b, '
+                              '--pdk-root "$CCC_PDK" for pdk-c')
+        self.assertEqual(self.receipt("build-die", stderr=note), self.store_env())
+        (self.pdk / "pdk-b/libs.tech/librelane").mkdir(parents=True)
+        note = self.root_note(': --pdk-root "$CCC_PDK" for pdk-c', "ihp-sg13g2, pdk-b")
+        self.assertEqual(self.receipt("build-die", stderr=note), self.store_env())
+
+    def test_the_image_sets_each_root_it_lists(self):
+        env = " ".join(re.findall(r"^ENV ((?:.*\\\n)*.*)$", (ROOT / "Dockerfile").read_text(), re.M))
+        listed = re.findall(r'\bADK_DIE_PDK_ROOTS="([^"]+)"', env)
+        self.assertEqual(len(listed), 1)
+        for name in listed[0].split():
+            self.assertRegex(env, r"(?<!\S)%s=\S" % name)
 
     def test_the_environment_is_build_env_sh_s(self):
         # One copy: what the wrapper hands on is what adk_nix_die_build_env
@@ -199,7 +235,7 @@ class ChipletDieFlowWrapperTests(unittest.TestCase):
                 self.env.pop("ADK_NIX_SG13G2_PDK", None)
                 if value is not None:
                     self.env["ADK_NIX_SG13G2_PDK"] = value
-                self.assertEqual(self.receipt("build-die", "--instance", "u_a"),
+                self.assertEqual(self.receipt("build-die", "--instance", "u_a", stderr=""),
                                  self.unchanged())
 
     def test_a_tree_without_librelane_files_is_a_note(self):
@@ -218,7 +254,8 @@ class ChipletDieFlowWrapperTests(unittest.TestCase):
         note = ("chiplet-die-flow: note: ADK_NIX_LIBRELANE is set and no "
                 "CHIPLET_FLOW_LIBRELANE_LAUNCHER was passed in; run.sh's start-up notes "
                 "say why\n")
-        self.assertEqual(self.receipt("build-die", stderr=note), self.store_env())
+        self.assertEqual(self.receipt("build-die", stderr=note + self.root_note()),
+                         self.store_env())
         self.env["CHIPLET_FLOW_LIBRELANE_LAUNCHER"] = "/opt/adk-tools/librelane-launcher/librelane"
         self.assertEqual(self.receipt("build-die"), self.store_env())
         self.assertEqual(self.receipt("die-view"), self.unchanged())

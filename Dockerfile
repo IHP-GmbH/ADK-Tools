@@ -1114,6 +1114,9 @@ COPY --chmod=0555 librelane-launcher /opt/adk-tools/librelane-launcher/librelane
 # shell sets (core preparation reads ADK_NIX_*), and the pair chiplet-flow
 # binds and records. bin/chiplet-die-flow sets the PDK a build-die reads from
 # ADK_NIX_SG13G2_PDK; PDK_ROOT stays the subset the KLayout checks read.
+# ADK_DIE_PDK_ROOTS lists the variables that name a root a die can be built with,
+# for every reader that has to know them all: a PDK added to the image adds its
+# variable here.
 ARG NIX_OPENROAD_OUTPATH
 ARG NIX_LIBRELANE_OUTPATH
 ARG NIX_LIBRELANE_PYTHON
@@ -1125,6 +1128,7 @@ ENV OPENROAD=$NIX_OPENROAD_OUTPATH/bin/openroad \
     ADK_NIX_LIBRELANE_PYTHON=$NIX_LIBRELANE_PYTHON \
     ADK_NIX_SG13G2_PDK=$NIX_SG13G2_PDK_OUTPATH \
     ADK_NIX_SG13CMOS5L_PDK=$NIX_SG13CMOS5L_PDK_OUTPATH \
+    ADK_DIE_PDK_ROOTS="ADK_NIX_SG13G2_PDK ADK_NIX_SG13CMOS5L_PDK GF180MCU_PDK_ROOT" \
     CHIPLET_FLOW_LIBRELANE_LAUNCHER=/opt/adk-tools/librelane-launcher/librelane \
     CHIPLET_FLOW_LIBRELANE_LAUNCHER_SHA256=$LAUNCHER_SHA256
 
@@ -1831,7 +1835,8 @@ RUN /opt/adk-tools/venv/bin/python3 -B /opt/adk-tools/ci/check_store_closure.py 
 #     build step mounts nothing from the host): each tool of the fixed ENV lies
 #     in a path the closure list names; as nobody, LibreLane, OpenROAD and the
 #     launcher start; the PDK tree holds LibreLane's files; the launcher is the
-#     file its ENV sha256 names; the wrapper hands a build-die that PDK and the
+#     file its ENV sha256 names; each root a die can be built with holds one
+#     PDK; the wrapper hands a build-die that PDK and the
 #     launcher pair unchanged; nothing under /nix/store is writable as nobody or
 #     other than root's. It prints each value it checks.
 #
