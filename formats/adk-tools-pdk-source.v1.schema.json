@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$comment": "SPDX-License-Identifier: Apache-2.0. SPDX-FileCopyrightText: 2026 IHP GmbH",
   "title": "PDK source statement",
-  "description": "The statement a materialized PDK tree makes about its own sources: the IHP-Open-PDK parent it was copied from, the submodules copied into it and the ones left out. Written by adk-tools' packages.sg13g2-pdk and packages.sg13cmos5l-pdk (composed in nix/pdk-source.nix, written by nix/sg13g2-pdk.nix and nix/pdk-kit.nix) as pdk-source.json at the tree's root: a regular file without write permission, in a read-only store path. The build fails if the parent tree already has an entry of that name. Byte form: one line of compact JSON as builtins.toJSON writes it (object keys sorted, no whitespace, separators ',' and ':'), followed by exactly one newline; the same bytes as Python's json.dumps(record, sort_keys=True, separators=(',', ':'), ensure_ascii=False) plus '\\n', UTF-8. Readers digest these exact bytes, so the byte form is part of the format. Every value is the evaluated flake input's own, never read from flake.lock. The statement describes the tree it sits in and authenticates nothing, the same class of assurance as a git HEAD.",
+  "description": "The statement a materialized PDK tree makes about its own sources: the PDK repository it was copied from, the submodules copied into it and the ones left out. Written as pdk-source.json at the tree's root, a regular file without write permission, by two writers. adk-tools' packages.sg13g2-pdk and packages.sg13cmos5l-pdk (composed in nix/pdk-source.nix, written by nix/sg13g2-pdk.nix and nix/pdk-kit.nix) write it into a read-only store path, and fail if the parent tree already has an entry of that name. The Dockerfile's gf180mcu-pdk stage writes it for the image's gf180mcuD, whose files it fetches from git, not from a flake input. Byte form: one line of compact JSON as builtins.toJSON writes it (object keys sorted, no whitespace, separators ',' and ':'), followed by exactly one newline; the same bytes as Python's json.dumps(record, sort_keys=True, separators=(',', ':'), ensure_ascii=False) plus '\\n', UTF-8. Readers digest these exact bytes, so the byte form is part of the format. For a flake input every value is the evaluated input's own, never read from flake.lock; the Dockerfile's rev is the commit it fetched, its narHash the one pinned beside that commit. The statement describes the tree it sits in and authenticates nothing, the same class of assurance as a git HEAD.",
   "type": "object",
   "required": ["format", "materialized_at", "not_fetched", "parent", "submodules"],
   "additionalProperties": false,
@@ -13,7 +13,7 @@
       "const": "adk-tools-pdk-source/v1"
     },
     "materialized_at": {
-      "description": "The tree's own store path, absolute, no trailing slash (the store directory is the Nix installation's, so the schema does not fix it). The writer's text holds builtins.placeholder \"out\" here and Nix substitutes the writing derivation's $out for it, so the value is never typed. It is the path of the tree the file sits in; any other value means the file was copied from another tree.",
+      "description": "The tree's own path, absolute, no trailing slash: a store path (the store directory is the Nix installation's, so the schema does not fix it), or the image's GF180MCU_PDK_ROOT. The Nix writer's text holds builtins.placeholder \"out\" here and Nix substitutes the writing derivation's $out for it. It is the path of the tree the file sits in; any other value means the file was copied from another tree.",
       "type": "string",
       "pattern": "^/.*[^/]$"
     },
@@ -27,23 +27,23 @@
       }
     },
     "parent": {
-      "description": "The IHP-Open-PDK tree the whole tree was copied from.",
+      "description": "The commit of the PDK repository the tree was copied from.",
       "type": "object",
       "required": ["input", "narHash", "rev"],
       "additionalProperties": false,
       "properties": {
         "input": {
-          "description": "The name of the flake input it came from, as the flake passes it; non-empty.",
+          "description": "The name of the flake input it came from, as the flake passes it, or the repository's owner and name when it is no flake input; non-empty.",
           "type": "string",
           "pattern": "^[\\s\\S]+$"
         },
         "narHash": {
-          "description": "The input's src.narHash, in SRI form, sha256 only; the evaluation fails on any other.",
+          "description": "The source tree's narHash (a flake input's src.narHash), in SRI form, sha256 only.",
           "type": "string",
           "pattern": "^sha256-[A-Za-z0-9+/]{43}=$"
         },
         "rev": {
-          "description": "The input's src.rev, 40 lowercase hex; a path: input or a dirty tree has none and fails the evaluation.",
+          "description": "The source tree's commit (a flake input's src.rev), 40 lowercase hex; a path: input or a dirty tree has none and fails the evaluation.",
           "type": "string",
           "pattern": "^[0-9a-f]{40}$"
         }

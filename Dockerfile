@@ -277,12 +277,11 @@ RUN ref="$(cat /pdk/.shipped-ref)" \
 
 ############################################################################
 # GF180MCU layer sheet, so a technology entry can name it and Chiplet Studio
-# colours a GF180 die's layers. Not the PDK: no PCells or libraries, and no
-# KLayout technology is registered from it; besides the sheet the image carries
-# only the two ngspice files and the DRC and LVS decks the next stages add.
-# Kept in the PDK's own
-# layout (gf180mcuD/libs.tech/...) so GF180MCU_PDK_ROOT can point at a full
-# checkout on a host instead.
+# colours a GF180 die's layers. No KLayout technology is registered from it.
+# The next stages add what else the image carries of this PDK: the two ngspice
+# files, the DRC and LVS decks and the files a die build reads. Kept in the
+# PDK's own layout (gf180mcuD/libs.tech/...) so GF180MCU_PDK_ROOT can point at a
+# full checkout on a host instead.
 FROM ${UBUNTU_IMAGE} AS gf180mcu-sheet
 ARG APT_SNAPSHOT
 # wafer-space/gf180mcu at the commit the example's GF180 die was built against
@@ -365,17 +364,25 @@ RUN ref="$(cat /gf180mcu/.shipped-ref)" \
 
 ############################################################################
 # The gf180mcuD pieces a LibreLane build of a gf180mcuD die reads: the
-# gf180mcu_fd_sc_mcu7t5v0 views and its three 3v30 liberty corners, the
-# gf180mcu_fd_io views the PDK's librelane config globs (a glob with no match
-# stops the config load, so they ship though no PDK pad is placed), the
-# librelane, magic and netgen tech folders, the KLayout lyt and map, and
-# SOURCES. Not the whole gf180mcuD: no 9t5v0, SRAM macros, 5 V liberty or
-# deck test data. gf180mcu-pdk.sha256 lists every file by its sha256 at the
-# ref the sheet stage shipped; only those blobs are fetched, and the stage
-# fails on a missing file, other bytes or one more file. Read-only, so a run
-# cannot write a file the list lacks into the tree. A fresh folder, so no
-# file of the sheet's lands in it.
+# gf180mcu_fd_sc_mcu7t5v0 views, its three 3v30 liberty corners and the three
+# 5 V ones the PDK's own LIB names (LibreLane stops when one is missing, also
+# when the design sets other libraries), the gf180mcu_fd_io views
+# the PDK's librelane config globs (a glob with no match stops the config load,
+# so they ship though no PDK pad is placed), the librelane, magic and netgen
+# tech folders, the KLayout lyt and map, the script and cell that draw the seal
+# ring, and SOURCES. Not the whole gf180mcuD: no 9t5v0, SRAM macros or deck
+# test data. gf180mcu-pdk.sha256 lists every file by its sha256 at the ref the
+# sheet stage shipped; only those blobs are fetched, and the stage fails on a
+# missing file, other bytes or one more file. Read-only, so a run cannot write
+# a file the list lacks into the tree. A fresh folder, so no file of the
+# sheet's lands in it.
+#
+# pdk-source.json states the commit the files are at, as a design kit of nix/
+# does (formats/adk-tools-pdk-source.v1.schema.json): no .git is kept, and a
+# ready die records its PDK's version. GF180MCU_NAR_HASH belongs to
+# GF180MCU_REF; `nix flake prefetch github:wafer-space/gf180mcu/<ref>` prints it.
 FROM gf180mcu-sheet AS gf180mcu-pdk
+ARG GF180MCU_NAR_HASH=sha256-lHvHfZ4k5nzrYWwGV08emdn2ObRpqG6no1feElnI/fg=
 COPY gf180mcu-pdk.sha256 /gf180mcu-pdk.sha256
 RUN ref="$(cat /gf180mcu/.shipped-ref)" \
     && git init -q /gf180mcu-pdk \
@@ -389,7 +396,9 @@ RUN ref="$(cat /gf180mcu/.shipped-ref)" \
     && sha256sum -c --strict --quiet /gf180mcu-pdk.sha256 \
     && [ "$(find gf180mcuD ! -type d | LC_ALL=C sort)" = "$(cut -c67- /gf180mcu-pdk.sha256)" ] \
     && test -z "$(find gf180mcuD ! -type d ! -type f)" \
-    && chmod -R a-w gf180mcuD
+    && printf '{"format":"adk-tools-pdk-source/v1","materialized_at":"/opt/adk-tools/gf180mcu","not_fetched":[],"parent":{"input":"wafer-space/gf180mcu","narHash":"%s","rev":"%s"},"submodules":[]}\n' \
+        "${GF180MCU_NAR_HASH}" "${ref}" > pdk-source.json \
+    && chmod -R a-w gf180mcuD pdk-source.json
 
 ############################################################################
 # The tools: everything below /opt/adk-tools and /usr this repository does not
@@ -736,16 +745,10 @@ COPY --from=gf180mcu-decks /gf180mcu/gf180mcuD/libs.tech/klayout/tech/drc /opt/a
 COPY --from=gf180mcu-decks /gf180mcu/gf180mcuD/libs.tech/klayout/tech/lvs /opt/adk-tools/gf180mcu/gf180mcuD/libs.tech/klayout/tech/lvs
 # The gf180mcuD pieces a LibreLane build reads (the gf180mcu-pdk stage), in the
 # same tree, so GF180MCU_PDK_ROOT is the root a gf180mcuD die build passes with
-# --manual-pdk. One COPY per folder or file of its own: none writes a path the
-# sheet, the models or the decks ship. The verify stage's GF180 PDK leg holds
-# the tree to gf180mcu-pdk.sha256.
-COPY --from=gf180mcu-pdk /gf180mcu-pdk/gf180mcuD/SOURCES /opt/adk-tools/gf180mcu/gf180mcuD/SOURCES
-COPY --from=gf180mcu-pdk /gf180mcu-pdk/gf180mcuD/libs.ref /opt/adk-tools/gf180mcu/gf180mcuD/libs.ref
-COPY --from=gf180mcu-pdk /gf180mcu-pdk/gf180mcuD/libs.tech/librelane /opt/adk-tools/gf180mcu/gf180mcuD/libs.tech/librelane
-COPY --from=gf180mcu-pdk /gf180mcu-pdk/gf180mcuD/libs.tech/magic /opt/adk-tools/gf180mcu/gf180mcuD/libs.tech/magic
-COPY --from=gf180mcu-pdk /gf180mcu-pdk/gf180mcuD/libs.tech/netgen /opt/adk-tools/gf180mcu/gf180mcuD/libs.tech/netgen
-COPY --from=gf180mcu-pdk /gf180mcu-pdk/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt /opt/adk-tools/gf180mcu/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt
-COPY --from=gf180mcu-pdk /gf180mcu-pdk/gf180mcuD/libs.tech/klayout/tech/gf180mcu.map /opt/adk-tools/gf180mcu/gf180mcuD/libs.tech/klayout/tech/gf180mcu.map
+# --manual-pdk. The folder holds the listed files and pdk-source.json alone, and
+# none is a file the sheet, the models or the decks ship. The verify stage's
+# GF180 PDK leg holds the tree to gf180mcu-pdk.sha256.
+COPY --from=gf180mcu-pdk /gf180mcu-pdk /opt/adk-tools/gf180mcu
 RUN ln -sT /opt/adk-tools/gf180mcu/gf180mcuD "$PDK_ROOT/gf180mcuD"
 
 # What the tools image holds, by version: every dpkg package and every Python
@@ -1758,24 +1761,24 @@ RUN setpriv --reuid=65534 --regid=65534 --clear-groups \
 
 # 16. The gf180mcuD pieces a LibreLane build reads are the ones
 #     gf180mcu-pdk.sha256 lists, byte for byte and no file more, below
-#     GF180MCU_PDK_ROOT; every path is root's, no file is writable, and no
-#     folder is writable by anyone but root (a folder a COPY makes is 0755),
+#     GF180MCU_PDK_ROOT, beside the sheet, the models and the decks; every path is root's, no file is writable, and no
+#     folder is writable by anyone but root,
 #     and the PDK's librelane config resolves through $PDK_ROOT/gf180mcuD too.
 #     Each refusal says which of these failed. Modes hold the tree read-only for
 #     every uid but 0; root writes it whatever the modes say. run.sh runs the
 #     container as the caller's uid (--user), and bin/flow runs through run.sh.
 RUN set -e; cd "$GF180MCU_PDK_ROOT"; \
     list=/opt/adk-tools/ci/gf180mcu-pdk.sha256; \
-    set -- gf180mcuD/SOURCES gf180mcuD/libs.ref gf180mcuD/libs.tech/librelane \
-        gf180mcuD/libs.tech/magic gf180mcuD/libs.tech/netgen \
-        gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt gf180mcuD/libs.tech/klayout/tech/gf180mcu.map; \
+    tech=gf180mcuD/libs.tech; \
+    set -- gf180mcuD ! -path "$tech/ngspice/*" ! -path "$tech/klayout/tech/gf180mcu.lyp" \
+        ! -path "$tech/klayout/tech/drc/*" ! -path "$tech/klayout/tech/lvs/*"; \
     sha256sum -c --strict --quiet "$list" \
         || { echo "gf180 pdk: a file's bytes are not the ones $list lists"; exit 1; }; \
     find "$@" ! -type d | LC_ALL=C sort > /tmp/gf180-found; \
     cut -c67- "$list" | diff /tmp/gf180-found - > /tmp/gf180-diff \
         || { head -n 20 /tmp/gf180-diff; echo "gf180 pdk: the files here are not the ones $list lists"; exit 1; }; \
     rm -f /tmp/gf180-found /tmp/gf180-diff; \
-    bad="$(find "$@" ! -user root -o -perm /022 -o ! -type d -perm /222)"; \
+    bad="$(find pdk-source.json "$@" \( ! -user root -o -perm /022 -o ! -type d -perm /222 \))"; \
     [ -z "$bad" ] \
         || { printf '%s\n' "$bad" | head -n 20; echo "gf180 pdk: writable or not root's"; exit 1; }; \
     test -f "$PDK_ROOT/gf180mcuD/libs.tech/librelane/config.tcl" \
@@ -1836,8 +1839,8 @@ RUN /opt/adk-tools/venv/bin/python3 -B /opt/adk-tools/ci/check_store_closure.py 
 #     in a path the closure list names; as nobody, LibreLane, OpenROAD and the
 #     launcher start; the PDK tree holds LibreLane's files; the launcher is the
 #     file its ENV sha256 names; each root a die can be built with holds one
-#     PDK; the wrapper hands a build-die that PDK and the
-#     launcher pair unchanged; nothing under /nix/store is writable as nobody or
+#     PDK, whose version the die flow reads and whose settings LibreLane loads;
+#     the wrapper hands a build-die its PDK and the launcher pair unchanged; nothing under /nix/store is writable as nobody or
 #     other than root's. It prints each value it checks.
 #
 # 22. The ihp-sg13cmos5l kit a die build reads (ci/check_kit_files.py): below
@@ -1847,6 +1850,7 @@ RUN /opt/adk-tools/venv/bin/python3 -B /opt/adk-tools/ci/check_store_closure.py 
 #     $PDK_ROOT is the kit's. In one RUN with step 21, for one layer.
 RUN bash /opt/adk-tools/ci/check_store_tools.sh --list /opt/adk-tools/nix/host-closure.txt \
         --nix-lib /opt/adk-tools/nix --die-flow /usr/local/bin/chiplet-die-flow \
+        --python /opt/adk-tools/venv/bin/python3 \
     && test "$PDK_ROOT/ihp-sg13cmos5l" -ef "$ADK_NIX_SG13CMOS5L_PDK/ihp-sg13cmos5l" \
     && setpriv --reuid=65534 --regid=65534 --clear-groups \
         /opt/adk-tools/venv/bin/python3 -B /opt/adk-tools/ci/check_kit_files.py \

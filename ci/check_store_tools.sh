@@ -16,6 +16,9 @@
 #   - each root ADK_DIE_PDK_ROOTS lists holds one PDK LibreLane can build with: it
 #     finds a die's PDK by its name, so a second one there would be built on
 #     without a word;
+#   - as nobody, the die flow reads that PDK's version, which a ready die
+#     records, and LibreLane loads its settings for a chip and runs the first
+#     step: it stops when a file one of its variables names is missing;
 #   - the die flow's wrapper (bin/chiplet-die-flow) hands a build-die
 #     PDK_ROOT=ADK_NIX_SG13G2_PDK, PDK=ihp-sg13g2, no LIBRELANE_CHECKOUT, and
 #     the launcher pair unchanged: it is run as nobody with ADK_TOOLS at a copy
@@ -25,9 +28,10 @@
 #
 # It prints each value it checked, so a reader sees them, not only a verdict.
 #
-# Usage: check_store_tools.sh --list FILE --nix-lib DIR --die-flow FILE
+# Usage: check_store_tools.sh --list FILE --nix-lib DIR --die-flow FILE --python FILE
 #            [--store DIR] [--mountinfo FILE] [--owner UID] [--as-self]
-#        (--store, default /nix/store; --mountinfo, default /proc/self/mountinfo;
+#        (--python, the interpreter the die flow is installed for;
+#         --store, default /nix/store; --mountinfo, default /proc/self/mountinfo;
 #         --owner, the store's owner, default 0; --as-self runs the nobody
 #         steps as the caller: the self-test's)
 #        check_store_tools.sh --self-test
@@ -40,7 +44,7 @@ fail() {
 }
 
 check() {
-    local list="" lib="" die_flow="" store=/nix/store mountinfo=/proc/self/mountinfo owner=0
+    local list="" lib="" die_flow="" python="" store=/nix/store mountinfo=/proc/self/mountinfo owner=0
     local as_self=""
     while [ "$#" -gt 0 ]; do
         if [ "$1" = --as-self ]; then
@@ -53,6 +57,7 @@ check() {
             --list) list="$2" ;;
             --nix-lib) lib="$2" ;;
             --die-flow) die_flow="$2" ;;
+            --python) python="$2" ;;
             --store) store="$2" ;;
             --mountinfo) mountinfo="$2" ;;
             --owner) owner="$2" ;;
@@ -60,7 +65,7 @@ check() {
         esac
         shift 2
     done
-    for v in list lib die_flow; do
+    for v in list lib die_flow python; do
         [ -n "${!v}" ] || fail "--${v//_/-} is required"
     done
     local name
@@ -114,7 +119,13 @@ check() {
     [ "$sha" = "$CHIPLET_FLOW_LIBRELANE_LAUNCHER_SHA256" ] || \
         fail "$CHIPLET_FLOW_LIBRELANE_LAUNCHER is sha256 $sha, not its ENV's $CHIPLET_FLOW_LIBRELANE_LAUNCHER_SHA256"
 
-    local tech held
+    # A design of one wire. The user nobody writes the runs into its folder.
+    mkdir "$home/one"
+    chmod 1777 "$home/one"
+    echo 'module one(input a, output b); assign b = a; endmodule' > "$home/one/one.v"
+    echo '{"meta": {"version": 2, "flow": "Chip"}, "DESIGN_NAME": "one", "VERILOG_FILES": ["dir::one.v"]}' \
+        > "$home/one/config.json"
+    local tech held version
     for name in $ADK_DIE_PDK_ROOTS; do
         held=()
         for tech in "${!name:-}"/*/libs.tech/librelane; do
@@ -122,7 +133,21 @@ check() {
         done
         [ "${#held[@]}" -eq 1 ] || \
             fail "$name (${!name:-not set}) holds ${#held[@]} PDKs (${held[*]}); a root a die is built with holds one"
-        echo "store tools: $name holds ${held[0]}"
+        version="$(env HOME="$home/home" "${as[@]}" "$python" -B -c '
+import sys
+from chiplet_die_flow.errors import EmitRefused
+from chiplet_die_flow.pdk_source import pdk_version
+try:
+    print(", from ".join(pdk_version(sys.argv[1], sys.argv[2], refusal=EmitRefused)))
+except EmitRefused as exc:
+    sys.exit(str(exc))' "${!name}" "${held[0]}" 2>&1)" || \
+            fail "the die flow cannot read the version of ${held[0]} in $name: $(tail -n 3 <<< "$version")"
+        out="$(cd "$home/one" && env HOME="$home/home" "${as[@]}" "$ADK_NIX_LIBRELANE/bin/librelane" \
+            --manual-pdk --pdk-root "${!name}" --pdk "${held[0]}" --run-tag "$name" \
+            --to Verilator.Lint config.json 2>&1)" || \
+            fail "LibreLane cannot load the settings of ${held[0]} in $name (${!name})" \
+                "or run its first step: $(tail -n 20 <<< "$out")"
+        echo "store tools: $name holds ${held[0]}, version $version, and LibreLane loads its settings"
     done
 
     # What the wrapper hands a build-die: the real wrapper and build-env.sh,
@@ -182,8 +207,22 @@ self_test() {
     mkdir -p "$openroad/bin" "$librelane/bin" "$python_pkg/bin" \
         "$pdk/ihp-sg13g2/libs.tech/librelane" "$work/launcher"
     printf '#!/bin/sh\necho "OpenROAD v-test"\n' > "$openroad/bin/openroad"
-    printf '#!/bin/sh\necho "LibreLane v-test"\n' > "$librelane/bin/librelane"
+    # Loading a PDK's settings stops at a file they name and the PDK lacks.
+    cat > "$librelane/bin/librelane" <<'SH'
+#!/bin/sh
+[ "$1" != --version ] || { echo "LibreLane v-test"; exit 0; }
+[ "$1 $2 $4 $6 $8 $9" = "--manual-pdk --pdk-root --pdk --run-tag --to Verilator.Lint" ] || exit 2
+[ -f one.v ] && [ -w . ] || exit 3
+! grep missing "$3/$5/libs.tech/librelane/config.tcl" || { echo "ERROR a file does not exist"; exit 1; }
+SH
     printf '#!/bin/sh\n' > "$python_pkg/bin/python3.13"
+    # The die flow reads the version from the root's pdk-source.json.
+    cat > "$work/python" <<'SH'
+#!/bin/sh
+cat "$4/pdk-source.json" 2> /dev/null || { echo "no pdk-source.json"; exit 1; }
+SH
+    chmod 0555 "$work/python"
+    echo v-test > "$pdk/pdk-source.json"
     ln -s python3.13 "$python_pkg/bin/python3"
     touch "$pdk/ihp-sg13g2/libs.tech/librelane/config.tcl"
     chmod 0555 "$openroad/bin/openroad" "$librelane/bin/librelane" "$python_pkg/bin/python3.13"
@@ -205,7 +244,7 @@ self_test() {
             CHIPLET_FLOW_LIBRELANE_LAUNCHER_SHA256="$sha" PDK_ROOT=/opt/adk-tools/IHP-Open-PDK
          "$@"
          TMPDIR="$work" check --list "$work/list" --nix-lib "$here/nix" \
-            --die-flow "$here/bin/chiplet-die-flow" --store "$store" --mountinfo "$work/mountinfo" \
+            --die-flow "$here/bin/chiplet-die-flow" --python "$work/python" --store "$store" --mountinfo "$work/mountinfo" \
             --owner "${owner:-$uid}" --as-self) > "$work/out" 2>&1
     }
     expect() {
@@ -244,7 +283,19 @@ self_test() {
     chmod u+w "$pdk/ihp-sg13g2/libs.tech/librelane"
     mv "$work/config.tcl" "$pdk/ihp-sg13g2/libs.tech/librelane/config.tcl"
     chmod u-w "$pdk/ihp-sg13g2/libs.tech/librelane"
+    chmod u+w "$pdk/ihp-sg13g2/libs.tech/librelane/config.tcl"
+    echo "missing" > "$pdk/ihp-sg13g2/libs.tech/librelane/config.tcl"
+    chmod u-w "$pdk/ihp-sg13g2/libs.tech/librelane/config.tcl"
+    expect "of ihp-sg13g2 in ADK_NIX_SG13G2_PDK ($pdk) or run its first step: missing" \
+        "a PDK whose settings name a file it lacks" true
+    chmod u+w "$pdk/ihp-sg13g2/libs.tech/librelane/config.tcl"
+    : > "$pdk/ihp-sg13g2/libs.tech/librelane/config.tcl"
+    chmod u-w "$pdk/ihp-sg13g2/libs.tech/librelane/config.tcl"
     chmod u+w "$pdk"
+    mv "$pdk/pdk-source.json" "$work/pdk-source.json"
+    expect "cannot read the version of ihp-sg13g2 in ADK_NIX_SG13G2_PDK: no pdk-source.json" \
+        "a PDK that states no version" true
+    mv "$work/pdk-source.json" "$pdk/pdk-source.json"
     mkdir -p "$pdk/ihp-other/libs.tech/klayout"
     chmod -R a-w "$pdk"
     expect ok "a root with files of another PDK that LibreLane does not build with" true
