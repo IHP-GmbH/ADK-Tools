@@ -29,7 +29,7 @@ git clone --branch vYYYY.MM --recurse-submodules https://github.com/IHP-GmbH/ADK
     "$ADK_TOOLS_ROOT"
 cd "$ADK_TOOLS_ROOT"
 ./stage-sources.sh --check && ./stage-die-views.sh --check
-nix build .#openroad .#librelane .#librelane-python .#sg13g2-pdk \
+nix build .#openroad .#librelane .#librelane-python .#sg13g2-pdk .#sg13cmos5l-pdk \
     .#cosim-devshell .#mixsim-ngspice .#mixsim-iverilog .#sg13g2-osdi \
     .#gtkwave .#gaw .#xschem .#vams-devshell
 # ~1 h the first time, cached afterwards; JOBS=N overrides the default 8

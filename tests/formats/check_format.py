@@ -8,7 +8,9 @@ that a schema cannot say something this checker would skip:
 - anywhere else only type, const, enum, pattern, properties, required, additionalProperties, items
   and description are allowed, and any other keyword fails;
 - every object schema has additionalProperties false and requires every property it names, so the
-  key set of each object in a record must be exactly the schema's, at every level.
+  key set of each object in a record must be exactly the schema's, at every level;
+- the one exception is a map, an object whose keys are data: it names no property, and its
+  additionalProperties is the schema of every value.
 
 The writers emit every key (an unknown value is null, never an absent key), which is why required
 equals properties. A schema that breaks one of these rules fails before any record is read.
@@ -45,6 +47,11 @@ class SchemaError(Exception):
     """The schema uses something this checker does not read, or breaks the exact-keys rule."""
 
 
+def _is_map(schema: dict) -> bool:
+    """An object schema that names no property and gives one schema for every value."""
+    return "properties" not in schema and isinstance(schema.get("additionalProperties"), dict)
+
+
 def lint(schema: dict, where: str = "#", root: bool = True) -> None:
     """Raise SchemaError on the first rule the schema breaks."""
     if not isinstance(schema, dict):
@@ -72,14 +79,19 @@ def lint(schema: dict, where: str = "#", root: bool = True) -> None:
     names = types if isinstance(types, list) else [types]
     if "properties" in schema or "object" in names:
         props = schema.get("properties")
-        if not isinstance(props, dict):
+        if _is_map(schema):
+            if "required" in schema:
+                raise SchemaError(f"{where}: a map names no key, so it cannot require one")
+            lint(schema["additionalProperties"], f"{where}/additionalProperties", root=False)
+        elif not isinstance(props, dict):
             raise SchemaError(f"{where}: an object schema must name its properties")
-        if schema.get("additionalProperties") is not False:
+        elif schema.get("additionalProperties") is not False:
             raise SchemaError(f"{where}: an object schema must set additionalProperties to false")
-        if sorted(schema.get("required", [])) != sorted(props):
+        elif sorted(schema.get("required", [])) != sorted(props):
             raise SchemaError(f"{where}: required must list every property, exactly once")
-        for key, sub in props.items():
-            lint(sub, f"{where}/properties/{key}", root=False)
+        else:
+            for key, sub in props.items():
+                lint(sub, f"{where}/properties/{key}", root=False)
     elif "additionalProperties" in schema or "required" in schema:
         raise SchemaError(f"{where}: additionalProperties or required outside an object schema")
     if "items" in schema:
@@ -130,6 +142,9 @@ def check(schema: dict, value, where: str = "") -> list[str]:
             found.append(f"{here}: key(s) the schema requires but the record lacks: {', '.join(missing)}")
         for key in sorted(set(value) & set(props)):
             found += check(props[key], value[key], f"{where}/{key}")
+    if isinstance(value, dict) and _is_map(schema):
+        for key in sorted(value):
+            found += check(schema["additionalProperties"], value[key], f"{where}/{key}")
     if isinstance(value, list) and "items" in schema:
         for i, item in enumerate(value):
             found += check(schema["items"], item, f"{where}/{i}")

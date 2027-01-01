@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "SPDX-License-Identifier: Apache-2.0. SPDX-FileCopyrightText: 2026 IHP GmbH",
+  "title": "PDK adapted files",
+  "description": "The files of a materialized PDK tree whose bytes differ from the parent commit its pdk-source.json states, each with its hash before and after. Written by adk-tools' packages.sg13cmos5l-pdk (nix/pdk-kit.nix) as adapted-files.json at the tree's root: a regular file without write permission, in a read-only store path. A tree without this file has no adapted file. Byte form: one line of compact JSON (object keys sorted, separators ',' and ':'), followed by exactly one newline. The list describes the tree it sits in and authenticates nothing; a reader holds each named file to its sha256.",
+  "type": "object",
+  "required": ["files", "format", "parent_rev"],
+  "additionalProperties": false,
+  "properties": {
+    "files": {
+      "description": "One entry per adapted file, each path once, sorted by path in byte order; at least one.",
+      "type": "array",
+      "items": {
+        "description": "One adapted file.",
+        "type": "object",
+        "required": ["parent_sha256", "path", "renamed", "sha256"],
+        "additionalProperties": false,
+        "properties": {
+          "parent_sha256": {
+            "description": "The sha256 of the file in the parent commit.",
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "path": {
+            "description": "The file, relative to the tree root, the same path as in the parent.",
+            "type": "string",
+            "pattern": "^[^/][\\s\\S]*$"
+          },
+          "renamed": {
+            "description": "The setting names changed in the file: each key is the name in the parent, its value the name written here. The file's first line, a comment, says the same; nothing else in it differs from the parent.",
+            "type": "object",
+            "additionalProperties": {
+              "description": "The name written in this tree.",
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]*$"
+            }
+          },
+          "sha256": {
+            "description": "The sha256 of the file in this tree.",
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "format": {
+      "description": "This format and its version.",
+      "type": "string",
+      "const": "adk-tools-pdk-adapted-files/v1"
+    },
+    "parent_rev": {
+      "description": "The parent commit, 40 lowercase hex: the parent.rev of the pdk-source.json beside this file.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    }
+  }
+}

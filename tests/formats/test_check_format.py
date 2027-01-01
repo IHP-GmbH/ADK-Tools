@@ -3,8 +3,9 @@
 Run: python3 -B -m unittest discover -s tests/formats   (from the adk-tools root)
 
 The records themselves are checked where they are written: tests/host_verify/test_host_verify.py for
-adk-tools-host-verify-record/v1 and nix/test-pdk-source.sh for adk-tools-pdk-source/v1. This file
-checks the checker, and that formats/ holds only what its README says it holds.
+adk-tools-host-verify-record/v1 and nix/test-pdk-source.sh for adk-tools-pdk-source/v1 and
+adk-tools-pdk-adapted-files/v1. This file checks the checker, and that formats/ holds only what its
+README says it holds.
 """
 from __future__ import annotations
 
@@ -70,6 +71,15 @@ class Lint(unittest.TestCase):
         self.refused({**SAMPLE, "additionalProperties": True}, "additionalProperties to false")
         nested = obj({"c": {"type": "object", "properties": {}, "required": []}})
         self.refused(nested, "additionalProperties to false")
+
+    def test_a_map(self):
+        names = {"type": "object", "additionalProperties": {"type": "string", "pattern": "^[A-Z]+$"}}
+        cf.lint(obj({"a": names}))
+        self.refused(obj({"a": {**names, "required": ["b"]}}), "a map names no key")
+        self.refused(obj({"a": {"type": "object", "additionalProperties": {"oneOf": []}}}), "does not read: oneOf")
+        self.refused(obj({"a": {"type": "object", "additionalProperties": True}}), "must name its properties")
+        self.assertEqual(cf.check(names, {"x": "OK", "y": "OK"}), [])
+        self.assertEqual(len(cf.check(names, {"x": "OK", "y": "no", "z": 1})), 2)
 
     def test_required_must_be_every_property(self):
         self.refused({**SAMPLE, "required": ["format"]}, "required must list every property")

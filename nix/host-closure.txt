@@ -1,7 +1,8 @@
 # What the runtime image carries in its own store: the runtime closure of staging.pin's
-# NIX_OPENROAD_OUTPATH, NIX_LIBRELANE_OUTPATH, NIX_LIBRELANE_PYTHON_OUTPATH and
-# NIX_SG13G2_PDK_OUTPATH, one store path per line, sorted, each pinned by host-closure.lock.
-# build.sh refuses unless this equals nix-store --query --requisites of the four, and labels
+# NIX_OPENROAD_OUTPATH, NIX_LIBRELANE_OUTPATH, NIX_LIBRELANE_PYTHON_OUTPATH,
+# NIX_SG13G2_PDK_OUTPATH and NIX_SG13CMOS5L_PDK_OUTPATH, one store path per line, sorted, each
+# pinned by host-closure.lock.
+# build.sh refuses unless this equals nix-store --query --requisites of the five, and labels
 # the runtime image with the list, so an older run.sh binds each path on its own rather than
 # the whole host store.
 /nix/store/01sqssy0ysxwv4bgzpn4gvc2yqkkgk32-libxkbcommon-1.11.0
@@ -253,6 +254,7 @@
 /nix/store/m36rw6nxkkn1zi9bc3lmdsmj36k9hz8a-clang-21.1.2-lib
 /nix/store/m7nlazm9x6y21ppwgb2ahp09ymfp6l5w-tclreadline-2.4.1
 /nix/store/m80p5vq3zj2bh0q84qdcns6f35p959q9-klayout-0.30.6-python
+/nix/store/mb3j9sj3dsrcbymf954wj4pcjbmfzr1q-ihp-sg13cmos5l-kit-cc9afba
 /nix/store/md8sxjzdq1fysha0nq8f0qmmr7lmzaqz-python3.13-pycparser-2.23
 /nix/store/mdyzl9y9p78yfi59c71nwp2fc7q8d5l9-cgl-0.60.9
 /nix/store/mksjrww90mpalw8146zks13h7viqmcs6-qtdeclarative-5.15.18-bin

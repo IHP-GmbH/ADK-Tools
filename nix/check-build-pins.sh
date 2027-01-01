@@ -3,16 +3,17 @@
 # SPDX-FileCopyrightText: 2026 IHP GmbH
 #
 # The build variant's pins check (docs/E2E_BUILD_VARIANT.md). The flake reads
-# LIBRELANE_REV and LIBRELANE_PATCHES from staging.pin and SG13G2_REF from the
-# Dockerfile, and its evaluation refuses a lock that disagrees on the LibreLane
-# and parent PDK revisions. What evaluation cannot see needs git or a build,
+# LIBRELANE_REV and LIBRELANE_PATCHES from staging.pin and SG13G2_REF and
+# SG13CMOS5L_REF from the Dockerfile, and its evaluation refuses a lock that
+# disagrees on the LibreLane and parent PDK revisions. What evaluation cannot see needs git or a build,
 # and is checked here:
 #
-#   lock       flake.lock's librelane, ihp-open-pdk, pycell4klayout-api and
-#              pypreprocessor revisions against staging.pin, the Dockerfile and
-#              the parent's gitlinks at SG13G2_REF, and each submodule's
-#              owner/repo against the parent's .gitmodules. No Nix; read from
-#              the lock and a local IHP-Open-PDK clone.
+#   lock       flake.lock's librelane against staging.pin, and each of the two
+#              PDK parents, ihp-open-pdk at SG13G2_REF and
+#              ihp-open-pdk-sg13cmos5l at SG13CMOS5L_REF, against the
+#              Dockerfile, with its pycell4klayout-api and pypreprocessor
+#              against that parent's gitlinks and .gitmodules. No Nix; read
+#              from the lock and a local IHP-Open-PDK clone.
 #   openroad   by evaluation alone, as nix/check-openroad-pin.sh evaluates: the
 #              LibreLane package's derivation graph builds staging.pin's
 #              NIX_OPENROAD_OUTPATH and no other derivation of the same name.
@@ -85,7 +86,6 @@ for var in LIBRELANE_REV LIBRELANE_PATCHED_REV; do
     esac || adk_nix_die "pins: $pin sets $var to something other than its literal"
 done
 patches="$(adk_nix_pin "$pin" LIBRELANE_PATCHES)" || adk_nix_die "pins: $pin does not source cleanly"
-sg13g2_rev="$(one_rev "$at/Dockerfile" "ARG SG13G2_REF=")" || exit 1
 
 # --- lock ------------------------------------------------------------------
 
@@ -113,28 +113,37 @@ gitmodule_repo() {
     done | sed -E 's#^(https://|git@)github\.com[:/]##; s#\.git$##; s#/$##' | tr 'A-Z' 'a-z'
 }
 
-adk_nix_git -C "$pdk_git" cat-file -e "$sg13g2_rev^{commit}" 2>/dev/null || \
-    adk_nix_die "pins: $pdk_git does not hold SG13G2_REF $sg13g2_rev"
-
 read -r got repo <<< "$(locked librelane)"
 [ "${got:-}" = "$librelane_rev" ] || \
     adk_nix_die "pins: flake.lock's librelane is ${got:-missing}, staging.pin's LIBRELANE_REV is $librelane_rev"
-read -r got repo <<< "$(locked ihp-open-pdk)"
-[ "${got:-}" = "$sg13g2_rev" ] || \
-    adk_nix_die "pins: flake.lock's ihp-open-pdk is ${got:-missing}, the Dockerfile's SG13G2_REF is $sg13g2_rev"
-[ "${repo,,}" = ihp-gmbh/ihp-open-pdk ] || adk_nix_die "pins: flake.lock's ihp-open-pdk is from $repo"
-for sub in pycell4klayout-api pypreprocessor; do
-    path="ihp-sg13g2/libs.tech/klayout/python/$sub"
-    link="$(adk_nix_git -C "$pdk_git" ls-tree "$sg13g2_rev" -- "$path" | awk '$2 == "commit" { print $3 }')"
-    [[ "$link" =~ ^[0-9a-f]{40}$ ]] || adk_nix_die "pins: no gitlink at $path in SG13G2_REF $sg13g2_rev"
-    read -r got repo <<< "$(locked "$sub")"
-    [ "${got:-}" = "$link" ] || \
-        adk_nix_die "pins: flake.lock's $sub is ${got:-missing}, SG13G2_REF's gitlink at $path is $link"
-    want_repo="$(gitmodule_repo "$sg13g2_rev" "$path")"
-    [ -n "$want_repo" ] && [ "${repo,,}" = "$want_repo" ] || \
-        adk_nix_die "pins: flake.lock's $sub is from $repo, SG13G2_REF's .gitmodules names ${want_repo:-nothing}"
-    adk_nix_note "pins: $sub $link is SG13G2_REF's gitlink, from $repo"
-done
+# One PDK parent and the two submodules its package copies.
+# check_parent <Dockerfile ARG> <the parent's input> <pycell4klayout-api's> <pypreprocessor's>
+check_parent() {
+    local ref="$1" parent="$2" rev got repo sub input path link want_repo
+    rev="$(one_rev "$at/Dockerfile" "ARG $ref=")" || exit 1
+    adk_nix_git -C "$pdk_git" cat-file -e "$rev^{commit}" 2>/dev/null || \
+        adk_nix_die "pins: $pdk_git does not hold $ref $rev"
+    read -r got repo <<< "$(locked "$parent")"
+    [ "${got:-}" = "$rev" ] || \
+        adk_nix_die "pins: flake.lock's $parent is ${got:-missing}, the Dockerfile's $ref is $rev"
+    [ "${repo,,}" = ihp-gmbh/ihp-open-pdk ] || adk_nix_die "pins: flake.lock's $parent is from $repo"
+    for sub in pycell4klayout-api pypreprocessor; do
+        path="ihp-sg13g2/libs.tech/klayout/python/$sub"
+        input="$3"
+        [ "$sub" = pycell4klayout-api ] || input="$4"
+        link="$(adk_nix_git -C "$pdk_git" ls-tree "$rev" -- "$path" | awk '$2 == "commit" { print $3 }')"
+        [[ "$link" =~ ^[0-9a-f]{40}$ ]] || adk_nix_die "pins: no gitlink at $path in $ref $rev"
+        read -r got repo <<< "$(locked "$input")"
+        [ "${got:-}" = "$link" ] || \
+            adk_nix_die "pins: flake.lock's $input is ${got:-missing}, $ref's gitlink at $path is $link"
+        want_repo="$(gitmodule_repo "$rev" "$path")"
+        [ -n "$want_repo" ] && [ "${repo,,}" = "$want_repo" ] || \
+            adk_nix_die "pins: flake.lock's $input is from $repo, $ref's .gitmodules names ${want_repo:-nothing}"
+        adk_nix_note "pins: $input $link is $ref's gitlink, from $repo"
+    done
+}
+check_parent SG13G2_REF ihp-open-pdk pycell4klayout-api pypreprocessor
+check_parent SG13CMOS5L_REF ihp-open-pdk-sg13cmos5l pycell4klayout-api-sg13cmos5l pypreprocessor
 adk_nix_note "pins: lock agrees with staging.pin, the Dockerfile and the parent's gitlinks"
 
 # --- openroad --------------------------------------------------------------

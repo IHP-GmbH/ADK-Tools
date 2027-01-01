@@ -31,13 +31,17 @@ git or a build, and `nix/check-build-pins.sh` refuses any difference there.
   `LIBRELANE_PATCHED_REV`, the check's last line names it UNVERIFIED.
 - The sg13g2 PDK: the Dockerfile's `ARG SG13G2_REF`, and each copied submodule at the parent's
   gitlink at that commit.
+- The ihp-sg13cmos5l kit: the Dockerfile's `ARG SG13CMOS5L_REF`, a commit of its own, and each
+  copied submodule at the parent's gitlink at that commit.
 - The store paths: `staging.pin`'s `NIX_OPENROAD_OUTPATH`, `NIX_LIBRELANE_OUTPATH`,
-  `NIX_LIBRELANE_PYTHON_OUTPATH` and `NIX_SG13G2_PDK_OUTPATH` are derived, not chosen.
+  `NIX_LIBRELANE_PYTHON_OUTPATH`, `NIX_SG13G2_PDK_OUTPATH` and `NIX_SG13CMOS5L_PDK_OUTPATH` are
+  derived, not chosen.
   `nix/check-openroad-pin.sh` holds each to the flake's evaluation, so a lock move that changes
-  one of them fails the check rather than a die build hours later. `build.sh` writes all four
+  one of them fails the check rather than a die build hours later. `build.sh` writes the first four
   into the image's labels (the interpreter's label names the `bin/python3.<minor>` under
   `NIX_LIBRELANE_PYTHON_OUTPATH`), which is how `run.sh` finds them on the host for an image
-  that does not carry them.
+  that does not carry them. An image that carries its tools names the kit in its ENV, as
+  `ADK_NIX_SG13CMOS5L_PDK`.
 
 Moving any of these is a release decision, made in its authority, never in the flake alone.
 

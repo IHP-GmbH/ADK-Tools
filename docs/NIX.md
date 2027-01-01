@@ -228,6 +228,14 @@ adds these packages:
   tree with the repository's layout, and `pdk-source.json` at its root stating those three inputs
   (docs/E2E_BUILD_VARIANT.md, "Store-PDK identity"). The evaluation refuses a parent revision
   other than `SG13G2_REF`.
+- `packages.sg13cmos5l-pdk`: `PDK_ROOT` for a die build with `PDK=ihp-sg13cmos5l`: the parts of
+  IHP-Open-PDK at the Dockerfile's `SG13CMOS5L_REF` that such a build, its DRC and its LVS read,
+  with each link of the parent written as the file it leads to and a `pdk-source.json` of its own.
+  Two LibreLane settings files have setting names changed to the ones this LibreLane reads; each
+  says so in its first line, and `adapted-files.json` at the root names both with their sha256
+  before and after. Every other file is the parent's, byte for byte. No shell sets it; the image
+  names it `ADK_NIX_SG13CMOS5L_PDK` and links `$PDK_ROOT/ihp-sg13cmos5l` to the kit in it, and
+  `nix/sg13cmos5l-pdk.sha256` lists its files (`ci/check_kit_files.py`).
 - `packages.librelane-python`: LibreLane's own Python with that LibreLane package and the Python
   packages it depends on, no other, the interpreter chiplet-flow's core preparation takes beside
   `$ADK_NIX_LIBRELANE/bin/librelane`. In the build shell's closure, not on its `PATH`.
@@ -412,10 +420,10 @@ nix develop <adk-tools>#cli --command nix/test-klayout-home.sh
 One check needs Nix, and evaluates only (import-from-derivation off and `--max-jobs 0`, so no
 derivation is built, though flake inputs missing from the store are still fetched;
 `--no-update-lock-file`, so the committed lock is used): that `staging.pin`'s
-`NIX_OPENROAD_OUTPATH`, `NIX_LIBRELANE_OUTPATH`, `NIX_LIBRELANE_PYTHON_OUTPATH` and
-`NIX_SG13G2_PDK_OUTPATH` are the store paths the flake's `packages.x86_64-linux.openroad`,
-`librelane`, `librelane-python` and `sg13g2-pdk` evaluate to, and its
-`NIX_COSIM_IVERILOG_OUTPATH`, `NIX_COSIM_COCOTB_OUTPATH`, `NIX_COSIM_PYTHON_OUTPATH` and
+`NIX_OPENROAD_OUTPATH`, `NIX_LIBRELANE_OUTPATH`, `NIX_LIBRELANE_PYTHON_OUTPATH`,
+`NIX_SG13G2_PDK_OUTPATH` and `NIX_SG13CMOS5L_PDK_OUTPATH` are the store paths the flake's
+`packages.x86_64-linux.openroad`, `librelane`, `librelane-python`, `sg13g2-pdk` and
+`sg13cmos5l-pdk` evaluate to, and its `NIX_COSIM_IVERILOG_OUTPATH`, `NIX_COSIM_COCOTB_OUTPATH`, `NIX_COSIM_PYTHON_OUTPATH` and
 `NIX_COSIM_DEVSHELL_OUTPATH` the ones `cosim-iverilog`, `cosim-cocotb`, `cosim-python` and
 `cosim-devshell` do. The image carries the first four as labels for `run.sh` (the interpreter's
 as the env's `bin/python3.<minor>`), and `build.sh` checks only their shape. The next four are the

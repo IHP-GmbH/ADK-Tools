@@ -1,6 +1,6 @@
 # The store paths nix/host-closure.txt lists, each with its narHash (the sha256 of its NAR
-# serialisation, hex): the closure of OpenROAD, LibreLane, its interpreter and the sg13g2 PDK the
-# runtime image carries in its own /nix/store. build.sh refuses to pack unless every path is on the
+# serialisation, hex): the closure of OpenROAD, LibreLane, its interpreter, the sg13g2 PDK and
+# the ihp-sg13cmos5l kit the runtime image carries in its own /nix/store. build.sh refuses to pack unless every path is on the
 # build host with this narHash; the verify stage recomputes each one in the image. Written from
 # nix-store --query --hash, a store read; regenerate it with host-closure.txt.
 /nix/store/01sqssy0ysxwv4bgzpn4gvc2yqkkgk32-libxkbcommon-1.11.0 6ca444b73e94f9f1c5265b9f6a5a3669b18243cd497404e0ad9e786a95091f16
@@ -252,6 +252,7 @@
 /nix/store/m36rw6nxkkn1zi9bc3lmdsmj36k9hz8a-clang-21.1.2-lib 706548f1a800482429da7f019b2719e8ac47ad1e0f75c867975819ec68086f36
 /nix/store/m7nlazm9x6y21ppwgb2ahp09ymfp6l5w-tclreadline-2.4.1 2f8d281951a323b23b11f4e50cbf118988db7d586ad4ace39f123ea54989135b
 /nix/store/m80p5vq3zj2bh0q84qdcns6f35p959q9-klayout-0.30.6-python 4a3364da91964f1a29699aa8305489bb81d950079eb1fafd819f3812f10dc3f6
+/nix/store/mb3j9sj3dsrcbymf954wj4pcjbmfzr1q-ihp-sg13cmos5l-kit-cc9afba 4626ac6433818d596eca504b4fcc99ea64384521d1c26e03613dbf58a1bdeb93
 /nix/store/md8sxjzdq1fysha0nq8f0qmmr7lmzaqz-python3.13-pycparser-2.23 fe2414677ec2b9191154ccb622f9c3fbd4a90e15bf53f4516e966eb7da4c44e9
 /nix/store/mdyzl9y9p78yfi59c71nwp2fc7q8d5l9-cgl-0.60.9 ca88e3358f058e1d2f74e7f181424165205376ed0ad9c6f01f7108c6fc43c0b2
 /nix/store/mksjrww90mpalw8146zks13h7viqmcs6-qtdeclarative-5.15.18-bin 3424158b58fab469ce1761baff5b003878be0c77c27ecd8ccb378461579db3a6

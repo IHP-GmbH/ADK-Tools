@@ -3,8 +3,8 @@
 # SPDX-FileCopyrightText: 2026 IHP GmbH
 #
 # Checks that a directory holds exactly the OSDI files a sha256 list names, by
-# their bytes: the files are not reproducible from their recipe by every
-# compiler run, so their store path alone does not say which build it is.
+# their bytes: a store path names the recipe, not what it gave, so the path
+# alone does not say which files it holds.
 # The list is nix/sg13g2-osdi.sha256's form, `<sha256>  <name>` as sha256sum
 # prints it, one per line, sorted by name, '#' lines skipped. Refuses a list of
 # another shape, a missing directory, and a directory whose *.osdi files are

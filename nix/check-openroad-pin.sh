@@ -5,6 +5,7 @@
 # Checks staging.pin's NIX_OPENROAD_OUTPATH against the OpenROAD this flake
 # builds for x86_64-linux, and NIX_LIBRELANE_OUTPATH, its interpreter's
 # NIX_LIBRELANE_PYTHON_OUTPATH, NIX_SG13G2_PDK_OUTPATH,
+# NIX_SG13CMOS5L_PDK_OUTPATH,
 # the lane interpreter's NIX_PYTHON_OUTPATH,
 # the co-simulation engine's NIX_COSIM_IVERILOG_OUTPATH,
 # NIX_COSIM_COCOTB_OUTPATH, NIX_COSIM_PYTHON_OUTPATH and
@@ -76,6 +77,7 @@ check_outpath openroad NIX_OPENROAD_OUTPATH openroad 'openroad[-.+_0-9A-Za-z]*'
 check_outpath librelane NIX_LIBRELANE_OUTPATH librelane 'python3[.0-9]*-librelane-[-.+_0-9A-Za-z]*'
 check_outpath librelane-python NIX_LIBRELANE_PYTHON_OUTPATH librelane-python 'python3-[.0-9]*-env'
 check_outpath sg13g2-pdk NIX_SG13G2_PDK_OUTPATH sg13g2-pdk 'ihp-open-pdk-[0-9a-f]{7}'
+check_outpath sg13cmos5l-pdk NIX_SG13CMOS5L_PDK_OUTPATH sg13cmos5l-pdk 'ihp-sg13cmos5l-kit-[0-9a-f]{7}'
 check_outpath python NIX_PYTHON_OUTPATH python 'python3-[.0-9]*-env'
 check_outpath cosim-iverilog NIX_COSIM_IVERILOG_OUTPATH cosim-iverilog 'iverilog-[-.+_0-9A-Za-z]*'
 check_outpath cosim-cocotb NIX_COSIM_COCOTB_OUTPATH cosim-cocotb 'python3[.0-9]*-cocotb-[.0-9]*'

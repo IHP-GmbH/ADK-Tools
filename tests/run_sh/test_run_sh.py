@@ -3122,7 +3122,7 @@ class BuildShPinSetTests(unittest.TestCase):
 
 
 class BuildShStorePinTests(unittest.TestCase):
-    # build.sh copied alone with a staging.pin of fifteen store pins, a
+    # build.sh copied alone with a staging.pin of sixteen store pins, a
     # stage-sources.sh stub that passes and a ci/check_paths.py stub that
     # fails: a pin of the wrong shape refuses first, and good pins get as far
     # as the paths check. Only the shape is checked; nothing evaluates Nix.
@@ -3132,6 +3132,7 @@ class BuildShStorePinTests(unittest.TestCase):
         "NIX_LIBRELANE_OUTPATH": "/nix/store/%s-python3.13-librelane-3.0.0rc0" % ("b" * 32),
         "NIX_LIBRELANE_PYTHON_OUTPATH": "/nix/store/%s-python3-3.13.9-env" % ("o" * 32),
         "NIX_SG13G2_PDK_OUTPATH": "/nix/store/%s-ihp-open-pdk-22f4335" % ("c" * 32),
+        "NIX_SG13CMOS5L_PDK_OUTPATH": "/nix/store/%s-ihp-sg13cmos5l-kit-cc9afba" % ("q" * 32),
         "NIX_COSIM_IVERILOG_OUTPATH":
             "/nix/store/%s-iverilog-s20250103-60-gdb82380ce" % ("d" * 32),
         "NIX_COSIM_COCOTB_OUTPATH": "/nix/store/%s-python3.13-cocotb-2.0.0" % ("e" * 32),
@@ -3214,6 +3215,8 @@ class BuildShStorePinTests(unittest.TestCase):
                          ("NIX_SG13G2_PDK_OUTPATH", None),
                          ("NIX_SG13G2_PDK_OUTPATH", b),
                          ("NIX_SG13G2_PDK_OUTPATH", c.replace("/nix/store", "/other/store")),
+                         ("NIX_SG13CMOS5L_PDK_OUTPATH", None),
+                         ("NIX_SG13CMOS5L_PDK_OUTPATH", c),
                          ("NIX_COSIM_IVERILOG_OUTPATH", None),
                          ("NIX_COSIM_IVERILOG_OUTPATH", a),
                          ("NIX_COSIM_COCOTB_OUTPATH", self.PINS["NIX_COSIM_PYTHON_OUTPATH"]),
@@ -3276,7 +3279,7 @@ class BuildShEngineClosureTests(unittest.TestCase):
                                                    "NIX_VAMS_GNUCAP_OUTPATH")]
     HOST = [BuildShStorePinTests.PINS[k] for k in (
         "NIX_OPENROAD_OUTPATH", "NIX_LIBRELANE_OUTPATH", "NIX_LIBRELANE_PYTHON_OUTPATH",
-        "NIX_SG13G2_PDK_OUTPATH")]
+        "NIX_SG13G2_PDK_OUTPATH", "NIX_SG13CMOS5L_PDK_OUTPATH")]
     GLIBC = "/nix/store/%s-glibc-2.40-66" % ("0" * 32)
     FFTW = "/nix/store/%s-fftw-double-3.3.10" % ("2" * 32)
     GTK = "/nix/store/%s-gtk+3-3.24.49" % ("3" * 32)
@@ -3535,8 +3538,8 @@ class BuildShEngineClosureTests(unittest.TestCase):
         self.assertRefused(self.build(fails="vams-devshell"),
                            "the Verilog-AMS engine is not in this host's Nix store")
         self.assertRefused(self.build(fails="openroad-2026-02-17"),
-                           "OpenROAD, LibreLane, its interpreter or the sg13g2 PDK is not in "
-                           "this host's Nix store")
+                           "OpenROAD, LibreLane, its interpreter, the sg13g2 PDK or the "
+                           "ihp-sg13cmos5l kit is not in this host's Nix store")
 
     def test_osdi_files_other_than_the_list_are_refused(self):
         self.assertRefused(self.build(osdi_rc=1),
