@@ -55,6 +55,11 @@ class RunnerFromPackage(unittest.TestCase):
                 str(self.base / "run"), *more])
         return code, out.getvalue()
 
+    def clear_run(self):
+        """The gate refuses a run folder that holds a report."""
+        for left in (self.base / "run").glob("*"):
+            left.unlink()
+
     def refused(self, *more):
         with self.assertRaises(SystemExit) as stop:
             self.gate(*more)
@@ -139,8 +144,7 @@ class RunnerFromPackage(unittest.TestCase):
         for version in ("1.0", "1.5", "1.6", "1.12", "1.5.2"):
             with self.subTest(version=version):
                 self.package({"runner": NAMED}, schema_version=version)
-                for left in (self.base / "run").glob("*"):
-                    left.unlink()
+                self.clear_run()
                 self.assertEqual(self.gate()[0], 0)
 
     def test_a_package_that_is_a_broken_link_is_refused(self):
@@ -221,6 +225,11 @@ class RunnerFromPackage(unittest.TestCase):
         code, text = self.gate()
         self.assertEqual(code, 0)
         self.assertIn("  DELEGATED Padc.b, Padc.e: 1 marker(s) not counted here.", text)
+        # Nor does an update of the baseline write a count for it.
+        self.clear_run()
+        self.assertEqual(self.gate("--update-baseline")[0], 0)
+        self.assertEqual(json.loads(self.baseline.read_text()),
+                         {"expected": {"Padc.e": {"count": 3}}})
 
     def test_a_rule_of_the_baseline_that_did_not_run_is_not_a_pass(self):
         """Its count would read as an improvement to 0, and an update of the
@@ -242,8 +251,7 @@ class RunnerFromPackage(unittest.TestCase):
             self.baseline.write_text(text)
             for more in ((), ("--update-baseline",)):
                 with self.subTest(counted=counted, more=more):
-                    for left in (self.base / "run").glob("*"):
-                        left.unlink()
+                    self.clear_run()
                     self.assertEqual(self.refused(*more), f"carrier DRC: {why}")
                     self.assertEqual(self.baseline.read_text(), text)
 
@@ -255,6 +263,25 @@ class RunnerFromPackage(unittest.TestCase):
         code, text = self.gate()
         self.assertEqual(code, 0)
         self.assertIn("IMPROVED  M1.a: 2 -> 0.", text)
+
+    def test_a_rule_held_at_zero_stays_in_the_baseline(self):
+        """It passes without a word while it finds nothing, a marker fails the
+        gate, and an update keeps the rule and its note."""
+        self.package({"runner": NAMED})
+        held = {"expected": {"W.1": {"count": 0, "why": "none left"}}}
+        self.baseline.write_text(json.dumps(held))
+        self.put(NAMED, runner(ran=("W.1",)))
+        code, text = self.gate()
+        self.assertEqual(code, 0)
+        self.assertNotIn("IMPROVED", text)
+        self.clear_run()
+        self.assertEqual(self.gate("--update-baseline")[0], 0)
+        self.assertEqual(json.loads(self.baseline.read_text()), held)
+        self.clear_run()
+        self.put(NAMED, runner(["W.1"]))
+        code, text = self.gate()
+        self.assertEqual(code, 1)
+        self.assertIn("WORSE     W.1: 0 -> 1", text)
 
     def test_a_run_that_proves_nothing_is_not_a_pass(self):
         self.package({"runner": NAMED})
@@ -270,8 +297,7 @@ class RunnerFromPackage(unittest.TestCase):
                 (runner(reports=("a.lyrdb", "b.lyrdb")),
                  "the deck left 2 report databases (a.lyrdb, b.lyrdb) where one is expected")):
             with self.subTest(why=why):
-                for left in (self.base / "run").glob("*"):
-                    left.unlink()
+                self.clear_run()
                 self.put(NAMED, text)
                 message = self.refused()
                 self.assertIn(why, message)

@@ -1503,8 +1503,8 @@ RUN adk-verify-demo-reproducible \
 #     interposer we just drew can be made. Run the interposer PDK's own deck on
 #     the regenerated carrier and compare against the committed baseline, so an
 #     export change that puts geometry off the 5 nm grid, off 0/45/90, or under
-#     a width or space minimum fails the image build. The baseline is a debt
-#     list with per-rule notes, not a waiver; see the file.
+#     a width or space minimum fails the image build. The baseline allows no
+#     marker in the rules it compares; see the file.
 #     Then its tests, here because only the image holds chiplet-spec's reader of
 #     the technology package, which the script has to agree with. The import on
 #     its own comes first: without the reader those tests would skip.
