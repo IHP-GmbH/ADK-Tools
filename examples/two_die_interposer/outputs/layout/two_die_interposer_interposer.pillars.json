@@ -133,7 +133,7 @@
       "y_um": 3559.02,
       "diameter_um": 44,
       "moved_by_auto_resolve": true,
-      "auto_resolve_shift_um": 4.997547
+      "auto_resolve_shift_um": 5.0
     },
     {
       "device_ref": "U1",
@@ -143,7 +143,7 @@
       "y_um": 3559.02,
       "diameter_um": 44,
       "moved_by_auto_resolve": true,
-      "auto_resolve_shift_um": 4.995106
+      "auto_resolve_shift_um": 4.995
     },
     {
       "device_ref": "U1",
@@ -530,7 +530,8 @@
       "x_um": 1954.125,
       "y_um": 3558.98,
       "diameter_um": 44,
-      "moved_by_auto_resolve": false
+      "moved_by_auto_resolve": true,
+      "auto_resolve_shift_um": 0.005
     },
     {
       "device_ref": "U1",

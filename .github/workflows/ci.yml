@@ -144,6 +144,9 @@ jobs:
       - name: Self-test the design kit file check
         run: python3 -B ci/check_kit_files.py --self-test
 
+      - name: Self-test the LVS rule folder check
+        run: python3 -B ci/check_lvs_decks.py --self-test
+
       - name: Self-test the co-simulation mixed entries check
         run: python3 -B ci/check_cosim_mixed_entries.py --self-test
 

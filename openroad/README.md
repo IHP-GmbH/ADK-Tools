@@ -57,8 +57,9 @@ and a tag is refused. For an image you built,
 `docker image inspect --format '{{.Id}}' adk-tools:dev` prints the ID right
 after `./build.sh`.
 
-`verify-live.sh` runs the ADK's `test_chiplet2dbx.py` suite against the pinned
-image in a local virtualenv (`openroad/.venv`, git-ignored). The suite's live
+`verify-live.sh` runs the ADK's `test_chiplet2dbx.py` and
+`test_carrier_bumps.py` against the pinned image in a local virtualenv
+(`openroad/.venv`, git-ignored). Their live
 tests skip themselves when the image is missing, which would make a green run
 meaningless, so this script requires the image up front and fails if a live
 test skipped anyway. The `chiplet-spec` drift guard skips here by design:

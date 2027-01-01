@@ -3,6 +3,7 @@
 #
 # Usage: ./openroad/check-3dblox.sh <assembly.chiplet> [out-dir]
 #            [--contract REF=DIR ...] [--pins REF=pins.json ...]
+#            [--pillars pillars.json] [--netlist design.chiplet]
 #
 #   out-dir     default: <assembly dir>/build_3dblox
 #   --contract  the die contract directory of a die; one per gds_origin die,
@@ -10,6 +11,11 @@
 #               origin. The exporter refuses a gds_origin die without one.
 #   --pins      per-die pin list (gds_to_kicad's *.pins.json) making the export
 #               bump-aware; repeatable, one per die reference.
+#   --pillars   the assembly's pillar manifest (*.pillars.json): gives the
+#               interposer its bumps, so each die bump is compared with the
+#               bump under it. Needs --pins for each flipped die.
+#   --netlist   the design's .chiplet, for the nets of an assembly without a
+#               netlist of its own; only with --pillars.
 #
 # The exporter's container sees the assembly's directory and the out-dir, and
 # read-only each contract directory, each pin list's directory and each die
@@ -31,8 +37,10 @@
 # Exits non-zero on any linter WARNING or ERROR, not only on a crash. Note
 # what a clean run does and does not mean: check_3dblox lints the declared
 # 3Dblox model, not the artwork. It catches self-inconsistent geometry
-# (z gaps, overlaps, bumps outside their region) and is blind to a die that
-# is merely placed wrong or swapped. Assembly DRC/LVS is the tool for that.
+# (z gaps, overlaps, bumps outside their region). Without --pillars it is
+# blind to a die that is merely placed wrong or swapped; with it, each die
+# bump without an interposer bump within 1 um is a finding. A wrong wire is
+# never seen here: Assembly LVS is the tool for that.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 
@@ -60,10 +68,14 @@ CHIPLET=""
 OUT_DIR=""
 PINS=()
 CONTRACTS=()
+PILLARS=""
+NETLIST=""
 while [ $# -gt 0 ]; do
     case "$1" in
         --pins) PINS+=("${2:?--pins needs REF=path}"); shift 2 ;;
         --contract) CONTRACTS+=("${2:?--contract needs REF=DIR}"); shift 2 ;;
+        --pillars) PILLARS="${2:?--pillars needs a path}"; shift 2 ;;
+        --netlist) NETLIST="${2:?--netlist needs a path}"; shift 2 ;;
         -*) echo "unknown option: $1" >&2; exit 1 ;;
         *)  if [ -z "$CHIPLET" ]; then CHIPLET="$1"
             elif [ -z "$OUT_DIR" ]; then OUT_DIR="$1"
@@ -71,7 +83,10 @@ while [ $# -gt 0 ]; do
             fi; shift ;;
     esac
 done
-[ -n "$CHIPLET" ] || { echo "usage: check-3dblox.sh <assembly.chiplet> [out-dir] [--contract REF=DIR ...] [--pins REF=pins.json ...]" >&2; exit 1; }
+[ -n "$CHIPLET" ] || { echo "usage: check-3dblox.sh <assembly.chiplet> [out-dir] [--contract REF=DIR ...] [--pins REF=pins.json ...] [--pillars pillars.json] [--netlist design.chiplet]" >&2; exit 1; }
+if [ -n "$NETLIST" ] && [ -z "$PILLARS" ]; then
+    echo "--netlist is only read with --pillars" >&2; exit 1
+fi
 [ -f "$CHIPLET" ] || { echo "no such .chiplet: $CHIPLET" >&2; exit 1; }
 
 # Both images are looked up before the out-dir is made, so an image the
@@ -107,6 +122,14 @@ absolute() {  # <option> <REF=path> <test flag>
 for spec in "${CONTRACTS[@]}"; do absolute --contract "$spec" -d directory; done
 CONTRACT_ARGS=("${REF_ARGS[@]}")
 for spec in "${PINS[@]}"; do absolute --pins "$spec" -f file; done
+for option in "--pillars=$PILLARS" "--netlist=$NETLIST"; do
+    path="${option#*=}"
+    [ -n "$path" ] || continue
+    [ -f "$path" ] || { echo "${option%%=*}: no such file: $path" >&2; exit 1; }
+    path=$(cd "$(dirname "$path")" && pwd)/$(basename "$path")
+    REF_ARGS+=("${option%%=*}" "$path")
+    INPUT_DIRS+=("$(dirname "$path")")
+done
 
 # Bind the host uid so the exported files stay writable and readable on both
 # sides; neither image runs as the invoking user by default.
@@ -142,10 +165,14 @@ echo "== export: $NAME -> $OUT_DIR"
 docker run "${DOCKER_COMMON[@]}" "${EXPORT_MOUNTS[@]}" -w "$OUT_DIR" \
     "${EXPORTER[@]}" --out-dir "$OUT_DIR" --name "$NAME" "${REF_ARGS[@]}"
 
+# With --pillars the exporter writes the commands itself: they read the model,
+# set the rule for the bumps and check.
+COMMANDS="read_3dbx $NAME.3dbx
+puts \"READ_3DBX_OK\"
+check_3dblox"
+[ -z "$PILLARS" ] || COMMANDS="source {$NAME.check.tcl}"
 cat > "$OUT_DIR/check_3dblox.tcl" <<EOF
-read_3dbx $NAME.3dbx
-puts "READ_3DBX_OK"
-check_3dblox
+$COMMANDS
 puts "CHECK_3DBLOX_OK"
 exit
 EOF
@@ -161,4 +188,14 @@ if printf '%s' "$log" | grep -qE '\[(WARNING|ERROR)'; then
 fi
 printf '%s' "$log" | grep -q "CHECK_3DBLOX_OK" || {
     echo "check_3dblox did not complete" >&2; exit 1; }
+# The net check passes over a die bump whose interposer bump is not on the very
+# same point: then there are no findings, and no clean verdict either.
+compared=$(printf '%s\n' "$log" | sed -n 's/^Nets compared at \([0-9]* of [0-9]*\) die bumps.*/\1/p' | tail -1)
+if [ -n "$PILLARS" ] && [ -z "$compared" ]; then
+    echo "the check did not say at how many die bumps nets were compared" >&2; exit 1
+fi
+if [ -n "$PILLARS" ] && [ "${compared% of *}" != "${compared#* of }" ]; then
+    echo "== no findings; every die bump is within 1 um of an interposer bump, but nets were compared only at $compared, those on the same point"
+    exit 0
+fi
 echo "== clean (declared-model lint only; artwork is not checked)"

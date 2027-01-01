@@ -70,7 +70,7 @@ STAGE_ASSEMBLY_LVS_REF=b76234308196b5a24db187ce9468a67605259bf8
 # plugin and gds2kicad. When it changes, their pins move with this one, each to a commit that
 # carries the new copy; no check in this repository compares the copies.
 STAGE_INTERPOSER_PNR_PATH=interposer-pnr
-STAGE_INTERPOSER_PNR_REF=a79f458c0be5551e5887005ac9d203a9e42aa64d
+STAGE_INTERPOSER_PNR_REF=94cff1b180a9a1af5826d4e51915fbf89465cbf2
 
 # The flow that builds an assembly from one design file: distribution and command
 # `packaging-flow`. It runs the die flow, interposer-pnr, assembly-lvs, chiplet-cosim and the
@@ -95,7 +95,7 @@ STAGE_INTERPOSER_PNR_REF=a79f458c0be5551e5887005ac9d203a9e42aa64d
 # packaging_flow.technologies names a KLayout layer sheet and a stackup for each technology.
 # Chiplet Studio opens them, and ci/check_tech_files.py checks that the image has every one.
 STAGE_PACKAGING_FLOW_PATH=packaging-flow
-STAGE_PACKAGING_FLOW_REF=63a3aae4d39ba201d2c61c78a286c50ac9c6d4cf
+STAGE_PACKAGING_FLOW_REF=22214ee0a6d571caeee6908cdcf19ed51ad1f6ef
 
 # The die flow, which builds one die with LibreLane: distribution and command `chiplet-die-flow`,
 # with the LibreLane plugin librelane_plugin_chiplet. The tree, its folder and the names here say
@@ -111,7 +111,7 @@ STAGE_PACKAGING_FLOW_REF=63a3aae4d39ba201d2c61c78a286c50ac9c6d4cf
 # Step 4d of the verify stage runs the tests listed in ci/image-xor-tests.txt with the image's
 # KLayout; a commit that adds, renames or removes one of them changes that list too.
 STAGE_CHIPLET_FLOW_PATH=chiplet-flow
-STAGE_CHIPLET_FLOW_REF=2710e04ad1484afed156a67c6a30af81af832bd4
+STAGE_CHIPLET_FLOW_REF=38073b9122c7863e1396ff717f293b475999474f
 
 # Simulation of the dies of an assembly together: distribution and command `chiplet-cosim`. It
 # reads a finished packaging-flow run and the die views of the section "Die views".
@@ -121,7 +121,7 @@ STAGE_CHIPLET_FLOW_REF=2710e04ad1484afed156a67c6a30af81af832bd4
 # "Co-simulation engine" and "Mixed-signal engine" move only to an engine that the table at this
 # commit has an entry for. Steps 8 and 17 of the verify stage check that.
 STAGE_CHIPLET_COSIM_PATH=chiplet-cosim
-STAGE_CHIPLET_COSIM_REF=780935e5eab17f3848f38eb9382b56225a31f6da
+STAGE_CHIPLET_COSIM_REF=885739f91516b2553fae5c495f114763aeebaf83
 
 # The .chiplet format: the reference reader (distribution chiplet-format-io, in reference/python),
 # the system description (distribution chiplet-system-description, in description/) and the
@@ -146,7 +146,7 @@ STAGE_CHIPLET_COSIM_REF=780935e5eab17f3848f38eb9382b56225a31f6da
 # mount-plane cases). Each of those has to be the pinned commit or stand in this list;
 # ci/check_spec_commits.py holds it to that.
 STAGE_CHIPLET_SPEC_PATH=chiplet-spec
-STAGE_CHIPLET_SPEC_REF=8f72a80911a3b2664948fc5a2ee35320d6b7e45e
+STAGE_CHIPLET_SPEC_REF=91b3b72eb56a1b01670e7452babb034d019010e0
 STAGE_CHIPLET_SPEC_EXTRA_REFS="6236891bbcd894c3690096f2f95848b0bd38c783 73e474996071cfaf58be1be532cac3554cb3c115"
 
 # ----------------------------------------------------------------------
