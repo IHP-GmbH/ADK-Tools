@@ -95,7 +95,7 @@ STAGE_INTERPOSER_PNR_REF=94cff1b180a9a1af5826d4e51915fbf89465cbf2
 # packaging_flow.technologies names a KLayout layer sheet and a stackup for each technology.
 # Chiplet Studio opens them, and ci/check_tech_files.py checks that the image has every one.
 STAGE_PACKAGING_FLOW_PATH=packaging-flow
-STAGE_PACKAGING_FLOW_REF=22214ee0a6d571caeee6908cdcf19ed51ad1f6ef
+STAGE_PACKAGING_FLOW_REF=894861c0025790f3ecac16b783d7f3a43369ea00
 
 # The die flow, which builds one die with LibreLane: distribution and command `chiplet-die-flow`,
 # with the LibreLane plugin librelane_plugin_chiplet. The tree, its folder and the names here say
