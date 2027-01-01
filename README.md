@@ -16,6 +16,14 @@ repository, or in the directory `STAGE_SIBLINGS` names), and the `die-views/`
 folder of an adk-examples checkout (`STAGE_DIE_VIEWS_DIR`). The two `--check`
 calls find a missing piece in seconds.
 
+The commands use Nix flakes. If Nix says that the feature `nix-command` or
+`flakes` is disabled, add the line `experimental-features = nix-command flakes`
+to `~/.config/nix/nix.conf`. OpenROAD and a plug-in of LibreLane come from the
+binary cache of the FOSSi Foundation, which `flake.nix` names and Nix uses only
+for a trusted user; the
+[installation page](https://ihp-open-adk-docs.readthedocs.io/en/latest/install/01_container.html)
+says how to allow it.
+
 ```bash
 # the clone lives at ADK_TOOLS_ROOT, outside ADK_WORK; the
 # die-views/ folder of the adk-examples checkout at ADK_EXAMPLES_ROOT has to
