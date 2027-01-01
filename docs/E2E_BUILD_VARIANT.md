@@ -13,10 +13,12 @@ build shell holds, package by package, is in `docs/NIX.md`, "The build shell".
 
 ## What has been shown
 
-Both example cores have been built from RTL to die views in the build shell. That run stops by
-design at the KiCad step, so the package chain has not yet run on dies built this way. No die built
-here is qualified: the results have not been checked by hand, and the timing models the cores
-write are not qualified. Nothing on this page is a reproducibility claim.
+Both example cores have been built from RTL to die views in the build shell; that run stops by
+design at the KiCad step. The package chain has run on a die built this way in an image that carries
+its tools: the example `driver_from_rtl_echo_gf180` of adk-examples builds the DRIVER from its RTL,
+then routes, packages and checks it beside a ready die, in one run. No die built here is qualified:
+the results have not been checked by hand, and the timing models the cores write are not qualified.
+Nothing on this page is a reproducibility claim.
 
 ## Pins: one authority each
 

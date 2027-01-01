@@ -1757,7 +1757,7 @@ print("chiplet-system-description check: rc 0,", len(r["findings"]), "findings")
     $as_nobody python -m chiplet_cosim.sim_run --help > /dev/null || { echo "python -m chiplet_cosim.sim_run --help: does not start"; exit 1; }
 
 # 15. The gf180mcuD DRC deck resolves where chiplet.drc looks for it: as
-#     nobody, packaging-flow's own deck_files resolves tech/drc/gf180mcu.drc
+#     nobody, packaging-flow's own file_sets resolves tech/drc/gf180mcu.drc
 #     below $PDK_ROOT/gf180mcuD/libs.tech/klayout (through the link to the GF180
 #     tree), to 65 files, and nothing below that tree is a link. After leg 14,
 #     so no earlier step's numbering moves.

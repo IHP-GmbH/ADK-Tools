@@ -235,15 +235,18 @@ adds these packages:
   Three LibreLane settings files have setting names changed. In two, the new names are the ones
   this LibreLane reads. In the IO cells' file `PAD_LIBS` becomes `PAD_LIBS_BY_CORNER`, which it
   does not read, so a die build does not load the timing of the PDK's IO cells
-  (`nix/sg13cmos5l-pdk.nix` says why). No path through an IO cell is timed then, and a clock
-  defined on a port that enters through an IO cell reaches no register: define it on the cell's
-  core-side pin in the design's SDC file. Each changed file says so in its first line, and
-  `adapted-files.json` at the root names all three with their sha256 before and after. Every other
-  file is the parent's, byte for byte; one of them, ihp-sg13g2's `parameters.tcl`, lies in the kit's
-  own folder, where its parametric cells look for it. No shell sets it; the image names it
-  `ADK_NIX_SG13CMOS5L_PDK` and links `$PDK_ROOT/ihp-sg13cmos5l` to the kit in it, and
-  `nix/sg13cmos5l-pdk.sha256` lists its files (`ci/check_kit_files.py`). The image build draws every
-  parametric cell and the seal ring from each PDK a die is built with (`ci/check_kit_cells.py`).
+  (`nix/sg13cmos5l-pdk.nix` says why). No path through an IO cell is timed then, and a clock that
+  enters through an IO cell reaches no register in LibreLane's timing reports, also when it is
+  defined on the cell's core-side pin. The reports then show no violation, because they hold no
+  path. To time these cells, name one of their timing files in `EXTRA_LIBS` and define the clock on
+  the port; LibreLane reads that file for every timing corner alike. Each changed file says so in
+  its first line, and `adapted-files.json` at the root names all three with their sha256 before and
+  after. Every other file is the parent's, byte for byte; one of them, ihp-sg13g2's
+  `parameters.tcl`, lies in the kit's own folder, where its parametric cells look for it. No shell
+  sets it; the image names it `ADK_NIX_SG13CMOS5L_PDK` and links `$PDK_ROOT/ihp-sg13cmos5l` to the
+  kit in it, and `nix/sg13cmos5l-pdk.sha256` lists its files (`ci/check_kit_files.py`). The image
+  build draws every parametric cell and the seal ring from each PDK a die is built with
+  (`ci/check_kit_cells.py`).
 - `packages.librelane-python`: LibreLane's own Python with that LibreLane package and the Python
   packages it depends on, no other, the interpreter chiplet-flow's core preparation takes beside
   `$ADK_NIX_LIBRELANE/bin/librelane`. In the build shell's closure, not on its `PATH`.
