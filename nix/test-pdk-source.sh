@@ -84,6 +84,11 @@ parent_tree() {
     local d="$work/$1"
     mkdir -p "$d/ihp-sg13g2/libs.tech/klayout/python"
     echo "parent file" >"$d/ihp-sg13g2/README"
+    # Beside it: what every PDK shares, and another PDK, which only a tree of
+    # its own holds.
+    mkdir -p "$d/ihp-common" "$d/ihp-other/libs.tech"
+    echo "shared file" >"$d/ihp-common/README"
+    echo "other PDK" >"$d/ihp-other/libs.tech/file"
     if [ $# -gt 1 ]; then printf '%s' "$2" >"$d/.gitmodules"; else gitmodules >"$d/.gitmodules"; fi
     echo "$d"
 }
@@ -316,6 +321,8 @@ assert len(s["not_fetched"]) == 3
 for m in s["submodules"]:
     assert open(os.path.join(out, m["path"], "marker")).read().strip() in ("sub-a", "sub-b")
 assert open(os.path.join(out, "ihp-sg13g2", "README")).read() == "parent file\n"
+assert open(os.path.join(out, "ihp-common", "README")).read() == "shared file\n"
+assert not os.path.lexists(os.path.join(out, "ihp-other")), "another PDK is in the tree"
 PY
 }
 
@@ -339,6 +346,10 @@ link="$(parent_tree link)"
 ln -s nowhere "$link/pdk-source.json"
 expect 1 "a parent with a dangling pdk-source.json symlink" build "$link"
 expect_out "... named" "pdk-source.json: already in the parent tree"
+reaches="$(parent_tree reaches)"
+ln -s ../ihp-other/libs.tech/file "$reaches/ihp-sg13g2/shared"
+expect 1 "a file of ihp-sg13g2 that is a link into the other PDK" build "$reaches"
+expect_out "... named" "a link in the tree leads to nothing, and the other PDKs are left out of it: .*/ihp-sg13g2/shared"
 full="$(parent_tree full)"
 mkdir -p "$full/$sub_a" && echo x >"$full/$sub_a/f"
 expect 1 "a submodule path not empty in the parent" build "$full"

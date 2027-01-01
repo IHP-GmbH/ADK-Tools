@@ -226,8 +226,9 @@ adds these packages:
 - `packages.sg13g2-pdk`: IHP-Open-PDK at the Dockerfile's `SG13G2_REF`, plus the
   `pycell4klayout-api` and `pypreprocessor` submodules at that commit's gitlinks, copied into one
   tree with the repository's layout, and `pdk-source.json` at its root stating those three inputs
-  (docs/E2E_BUILD_VARIANT.md, "Store-PDK identity"). The evaluation refuses a parent revision
-  other than `SG13G2_REF`.
+  (docs/E2E_BUILD_VARIANT.md, "Store-PDK identity"). The other PDKs of that repository are left
+  out: each has a root of its own, at a commit chosen for it. The evaluation refuses a parent
+  revision other than `SG13G2_REF`.
 - `packages.sg13cmos5l-pdk`: `PDK_ROOT` for a die build with `PDK=ihp-sg13cmos5l`: the parts of
   IHP-Open-PDK at the Dockerfile's `SG13CMOS5L_REF` that such a build, its DRC and its LVS read,
   with each link of the parent written as the file it leads to and a `pdk-source.json` of its own.

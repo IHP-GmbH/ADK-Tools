@@ -5,13 +5,17 @@
 # The die build's tools in the runtime image's own /nix/store, checked in the
 # image (verify stage) with no /nix mounted: a build step mounts nothing from
 # the host. It reads the image's fixed ENV (OPENROAD, ADK_NIX_LIBRELANE,
-# ADK_NIX_LIBRELANE_PYTHON, ADK_NIX_SG13G2_PDK and the launcher pair) and holds:
+# ADK_NIX_LIBRELANE_PYTHON, ADK_NIX_SG13G2_PDK, ADK_DIE_PDK_ROOTS and the
+# launcher pair) and holds:
 #
 #   - each tool lies in a store path the image's closure list names;
 #   - as nobody, LibreLane, OpenROAD and the launcher start;
 #   - the PDK tree holds LibreLane's config.tcl, the interpreter is a regular
 #     executable file and not a link, and the launcher is the file its ENV
 #     sha256 names;
+#   - each root ADK_DIE_PDK_ROOTS lists holds one PDK LibreLane can build with: it
+#     finds a die's PDK by its name, so a second one there would be built on
+#     without a word;
 #   - the die flow's wrapper (bin/chiplet-die-flow) hands a build-die
 #     PDK_ROOT=ADK_NIX_SG13G2_PDK, PDK=ihp-sg13g2, no LIBRELANE_CHECKOUT, and
 #     the launcher pair unchanged: it is run as nobody with ADK_TOOLS at a copy
@@ -61,7 +65,7 @@ check() {
     done
     local name
     for name in OPENROAD ADK_NIX_LIBRELANE ADK_NIX_LIBRELANE_PYTHON ADK_NIX_SG13G2_PDK \
-            CHIPLET_FLOW_LIBRELANE_LAUNCHER CHIPLET_FLOW_LIBRELANE_LAUNCHER_SHA256; do
+            ADK_DIE_PDK_ROOTS CHIPLET_FLOW_LIBRELANE_LAUNCHER CHIPLET_FLOW_LIBRELANE_LAUNCHER_SHA256; do
         [ -n "${!name:-}" ] || fail "the image's ENV sets no $name"
         echo "store tools: $name=${!name}"
     done
@@ -110,6 +114,17 @@ check() {
     [ "$sha" = "$CHIPLET_FLOW_LIBRELANE_LAUNCHER_SHA256" ] || \
         fail "$CHIPLET_FLOW_LIBRELANE_LAUNCHER is sha256 $sha, not its ENV's $CHIPLET_FLOW_LIBRELANE_LAUNCHER_SHA256"
 
+    local tech held
+    for name in $ADK_DIE_PDK_ROOTS; do
+        held=()
+        for tech in "${!name:-}"/*/libs.tech/librelane; do
+            [ ! -d "$tech" ] || { tech="${tech%/libs.tech/librelane}"; held+=("${tech##*/}"); }
+        done
+        [ "${#held[@]}" -eq 1 ] || \
+            fail "$name (${!name:-not set}) holds ${#held[@]} PDKs (${held[*]}); a root a die is built with holds one"
+        echo "store tools: $name holds ${held[0]}"
+    done
+
     # What the wrapper hands a build-die: the real wrapper and build-env.sh,
     # and a die flow that prints its environment, at the venv script of the
     # wrapper's own name, which is the one it execs.
@@ -128,7 +143,8 @@ SH
     chmod 0755 "$script"
     local handed want
     handed="$(env HOME="$home/home" ADK_TOOLS="$home/tools" LIBRELANE_CHECKOUT=/checkout \
-        "${as[@]}" "$die_flow" build-die 2>&1)" || fail "$die_flow build-die did not run: $handed"
+        "${as[@]}" "$die_flow" build-die 2> "$home/notes")" || \
+        fail "$die_flow build-die did not run: $handed $(cat "$home/notes")"
     want="PDK_ROOT=$ADK_NIX_SG13G2_PDK
 PDK=ihp-sg13g2
 LIBRELANE_CHECKOUT unset
@@ -185,7 +201,7 @@ self_test() {
     run() {
         (export OPENROAD="$openroad/bin/openroad" ADK_NIX_LIBRELANE="$librelane" \
             ADK_NIX_LIBRELANE_PYTHON="$python_pkg/bin/python3.13" ADK_NIX_SG13G2_PDK="$pdk" \
-            CHIPLET_FLOW_LIBRELANE_LAUNCHER="$work/launcher/librelane" \
+            ADK_DIE_PDK_ROOTS=ADK_NIX_SG13G2_PDK CHIPLET_FLOW_LIBRELANE_LAUNCHER="$work/launcher/librelane" \
             CHIPLET_FLOW_LIBRELANE_LAUNCHER_SHA256="$sha" PDK_ROOT=/opt/adk-tools/IHP-Open-PDK
          "$@"
          TMPDIR="$work" check --list "$work/list" --nix-lib "$here/nix" \
@@ -229,6 +245,16 @@ self_test() {
     mv "$work/config.tcl" "$pdk/ihp-sg13g2/libs.tech/librelane/config.tcl"
     chmod u-w "$pdk/ihp-sg13g2/libs.tech/librelane"
     chmod u+w "$pdk"
+    mkdir -p "$pdk/ihp-other/libs.tech/klayout"
+    chmod -R a-w "$pdk"
+    expect ok "a root with files of another PDK that LibreLane does not build with" true
+    chmod -R u+w "$pdk/ihp-other"
+    chmod u+w "$pdk"
+    mkdir "$pdk/ihp-other/libs.tech/librelane"
+    expect "holds 2 PDKs (ihp-other ihp-sg13g2)" "a root with a second PDK" true
+    rm -r "$pdk/ihp-other"
+    expect "NOT_SET (not set) holds 0 PDKs" "a listed root the ENV does not set" \
+        export ADK_DIE_PDK_ROOTS="ADK_NIX_SG13G2_PDK NOT_SET"
     expect "$pdk is writable as nobody" "a writable store path" true
     chmod u-w "$pdk"
     owner=$((uid + 1))
