@@ -361,6 +361,9 @@ package="$here/sg13cmos5l-pdk.nix"
 kit=ihp-sg13cmos5l
 tcl="$kit/libs.tech/librelane/config.tcl"
 cell_tcl="$kit/libs.tech/librelane/sg13cmos5l_stdcell/config.tcl"
+io_tcl="$kit/libs.tech/librelane/sg13cmos5l_io/config.tcl"
+shared=ihp-sg13g2/libs.tech/klayout/python/sg13g2_pycell_lib/callbacks/parameters.tcl
+placed="$kit/libs.tech/klayout/python/sg13cmos5l_pycell_lib/callbacks/parameters.tcl"
 
 # A stub parent the kit can be cut from: a file in each part it takes, the
 # links it follows, what it leaves out, and one folder it does not name.
@@ -369,7 +372,9 @@ kit_parent() {
     d="$(parent_tree "$1")"
     echo licence >"$d/LICENSE"
     echo authors >"$d/AUTHORS"
-    mkdir -p "$d/ihp-sg13g2/libs.tech/klayout/tech/drc/rule_decks" "$d/$sub_a" "$d/$sub_b"
+    mkdir -p "$d/ihp-sg13g2/libs.tech/klayout/tech/drc/rule_decks" "$d/$sub_a" "$d/$sub_b" \
+        "$d/$(dirname "$shared")"
+    echo 'set currentInst "dummy"' >"$d/$shared"
     echo '{"rule": 1}' >"$d/ihp-sg13g2/libs.tech/klayout/tech/drc/rule_decks/sg13g2_tech_default.json"
     for lib in stdcell io; do
         for view in cdl gds lef lib spice verilog; do
@@ -377,7 +382,7 @@ kit_parent() {
             echo "$lib $view" >"$d/$kit/libs.ref/sg13cmos5l_$lib/$view/cells"
         done
     done
-    mkdir -p "$d/$kit/libs.tech/"{klayout/{python,sg13cmos5l_tests,tech/drc/{docs,testing}},librelane/sg13cmos5l_stdcell,magic,netgen,xschem}
+    mkdir -p "$d/$kit/libs.tech/"{klayout/{python,sg13cmos5l_tests,tech/drc/{docs,testing}},librelane/{sg13cmos5l_stdcell,sg13cmos5l_io},magic,netgen,xschem}
     for tool in klayout/tech/drc klayout/sg13cmos5l_tests klayout/tech/drc/docs klayout/tech/drc/testing magic netgen xschem; do
         echo "$tool" >"$d/$kit/libs.tech/$tool/file"
     done
@@ -386,10 +391,11 @@ kit_parent() {
     ln -s "../../../../$sub_a" "../../../../$sub_b" "$d/$kit/libs.tech/klayout/python/"
     printf 'set ::env(KLAYOUT_%s_DEFINES) x\n' DRC DENSITY ANTENNA LVS >"$d/$tcl"
     echo 'set ::env(CELL_LIBS) y' >"$d/$cell_tcl"
+    printf '%s\n' 'set ::env(PAD_LIBS) [dict create]' 'dict set ::env(PAD_LIBS) "*_typ" "typ.lib"' >"$d/$io_tcl"
     echo "$d"
 }
 kit_good="$(kit_parent kit)"
-export kit tcl cell_tcl kit_good
+export kit tcl cell_tcl io_tcl shared placed kit_good
 only_its_own "$kit_good" ihp-sg13cmos5l-kit
 
 check_kit() {
@@ -400,7 +406,9 @@ kit, parent = e["kit"], e["kit_good"]
 read = lambda root, path: open(os.path.join(root, path), "rb").read()
 files = {os.path.relpath(os.path.join(at, name), out) for at, _, names in os.walk(out) for name in names}
 assert not [p for p in files if os.path.islink(os.path.join(out, p))]
-assert len(files) == 27, sorted(files)
+assert len(files) == 29, sorted(files)
+assert read(out, e["placed"]) == read(parent, e["shared"])
+assert e["shared"] not in files
 assert read(out, kit + "/libs.tech/klayout/shared.lym") == b"parent file\n"
 for left_out in ("klayout/README.md", "klayout/sg13cmos5l_tests", "klayout/tech/drc/docs",
                  "klayout/tech/drc/testing", "xschem"):
@@ -410,14 +418,15 @@ for path, want in ((e["sub_a"], b"sub-a\n"), (e["sub_b"], b"sub-b\n")):
     assert read(out, path + "/marker") == read(out, linked + "/marker") == want
 listed = json.loads(read(out, "adapted-files.json"))
 assert listed["parent_rev"] == e["rev_p"] == json.loads(read(out, "pdk-source.json"))["parent"]["rev"]
-assert [row["path"] for row in listed["files"]] == [e["tcl"], e["cell_tcl"]]
+assert [row["path"] for row in listed["files"]] == [e["tcl"], e["io_tcl"], e["cell_tcl"]]
+assert listed["files"][1]["renamed"] == {"PAD_LIBS": "PAD_LIBS_BY_CORNER"}
 for row in listed["files"]:
     before, after = read(parent, row["path"]), read(out, row["path"])
     first, rest = after.split(b"\n", 1)
     assert first.startswith(b"# Changed from IHP-Open-PDK " + e["rev_p"].encode()), first
-    for new, old in row["renamed"].items():
-        before = before.replace(new.encode(), old.encode())
-        assert ("%s -> %s" % (new, old)).encode() in first, first
+    for in_parent, written in row["renamed"].items():
+        before = before.replace(in_parent.encode(), written.encode())
+        assert ("%s -> %s" % (in_parent, written)).encode() in first, first
     assert rest == before
     assert hashlib.sha256(read(parent, row["path"])).hexdigest() == row["parent_sha256"]
     assert hashlib.sha256(after).hexdigest() == row["sha256"]
@@ -425,7 +434,7 @@ PY
 }
 expect 0 "the stub ihp-sg13cmos5l kit builds" build "$kit_good"
 out="$(tail -n 1 "$work/last.out")"
-expect 0 "... with its parts, no link, and the two settings files renamed" check_kit "$out"
+expect 0 "... with its parts, no link, and the three settings files with changed names" check_kit "$out"
 for name in pdk-source adapted-files; do
     expect 0 "... its $name.json conforms to its schema" python3 "$here/../tests/formats/check_format.py" \
         "$here/../formats/adk-tools-pdk-${name#pdk-}.v1.schema.json" "$out/$name.json"
@@ -443,6 +452,10 @@ refuse_kit kit-new "a parent without a setting name to change" "config.tcl: no K
     'sed -i /LVS/d "$tcl"'
 refuse_kit kit-old "a parent that has the older name already" "config.tcl: LIB is already there" \
     'echo "set ::env(LIB) z" >>"$cell_tcl"'
+refuse_kit kit-placed "a parent that has a file where the kit places one" "callbacks/parameters.tcl: is already there" \
+    'mkdir -p "$(dirname "$placed")" && echo x >"$placed"'
+refuse_kit kit-shared "a parent without the file the kit places" "sg13g2_pycell_lib/callbacks/parameters.tcl.*No such file" \
+    'rm "$shared"'
 refuse_kit kit-prune "a parent without a folder the kit leaves out" "tech/drc/docs: nothing there to leave out" \
     'rm -r "$kit/libs.tech/klayout/tech/drc/docs"'
 refuse_kit kit-sub "a parent whose submodule folder holds files" "pycell4klayout-api: not the empty folder of a submodule" \
@@ -462,6 +475,7 @@ callPackage $here/pdk-kit.nix {
   parts = [ "LICENSE" ];
   pruned = [ ];
   linkedSubmodules = { };
+  placed = { };
   renamed = { };
 }
 NIX

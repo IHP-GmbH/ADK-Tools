@@ -175,7 +175,8 @@ STAGE_CHIPLET_SPEC_EXTRA_REFS="6236891bbcd894c3690096f2f95848b0bd38c783 73e47499
 # A move of LIBRELANE_REV takes flake.nix's librelane URL and flake.lock with it, and every
 # patch must still apply to the new revision. flake.nix's nix-eda input, which the librelane
 # input follows, moves only together with LIBRELANE_REV, and NIX_OPENROAD_OUTPATH moves too
-# when OpenROAD changes (see the "OpenROAD, for the Nix shell" section).
+# when OpenROAD changes (see the "OpenROAD, for the Nix shell" section). Look too at whether the
+# new revision reads PAD_LIBS per corner: the kit's rename of it (nix/sg13cmos5l-pdk.nix) then goes.
 LIBRELANE_REPO=https://github.com/librelane/librelane.git
 LIBRELANE_REV=359bedc8aef928648b2fa247b9e845f4ec934276
 LIBRELANE_PATCHES="patches/librelane-ys_common.patch"
@@ -283,7 +284,7 @@ NIX_SG13G2_PDK_OUTPATH="/nix/store/6qwzxhs0y0dz41hdmq7hisxai7sq89dm-ihp-open-pdk
 # one IHP-Open-PDK commit in its pdk-source.json and the two kits are at different ones. The runtime
 # image carries it, names it ADK_NIX_SG13CMOS5L_PDK and links $PDK_ROOT/ihp-sg13cmos5l to its kit;
 # nix/sg13cmos5l-pdk.sha256 lists its files.
-NIX_SG13CMOS5L_PDK_OUTPATH="/nix/store/mb3j9sj3dsrcbymf954wj4pcjbmfzr1q-ihp-sg13cmos5l-kit-cc9afba"
+NIX_SG13CMOS5L_PDK_OUTPATH="/nix/store/6ajwq4qxxykhyq7dj34ydhadwxiqj72a-ihp-sg13cmos5l-kit-cc9afba"
 
 # ----------------------------------------------------------------------
 # The Nix lane's interpreter, not in the image
