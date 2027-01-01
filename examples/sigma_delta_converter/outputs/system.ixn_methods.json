@@ -1,0 +1,25 @@
+{
+ "schema": "adk-ixn-methods",
+ "version": "1.0.0",
+ "generator": "chiplet_kicad_plugin/orchestrator",
+ "assembly_gds": "cf_two_die_sigma_delta_gf180.draft_complete.gds",
+ "source_chiplet": "cf_two_die_sigma_delta_gf180.draft.chiplet",
+ "methods": {
+  "cupillar_opt1": {
+   "dies": [
+    "U2"
+   ],
+   "IXN_spacing": 40.0,
+   "IXN_pitch": 75.0,
+   "IXN_pad_size": 35.0
+  },
+  "gf180mcu_flow_demo_pillar": {
+   "dies": [
+    "U1"
+   ],
+   "IXN_spacing": 40.0,
+   "IXN_pitch": 75.0,
+   "IXN_pad_size": 35.0
+  }
+ }
+}

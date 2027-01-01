@@ -1,0 +1,21 @@
+format_version: '1.0'
+assembly: {name: sigma_delta_two_built_dies}
+components:
+  - {id: A, type: die, top_cell: SD_CORE_BONDPAD, technology: gf180mcu}
+  - {id: B, type: die, top_cell: SD_AFE_BONDPAD, technology: sg13g2}
+netlist:
+  nets:
+    - {name: CLK, connections: [{component: A, pin: PAD_CLK}, {component: B, pin: CLK}]}
+    - {name: DAC, connections: [{component: A, pin: PAD_DAC}, {component: B, pin: DAC}]}
+    - {name: ISHIGH, connections: [{component: A, pin: PAD_ISHIGH}, {component: B, pin: ISHIGH}]}
+    - {name: ISLOW, connections: [{component: A, pin: PAD_ISLOW}, {component: B, pin: ISLOW}]}
+    - {name: VIN, connections: [{component: B, pin: VIN}]}
+    - {name: CM, connections: [{component: B, pin: CM}]}
+    - {name: IBIAS, connections: [{component: B, pin: IBIAS}]}
+    - {name: V33, class: power, connections: [{component: A, pin: PAD_VDD_E0}, {component: A, pin: PAD_VDD_E1},
+                                              {component: A, pin: PAD_VDD_W0}, {component: A, pin: PAD_VDD_W1},
+                                              {component: B, pin: IOVDD}]}
+    - {name: V12, class: power, connections: [{component: B, pin: VDD}]}
+    - {name: GND, class: ground, connections: [{component: A, pin: PAD_VSS_E0}, {component: A, pin: PAD_VSS_E1},
+                                               {component: A, pin: PAD_VSS_W0}, {component: A, pin: PAD_VSS_W1},
+                                               {component: B, pin: VSS}]}

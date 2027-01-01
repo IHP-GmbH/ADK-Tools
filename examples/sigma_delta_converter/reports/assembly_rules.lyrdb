@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<report-database>
+ <description>ADK Assembly DRC Report</description>
+ <original-file/>
+ <generator>drc: script='/opt/adk-tools/adk/klayout/drc/adk_assembly.drc'</generator>
+ <top-cell>INTERPOSER</top-cell>
+ <tags>
+ </tags>
+ <categories>
+  <category>
+   <name>ASM.a</name>
+   <description>ASM.a : Chiplet boundaries must not overlap</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>ASM.b</name>
+   <description>ASM.b : Min. chiplet-to-chiplet spacing is 200.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>ASM.e</name>
+   <description>ASM.e : Min. chiplet area is 10000.0 um2</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>ASM.f</name>
+   <description>ASM.f : Chiplet-attachment geometry overlapping a chiplet must be fully inside it</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>ASM.g</name>
+   <description>ASM.g : Min. die edge to wire-bond pad distance is 200.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>IXN.b.cupillar_opt1</name>
+   <description>IXN.b.cupillar_opt1 : Min. attachment-point spacing for cupillar_opt1 is 40.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>IXN.e.cupillar_opt1</name>
+   <description>IXN.e.cupillar_opt1 : Min. attachment-point pitch for cupillar_opt1 is 75.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>IXN.b.gf180mcu_flow_demo_pillar</name>
+   <description>IXN.b.gf180mcu_flow_demo_pillar : Min. attachment-point spacing for gf180mcu_flow_demo_pillar is 40.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>IXN.e.gf180mcu_flow_demo_pillar</name>
+   <description>IXN.e.gf180mcu_flow_demo_pillar : Min. attachment-point pitch for gf180mcu_flow_demo_pillar is 75.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>IXN.x.cupillar_opt1.gf180mcu_flow_demo_pillar</name>
+   <description>IXN.x.cupillar_opt1.gf180mcu_flow_demo_pillar : Min. cross-method spacing (cupillar_opt1 vs gf180mcu_flow_demo_pillar) is 40.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>IXN.b.unclaimed</name>
+   <description>IXN.b.unclaimed : Min. attachment-point spacing is 40.0 um (pads outside every method region)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>IXN.e.unclaimed</name>
+   <description>IXN.e.unclaimed : Min. attachment-point pitch is 75.0 um (pads outside every method region)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>IXN.x.cupillar_opt1.unclaimed</name>
+   <description>IXN.x.cupillar_opt1.unclaimed : Min. spacing between cupillar_opt1 pads and pads outside every method region is 40.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>IXN.x.gf180mcu_flow_demo_pillar.unclaimed</name>
+   <description>IXN.x.gf180mcu_flow_demo_pillar.unclaimed : Min. spacing between gf180mcu_flow_demo_pillar pads and pads outside every method region is 40.0 um</description>
+   <categories>
+   </categories>
+  </category>
+ </categories>
+ <cells>
+  <cell>
+   <name>INTERPOSER</name>
+   <variant/>
+   <layout-name/>
+   <references>
+   </references>
+  </cell>
+ </cells>
+ <items>
+ </items>
+</report-database>

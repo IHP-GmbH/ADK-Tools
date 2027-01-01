@@ -1,0 +1,227 @@
+format_version: '1.0'
+assembly:
+  name: cf_two_die_sigma_delta_gf180.draft
+  units: um
+interposer:
+  adapter: intm4tm2
+technologies:
+  gf180mcu:
+    layer_properties: ${GF180MCU_PDK_ROOT}/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyp
+    stackup: ${CHIPLET_STUDIO_ROOT}/configs/stackups/gf180mcu.yaml
+    dbu: 0.001
+  intm4tm2:
+    description: IHP 130nm IntM4TM2 aluminium BEOL interposer
+    layer_properties: ${INTERPOSER_PDK_ROOT}/libs.tech/klayout/tech/intm4tm2.lyp
+    stackup: ${CHIPLET_STUDIO_ROOT}/configs/stackups/intm4tm2.yaml
+    dbu: 0.001
+  sg13g2:
+    description: IHP SG13G2 130nm BiCMOS die
+    layer_properties: ${PDK_ROOT}/ihp-sg13g2/libs.tech/klayout/tech/sg13g2.lyp
+    stackup: ${CHIPLET_STUDIO_ROOT}/configs/stackups/ihp-sg13g2.yaml
+    dbu: 0.001
+connection_stacks:
+  cupillar_opt1:
+    description: PacTech Cu Pillar, Table 6.1 Option 1 (35um opening)
+    layers:
+    - name: CuPillar
+      material: Cu
+      height: 28.0
+      diameter: 44.0
+    - name: SnAgCap
+      material: SnAg
+      height: 16.0
+      diameter: 44.0
+  cupillar_opt2:
+    description: PacTech Cu Pillar, Table 6.1 Option 2 (40um opening)
+    layers:
+    - name: CuPillar
+      material: Cu
+      height: 32.0
+      diameter: 49.0
+    - name: SnAgCap
+      material: SnAg
+      height: 16.0
+      diameter: 49.0
+  cupillar_opt3:
+    description: PacTech Cu Pillar, Table 6.1 Option 3 (45um opening)
+    layers:
+    - name: CuPillar
+      material: Cu
+      height: 42.0
+      diameter: 54.0
+    - name: SnAgCap
+      material: SnAg
+      height: 19.0
+      diameter: 54.0
+  sbump_sac305:
+    description: PacTech SAC305 solder bump (80um ball)
+    layers:
+    - name: SolderBall
+      material: SAC305
+      height: 80.0
+      diameter: 80.0
+  gf180mcu_flow_demo_pillar:
+    description: EXPERIMENTAL flow-demonstration profile; no fab statement. The geometry
+      of cupillar_opt1, so a gf180mcu die can be placed and routed; nothing here says
+      such a die can take a joint.
+    layers:
+    - name: CuPillar
+      material: Cu
+      height: 28.0
+      diameter: 44.0
+    - name: SnAgCap
+      material: SnAg
+      height: 16.0
+      diameter: 44.0
+components:
+- id: interposer
+  type: interposer
+  anchor: bbox_center
+  technology: intm4tm2
+  layout: layout/cf_two_die_sigma_delta_gf180.draft_interposer.gds
+  top_cell: INTERPOSER
+  dimensions:
+    width: 2000.0
+    height: 3500.0
+    thickness: 260.81
+  position:
+    x: 1000.0
+    y: 1750.0
+    z: 0.0
+  io_pads:
+  - id: J_GND
+    io_class: wire_bond
+    net: GND
+    position:
+      x: 1075.0
+      y: 140.0
+    size:
+      x: 80.0
+      y: 80.0
+    layer: TopMetal2
+  - id: J_U1_PAD_MCLK
+    io_class: wire_bond
+    net: U1_PAD_MCLK
+    position:
+      x: 1150.0
+      y: 3360.0
+    size:
+      x: 80.0
+      y: 80.0
+    layer: TopMetal2
+  - id: J_U1_PAD_RST_N
+    io_class: wire_bond
+    net: U1_PAD_RST_N
+    position:
+      x: 1000.0
+      y: 3360.0
+    size:
+      x: 80.0
+      y: 80.0
+    layer: TopMetal2
+  - id: J_U1_PAD_SEL
+    io_class: wire_bond
+    net: U1_PAD_SEL
+    position:
+      x: 850.0
+      y: 3360.0
+    size:
+      x: 80.0
+      y: 80.0
+    layer: TopMetal2
+  - id: J_U2_PAD_CM
+    io_class: wire_bond
+    net: U2_PAD_CM
+    position:
+      x: 1860.0
+      y: 1675.0
+    size:
+      x: 80.0
+      y: 80.0
+    layer: TopMetal2
+  - id: J_U2_PAD_IBIAS
+    io_class: wire_bond
+    net: U2_PAD_IBIAS
+    position:
+      x: 1860.0
+      y: 1825.0
+    size:
+      x: 80.0
+      y: 80.0
+    layer: TopMetal2
+  - id: J_U2_PAD_VIN
+    io_class: wire_bond
+    net: U2_PAD_VIN
+    position:
+      x: 140.0
+      y: 1825.0
+    size:
+      x: 80.0
+      y: 80.0
+    layer: TopMetal2
+  - id: J_V12
+    io_class: wire_bond
+    net: V12
+    position:
+      x: 140.0
+      y: 1675.0
+    size:
+      x: 80.0
+      y: 80.0
+    layer: TopMetal2
+  - id: J_V33
+    io_class: wire_bond
+    net: V33
+    position:
+      x: 925.0
+      y: 140.0
+    size:
+      x: 80.0
+      y: 80.0
+    layer: TopMetal2
+  attachment_surface_z: 10.8103
+- id: U1
+  type: die
+  anchor: gds_origin
+  technology: gf180mcu
+  connection: gf180mcu_flow_demo_pillar
+  layout: ../../../../../inputs/dies/SD_CORE_BONDPAD/layout.gds
+  orientation: flip_chip
+  dimensions:
+    width: 1000.0
+    height: 1000.0
+    thickness: 725.0
+  position:
+    x: 1500.0
+    y: 2000.0
+    z: 54.8103
+  rotation:
+    z: 0.0
+  top_cell: SD_CORE_BONDPAD
+  metadata:
+    assembly_view: abstract
+    assembly_view_layout: ../../abstract/U1_abstract.gds
+- id: U2
+  type: die
+  anchor: gds_origin
+  technology: sg13g2
+  connection: cupillar_opt1
+  layout: chiplets/U2/layout.gds
+  orientation: flip_chip
+  dimensions:
+    width: 1000.0
+    height: 1000.0
+    thickness: 750.0
+  position:
+    x: 1500.0
+    y: 500.0
+    z: 54.8103
+  rotation:
+    z: 0.0
+  top_cell: SD_AFE_BONDPAD
+interconnect:
+  adapter: ihp_cupillar
+  technology:
+    description: Chiplet attachment (PacTech (IHP))
+    layer_properties: ${INTERCONNECT_PDK_ROOT}/libs.tech/klayout/tech/interconnect.lyp
+    dbu: 0.001

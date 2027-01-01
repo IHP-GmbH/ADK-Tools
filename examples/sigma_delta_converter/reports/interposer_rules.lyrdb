@@ -1,0 +1,1624 @@
+<?xml version="1.0" encoding="utf-8"?>
+<report-database>
+ <description>Interposer DRC Report</description>
+ <original-file/>
+ <generator>drc: script='/opt/adk-tools/OpenIntM4TM2/libs.tech/klayout/tech/drc/intm4tm2.drc'</generator>
+ <top-cell>INTERPOSER</top-cell>
+ <tags>
+ </tags>
+ <categories>
+  <category>
+   <name>mim_drw_Offgrid</name>
+   <description>3.1 mim_drw_Offgrid: mim_drw layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>vmim_drw_Offgrid</name>
+   <description>3.1 vmim_drw_Offgrid: vmim_drw layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>metal4_drw_Offgrid</name>
+   <description>3.1 metal4_drw_Offgrid: metal4_drw layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>metal4_pin_Offgrid</name>
+   <description>3.1 metal4_pin_Offgrid: metal4_pin layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>metal4_mask_Offgrid</name>
+   <description>3.1 metal4_mask_Offgrid: metal4_mask layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>metal4_filler_Offgrid</name>
+   <description>3.1 metal4_filler_Offgrid: metal4_filler layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>metal4_nofill_Offgrid</name>
+   <description>3.1 metal4_nofill_Offgrid: metal4_nofill layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>metal4_slit_Offgrid</name>
+   <description>3.1 metal4_slit_Offgrid: metal4_slit layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>metal4_opc_Offgrid</name>
+   <description>3.1 metal4_opc_Offgrid: metal4_opc layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>metal4_noqrc_Offgrid</name>
+   <description>3.1 metal4_noqrc_Offgrid: metal4_noqrc layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>metal4_res_Offgrid</name>
+   <description>3.1 metal4_res_Offgrid: metal4_res layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>metal4_iprobe_Offgrid</name>
+   <description>3.1 metal4_iprobe_Offgrid: metal4_iprobe layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>metal4_diffprb_Offgrid</name>
+   <description>3.1 metal4_diffprb_Offgrid: metal4_diffprb layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>via4_drw_Offgrid</name>
+   <description>3.1 via4_drw_Offgrid: via4_drw layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>metal5_drw_Offgrid</name>
+   <description>3.1 metal5_drw_Offgrid: metal5_drw layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>metal5_pin_Offgrid</name>
+   <description>3.1 metal5_pin_Offgrid: metal5_pin layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>metal5_mask_Offgrid</name>
+   <description>3.1 metal5_mask_Offgrid: metal5_mask layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>metal5_filler_Offgrid</name>
+   <description>3.1 metal5_filler_Offgrid: metal5_filler layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>metal5_nofill_Offgrid</name>
+   <description>3.1 metal5_nofill_Offgrid: metal5_nofill layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>metal5_slit_Offgrid</name>
+   <description>3.1 metal5_slit_Offgrid: metal5_slit layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>metal5_opc_Offgrid</name>
+   <description>3.1 metal5_opc_Offgrid: metal5_opc layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>metal5_noqrc_Offgrid</name>
+   <description>3.1 metal5_noqrc_Offgrid: metal5_noqrc layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>metal5_res_Offgrid</name>
+   <description>3.1 metal5_res_Offgrid: metal5_res layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>metal5_iprobe_Offgrid</name>
+   <description>3.1 metal5_iprobe_Offgrid: metal5_iprobe layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>metal5_diffprb_Offgrid</name>
+   <description>3.1 metal5_diffprb_Offgrid: metal5_diffprb layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topvia1_drw_Offgrid</name>
+   <description>3.1 topvia1_drw_Offgrid: topvia1_drw layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topmetal1_drw_Offgrid</name>
+   <description>3.1 topmetal1_drw_Offgrid: topmetal1_drw layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topmetal1_pin_Offgrid</name>
+   <description>3.1 topmetal1_pin_Offgrid: topmetal1_pin layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topmetal1_mask_Offgrid</name>
+   <description>3.1 topmetal1_mask_Offgrid: topmetal1_mask layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topmetal1_filler_Offgrid</name>
+   <description>3.1 topmetal1_filler_Offgrid: topmetal1_filler layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topmetal1_nofill_Offgrid</name>
+   <description>3.1 topmetal1_nofill_Offgrid: topmetal1_nofill layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topmetal1_slit_Offgrid</name>
+   <description>3.1 topmetal1_slit_Offgrid: topmetal1_slit layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topmetal1_noqrc_Offgrid</name>
+   <description>3.1 topmetal1_noqrc_Offgrid: topmetal1_noqrc layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topmetal1_res_Offgrid</name>
+   <description>3.1 topmetal1_res_Offgrid: topmetal1_res layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topmetal1_iprobe_Offgrid</name>
+   <description>3.1 topmetal1_iprobe_Offgrid: topmetal1_iprobe layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topmetal1_diffprb_Offgrid</name>
+   <description>3.1 topmetal1_diffprb_Offgrid: topmetal1_diffprb layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topvia2_drw_Offgrid</name>
+   <description>3.1 topvia2_drw_Offgrid: topvia2_drw layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topmetal2_drw_Offgrid</name>
+   <description>3.1 topmetal2_drw_Offgrid: topmetal2_drw layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topmetal2_pin_Offgrid</name>
+   <description>3.1 topmetal2_pin_Offgrid: topmetal2_pin layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topmetal2_mask_Offgrid</name>
+   <description>3.1 topmetal2_mask_Offgrid: topmetal2_mask layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topmetal2_filler_Offgrid</name>
+   <description>3.1 topmetal2_filler_Offgrid: topmetal2_filler layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topmetal2_nofill_Offgrid</name>
+   <description>3.1 topmetal2_nofill_Offgrid: topmetal2_nofill layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topmetal2_slit_Offgrid</name>
+   <description>3.1 topmetal2_slit_Offgrid: topmetal2_slit layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topmetal2_noqrc_Offgrid</name>
+   <description>3.1 topmetal2_noqrc_Offgrid: topmetal2_noqrc layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topmetal2_res_Offgrid</name>
+   <description>3.1 topmetal2_res_Offgrid: topmetal2_res layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topmetal2_iprobe_Offgrid</name>
+   <description>3.1 topmetal2_iprobe_Offgrid: topmetal2_iprobe layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topmetal2_diffprb_Offgrid</name>
+   <description>3.1 topmetal2_diffprb_Offgrid: topmetal2_diffprb layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>thinfilmres_drw_Offgrid</name>
+   <description>3.1 thinfilmres_drw_Offgrid: thinfilmres_drw layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>passiv_drw_Offgrid</name>
+   <description>3.1 passiv_drw_Offgrid: passiv_drw layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>passiv_pin_Offgrid</name>
+   <description>3.1 passiv_pin_Offgrid: passiv_pin layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>passiv_pillar_Offgrid</name>
+   <description>3.1 passiv_pillar_Offgrid: passiv_pillar layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>passiv_sbump_Offgrid</name>
+   <description>3.1 passiv_sbump_Offgrid: passiv_sbump layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>passiv_pdl_Offgrid</name>
+   <description>3.1 passiv_pdl_Offgrid: passiv_pdl layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>lbe_drw_Offgrid</name>
+   <description>3.1 lbe_drw_Offgrid: lbe_drw layer is offgrid (drawing grid is 5 nm)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>mim_drw_Acute</name>
+   <description>3.2 mim_drw_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>vmim_drw_Acute</name>
+   <description>3.2 vmim_drw_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>metal4_drw_Acute</name>
+   <description>3.2 metal4_drw_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>metal4_pin_Acute</name>
+   <description>3.2 metal4_pin_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>metal4_mask_Acute</name>
+   <description>3.2 metal4_mask_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>metal4_filler_Acute</name>
+   <description>3.2 metal4_filler_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>metal4_nofill_Acute</name>
+   <description>3.2 metal4_nofill_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>metal4_slit_Acute</name>
+   <description>3.2 metal4_slit_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>metal4_opc_Acute</name>
+   <description>3.2 metal4_opc_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>metal4_noqrc_Acute</name>
+   <description>3.2 metal4_noqrc_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>metal4_res_Acute</name>
+   <description>3.2 metal4_res_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>metal4_iprobe_Acute</name>
+   <description>3.2 metal4_iprobe_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>metal4_diffprb_Acute</name>
+   <description>3.2 metal4_diffprb_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>via4_drw_Acute</name>
+   <description>3.2 via4_drw_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>metal5_drw_Acute</name>
+   <description>3.2 metal5_drw_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>metal5_pin_Acute</name>
+   <description>3.2 metal5_pin_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>metal5_mask_Acute</name>
+   <description>3.2 metal5_mask_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>metal5_filler_Acute</name>
+   <description>3.2 metal5_filler_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>metal5_nofill_Acute</name>
+   <description>3.2 metal5_nofill_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>metal5_slit_Acute</name>
+   <description>3.2 metal5_slit_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>metal5_opc_Acute</name>
+   <description>3.2 metal5_opc_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>metal5_noqrc_Acute</name>
+   <description>3.2 metal5_noqrc_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>metal5_res_Acute</name>
+   <description>3.2 metal5_res_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>metal5_iprobe_Acute</name>
+   <description>3.2 metal5_iprobe_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>metal5_diffprb_Acute</name>
+   <description>3.2 metal5_diffprb_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topvia1_drw_Acute</name>
+   <description>3.2 topvia1_drw_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topmetal1_drw_Acute</name>
+   <description>3.2 topmetal1_drw_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topmetal1_pin_Acute</name>
+   <description>3.2 topmetal1_pin_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topmetal1_mask_Acute</name>
+   <description>3.2 topmetal1_mask_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topmetal1_filler_Acute</name>
+   <description>3.2 topmetal1_filler_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topmetal1_nofill_Acute</name>
+   <description>3.2 topmetal1_nofill_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topmetal1_slit_Acute</name>
+   <description>3.2 topmetal1_slit_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topmetal1_noqrc_Acute</name>
+   <description>3.2 topmetal1_noqrc_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topmetal1_res_Acute</name>
+   <description>3.2 topmetal1_res_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topmetal1_iprobe_Acute</name>
+   <description>3.2 topmetal1_iprobe_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topmetal1_diffprb_Acute</name>
+   <description>3.2 topmetal1_diffprb_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topvia2_drw_Acute</name>
+   <description>3.2 topvia2_drw_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topmetal2_drw_Acute</name>
+   <description>3.2 topmetal2_drw_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topmetal2_pin_Acute</name>
+   <description>3.2 topmetal2_pin_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topmetal2_mask_Acute</name>
+   <description>3.2 topmetal2_mask_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topmetal2_filler_Acute</name>
+   <description>3.2 topmetal2_filler_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topmetal2_nofill_Acute</name>
+   <description>3.2 topmetal2_nofill_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topmetal2_slit_Acute</name>
+   <description>3.2 topmetal2_slit_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topmetal2_noqrc_Acute</name>
+   <description>3.2 topmetal2_noqrc_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topmetal2_res_Acute</name>
+   <description>3.2 topmetal2_res_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topmetal2_iprobe_Acute</name>
+   <description>3.2 topmetal2_iprobe_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topmetal2_diffprb_Acute</name>
+   <description>3.2 topmetal2_diffprb_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>thinfilmres_drw_Acute</name>
+   <description>3.2 thinfilmres_drw_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>passiv_drw_Acute</name>
+   <description>3.2 passiv_drw_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>passiv_pin_Acute</name>
+   <description>3.2 passiv_pin_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>passiv_pillar_Acute</name>
+   <description>3.2 passiv_pillar_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>passiv_sbump_Acute</name>
+   <description>3.2 passiv_sbump_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>passiv_pdl_Acute</name>
+   <description>3.2 passiv_pdl_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>lbe_drw_Acute</name>
+   <description>3.2 lbe_drw_Acute: acute corner below 87.0 degree is not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>via4_drw_Angle90</name>
+   <description>3.2 via4_drw_Angle90: only orthogonal edges (0/90 degree) are allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>vmim_drw_Angle90</name>
+   <description>3.2 vmim_drw_Angle90: only orthogonal edges (0/90 degree) are allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topvia1_drw_Angle90</name>
+   <description>3.2 topvia1_drw_Angle90: only orthogonal edges (0/90 degree) are allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topvia2_drw_Angle90</name>
+   <description>3.2 topvia2_drw_Angle90: only orthogonal edges (0/90 degree) are allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>metal4_drw_Angle45</name>
+   <description>3.2 metal4_drw_Angle45: only 0/45/90 degree edges are allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>metal5_drw_Angle45</name>
+   <description>3.2 metal5_drw_Angle45: only 0/45/90 degree edges are allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topmetal1_drw_Angle45</name>
+   <description>3.2 topmetal1_drw_Angle45: only 0/45/90 degree edges are allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>topmetal2_drw_Angle45</name>
+   <description>3.2 topmetal2_drw_Angle45: only 0/45/90 degree edges are allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>M4.a</name>
+   <description>5.17. M4.a: Min. Metal4 width: 0.2 um.</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>M4.b</name>
+   <description>5.17. M4.b: Min. Metal4 space or notch: 0.21 um.</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>M4.e</name>
+   <description>5.17. M4.e: Min. Metal4 space if a line wider than 0.39 um with parallel run over 1.0 um: 0.24 um.</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>M4.f</name>
+   <description>5.17. M4.f: Min. Metal4 space if a line wider than 10.0 um with parallel run over 10.0 um: 0.6 um.</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>M4.g</name>
+   <description>5.17. M4.g: Min. 45-degree bent Metal4 width if bent length over 0.5 um: 0.24 um.</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>M4.i</name>
+   <description>5.17. M4.i: Min. Metal4 space with at least one 45-degree bent line: 0.24 um.</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>M5.a</name>
+   <description>5.17. M5.a: Min. Metal5 width: 0.2 um.</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>M5.b</name>
+   <description>5.17. M5.b: Min. Metal5 space or notch: 0.21 um.</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>M5.e</name>
+   <description>5.17. M5.e: Min. Metal5 space if a line wider than 0.39 um with parallel run over 1.0 um: 0.24 um.</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>M5.f</name>
+   <description>5.17. M5.f: Min. Metal5 space if a line wider than 10.0 um with parallel run over 10.0 um: 0.6 um.</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>M5.g</name>
+   <description>5.17. M5.g: Min. 45-degree bent Metal5 width if bent length over 0.5 um: 0.24 um.</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>M5.i</name>
+   <description>5.17. M5.i: Min. Metal5 space with at least one 45-degree bent line: 0.24 um.</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>M4Fil.c</name>
+   <description>5.18. M4Fil.c : Min. Metal4:filler space to Metal4 is 0.42 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>M4Fil.iso</name>
+   <description>5.18. M4Fil.iso : Metal4:filler must not touch or overlap Metal4 (isolation)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>M4Fil.a2</name>
+   <description>5.18. M4Fil.a2 : Max. Metal4:filler width is 5.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>M5Fil.c</name>
+   <description>5.18. M5Fil.c : Min. Metal5:filler space to Metal5 is 0.42 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>M5Fil.iso</name>
+   <description>5.18. M5Fil.iso : Metal5:filler must not touch or overlap Metal5 (isolation)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>M5Fil.a2</name>
+   <description>5.18. M5Fil.a2 : Max. Metal5:filler width is 5.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>V4.a</name>
+   <description>5.20. V4.a : Min. and max. Via4 width: 0.19 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>V4.b</name>
+   <description>5.20. V4.b : Min. Via4 space: 0.22 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>V4.b1</name>
+   <description>5.20. V4.b1 : Min. Via4 space in arrays larger than 3x3: 0.29 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>V4.c</name>
+   <description>5.20. V4.c : Min. Metal4 enclosure of Via4 is 0.005 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>V4.c1</name>
+   <description>5.20. V4.c1 : Min. Metal4 endcap enclosure of Via4 is 0.05 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>V4.c2</name>
+   <description>5.20. V4.c2 : Min. Metal5 enclosure of Via4 is 0.005 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>M5.c1</name>
+   <description>5.20. M5.c1 : Min. Metal5 endcap enclosure of Via4 is 0.05 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>TV1.a</name>
+   <description>5.21. TV1.a : Min. and max. TopVia1 width: 0.42 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>TV1.b</name>
+   <description>5.21. TV1.b : Min. TopVia1 space: 0.42 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>TV1.c</name>
+   <description>5.21. TV1.c : Min. Metal5 enclosure of TopVia1 is 0.1 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>TV1.d</name>
+   <description>5.21. TV1.d : Min. TopMetal1 enclosure of TopVia1 or Vmim is 0.42 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>TM1.a</name>
+   <description>5.22. TM1.a: Min. TopMetal1 width: 1.64 um.</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>TM1.b</name>
+   <description>5.22. TM1.b: Min. TopMetal1 space or notch: 1.64 um.</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>TM1Fil.c</name>
+   <description>5.23. TM1Fil.c : Min. TopMetal1:filler space to TopMetal1 is 3.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>TM1Fil.iso</name>
+   <description>5.23. TM1Fil.iso : TopMetal1:filler must not touch or overlap TopMetal1 (isolation)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>TM1Fil.a1</name>
+   <description>5.23. TM1Fil.a1 : Max. TopMetal1:filler width is 10.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>TM1Fil.b</name>
+   <description>5.23. TM1Fil.b : Min. TopMetal1:filler space to TopMetal1:filler is 3.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>TV2.a</name>
+   <description>5.24. TV2.a : Min. and max. TopVia2 width: 0.9 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>TV2.b</name>
+   <description>5.24. TV2.b : Min. TopVia2 space: 1.06 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>TV2.c</name>
+   <description>5.24. TV2.c : Min. TopMetal1 enclosure of TopVia2 is 0.5 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>TV2.d</name>
+   <description>5.24. TV2.d : Min. TopMetal2 enclosure of TopVia2 is 0.5 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>TM2.a</name>
+   <description>5.25. TM2.a: Min. TopMetal2 width: 2.0 um.</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>TM2.b</name>
+   <description>5.25. TM2.b: Min. TopMetal2 space or notch: 2.0 um.</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>TM2.bR</name>
+   <description>5.25. TM2.bR : Min. space of TopMetal2 lines if at least one line is wider than 5.0 um and the parallel run is more than 50.0 um is 5.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>TM2Fil.c</name>
+   <description>5.26. TM2Fil.c : Min. TopMetal2:filler space to TopMetal2 is 3.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>TM2Fil.iso</name>
+   <description>5.26. TM2Fil.iso : TopMetal2:filler must not touch or overlap TopMetal2 (isolation)</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>TM2Fil.a1</name>
+   <description>5.26. TM2Fil.a1 : Max. TopMetal2:filler width is 10.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>TM2Fil.b</name>
+   <description>5.26. TM2Fil.b : Min. TopMetal2:filler space to TopMetal2:filler is 3.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Pas.a</name>
+   <description>5.27. Pas.a:Min. Passiv width: 2.1 µm</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Pas.b</name>
+   <description>5.27. Pas.b: Min. Passiv space or notch: 3.5 µm</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Pas.c</name>
+   <description>5.27. Pas.c : Min. TopMetal2 enclosure of Passiv [Not checked outside of sealring (edge-seal-passive)] is 2.1 um </description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Pad.m</name>
+   <description>6.9. Pad.m : SBumpPad and CuPillarPad in same layout not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Pad.fR_M4</name>
+   <description>6.9. Pad.fR_M4 : Min. recommended M4 exit length is 7.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Pad.fR_M5</name>
+   <description>6.9. Pad.fR_M5 : Min. recommended M5 exit length is 7.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Pad.fR_TM1</name>
+   <description>6.9. Pad.fR_TM1 : Min. recommended TM1 exit length is 7.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Pad.fR_TM2</name>
+   <description>6.9. Pad.fR_TM2 : Min. recommended TM2 exit length is 7.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Pad.i</name>
+   <description>6.9. Pad.i : dfpad without TopMetal2 not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Pad.d</name>
+   <description>6.9. Pad.d : Min. Pad space to EdgeSeal is 7.5 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Pad.dR</name>
+   <description>6.9. Pad.dR : Min. recommended Pad to EdgeSeal space is 25.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Padc.a</name>
+   <description>6.9.2. Padc.a : CuPillarPad size is 35.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Padc.b</name>
+   <description>6.9.2. Padc.b : Min. CuPillarPad space is 40.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Padc.c</name>
+   <description>6.9.2. Padc.c : Min. TopMetal2 (within dfpad) enclosure of CuPillarPad is 7.5 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Padc.d</name>
+   <description>6.9.2. Padc.d : Min. CuPillarPad space to EdgeSeal is 30.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Padc.f</name>
+   <description>6.9.2. Padc.f: Allowed passivation opening shape is Circle only</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Padb.a</name>
+   <description>6.9. Padb.a : SBumpPad size is 60.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Padb.b</name>
+   <description>6.9. Padb.b : Min. SBumpPad space is 70.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Padb.c</name>
+   <description>6.9. Padb.c : Min. TopMetal2 (within dfpad) enclosure of SBumpPad is 10.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Padb.f</name>
+   <description>6.9. Padb.f: Allowed passivation opening shape Octagon , Circle</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Padb.d</name>
+   <description>6.9. Padb.d : Min. SBumpPad space to EdgeSeal is 50.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>PadU.w</name>
+   <description>6.9. PadU.w [5.27 litho floor, from Pas.a] : Min. UBM/passivation opening width is 2.1 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>PadU.s</name>
+   <description>6.9. PadU.s [5.27 litho floor, from Pas.b] : Min. UBM/passivation opening space is 3.5 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.l</name>
+   <description>6.10. Seal.l : No structures outside sealring boundary allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.n</name>
+   <description>6.10. Seal.n : Sealring must be enclosed by an unbroken Passiv ring</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.k</name>
+   <description>6.10. Seal.k : Min. EdgeSeal 45-degree corner length is 21.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.m</name>
+   <description>6.10. Seal.m : Only one sealring per chip allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.a_Metal4</name>
+   <description>6.10. Seal.a_Metal4 : Min. EdgeSeal-Metal4 width is 3.5 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.a_Metal5</name>
+   <description>6.10. Seal.a_Metal5 : Min. EdgeSeal-Metal5 width is 3.5 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.a_TopMetal1</name>
+   <description>6.10. Seal.a_TopMetal1 : Min. EdgeSeal-TopMetal1 width is 3.5 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.a_TopMetal2</name>
+   <description>6.10. Seal.a_TopMetal2 : Min. EdgeSeal-TopMetal2 width is 3.5 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.c1.Via4</name>
+   <description>6.10. Seal.c1.Via4 : EdgeSeal-Via4 ring width is 0.19 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.c2</name>
+   <description>6.10. Seal.c2 : EdgeSeal-TopVia1 ring width is 0.42 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.c3</name>
+   <description>6.10. Seal.c3 : EdgeSeal-TopVia2 ring width is 0.9 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.e</name>
+   <description>6.10. Seal.e : Min. Passiv ring width outside of sealring is 4.2 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.f.Metal4</name>
+   <description>6.10. Seal.f.Metal4 : Min. Passiv ring outside of sealring space to EdgeSeal-Metal4 is 1.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.f.Metal5</name>
+   <description>6.10. Seal.f.Metal5 : Min. Passiv ring outside of sealring space to EdgeSeal-Metal5 is 1.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.f.TopMetal1</name>
+   <description>6.10. Seal.f.TopMetal1 : Min. Passiv ring outside of sealring space to EdgeSeal-TopMetal1 is 1.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.f.TopMetal2</name>
+   <description>6.10. Seal.f.TopMetal2 : Min. Passiv ring outside of sealring space to EdgeSeal-TopMetal2 is 1.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.b_Metal4</name>
+   <description>6.10. Seal.b_Metal4 : Min. design Metal4 space to EdgeSeal-Metal4 is 0.21 um, touching not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.b_Metal5</name>
+   <description>6.10. Seal.b_Metal5 : Min. design Metal5 space to EdgeSeal-Metal5 is 0.21 um, touching not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.b_TopMetal1</name>
+   <description>6.10. Seal.b_TopMetal1 : Min. design TopMetal1 space to EdgeSeal-TopMetal1 is 1.64 um, touching not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.b_TopMetal2</name>
+   <description>6.10. Seal.b_TopMetal2 : Min. design TopMetal2 space to EdgeSeal-TopMetal2 is 2.0 um, touching not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.d.Via4</name>
+   <description>6.10. Seal.d.Via4 : Min. EdgeSeal enclosure of EdgeSeal-Via4 is 1.3 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.d.TopVia1</name>
+   <description>6.10. Seal.d.TopVia1 : Min. EdgeSeal enclosure of EdgeSeal-TopVia1 is 1.3 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.d.TopVia2</name>
+   <description>6.10. Seal.d.TopVia2 : Min. EdgeSeal enclosure of EdgeSeal-TopVia2 is 1.3 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.l1</name>
+   <description>6.10. Seal.l1 : Min. sealring boundary enclosure of EdgeSeal is 30.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>MIM.a</name>
+   <description>6.11. MIM.a : Min. MIM width is 1.14 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>MIM.b</name>
+   <description>6.11. MIM.b : Min. MIM space is 0.6 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>MIM.f</name>
+   <description>6.11. MIM.f : Min. MIM area per MIM device is 1.3 um2</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>MIM.g</name>
+   <description>6.11. MIM.g : Max. MIM area per MIM device is 5625.0 um2</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>MIM.c</name>
+   <description>6.11. MIM.c : Min. Metal5 enclosure of MIM is 0.6 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>MIM.d</name>
+   <description>6.11. MIM.d : Min. MIM enclosure of TopVia1 or Vmim is 0.36 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>MIM.e</name>
+   <description>6.11. MIM.e : Min. TopMetal1 space to MIM is 0.6 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>MIM.e.NoVia</name>
+   <description>6.11. MIM.e.NoVia : TopMetal1 over a MIM without a via between the two</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>MIM.h</name>
+   <description>6.11. MIM.h : TopVia1 must be over MIM</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>TFR.a</name>
+   <description>TFR.a : Min. ThinFilmRes width is 2.5 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>TFR.a1</name>
+   <description>TFR.a1 : Max. ThinFilmRes width is 20.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>TFR.b</name>
+   <description>TFR.b : Min. ThinFilmRes length is 3.5 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>TFR.b1</name>
+   <description>TFR.b1 : Max. ThinFilmRes length is 100.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>TFR.c</name>
+   <description>TFR.c : Min. ThinFilmRes space is 0.6 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>TFR.d1</name>
+   <description>TFR.d1 : Min. ThinFilmRes enclosure of Via4 is 0.07 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>TFR.d2</name>
+   <description>TFR.d2 : Min. ThinFilmRes endcap enclosure of Via4 is 0.1 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>TFR.e</name>
+   <description>TFR.e : Min. ThinFilmRes space to Metal4 is 0.6 um, and Metal4 may not touch or underlie the film</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>TFR.f1</name>
+   <description>TFR.f1 : Min. Metal5 over ThinFilmRes enclosure of Via4 is 0.07 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>TFR.f2</name>
+   <description>TFR.f2 : Min. Metal5 over ThinFilmRes endcap enclosure of Via4 is 0.2 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Slt.a_M4</name>
+   <description>7.3. Slt.a_M4 : Min. M4:slit width: 2.8 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Slt.b_M4</name>
+   <description>7.3. Slt.b_M4 : Max. M4:slit edge length: 20.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Slt.c_M4</name>
+   <description>7.3. Slt.c_M4 : Max. M4 width without requiring a slit: 30.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Slt.e_M4</name>
+   <description>7.3. Slt.e_M4 : No M4:slit required on pads</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Slt.e1_M4</name>
+   <description>7.3. Slt.e1_M4 : No M4:slit required on MIM</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Slt.f_M4</name>
+   <description>7.3. Slt.f_M4 : Min. M4 enclosure of M4:slit: 1.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Slt.h2_M4</name>
+   <description>7.3. Slt.h2_M4 : Min. M4:slit space to Via4: 0.3 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Slt.a_M5</name>
+   <description>7.3. Slt.a_M5 : Min. M5:slit width: 2.8 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Slt.b_M5</name>
+   <description>7.3. Slt.b_M5 : Max. M5:slit edge length: 20.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Slt.c_M5</name>
+   <description>7.3. Slt.c_M5 : Max. M5 width without requiring a slit: 30.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Slt.e_M5</name>
+   <description>7.3. Slt.e_M5 : No M5:slit required on pads</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Slt.e1_M5</name>
+   <description>7.3. Slt.e1_M5 : No M5:slit required on MIM</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Slt.f_M5</name>
+   <description>7.3. Slt.f_M5 : Min. M5 enclosure of M5:slit: 1.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Slt.g_M5</name>
+   <description>7.3. Slt.g_M5 : Min. M5:slit space to MIM: 0.6 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Slt.h2_M5</name>
+   <description>7.3. Slt.h2_M5 : Min. M5:slit space to TopVia1: 0.3 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Slt.a_TM1</name>
+   <description>7.3. Slt.a_TM1 : Min. TM1:slit width: 2.8 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Slt.b_TM1</name>
+   <description>7.3. Slt.b_TM1 : Max. TM1:slit edge length: 20.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Slt.c_TM1</name>
+   <description>7.3. Slt.c_TM1 : Max. TM1 width without requiring a slit: 30.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Slt.e_TM1</name>
+   <description>7.3. Slt.e_TM1 : No TM1:slit required on pads</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Slt.e1_TM1</name>
+   <description>7.3. Slt.e1_TM1 : No TM1:slit required on MIM</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Slt.f_TM1</name>
+   <description>7.3. Slt.f_TM1 : Min. TM1 enclosure of TM1:slit: 1.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Slt.g_TM1</name>
+   <description>7.3. Slt.g_TM1 : Min. TM1:slit space to MIM: 0.6 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Slt.h3</name>
+   <description>7.3. Slt.h3 : Min. TM1:slit space to TopVia2: 1.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Slt.a_TM2</name>
+   <description>7.3. Slt.a_TM2 : Min. TM2:slit width: 2.8 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Slt.b_TM2</name>
+   <description>7.3. Slt.b_TM2 : Max. TM2:slit edge length: 20.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Slt.c_TM2</name>
+   <description>7.3. Slt.c_TM2 : Max. TM2 width without requiring a slit: 30.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Slt.e_TM2</name>
+   <description>7.3. Slt.e_TM2 : No TM2:slit required on pads</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Slt.e1_TM2</name>
+   <description>7.3. Slt.e1_TM2 : No TM2:slit required on MIM</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Slt.f_TM2</name>
+   <description>7.3. Slt.f_TM2 : Min. TM2 enclosure of TM2:slit: 1.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Slt.h4</name>
+   <description>7.3. Slt.h4 : Min. TM2:slit space to TopVia2: 1.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>LBE.a</name>
+   <description>9.1. LBE.a: Min. LBE width: 100.0 µm</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>LBE.b</name>
+   <description>9.1. LBE.b: Max. LBE width: 1500.0 µm.</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>LBE.b1</name>
+   <description>9.1. LBE.b1: Max. LBE area (µm²): 250000.0 .um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>LBE.c</name>
+   <description>9.1. LBE.c: Min. LBE space or notch: 100.0 µm</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>LBE.d</name>
+   <description>9.1. LBE.d: Min. LBE space to inner edge of EdgeSeal: 150.0 µm</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>LBE.h</name>
+   <description>9.1. LBE.h: No LBE ring allowed.</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>LBE.b2</name>
+   <description>9.1. LBE.b2: Min. LBE area (µm²): 30000.0</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>LBE.e.dfPad</name>
+   <description>9.1. LBE.e.dfPad: Min. LBE space to dfpad: 50.0 µm</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>LBE.e.Passiv</name>
+   <description>9.1. LBE.e.Passiv: Min. LBE space to Passiv: 50.0 µm</description>
+   <categories>
+   </categories>
+  </category>
+ </categories>
+ <cells>
+  <cell>
+   <name>INTERPOSER</name>
+   <variant/>
+   <layout-name/>
+   <references>
+   </references>
+  </cell>
+ </cells>
+ <items>
+ </items>
+</report-database>

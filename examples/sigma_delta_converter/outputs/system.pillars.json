@@ -1,0 +1,273 @@
+{
+  "schema": "adk-pillar-manifest",
+  "version": "1.1.0",
+  "generator": "hyp_to_gds.py",
+  "assembly_gds": "cf_two_die_sigma_delta_gf180.draft_complete.gds",
+  "units": "um",
+  "methods": {
+    "cupillar_opt1": {
+      "IXN_spacing": 40.0,
+      "IXN_pitch": 75.0,
+      "IXN_pad_size": 35.0
+    },
+    "gf180mcu_flow_demo_pillar": {
+      "IXN_spacing": 40.0,
+      "IXN_pitch": 75.0,
+      "IXN_pad_size": 35.0
+    }
+  },
+  "pillars": [
+    {
+      "device_ref": "U1",
+      "pin_name": "PAD_CLK",
+      "method": "gf180mcu_flow_demo_pillar",
+      "x_um": 1037.52,
+      "y_um": 2084.305,
+      "diameter_um": 44,
+      "moved_by_auto_resolve": false
+    },
+    {
+      "device_ref": "U1",
+      "pin_name": "PAD_DAC",
+      "method": "gf180mcu_flow_demo_pillar",
+      "x_um": 962.48,
+      "y_um": 2084.305,
+      "diameter_um": 44,
+      "moved_by_auto_resolve": false
+    },
+    {
+      "device_ref": "U1",
+      "pin_name": "PAD_ISHIGH",
+      "method": "gf180mcu_flow_demo_pillar",
+      "x_um": 1187.6,
+      "y_um": 2084.305,
+      "diameter_um": 44,
+      "moved_by_auto_resolve": false
+    },
+    {
+      "device_ref": "U1",
+      "pin_name": "PAD_ISLOW",
+      "method": "gf180mcu_flow_demo_pillar",
+      "x_um": 1112.56,
+      "y_um": 2084.305,
+      "diameter_um": 44,
+      "moved_by_auto_resolve": false
+    },
+    {
+      "device_ref": "U1",
+      "pin_name": "PAD_MCLK",
+      "method": "gf180mcu_flow_demo_pillar",
+      "x_um": 1037.52,
+      "y_um": 2914.275,
+      "diameter_um": 44,
+      "moved_by_auto_resolve": false
+    },
+    {
+      "device_ref": "U1",
+      "pin_name": "PAD_RST_N",
+      "method": "gf180mcu_flow_demo_pillar",
+      "x_um": 962.48,
+      "y_um": 2914.275,
+      "diameter_um": 44,
+      "moved_by_auto_resolve": false
+    },
+    {
+      "device_ref": "U1",
+      "pin_name": "PAD_SEL",
+      "method": "gf180mcu_flow_demo_pillar",
+      "x_um": 887.44,
+      "y_um": 2914.275,
+      "diameter_um": 44,
+      "moved_by_auto_resolve": false
+    },
+    {
+      "device_ref": "U1",
+      "pin_name": "PAD_VDD_E0",
+      "method": "gf180mcu_flow_demo_pillar",
+      "x_um": 589.0,
+      "y_um": 2242.0,
+      "diameter_um": 44,
+      "moved_by_auto_resolve": false
+    },
+    {
+      "device_ref": "U1",
+      "pin_name": "PAD_VDD_E1",
+      "method": "gf180mcu_flow_demo_pillar",
+      "x_um": 589.0,
+      "y_um": 2677.0,
+      "diameter_um": 44,
+      "moved_by_auto_resolve": false
+    },
+    {
+      "device_ref": "U1",
+      "pin_name": "PAD_VDD_W0",
+      "method": "gf180mcu_flow_demo_pillar",
+      "x_um": 1411.0,
+      "y_um": 2242.0,
+      "diameter_um": 44,
+      "moved_by_auto_resolve": false
+    },
+    {
+      "device_ref": "U1",
+      "pin_name": "PAD_VDD_W1",
+      "method": "gf180mcu_flow_demo_pillar",
+      "x_um": 1411.0,
+      "y_um": 2677.0,
+      "diameter_um": 44,
+      "moved_by_auto_resolve": false
+    },
+    {
+      "device_ref": "U1",
+      "pin_name": "PAD_VSS_E0",
+      "method": "gf180mcu_flow_demo_pillar",
+      "x_um": 589.0,
+      "y_um": 2327.0,
+      "diameter_um": 44,
+      "moved_by_auto_resolve": false
+    },
+    {
+      "device_ref": "U1",
+      "pin_name": "PAD_VSS_E1",
+      "method": "gf180mcu_flow_demo_pillar",
+      "x_um": 589.0,
+      "y_um": 2757.0,
+      "diameter_um": 44,
+      "moved_by_auto_resolve": false
+    },
+    {
+      "device_ref": "U1",
+      "pin_name": "PAD_VSS_W0",
+      "method": "gf180mcu_flow_demo_pillar",
+      "x_um": 1411.0,
+      "y_um": 2327.0,
+      "diameter_um": 44,
+      "moved_by_auto_resolve": false
+    },
+    {
+      "device_ref": "U1",
+      "pin_name": "PAD_VSS_W1",
+      "method": "gf180mcu_flow_demo_pillar",
+      "x_um": 1411.0,
+      "y_um": 2757.0,
+      "diameter_um": 44,
+      "moved_by_auto_resolve": false
+    },
+    {
+      "device_ref": "U2",
+      "pin_name": "PAD_CLK",
+      "method": "cupillar_opt1",
+      "x_um": 1000.0,
+      "y_um": 1400.0,
+      "diameter_um": 44,
+      "moved_by_auto_resolve": false
+    },
+    {
+      "device_ref": "U2",
+      "pin_name": "PAD_CM",
+      "method": "cupillar_opt1",
+      "x_um": 1328.0,
+      "y_um": 1400.0,
+      "diameter_um": 44,
+      "moved_by_auto_resolve": false
+    },
+    {
+      "device_ref": "U2",
+      "pin_name": "PAD_DAC",
+      "method": "cupillar_opt1",
+      "x_um": 918.0,
+      "y_um": 1400.0,
+      "diameter_um": 44,
+      "moved_by_auto_resolve": false
+    },
+    {
+      "device_ref": "U2",
+      "pin_name": "PAD_IBIAS",
+      "method": "cupillar_opt1",
+      "x_um": 1246.0,
+      "y_um": 1400.0,
+      "diameter_um": 44,
+      "moved_by_auto_resolve": false
+    },
+    {
+      "device_ref": "U2",
+      "pin_name": "PAD_ISHIGH",
+      "method": "cupillar_opt1",
+      "x_um": 1164.0,
+      "y_um": 1400.0,
+      "diameter_um": 44,
+      "moved_by_auto_resolve": false
+    },
+    {
+      "device_ref": "U2",
+      "pin_name": "PAD_ISLOW",
+      "method": "cupillar_opt1",
+      "x_um": 1082.0,
+      "y_um": 1400.0,
+      "diameter_um": 44,
+      "moved_by_auto_resolve": false
+    },
+    {
+      "device_ref": "U2",
+      "pin_name": "PAD_VDD_E0",
+      "method": "cupillar_opt1",
+      "x_um": 600.0,
+      "y_um": 775.0,
+      "diameter_um": 44,
+      "moved_by_auto_resolve": false
+    },
+    {
+      "device_ref": "U2",
+      "pin_name": "PAD_VDD_E1",
+      "method": "cupillar_opt1",
+      "x_um": 600.0,
+      "y_um": 1045.0,
+      "diameter_um": 44,
+      "moved_by_auto_resolve": false
+    },
+    {
+      "device_ref": "U2",
+      "pin_name": "PAD_VDD_W0",
+      "method": "cupillar_opt1",
+      "x_um": 1400.0,
+      "y_um": 775.0,
+      "diameter_um": 44,
+      "moved_by_auto_resolve": false
+    },
+    {
+      "device_ref": "U2",
+      "pin_name": "PAD_VDD_W1",
+      "method": "cupillar_opt1",
+      "x_um": 1400.0,
+      "y_um": 1045.0,
+      "diameter_um": 44,
+      "moved_by_auto_resolve": false
+    },
+    {
+      "device_ref": "U2",
+      "pin_name": "PAD_VIN",
+      "method": "cupillar_opt1",
+      "x_um": 836.0,
+      "y_um": 1400.0,
+      "diameter_um": 44,
+      "moved_by_auto_resolve": false
+    },
+    {
+      "device_ref": "U2",
+      "pin_name": "PAD_VSS_E0",
+      "method": "cupillar_opt1",
+      "x_um": 600.0,
+      "y_um": 951.0,
+      "diameter_um": 44,
+      "moved_by_auto_resolve": false
+    },
+    {
+      "device_ref": "U2",
+      "pin_name": "PAD_VSS_W0",
+      "method": "cupillar_opt1",
+      "x_um": 1400.0,
+      "y_um": 951.0,
+      "diameter_um": 44,
+      "moved_by_auto_resolve": false
+    }
+  ]
+}

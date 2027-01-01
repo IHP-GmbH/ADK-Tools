@@ -1,0 +1,570 @@
+{
+  "format": "interposer_pnr.route_report",
+  "version": 1,
+  "assembly": "cf_two_die_sigma_delta_gf180",
+  "rules_source": {
+    "interconnect_methods": {
+      "source": "/work/two_die_sigma_delta_gf180/inputs/registry/interconnect_pdk/manifest/interconnect_methods.json",
+      "sha256": "eb3ff62df9aae35d3263cba41353c869915fa36a3714db0430278913fc983bcc",
+      "version": "1.2"
+    },
+    "routing_tech": {
+      "source": "/opt/adk-tools/staging/interposer-pnr/src/interposer_pnr/descriptors/ihp_sg13g2_intm4tm2_rdl2.routing_tech.json",
+      "sha256": "d4da4eb320562d1b7128ce7529f99d05e16eb38950cf4860398451533fe2cc28",
+      "version": "1.4"
+    }
+  },
+  "inputs": {
+    "chiplet": {
+      "source": "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/design.chiplet",
+      "sha256": "b510ea6c1df53ee650a8358fa4e1f345c91c3309d338291e9172ce6aaf5c7076"
+    },
+    "bumps": {
+      "source": "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/pnr/bumps.json",
+      "sha256": "6023c18ce05fb9330f3901d45155f040c15b2f99041a7067ebca0121f0920a15"
+    }
+  },
+  "attachment_anchor": {
+    "descriptor_anchor": "ihp_cupillar_anchor",
+    "status": "verified",
+    "dies": {
+      "U1": {
+        "method": "gf180mcu_flow_demo_pillar",
+        "fab_anchor": "ihp_cupillar_anchor",
+        "status": "verified"
+      },
+      "U2": {
+        "method": "cupillar_opt1",
+        "fab_anchor": "ihp_cupillar_anchor",
+        "status": "verified"
+      }
+    }
+  },
+  "backend": "openroad grt+drt",
+  "openroad": "/nix/store/ihqbw193x4qgdal58v4fczbaq1j3pc03-openroad-2026-02-17/bin/openroad",
+  "route_layer": "TopMetal2",
+  "route_layers": [
+    "TopMetal1",
+    "TopMetal2"
+  ],
+  "nets_requested": 13,
+  "nets_routed": 13,
+  "fully_routed": true,
+  "unrouted": [],
+  "logical_nets": 13,
+  "logical_nets_with_copper": 13,
+  "segments": 93,
+  "wirelength_um": 17982.66,
+  "layers_used": [
+    "TopMetal1",
+    "TopMetal2"
+  ],
+  "drc_violations": 0,
+  "endpoint_bodies_checked": 37,
+  "foreign_endpoint_contacts": 0,
+  "missing_endpoint_contacts": 0,
+  "spacing_check": {
+    "layers": {
+      "TopMetal1": {
+        "min_spacing_um": 1.64,
+        "width_rules": []
+      },
+      "TopMetal2": {
+        "min_spacing_um": 2.0,
+        "width_rules": [
+          "TM2.bR"
+        ]
+      }
+    },
+    "shapes": 194,
+    "pairs_measured": 25,
+    "gaps_fail_route": true,
+    "shorts": [],
+    "gaps": []
+  },
+  "nets": [
+    {
+      "net": "CLK_n",
+      "class": "signal",
+      "requirement": {
+        "from": "default",
+        "width_um": null
+      },
+      "state": "default",
+      "endpoints": {
+        "requested": 2,
+        "routed": 2
+      },
+      "layers": {
+        "TopMetal1": {
+          "required_um": 1.64,
+          "from": "default",
+          "widths_um": [
+            1.64
+          ],
+          "narrowest_um": 1.64,
+          "tapered_um": 0.0,
+          "tapered_share": 0.0
+        },
+        "TopMetal2": {
+          "required_um": 2.0,
+          "from": "default",
+          "widths_um": [
+            2.0
+          ],
+          "narrowest_um": 2.0,
+          "tapered_um": 0.0,
+          "tapered_share": 0.0
+        }
+      },
+      "segments": 3,
+      "wirelength_um": 675.6,
+      "vias": {
+        "TopVia2_C": 2
+      }
+    },
+    {
+      "net": "DAC_n",
+      "class": "signal",
+      "requirement": {
+        "from": "default",
+        "width_um": null
+      },
+      "state": "default",
+      "endpoints": {
+        "requested": 2,
+        "routed": 2
+      },
+      "layers": {
+        "TopMetal2": {
+          "required_um": 2.0,
+          "from": "default",
+          "widths_um": [
+            2.0
+          ],
+          "narrowest_um": 2.0,
+          "tapered_um": 0.0,
+          "tapered_share": 0.0
+        }
+      },
+      "segments": 2,
+      "wirelength_um": 679.28,
+      "vias": {}
+    },
+    {
+      "net": "GND",
+      "class": "ground",
+      "requirement": {
+        "from": "default",
+        "width_um": null
+      },
+      "state": "default",
+      "endpoints": {
+        "requested": 7,
+        "routed": 7
+      },
+      "layers": {
+        "TopMetal1": {
+          "required_um": 1.64,
+          "from": "default",
+          "widths_um": [
+            1.64
+          ],
+          "narrowest_um": 1.64,
+          "tapered_um": 0.0,
+          "tapered_share": 0.0
+        },
+        "TopMetal2": {
+          "required_um": 2.0,
+          "from": "default",
+          "widths_um": [
+            2.0
+          ],
+          "narrowest_um": 2.0,
+          "tapered_um": 0.0,
+          "tapered_share": 0.0
+        }
+      },
+      "segments": 26,
+      "wirelength_um": 4634.8,
+      "vias": {
+        "TopVia2_C": 10
+      }
+    },
+    {
+      "net": "ISHIGH_n",
+      "class": "signal",
+      "requirement": {
+        "from": "default",
+        "width_um": null
+      },
+      "state": "default",
+      "endpoints": {
+        "requested": 2,
+        "routed": 2
+      },
+      "layers": {
+        "TopMetal1": {
+          "required_um": 1.64,
+          "from": "default",
+          "widths_um": [
+            1.64
+          ],
+          "narrowest_um": 1.64,
+          "tapered_um": 0.0,
+          "tapered_share": 0.0
+        },
+        "TopMetal2": {
+          "required_um": 2.0,
+          "from": "default",
+          "widths_um": [
+            2.0
+          ],
+          "narrowest_um": 2.0,
+          "tapered_um": 0.0,
+          "tapered_share": 0.0
+        }
+      },
+      "segments": 3,
+      "wirelength_um": 663.6,
+      "vias": {
+        "TopVia2_C": 2
+      }
+    },
+    {
+      "net": "ISLOW_n",
+      "class": "signal",
+      "requirement": {
+        "from": "default",
+        "width_um": null
+      },
+      "state": "default",
+      "endpoints": {
+        "requested": 2,
+        "routed": 2
+      },
+      "layers": {
+        "TopMetal2": {
+          "required_um": 2.0,
+          "from": "default",
+          "widths_um": [
+            2.0
+          ],
+          "narrowest_um": 2.0,
+          "tapered_um": 0.0,
+          "tapered_share": 0.0
+        }
+      },
+      "segments": 2,
+      "wirelength_um": 667.28,
+      "vias": {}
+    },
+    {
+      "net": "U1_PAD_MCLK",
+      "class": "signal",
+      "requirement": {
+        "from": "default",
+        "width_um": null
+      },
+      "state": "default",
+      "endpoints": {
+        "requested": 2,
+        "routed": 2
+      },
+      "layers": {
+        "TopMetal1": {
+          "required_um": 1.64,
+          "from": "default",
+          "widths_um": [
+            1.64
+          ],
+          "narrowest_um": 1.64,
+          "tapered_um": 0.0,
+          "tapered_share": 0.0
+        },
+        "TopMetal2": {
+          "required_um": 2.0,
+          "from": "default",
+          "widths_um": [
+            2.0
+          ],
+          "narrowest_um": 2.0,
+          "tapered_um": 0.0,
+          "tapered_share": 0.0
+        }
+      },
+      "segments": 4,
+      "wirelength_um": 462.59,
+      "vias": {
+        "TopVia2_C": 2
+      }
+    },
+    {
+      "net": "U1_PAD_RST_N",
+      "class": "signal",
+      "requirement": {
+        "from": "default",
+        "width_um": null
+      },
+      "state": "default",
+      "endpoints": {
+        "requested": 2,
+        "routed": 2
+      },
+      "layers": {
+        "TopMetal2": {
+          "required_um": 2.0,
+          "from": "default",
+          "widths_um": [
+            2.0
+          ],
+          "narrowest_um": 2.0,
+          "tapered_um": 0.0,
+          "tapered_share": 0.0
+        }
+      },
+      "segments": 1,
+      "wirelength_um": 386.91,
+      "vias": {}
+    },
+    {
+      "net": "U1_PAD_SEL",
+      "class": "signal",
+      "requirement": {
+        "from": "default",
+        "width_um": null
+      },
+      "state": "default",
+      "endpoints": {
+        "requested": 2,
+        "routed": 2
+      },
+      "layers": {
+        "TopMetal2": {
+          "required_um": 2.0,
+          "from": "default",
+          "widths_um": [
+            2.0
+          ],
+          "narrowest_um": 2.0,
+          "tapered_um": 0.0,
+          "tapered_share": 0.0
+        }
+      },
+      "segments": 3,
+      "wirelength_um": 391.04,
+      "vias": {}
+    },
+    {
+      "net": "U2_PAD_CM",
+      "class": "signal",
+      "requirement": {
+        "from": "default",
+        "width_um": null
+      },
+      "state": "default",
+      "endpoints": {
+        "requested": 2,
+        "routed": 2
+      },
+      "layers": {
+        "TopMetal1": {
+          "required_um": 1.64,
+          "from": "default",
+          "widths_um": [
+            1.64
+          ],
+          "narrowest_um": 1.64,
+          "tapered_um": 0.0,
+          "tapered_share": 0.0
+        },
+        "TopMetal2": {
+          "required_um": 2.0,
+          "from": "default",
+          "widths_um": [
+            2.0
+          ],
+          "narrowest_um": 2.0,
+          "tapered_um": 0.0,
+          "tapered_share": 0.0
+        }
+      },
+      "segments": 4,
+      "wirelength_um": 809.96,
+      "vias": {
+        "TopVia2_C": 2
+      }
+    },
+    {
+      "net": "U2_PAD_IBIAS",
+      "class": "signal",
+      "requirement": {
+        "from": "default",
+        "width_um": null
+      },
+      "state": "default",
+      "endpoints": {
+        "requested": 2,
+        "routed": 2
+      },
+      "layers": {
+        "TopMetal1": {
+          "required_um": 1.64,
+          "from": "default",
+          "widths_um": [
+            1.64
+          ],
+          "narrowest_um": 1.64,
+          "tapered_um": 0.0,
+          "tapered_share": 0.0
+        },
+        "TopMetal2": {
+          "required_um": 2.0,
+          "from": "default",
+          "widths_um": [
+            2.0
+          ],
+          "narrowest_um": 2.0,
+          "tapered_um": 0.0,
+          "tapered_share": 0.0
+        }
+      },
+      "segments": 5,
+      "wirelength_um": 1031.96,
+      "vias": {
+        "TopVia2_C": 2
+      }
+    },
+    {
+      "net": "U2_PAD_VIN",
+      "class": "signal",
+      "requirement": {
+        "from": "default",
+        "width_um": null
+      },
+      "state": "default",
+      "endpoints": {
+        "requested": 2,
+        "routed": 2
+      },
+      "layers": {
+        "TopMetal1": {
+          "required_um": 1.64,
+          "from": "default",
+          "widths_um": [
+            1.64
+          ],
+          "narrowest_um": 1.64,
+          "tapered_um": 0.0,
+          "tapered_share": 0.0
+        },
+        "TopMetal2": {
+          "required_um": 2.0,
+          "from": "default",
+          "widths_um": [
+            2.0
+          ],
+          "narrowest_um": 2.0,
+          "tapered_um": 0.0,
+          "tapered_share": 0.0
+        }
+      },
+      "segments": 5,
+      "wirelength_um": 1115.96,
+      "vias": {
+        "TopVia2_C": 2
+      }
+    },
+    {
+      "net": "V12",
+      "class": "power",
+      "requirement": {
+        "from": "default",
+        "width_um": null
+      },
+      "state": "default",
+      "endpoints": {
+        "requested": 3,
+        "routed": 3
+      },
+      "layers": {
+        "TopMetal1": {
+          "required_um": 1.64,
+          "from": "default",
+          "widths_um": [
+            1.64
+          ],
+          "narrowest_um": 1.64,
+          "tapered_um": 0.0,
+          "tapered_share": 0.0
+        },
+        "TopMetal2": {
+          "required_um": 2.0,
+          "from": "default",
+          "widths_um": [
+            2.0
+          ],
+          "narrowest_um": 2.0,
+          "tapered_um": 0.0,
+          "tapered_share": 0.0
+        }
+      },
+      "segments": 11,
+      "wirelength_um": 1856.56,
+      "vias": {
+        "TopVia2_C": 4
+      }
+    },
+    {
+      "net": "V33",
+      "class": "power",
+      "requirement": {
+        "from": "default",
+        "width_um": null
+      },
+      "state": "default",
+      "endpoints": {
+        "requested": 7,
+        "routed": 7
+      },
+      "layers": {
+        "TopMetal1": {
+          "required_um": 1.64,
+          "from": "default",
+          "widths_um": [
+            1.64
+          ],
+          "narrowest_um": 1.64,
+          "tapered_um": 0.0,
+          "tapered_share": 0.0
+        },
+        "TopMetal2": {
+          "required_um": 2.0,
+          "from": "default",
+          "widths_um": [
+            2.0
+          ],
+          "narrowest_um": 2.0,
+          "tapered_um": 0.0,
+          "tapered_share": 0.0
+        }
+      },
+      "segments": 24,
+      "wirelength_um": 4607.12,
+      "vias": {
+        "TopVia2_C": 6
+      }
+    }
+  ],
+  "engine_derived_bumps": false,
+  "traces": "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/pnr/traces.json",
+  "traces_sha256": "29130c9783457896a8efcc1036181475899c78ce3b61fa49e6ab51fc8adaef81",
+  "routed_def": "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/pnr/work/cf_two_die_sigma_delta_gf180.routed.def",
+  "notes": [
+    "net 'GND': the wire end at (564, 2328.8) um stopped on the PIN bar of its landing 'U1__GND'; written half its width further in, at (565, 2328.8) um",
+    "net 'GND': the wire end at (564, 2755.52) um stopped on the PIN bar of its landing 'U1__GND_1'; written half its width further in, at (565, 2755.52) um",
+    "net 'V33': the wire end at (564, 2240.52) um stopped on the PIN bar of its landing 'U1__V33'; written half its width further in, at (565, 2240.52) um",
+    "net 'V33': the wire end at (564, 2675.52) um stopped on the PIN bar of its landing 'U1__V33_1'; written half its width further in, at (565, 2675.52) um"
+  ],
+  "log": "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/pnr/openroad.log"
+}

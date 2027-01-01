@@ -1,0 +1,29 @@
+{
+  "format": "chiplet-eda-views-transistor/v1",
+  "dialect": "spice",
+  "netlist_kind": "schematic",
+  "top": "pad_gf180",
+  "top_form": "subckt",
+  "pins": [
+    {
+      "name": "p",
+      "role": "signal"
+    },
+    {
+      "name": "vss",
+      "role": "supply"
+    }
+  ],
+  "devices": [],
+  "local_subckts": [],
+  "pdk": {
+    "name": "gf180mcuD",
+    "revision": "7636804aa430fed842535e3d660f94de8ac4754c"
+  },
+  "files": [
+    {
+      "file": "pad_gf180.spice",
+      "sha256": "2e464760debccfa6c53277826ec9209cc73d6ef0f8a8d94f5bf9a50a3599d0cb"
+    }
+  ]
+}

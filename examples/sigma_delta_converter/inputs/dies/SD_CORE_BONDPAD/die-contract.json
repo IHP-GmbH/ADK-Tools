@@ -1,0 +1,252 @@
+{
+  "schema": "die-output-contract",
+  "version": "1.1",
+  "die": {
+    "name": "SD_CORE_BONDPAD",
+    "layout": "layout.gds",
+    "layout_sha256": "c3ae28b1c9d51befba6672f7ae4010cbccc860f2615a06305bb86c69e1df233e",
+    "top_cell": "SD_CORE_BONDPAD",
+    "dbu_um": 0.001,
+    "bbox_um": [
+      0.0,
+      0.0,
+      1000.0,
+      1000.0
+    ],
+    "frame": "die_local_gds_origin"
+  },
+  "process": {
+    "pdk": "gf180mcuD",
+    "pdk_version": "77cb86086e6bcded39e5e3f2d25ab234b6cdee65"
+  },
+  "build_record": {
+    "path": "build-record.json",
+    "sha256": "d58f350acbaa9045f3d8e5ef8216a6f00fdbfc7e78fd91bbf3d9440babae9329"
+  },
+  "inventory": {
+    "kind": "pins_json",
+    "path": "pins.json",
+    "sha256": "470f115b915303be0ac560ba54b2c76778d2960dc140eed9238fb578e5d96ad6"
+  },
+  "terminals": [
+    {
+      "name": "PAD_VDD_E0",
+      "pad_index": 0,
+      "role": "power",
+      "direction": "bidir",
+      "port": "VDD",
+      "ordinal": 0,
+      "opening": {
+        "purpose": "aperture",
+        "gds_layer": 37,
+        "gds_datatype": 0,
+        "shape": "rectangle"
+      },
+      "supply_domain": "VDD"
+    },
+    {
+      "name": "PAD_VSS_E0",
+      "pad_index": 1,
+      "role": "ground",
+      "direction": "bidir",
+      "port": "VSS",
+      "ordinal": 0,
+      "opening": {
+        "purpose": "aperture",
+        "gds_layer": 37,
+        "gds_datatype": 0,
+        "shape": "rectangle"
+      },
+      "supply_domain": "VSS"
+    },
+    {
+      "name": "PAD_VDD_E1",
+      "pad_index": 2,
+      "role": "power",
+      "direction": "bidir",
+      "port": "VDD",
+      "ordinal": 1,
+      "opening": {
+        "purpose": "aperture",
+        "gds_layer": 37,
+        "gds_datatype": 0,
+        "shape": "rectangle"
+      },
+      "supply_domain": "VDD"
+    },
+    {
+      "name": "PAD_VSS_E1",
+      "pad_index": 3,
+      "role": "ground",
+      "direction": "bidir",
+      "port": "VSS",
+      "ordinal": 1,
+      "opening": {
+        "purpose": "aperture",
+        "gds_layer": 37,
+        "gds_datatype": 0,
+        "shape": "rectangle"
+      },
+      "supply_domain": "VSS"
+    },
+    {
+      "name": "PAD_MCLK",
+      "pad_index": 4,
+      "role": "signal",
+      "direction": "input",
+      "port": "MCLK",
+      "ordinal": 0,
+      "opening": {
+        "purpose": "aperture",
+        "gds_layer": 37,
+        "gds_datatype": 0,
+        "shape": "rectangle"
+      }
+    },
+    {
+      "name": "PAD_RST_N",
+      "pad_index": 5,
+      "role": "signal",
+      "direction": "input",
+      "port": "RST_N",
+      "ordinal": 0,
+      "opening": {
+        "purpose": "aperture",
+        "gds_layer": 37,
+        "gds_datatype": 0,
+        "shape": "rectangle"
+      }
+    },
+    {
+      "name": "PAD_SEL",
+      "pad_index": 6,
+      "role": "signal",
+      "direction": "input",
+      "port": "SEL",
+      "ordinal": 0,
+      "opening": {
+        "purpose": "aperture",
+        "gds_layer": 37,
+        "gds_datatype": 0,
+        "shape": "rectangle"
+      }
+    },
+    {
+      "name": "PAD_VDD_W0",
+      "pad_index": 7,
+      "role": "power",
+      "direction": "bidir",
+      "port": "VDD",
+      "ordinal": 2,
+      "opening": {
+        "purpose": "aperture",
+        "gds_layer": 37,
+        "gds_datatype": 0,
+        "shape": "rectangle"
+      },
+      "supply_domain": "VDD"
+    },
+    {
+      "name": "PAD_VSS_W0",
+      "pad_index": 8,
+      "role": "ground",
+      "direction": "bidir",
+      "port": "VSS",
+      "ordinal": 2,
+      "opening": {
+        "purpose": "aperture",
+        "gds_layer": 37,
+        "gds_datatype": 0,
+        "shape": "rectangle"
+      },
+      "supply_domain": "VSS"
+    },
+    {
+      "name": "PAD_VDD_W1",
+      "pad_index": 9,
+      "role": "power",
+      "direction": "bidir",
+      "port": "VDD",
+      "ordinal": 3,
+      "opening": {
+        "purpose": "aperture",
+        "gds_layer": 37,
+        "gds_datatype": 0,
+        "shape": "rectangle"
+      },
+      "supply_domain": "VDD"
+    },
+    {
+      "name": "PAD_VSS_W1",
+      "pad_index": 10,
+      "role": "ground",
+      "direction": "bidir",
+      "port": "VSS",
+      "ordinal": 3,
+      "opening": {
+        "purpose": "aperture",
+        "gds_layer": 37,
+        "gds_datatype": 0,
+        "shape": "rectangle"
+      },
+      "supply_domain": "VSS"
+    },
+    {
+      "name": "PAD_ISHIGH",
+      "pad_index": 11,
+      "role": "signal",
+      "direction": "input",
+      "port": "ISHIGH",
+      "ordinal": 0,
+      "opening": {
+        "purpose": "aperture",
+        "gds_layer": 37,
+        "gds_datatype": 0,
+        "shape": "rectangle"
+      }
+    },
+    {
+      "name": "PAD_ISLOW",
+      "pad_index": 12,
+      "role": "signal",
+      "direction": "input",
+      "port": "ISLOW",
+      "ordinal": 0,
+      "opening": {
+        "purpose": "aperture",
+        "gds_layer": 37,
+        "gds_datatype": 0,
+        "shape": "rectangle"
+      }
+    },
+    {
+      "name": "PAD_CLK",
+      "pad_index": 13,
+      "role": "signal",
+      "direction": "output",
+      "port": "CLK",
+      "ordinal": 0,
+      "opening": {
+        "purpose": "aperture",
+        "gds_layer": 37,
+        "gds_datatype": 0,
+        "shape": "rectangle"
+      }
+    },
+    {
+      "name": "PAD_DAC",
+      "pad_index": 14,
+      "role": "signal",
+      "direction": "output",
+      "port": "DAC",
+      "ordinal": 0,
+      "opening": {
+        "purpose": "aperture",
+        "gds_layer": 37,
+        "gds_datatype": 0,
+        "shape": "rectangle"
+      }
+    }
+  ],
+  "generator": "chiplet-flow emit-ready-die"
+}

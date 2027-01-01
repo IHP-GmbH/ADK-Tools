@@ -1,0 +1,225 @@
+{
+  "form": "net-pins/1",
+  "design_chiplet": "b510ea6c1df53ee650a8358fa4e1f345c91c3309d338291e9172ce6aaf5c7076",
+  "routed_geometry": "3ee64836f03fbb80014693e6adb7d4fa9b323c54802a603b2247c5eadc5c8535",
+  "nets": [
+    {
+      "name": "CLK_n",
+      "routed": true,
+      "pins": [
+        {
+          "ref": "U1",
+          "pin": "PAD_CLK",
+          "role": "SIGNAL"
+        },
+        {
+          "ref": "U2",
+          "pin": "PAD_CLK",
+          "role": "SIGNAL"
+        }
+      ]
+    },
+    {
+      "name": "DAC_n",
+      "routed": true,
+      "pins": [
+        {
+          "ref": "U1",
+          "pin": "PAD_DAC",
+          "role": "SIGNAL"
+        },
+        {
+          "ref": "U2",
+          "pin": "PAD_DAC",
+          "role": "SIGNAL"
+        }
+      ]
+    },
+    {
+      "name": "ISHIGH_n",
+      "routed": true,
+      "pins": [
+        {
+          "ref": "U2",
+          "pin": "PAD_ISHIGH",
+          "role": "SIGNAL"
+        },
+        {
+          "ref": "U1",
+          "pin": "PAD_ISHIGH",
+          "role": "SIGNAL"
+        }
+      ]
+    },
+    {
+      "name": "ISLOW_n",
+      "routed": true,
+      "pins": [
+        {
+          "ref": "U2",
+          "pin": "PAD_ISLOW",
+          "role": "SIGNAL"
+        },
+        {
+          "ref": "U1",
+          "pin": "PAD_ISLOW",
+          "role": "SIGNAL"
+        }
+      ]
+    },
+    {
+      "name": "U1_PAD_MCLK",
+      "routed": true,
+      "pins": [
+        {
+          "ref": "U1",
+          "pin": "PAD_MCLK",
+          "role": "SIGNAL"
+        }
+      ]
+    },
+    {
+      "name": "U1_PAD_RST_N",
+      "routed": true,
+      "pins": [
+        {
+          "ref": "U1",
+          "pin": "PAD_RST_N",
+          "role": "SIGNAL"
+        }
+      ]
+    },
+    {
+      "name": "U1_PAD_SEL",
+      "routed": true,
+      "pins": [
+        {
+          "ref": "U1",
+          "pin": "PAD_SEL",
+          "role": "SIGNAL"
+        }
+      ]
+    },
+    {
+      "name": "U2_PAD_CM",
+      "routed": true,
+      "pins": [
+        {
+          "ref": "U2",
+          "pin": "PAD_CM",
+          "role": "SIGNAL"
+        }
+      ]
+    },
+    {
+      "name": "U2_PAD_IBIAS",
+      "routed": true,
+      "pins": [
+        {
+          "ref": "U2",
+          "pin": "PAD_IBIAS",
+          "role": "SIGNAL"
+        }
+      ]
+    },
+    {
+      "name": "U2_PAD_VIN",
+      "routed": true,
+      "pins": [
+        {
+          "ref": "U2",
+          "pin": "PAD_VIN",
+          "role": "SIGNAL"
+        }
+      ]
+    },
+    {
+      "name": "GND",
+      "routed": true,
+      "pins": [
+        {
+          "ref": "U1",
+          "pin": "PAD_VSS_E0",
+          "role": "GROUND"
+        },
+        {
+          "ref": "U1",
+          "pin": "PAD_VSS_E1",
+          "role": "GROUND"
+        },
+        {
+          "ref": "U1",
+          "pin": "PAD_VSS_W0",
+          "role": "GROUND"
+        },
+        {
+          "ref": "U1",
+          "pin": "PAD_VSS_W1",
+          "role": "GROUND"
+        },
+        {
+          "ref": "U2",
+          "pin": "PAD_VSS_E0",
+          "role": "GROUND"
+        },
+        {
+          "ref": "U2",
+          "pin": "PAD_VSS_W0",
+          "role": "GROUND"
+        }
+      ]
+    },
+    {
+      "name": "V12",
+      "routed": true,
+      "pins": [
+        {
+          "ref": "U2",
+          "pin": "PAD_VDD_E1",
+          "role": "POWER"
+        },
+        {
+          "ref": "U2",
+          "pin": "PAD_VDD_W1",
+          "role": "POWER"
+        }
+      ]
+    },
+    {
+      "name": "V33",
+      "routed": true,
+      "pins": [
+        {
+          "ref": "U1",
+          "pin": "PAD_VDD_E0",
+          "role": "POWER"
+        },
+        {
+          "ref": "U1",
+          "pin": "PAD_VDD_E1",
+          "role": "POWER"
+        },
+        {
+          "ref": "U1",
+          "pin": "PAD_VDD_W0",
+          "role": "POWER"
+        },
+        {
+          "ref": "U1",
+          "pin": "PAD_VDD_W1",
+          "role": "POWER"
+        },
+        {
+          "ref": "U2",
+          "pin": "PAD_VDD_E0",
+          "role": "POWER"
+        },
+        {
+          "ref": "U2",
+          "pin": "PAD_VDD_W0",
+          "role": "POWER"
+        }
+      ]
+    }
+  ]
+}

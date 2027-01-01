@@ -1,0 +1,92 @@
+{
+ "assumed": {
+  "edge_clearance_um": {
+   "value": 100.0,
+   "why": "pad metal to prBoundary; room for a future seal ring and dicing lane of unknown width"
+  },
+  "pad_size_um": {
+   "value": 80.0,
+   "why": "bondpad PCell default diameter; no bonding source"
+  },
+  "pitch_um": {
+   "value": 150.0,
+   "why": "no bonder or wire source"
+  }
+ },
+ "gds_layers": {
+  "boundary": {
+   "name": "prBoundary.drawing",
+   "value": "235/0"
+  },
+  "metal": {
+   "name": "TopMetal2.drawing",
+   "value": "134/0"
+  },
+  "opening": {
+   "name": "Passiv.drawing",
+   "value": "9/0"
+  },
+  "pad_mark": {
+   "name": "dfpad.drawing",
+   "value": "41/0"
+  }
+ },
+ "manufacturing_grid_um": 0.005,
+ "opening_um": {
+  "opening": 75.8,
+  "space": 74.2,
+  "to_edge": 102.1
+ },
+ "pdk": {
+  "opening_enclosure": {
+   "key": "Pas_c",
+   "value": 2.1
+  },
+  "opening_max": {
+   "key": "Pad_a1",
+   "value": 150.0
+  },
+  "opening_min": {
+   "key": "Pad_aR",
+   "value": 30.0
+  },
+  "opening_space": {
+   "key": "Pad_bR",
+   "value": 8.4
+  },
+  "opening_to_edge": {
+   "key": "Pad_dR",
+   "value": 25.0
+  }
+ },
+ "pdk_layers": {
+  "path": "libs.tech/klayout/tech/intm4tm2.lyp",
+  "sha256": "96fe744ba8ed4817a7e79800d68027d4782b649c208d9996b5de4a6fd6c823d8"
+ },
+ "pdk_rules": {
+  "path": "libs.tech/klayout/tech/drc/rule_decks/interposer_tech_default.json",
+  "sha256": "3ffe436b68484df57029cc52ef9cbfdd86535f55fd63f8ab11c067663a5d4af2",
+  "version": "1.9"
+ },
+ "profile": {
+  "id": "intm4tm2_wire_bond_v0",
+  "sha256": "9784dab6e5d64c3f07c11242d428abd62718c9113bbfbd82201217e42d08a86a"
+ },
+ "rule_params": {
+  "path": "config/rule_params.json",
+  "sha256": "cf95da5d52486e70b9cac2879a13122ec9c6e1040f59a905fa7240e3bab484ad",
+  "version": "0.3.0"
+ },
+ "ruled": {
+  "die_keepout_um": {
+   "key": "ASM_g",
+   "rule": "ASM.g",
+   "value": 200.0
+  }
+ },
+ "stated": {
+  "io_class": "wire_bond",
+  "layer": "TopMetal2",
+  "shape": "square"
+ }
+}

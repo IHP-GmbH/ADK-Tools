@@ -1,0 +1,423 @@
+{
+  "schema": "chiplet-flow-eda-views/v1",
+  "generator": "chiplet-flow emit-eda-views",
+  "design": "SD_CORE_BONDPAD",
+  "pdk": {
+    "name": "gf180mcuD",
+    "head_at_emit": "77cb86086e6bcded39e5e3f2d25ab234b6cdee65",
+    "source_sha256": null
+  },
+  "corners": [
+    "nom_tt_025C_3v30",
+    "nom_ss_125C_3v00",
+    "nom_ff_n40C_3v60",
+    "min_tt_025C_3v30",
+    "min_ss_125C_3v00",
+    "min_ff_n40C_3v60",
+    "max_tt_025C_3v30",
+    "max_ss_125C_3v00",
+    "max_ff_n40C_3v60"
+  ],
+  "default_corner": "nom_tt_025C_3v30",
+  "bound_to": {
+    "layout_sha256": "c3ae28b1c9d51befba6672f7ae4010cbccc860f2615a06305bb86c69e1df233e",
+    "build_record_sha256": "d58f350acbaa9045f3d8e5ef8216a6f00fdbfc7e78fd91bbf3d9440babae9329"
+  },
+  "views": [
+    {
+      "kind": "def",
+      "file": "def/SD_CORE_BONDPAD.def",
+      "sha256": "ec251e708e2b909ba679532098f41d8539e82233443eb220db4cfce9c48573bf",
+      "source": "run:final/def/SD_CORE_BONDPAD.def",
+      "checked_against": "build-record",
+      "status": "recorded"
+    },
+    {
+      "kind": "tech_lef",
+      "file": "tech_lef/gf180mcu_fd_sc_mcu7t5v0__nom.tlef",
+      "sha256": "842b186318d53844561af4ec530b4e30d8ba519bcc58d512a363ef255acc7abd",
+      "source": "input:TECH_LEFS",
+      "checked_against": "inputs-before",
+      "status": "recorded",
+      "corners": [
+        "nom_tt_025C_3v30",
+        "nom_ss_125C_3v00",
+        "nom_ff_n40C_3v60"
+      ]
+    },
+    {
+      "kind": "tech_lef",
+      "file": "tech_lef/gf180mcu_fd_sc_mcu7t5v0__min.tlef",
+      "sha256": "14396f05ad56e2808a267728d9934d38df63b5e7fb0412a3fb5babf35f1f1266",
+      "source": "input:TECH_LEFS",
+      "checked_against": "inputs-before",
+      "status": "recorded",
+      "corners": [
+        "min_tt_025C_3v30",
+        "min_ss_125C_3v00",
+        "min_ff_n40C_3v60"
+      ]
+    },
+    {
+      "kind": "tech_lef",
+      "file": "tech_lef/gf180mcu_fd_sc_mcu7t5v0__max.tlef",
+      "sha256": "1d6173a79069462caea96a6f8bf04a0e7b34d65a2036a697dec9450ae17de8da",
+      "source": "input:TECH_LEFS",
+      "checked_against": "inputs-before",
+      "status": "recorded",
+      "corners": [
+        "max_tt_025C_3v30",
+        "max_ss_125C_3v00",
+        "max_ff_n40C_3v60"
+      ]
+    },
+    {
+      "kind": "lef",
+      "file": "lef/gf180mcu_fd_sc_mcu7t5v0.lef",
+      "sha256": "47dadf84c21b20f558d043c36271632f07b1c2c2a595b118e2e1050ebb74349b",
+      "source": "input:CELL_LEFS",
+      "checked_against": "inputs-before",
+      "status": "recorded"
+    },
+    {
+      "kind": "lef",
+      "file": "lef/gf180mcu_bondpad_5lm.lef",
+      "sha256": "3cf17a1d67008863934718c64327c31efdbd9bee36ec660177986d21f51357ee",
+      "source": "input:EXTRA_LEFS",
+      "checked_against": "inputs-before",
+      "status": "recorded"
+    },
+    {
+      "kind": "lef",
+      "file": "lef/sd_core_cx.lef",
+      "sha256": "37c89b3177898a8ff25b2b904ef39b073e51915c3e3919aabc30b25b0be31c6f",
+      "source": "input:MACROS.sd_core_cx.lef",
+      "checked_against": "inputs-before",
+      "status": "recorded"
+    },
+    {
+      "kind": "liberty",
+      "file": "liberty/gf180mcu_fd_sc_mcu7t5v0__tt_025C_3v30.lib",
+      "sha256": "f9dee07cf158324934b0c59144d970a2e8313f43533ede6283ec3c136f82fe53",
+      "source": "input:LIB",
+      "checked_against": "inputs-before",
+      "status": "recorded",
+      "corners": [
+        "nom_tt_025C_3v30",
+        "min_tt_025C_3v30",
+        "max_tt_025C_3v30"
+      ]
+    },
+    {
+      "kind": "liberty",
+      "file": "liberty/gf180mcu_fd_sc_mcu7t5v0__ss_125C_3v00.lib",
+      "sha256": "5d2f37ba6f43e33aeba26dc1da55c96394a862eeec4148043f1d48bdf65ccea6",
+      "source": "input:LIB",
+      "checked_against": "inputs-before",
+      "status": "recorded",
+      "corners": [
+        "nom_ss_125C_3v00",
+        "min_ss_125C_3v00",
+        "max_ss_125C_3v00"
+      ]
+    },
+    {
+      "kind": "liberty",
+      "file": "liberty/gf180mcu_fd_sc_mcu7t5v0__ff_n40C_3v60.lib",
+      "sha256": "a222740b574d0699c8a416400bd9746ecb8556bc87a515ab7fb80f911e2cd74b",
+      "source": "input:LIB",
+      "checked_against": "inputs-before",
+      "status": "recorded",
+      "corners": [
+        "nom_ff_n40C_3v60",
+        "min_ff_n40C_3v60",
+        "max_ff_n40C_3v60"
+      ]
+    },
+    {
+      "kind": "liberty",
+      "file": "liberty/sd_core_cx__nom_tt_025C_3v30.lib",
+      "sha256": "ac40a73edbaf0c09217cbda35f5c90fd5cc1a879a048dd9423be7f61e8d8ba47",
+      "source": "input:MACROS.sd_core_cx.lib",
+      "checked_against": "inputs-before",
+      "status": "unqualified",
+      "limit": "macro timing model (write_timing_model, nominal parasitics); core_binding declared-unbound",
+      "corners": [
+        "nom_tt_025C_3v30"
+      ]
+    },
+    {
+      "kind": "liberty",
+      "file": "liberty/sd_core_cx__nom_ss_125C_3v00.lib",
+      "sha256": "a0301f1490a76a7f27197e62f9188696b398fcb3ef408adc8a3e78a32f0fcc6c",
+      "source": "input:MACROS.sd_core_cx.lib",
+      "checked_against": "inputs-before",
+      "status": "unqualified",
+      "limit": "macro timing model (write_timing_model, nominal parasitics); core_binding declared-unbound",
+      "corners": [
+        "nom_ss_125C_3v00"
+      ]
+    },
+    {
+      "kind": "liberty",
+      "file": "liberty/sd_core_cx__nom_ff_n40C_3v60.lib",
+      "sha256": "8eeb8f1163bf6eccd6d582db80bf6e2eff600311197a7ba5f69ae13d0c0e96a3",
+      "source": "input:MACROS.sd_core_cx.lib",
+      "checked_against": "inputs-before",
+      "status": "unqualified",
+      "limit": "macro timing model (write_timing_model, nominal parasitics); core_binding declared-unbound",
+      "corners": [
+        "nom_ff_n40C_3v60"
+      ]
+    },
+    {
+      "kind": "liberty",
+      "file": "liberty/sd_core_cx__min_tt_025C_3v30.lib",
+      "sha256": "b13527be4b987e72e68ffec58391d150f4f4255660718574003215da87406564",
+      "source": "input:MACROS.sd_core_cx.lib",
+      "checked_against": "inputs-before",
+      "status": "unqualified",
+      "limit": "macro timing model (write_timing_model, nominal parasitics); core_binding declared-unbound",
+      "corners": [
+        "min_tt_025C_3v30"
+      ]
+    },
+    {
+      "kind": "liberty",
+      "file": "liberty/sd_core_cx__min_ss_125C_3v00.lib",
+      "sha256": "a2d5cc30733a4d837bbdac3efd5822bf6fb40dde435a9c7698c8ad6e4740c68e",
+      "source": "input:MACROS.sd_core_cx.lib",
+      "checked_against": "inputs-before",
+      "status": "unqualified",
+      "limit": "macro timing model (write_timing_model, nominal parasitics); core_binding declared-unbound",
+      "corners": [
+        "min_ss_125C_3v00"
+      ]
+    },
+    {
+      "kind": "liberty",
+      "file": "liberty/sd_core_cx__min_ff_n40C_3v60.lib",
+      "sha256": "e7cc60b986dc091cf7ebfd2721b06d2c12544fc57e200dd32a309313449d72fb",
+      "source": "input:MACROS.sd_core_cx.lib",
+      "checked_against": "inputs-before",
+      "status": "unqualified",
+      "limit": "macro timing model (write_timing_model, nominal parasitics); core_binding declared-unbound",
+      "corners": [
+        "min_ff_n40C_3v60"
+      ]
+    },
+    {
+      "kind": "liberty",
+      "file": "liberty/sd_core_cx__max_tt_025C_3v30.lib",
+      "sha256": "408910d2a62c30c6b16c192c5c93348dc628dde34fdbdeb39b32722074569ae7",
+      "source": "input:MACROS.sd_core_cx.lib",
+      "checked_against": "inputs-before",
+      "status": "unqualified",
+      "limit": "macro timing model (write_timing_model, nominal parasitics); core_binding declared-unbound",
+      "corners": [
+        "max_tt_025C_3v30"
+      ]
+    },
+    {
+      "kind": "liberty",
+      "file": "liberty/sd_core_cx__max_ss_125C_3v00.lib",
+      "sha256": "09ff18143baebc7be50c7873ebe63bc5ea3fd042167188aed9753fdf6a42d776",
+      "source": "input:MACROS.sd_core_cx.lib",
+      "checked_against": "inputs-before",
+      "status": "unqualified",
+      "limit": "macro timing model (write_timing_model, nominal parasitics); core_binding declared-unbound",
+      "corners": [
+        "max_ss_125C_3v00"
+      ]
+    },
+    {
+      "kind": "liberty",
+      "file": "liberty/sd_core_cx__max_ff_n40C_3v60.lib",
+      "sha256": "b09f3de54cc70a5c18e3afc09bad4d3948676ca176780e86f9f637d9913f1876",
+      "source": "input:MACROS.sd_core_cx.lib",
+      "checked_against": "inputs-before",
+      "status": "unqualified",
+      "limit": "macro timing model (write_timing_model, nominal parasitics); core_binding declared-unbound",
+      "corners": [
+        "max_ff_n40C_3v60"
+      ]
+    },
+    {
+      "kind": "sdc",
+      "file": "sdc/SD_CORE_BONDPAD.sdc",
+      "sha256": "76457fe23da961337c1ac2189f7868f0350b78496cb4ae640d25ecbc47933ea2",
+      "source": "run:final/sdc/SD_CORE_BONDPAD.sdc",
+      "checked_against": "none",
+      "status": "recorded"
+    },
+    {
+      "kind": "pins",
+      "file": "pins/pins.json",
+      "sha256": "470f115b915303be0ac560ba54b2c76778d2960dc140eed9238fb578e5d96ad6",
+      "source": "contract:pins.json",
+      "checked_against": "contract",
+      "status": "recorded"
+    },
+    {
+      "kind": "spef",
+      "file": "spef/SD_CORE_BONDPAD.nom.spef",
+      "sha256": "6c56dd68fa94355ba5ee7b78c28ac9a0ceb4d6d261c30ecbca7cc373dfd59a97",
+      "source": "run:final/spef/nom/SD_CORE_BONDPAD.nom.spef",
+      "checked_against": "build-observations",
+      "status": "unqualified",
+      "limit": "parasitics for RCX key nom_* only; RCX scope external-port-alias-projected, qualification false; full_terminal_spef false",
+      "corners": [
+        "nom_tt_025C_3v30",
+        "nom_ss_125C_3v00",
+        "nom_ff_n40C_3v60"
+      ]
+    },
+    {
+      "kind": "spef",
+      "file": "spef/SD_CORE_BONDPAD.min.spef",
+      "sha256": "68d45fdd5f1c17e2aede46a5db3469a77307ee9d6adced9e3f8241b773799072",
+      "source": "run:final/spef/min/SD_CORE_BONDPAD.min.spef",
+      "checked_against": "build-observations",
+      "status": "unqualified",
+      "limit": "parasitics for RCX key min_* only; RCX scope external-port-alias-projected, qualification false; full_terminal_spef false",
+      "corners": [
+        "min_tt_025C_3v30",
+        "min_ss_125C_3v00",
+        "min_ff_n40C_3v60"
+      ]
+    },
+    {
+      "kind": "spef",
+      "file": "spef/SD_CORE_BONDPAD.max.spef",
+      "sha256": "06df98a2082cbe3e3a3145d5778c9fa04726426bd1a978feaa3b14f783135f2e",
+      "source": "run:final/spef/max/SD_CORE_BONDPAD.max.spef",
+      "checked_against": "build-observations",
+      "status": "unqualified",
+      "limit": "parasitics for RCX key max_* only; RCX scope external-port-alias-projected, qualification false; full_terminal_spef false",
+      "corners": [
+        "max_tt_025C_3v30",
+        "max_ss_125C_3v00",
+        "max_ff_n40C_3v60"
+      ]
+    },
+    {
+      "kind": "spef",
+      "file": "spef/sd_core_cx.nom.spef",
+      "sha256": "3d1d7dd1932dcf5b7af26d4e350439787e122cc1d28bf1615b9c06d3a467fe3d",
+      "source": "input:MACROS.sd_core_cx.spef",
+      "checked_against": "inputs-before",
+      "status": "unqualified",
+      "limit": "macro parasitics declared as MACROS.sd_core_cx.spef for key nom_*; bound to inputs-before, not attested by this run's RCX scope; core_binding declared-unbound",
+      "corners": [
+        "nom_tt_025C_3v30",
+        "nom_ss_125C_3v00",
+        "nom_ff_n40C_3v60"
+      ]
+    },
+    {
+      "kind": "spef",
+      "file": "spef/sd_core_cx.min.spef",
+      "sha256": "60d4b8aa9f484c22eb0679845d7971e60feec73a51b31e78c5c0174ee643c2f9",
+      "source": "input:MACROS.sd_core_cx.spef",
+      "checked_against": "inputs-before",
+      "status": "unqualified",
+      "limit": "macro parasitics declared as MACROS.sd_core_cx.spef for key min_*; bound to inputs-before, not attested by this run's RCX scope; core_binding declared-unbound",
+      "corners": [
+        "min_tt_025C_3v30",
+        "min_ss_125C_3v00",
+        "min_ff_n40C_3v60"
+      ]
+    },
+    {
+      "kind": "spef",
+      "file": "spef/sd_core_cx.max.spef",
+      "sha256": "d7a51d3650f53dae83d22d344af78638d9fc46305a8028762fd147452a13f527",
+      "source": "input:MACROS.sd_core_cx.spef",
+      "checked_against": "inputs-before",
+      "status": "unqualified",
+      "limit": "macro parasitics declared as MACROS.sd_core_cx.spef for key max_*; bound to inputs-before, not attested by this run's RCX scope; core_binding declared-unbound",
+      "corners": [
+        "max_tt_025C_3v30",
+        "max_ss_125C_3v00",
+        "max_ff_n40C_3v60"
+      ]
+    },
+    {
+      "kind": "sim_model",
+      "file": "sim_model/primitives.v",
+      "sha256": "ccc0f447f71ce35c635e08d49eb0ed77aa2ec91cf31d8e3e45a246114d3cae92",
+      "source": "supplementary:gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/verilog/primitives.v",
+      "checked_against": "none",
+      "status": "unqualified",
+      "limit": "named with --supplementary and not declared in chiplet.inputs-before.json, so no run attests these bytes"
+    },
+    {
+      "kind": "sim_model",
+      "file": "sim_model/gf180mcu_fd_sc_mcu7t5v0.v",
+      "sha256": "9a21c5f98200acfe77d8ba52067164e0802284dc1c1e117f0e64fb6ac42eb64b",
+      "source": "input:CELL_VERILOG_MODELS",
+      "checked_against": "inputs-before",
+      "status": "recorded"
+    },
+    {
+      "kind": "sim_model",
+      "file": "sim_model/gf180mcu_bondpad_5lm.v",
+      "sha256": "1e53647c4c7a54e7c389c8c057249ad930e330431184a455ef2d376b88bcd69b",
+      "source": "generated:lef/gf180mcu_bondpad_5lm.lef",
+      "checked_against": "none",
+      "status": "unqualified",
+      "limit": "ideal functional view with no electrical model: a module whose one port is the pad pin, generated from lef/gf180mcu_bondpad_5lm.lef"
+    },
+    {
+      "kind": "netlist",
+      "file": "netlist/sd_core_cx.nl.v",
+      "sha256": "a83a0267f57d79ec9aa11154012926c9794bd32d6fdcd1b475d7ddded726c75d",
+      "source": "input:MACROS.sd_core_cx.nl",
+      "checked_against": "inputs-before",
+      "status": "unqualified",
+      "limit": "macro netlist bound to no built core identity; core_binding declared-unbound"
+    },
+    {
+      "kind": "netlist",
+      "file": "netlist/SD_CORE_BONDPAD.nl.v",
+      "sha256": "91ef734caeea2f3d86c03ea90315dd9284c54de32ebf8dbff8a06c552e6fc316",
+      "source": "run:final/nl/SD_CORE_BONDPAD.nl.v",
+      "checked_against": "none",
+      "status": "recorded"
+    }
+  ],
+  "not_recorded": [
+    {
+      "kind": "die_liberty",
+      "reason": "read_3dbx has no binder for a Liberty-only die today"
+    },
+    {
+      "kind": "sdf",
+      "reason": "co-sim refuses $sdf_annotate"
+    },
+    {
+      "kind": "die_lef",
+      "reason": "no consumer reads a die LEF in v1"
+    },
+    {
+      "kind": "pnl",
+      "reason": "no consumer simulates a powered netlist in v1"
+    },
+    {
+      "kind": "odb",
+      "reason": "it is tied to the tool version"
+    },
+    {
+      "kind": "cdl",
+      "reason": "lvs_run_check ports"
+    },
+    {
+      "kind": "spice",
+      "reason": "cdl_not_recorded"
+    },
+    {
+      "kind": "transistor_view",
+      "reason": "cdl_not_recorded"
+    }
+  ]
+}

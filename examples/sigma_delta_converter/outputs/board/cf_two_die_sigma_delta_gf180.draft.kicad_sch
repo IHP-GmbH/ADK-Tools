@@ -1,0 +1,2935 @@
+(kicad_sch
+	(version 20250114)
+	(generator "chiplet_to_kicad_sch")
+	(generator_version "9.0")
+	(uuid "e9e9c1c6-a7b3-5ee0-8851-fdd7c79ecb95")
+	(paper "A4")
+	(title_block
+		(title "cf_two_die_sigma_delta_gf180")
+		(comment 1 "chiplet sha256 b510ea6c1df53ee650a8358fa4e1f345c91c3309d338291e9172ce6aaf5c7076")
+		(comment 2 "generated from design.chiplet; nets are global labels, read back by the flow's edit")
+	)
+	(lib_symbols
+		(symbol "chiplet:SD_CORE_BONDPAD"
+			(pin_names
+				(offset 1.016)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "U"
+				(at 0 1.27 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "SD_CORE_BONDPAD"
+				(at 0 -1.27 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "chiplet die"
+				(at 0 0 0)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "SD_CORE_BONDPAD_0_1"
+				(rectangle
+					(start -20.32 15.24)
+					(end 20.32 -15.24)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "SD_CORE_BONDPAD_1_1"
+				(pin power_in line
+					(at -35.56 -7.62 0)
+					(length 15.24)
+					(name "VSS"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "PAD_VSS_E1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -35.56 -12.7 0)
+					(length 15.24)
+					(name "VSS"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "PAD_VSS_W1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -35.56 2.54 0)
+					(length 15.24)
+					(name "VDD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "PAD_VDD_E1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -35.56 -2.54 0)
+					(length 15.24)
+					(name "VDD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "PAD_VDD_W1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -35.56 -5.08 0)
+					(length 15.24)
+					(name "VSS"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "PAD_VSS_E0"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -35.56 -10.16 0)
+					(length 15.24)
+					(name "VSS"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "PAD_VSS_W0"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -35.56 5.08 0)
+					(length 15.24)
+					(name "VDD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "PAD_VDD_E0"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -35.56 0 0)
+					(length 15.24)
+					(name "VDD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "PAD_VDD_W0"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at 35.56 7.62 180)
+					(length 15.24)
+					(name "ISHIGH"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "PAD_ISHIGH"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at 35.56 5.08 180)
+					(length 15.24)
+					(name "ISLOW"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "PAD_ISLOW"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -35.56 12.7 0)
+					(length 15.24)
+					(name "MCLK"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "PAD_MCLK"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output line
+					(at 35.56 12.7 180)
+					(length 15.24)
+					(name "CLK"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "PAD_CLK"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -35.56 10.16 0)
+					(length 15.24)
+					(name "RST_N"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "PAD_RST_N"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output line
+					(at 35.56 10.16 180)
+					(length 15.24)
+					(name "DAC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "PAD_DAC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -35.56 7.62 0)
+					(length 15.24)
+					(name "SEL"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "PAD_SEL"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "chiplet:SD_AFE_BONDPAD"
+			(pin_names
+				(offset 1.016)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "U"
+				(at 0 1.27 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "SD_AFE_BONDPAD"
+				(at 0 -1.27 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "chiplet die"
+				(at 0 0 0)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "SD_AFE_BONDPAD_0_1"
+				(rectangle
+					(start -20.32 15.24)
+					(end 20.32 -15.24)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "SD_AFE_BONDPAD_1_1"
+				(pin power_in line
+					(at 35.56 2.54 180)
+					(length 15.24)
+					(name "VDD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "PAD_VDD_E1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 35.56 0 180)
+					(length 15.24)
+					(name "VDD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "PAD_VDD_W1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 35.56 -5.08 180)
+					(length 15.24)
+					(name "VSS"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "PAD_VSS_E0"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 35.56 -7.62 180)
+					(length 15.24)
+					(name "VSS"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "PAD_VSS_W0"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 35.56 7.62 180)
+					(length 15.24)
+					(name "IOVDD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "PAD_VDD_E0"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 35.56 5.08 180)
+					(length 15.24)
+					(name "IOVDD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "PAD_VDD_W0"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 35.56 12.7 180)
+					(length 15.24)
+					(name "CM"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "PAD_CM"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 35.56 10.16 180)
+					(length 15.24)
+					(name "IBIAS"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "PAD_IBIAS"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output line
+					(at -35.56 7.62 0)
+					(length 15.24)
+					(name "ISHIGH"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "PAD_ISHIGH"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output line
+					(at -35.56 5.08 0)
+					(length 15.24)
+					(name "ISLOW"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "PAD_ISLOW"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -35.56 12.7 0)
+					(length 15.24)
+					(name "CLK"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "PAD_CLK"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -35.56 10.16 0)
+					(length 15.24)
+					(name "DAC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "PAD_DAC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 35.56 -2.54 180)
+					(length 15.24)
+					(name "VIN"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "PAD_VIN"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "chiplet_system:EXT_PAD"
+			(pin_names
+				(offset 1.016)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "J"
+				(at 0 3.81 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "EXT_PAD"
+				(at 0 -3.81 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "chiplet_carrier:EXT_PAD_80um"
+				(at 0 0 0)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Edge" ""
+				(at 0 -6.35 0)
+				(show_name yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "EXT_PAD_0_1"
+				(rectangle
+					(start -2.54 2.54)
+					(end 2.54 -2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "EXT_PAD_1_1"
+				(pin passive line
+					(at -5.08 0 0)
+					(length 2.54)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+	)
+	(symbol
+		(lib_id "chiplet:SD_CORE_BONDPAD")
+		(at 83.82 40.64 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "05d415b7-ceae-5bce-84a1-d8b2d63655dd")
+		(property "Reference" "U1"
+			(at 83.82 39.37 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "SD_CORE_BONDPAD"
+			(at 83.82 41.91 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "chiplet_dies:SD_CORE_BONDPAD"
+			(at 83.82 40.64 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 83.82 40.64 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "chiplet die"
+			(at 83.82 40.64 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "CHIPLET_COMPONENT" "U1"
+			(at 83.82 40.64 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "PAD_VSS_E1"
+			(uuid "dbe5a25e-91ff-5204-bae4-db978493736c")
+		)
+		(pin "PAD_VSS_W1"
+			(uuid "5ebb58e2-e49f-5306-8abc-c23f327ff3c9")
+		)
+		(pin "PAD_VDD_E1"
+			(uuid "9e5ed35c-fcd3-58fa-8d6a-22a4d45dafd9")
+		)
+		(pin "PAD_VDD_W1"
+			(uuid "2602486e-739e-5b2c-84ea-e45724849cac")
+		)
+		(pin "PAD_VSS_E0"
+			(uuid "04d18ccd-3cce-5c67-bd47-28e06f93b4a2")
+		)
+		(pin "PAD_VSS_W0"
+			(uuid "7364dc51-737e-508e-be36-0b68c4304e83")
+		)
+		(pin "PAD_VDD_E0"
+			(uuid "dd438d56-95c9-58f0-94e4-67f77254c48b")
+		)
+		(pin "PAD_VDD_W0"
+			(uuid "b6d65d70-0c54-51af-8c60-d21b7a994231")
+		)
+		(pin "PAD_ISHIGH"
+			(uuid "552293e0-62f3-5902-8f13-5e04b351f027")
+		)
+		(pin "PAD_ISLOW"
+			(uuid "91e3c1dc-6865-5976-9a5f-df87c13021cd")
+		)
+		(pin "PAD_MCLK"
+			(uuid "58c3666b-5b3d-57aa-873a-8726f917d15c")
+		)
+		(pin "PAD_CLK"
+			(uuid "3a3f8fcb-f7e6-59b2-825e-9c39e1c28fbf")
+		)
+		(pin "PAD_RST_N"
+			(uuid "35a43aac-c85f-5473-a107-8242279033d7")
+		)
+		(pin "PAD_DAC"
+			(uuid "f7fddc52-38a1-5ef7-a8d0-701501f61fc8")
+		)
+		(pin "PAD_SEL"
+			(uuid "368d1080-83b4-57a2-8006-79150fe5543a")
+		)
+		(instances
+			(project "cf_two_die_sigma_delta_gf180.draft"
+				(path "/e9e9c1c6-a7b3-5ee0-8851-fdd7c79ecb95"
+					(reference "U1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 48.26 27.94)
+			(xy 45.72 27.94)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9f9a7f26-785a-5f12-9893-536b53f7db5d")
+	)
+	(global_label "U1_PAD_MCLK"
+		(shape passive)
+		(at 45.72 27.94 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "6a954f50-5a2e-5924-9f9f-2d55c71dbc29")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 45.72 27.94 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 48.26 30.48)
+			(xy 45.72 30.48)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d57391c6-c6cc-53e8-8986-93a50762ee3d")
+	)
+	(global_label "U1_PAD_RST_N"
+		(shape passive)
+		(at 45.72 30.48 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "3e00030e-2559-56e5-8424-6b1716b586b2")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 45.72 30.48 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 48.26 33.02)
+			(xy 45.72 33.02)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3db967ab-ad92-5900-9a9c-4317f42f0087")
+	)
+	(global_label "U1_PAD_SEL"
+		(shape passive)
+		(at 45.72 33.02 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "44d13b1d-7f42-5ce3-9e08-b70091bfed78")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 45.72 33.02 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 48.26 35.56)
+			(xy 45.72 35.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f18cdb3b-3ab8-5f08-ab2c-1833f8166aad")
+	)
+	(global_label "V33"
+		(shape passive)
+		(at 45.72 35.56 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "7c1e9881-c5d8-5d3f-9752-8ed81db01d69")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 45.72 35.56 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 48.26 38.1)
+			(xy 45.72 38.1)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b6f21ea5-30d9-5a31-bd88-b618fb825237")
+	)
+	(global_label "V33"
+		(shape passive)
+		(at 45.72 38.1 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "ffbac571-21f7-504b-a94f-0fc577aadf7c")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 45.72 38.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 48.26 40.64)
+			(xy 45.72 40.64)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6f61ef33-1b56-5e2a-9db8-6f30027fa2fd")
+	)
+	(global_label "V33"
+		(shape passive)
+		(at 45.72 40.64 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "9225978d-1017-5f91-a968-a7da3bba7fcb")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 45.72 40.64 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 48.26 43.18)
+			(xy 45.72 43.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "022bf4b0-facb-5c46-a3cc-151ba8aa1e49")
+	)
+	(global_label "V33"
+		(shape passive)
+		(at 45.72 43.18 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "c48df13b-9e52-5696-97e2-d69353794f6c")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 45.72 43.18 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 48.26 45.72)
+			(xy 45.72 45.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "95ff10da-cb1c-5a66-92b3-3bff845e9400")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 45.72 45.72 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "006b70ae-31e5-5402-9695-7d10f3e0e519")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 45.72 45.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 48.26 48.26)
+			(xy 45.72 48.26)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "acc82efb-135e-5adc-aafe-9b19e5a8ba07")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 45.72 48.26 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "a00c157a-aab2-598d-b316-e7e804937a7f")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 45.72 48.26 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 48.26 50.8)
+			(xy 45.72 50.8)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1273beb2-f7e4-54aa-bf11-ee6fb114a1dd")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 45.72 50.8 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "b7bc22b8-788a-50ab-a813-b75bf8f2ce99")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 45.72 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 48.26 53.34)
+			(xy 45.72 53.34)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6e744e06-42cd-5c80-92dc-f7e38c659aa3")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 45.72 53.34 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "e0b79096-e8a3-55e7-aba4-33a70967d3b9")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 45.72 53.34 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 119.38 27.94)
+			(xy 121.92 27.94)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a5aab442-1d52-5d74-8b2f-4e778826dc28")
+	)
+	(global_label "CLK_n"
+		(shape passive)
+		(at 121.92 27.94 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "2f0e01db-9e8d-5809-b87c-117a676ce174")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 121.92 27.94 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 119.38 30.48)
+			(xy 121.92 30.48)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c8807f0c-ca67-5553-883b-c9eefb71f217")
+	)
+	(global_label "DAC_n"
+		(shape passive)
+		(at 121.92 30.48 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "383a060d-aeda-5322-a411-9f8897413872")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 121.92 30.48 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 119.38 33.02)
+			(xy 121.92 33.02)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ad4d18bd-3aa2-5a89-a731-d3dc33dcfc80")
+	)
+	(global_label "ISHIGH_n"
+		(shape passive)
+		(at 121.92 33.02 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "b3769078-fbfd-5403-962f-93430d9c3592")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 121.92 33.02 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 119.38 35.56)
+			(xy 121.92 35.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "13052b2d-4253-551b-8994-91372eb2f889")
+	)
+	(global_label "ISLOW_n"
+		(shape passive)
+		(at 121.92 35.56 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "61fa4742-215f-5d5d-a781-a26b855d7f4b")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 121.92 35.56 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
+	(symbol
+		(lib_id "chiplet:SD_AFE_BONDPAD")
+		(at 208.28 40.64 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "c36c6eae-6100-5be2-bb7c-acbf1cff0b2f")
+		(property "Reference" "U2"
+			(at 208.28 39.37 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "SD_AFE_BONDPAD"
+			(at 208.28 41.91 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "chiplet_dies:SD_AFE_BONDPAD"
+			(at 208.28 40.64 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 208.28 40.64 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "chiplet die"
+			(at 208.28 40.64 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "CHIPLET_COMPONENT" "U2"
+			(at 208.28 40.64 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "PAD_VDD_E1"
+			(uuid "89611580-f87d-5e49-b2a0-a66d09a329d8")
+		)
+		(pin "PAD_VDD_W1"
+			(uuid "d63b1346-e914-52ef-a5ee-55999aa3339d")
+		)
+		(pin "PAD_VSS_E0"
+			(uuid "b6ce81b9-ae3f-58b2-bf5e-4fedba31d477")
+		)
+		(pin "PAD_VSS_W0"
+			(uuid "dbe085b4-c001-5763-b83c-aa2fc343b457")
+		)
+		(pin "PAD_VDD_E0"
+			(uuid "a045841d-81ef-5566-80be-7ca436bb6c88")
+		)
+		(pin "PAD_VDD_W0"
+			(uuid "c4345d69-7863-5d2a-9580-2b42514fe713")
+		)
+		(pin "PAD_CM"
+			(uuid "34db1d3a-d6d3-5d6a-8d09-5c2b17d43aa1")
+		)
+		(pin "PAD_IBIAS"
+			(uuid "7ee0f136-04a9-5cde-ba12-d8300bb9244b")
+		)
+		(pin "PAD_ISHIGH"
+			(uuid "a913f429-6e29-5495-b5b5-637ff678e990")
+		)
+		(pin "PAD_ISLOW"
+			(uuid "1731a0a6-2d93-5788-9b95-51c67ec56036")
+		)
+		(pin "PAD_CLK"
+			(uuid "e8b0f768-ee74-5567-91d0-576dd7cafb12")
+		)
+		(pin "PAD_DAC"
+			(uuid "4fcc312b-34f5-5a7e-a380-ad8f859527ec")
+		)
+		(pin "PAD_VIN"
+			(uuid "6c299250-5f2a-57bc-a876-b256a60fbe29")
+		)
+		(instances
+			(project "cf_two_die_sigma_delta_gf180.draft"
+				(path "/e9e9c1c6-a7b3-5ee0-8851-fdd7c79ecb95"
+					(reference "U2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 172.72 27.94)
+			(xy 170.18 27.94)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "446ae2a1-421a-56f2-92d3-f7906850545e")
+	)
+	(global_label "CLK_n"
+		(shape passive)
+		(at 170.18 27.94 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "a2d06df7-b62d-58f6-8095-dda2dd0cfe22")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 170.18 27.94 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 172.72 30.48)
+			(xy 170.18 30.48)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "35908bf4-9651-5b7a-93cf-717d4e461498")
+	)
+	(global_label "DAC_n"
+		(shape passive)
+		(at 170.18 30.48 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "d73c794d-37a2-5835-8eb0-b31c832f9f91")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 170.18 30.48 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 172.72 33.02)
+			(xy 170.18 33.02)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ba848100-0398-5def-a48e-479b8756279d")
+	)
+	(global_label "ISHIGH_n"
+		(shape passive)
+		(at 170.18 33.02 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "1ac2cdc5-e407-5985-aa22-5ce5e29cb169")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 170.18 33.02 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 172.72 35.56)
+			(xy 170.18 35.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2d1b38b4-6246-5a7e-a352-667c2839fac7")
+	)
+	(global_label "ISLOW_n"
+		(shape passive)
+		(at 170.18 35.56 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "3cb3be16-8ee9-5c48-8e8b-d498a25459db")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 170.18 35.56 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 243.84 27.94)
+			(xy 246.38 27.94)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4b9a5eb8-3a5c-59c5-b0e6-b08642941a59")
+	)
+	(global_label "U2_PAD_CM"
+		(shape passive)
+		(at 246.38 27.94 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "1d406880-6464-5272-a7d2-c5057e082709")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 246.38 27.94 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 243.84 30.48)
+			(xy 246.38 30.48)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0c94904c-e79f-5c0d-8b4d-fb482b0b2139")
+	)
+	(global_label "U2_PAD_IBIAS"
+		(shape passive)
+		(at 246.38 30.48 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "3c510d61-dd96-5e8e-9f74-37e88c3a4bf7")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 246.38 30.48 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 243.84 33.02)
+			(xy 246.38 33.02)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "41618467-1bc3-516d-8a76-6e85589afa79")
+	)
+	(global_label "V33"
+		(shape passive)
+		(at 246.38 33.02 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "6d47af85-c90d-5226-ba45-42d18986fc32")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 246.38 33.02 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 243.84 35.56)
+			(xy 246.38 35.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b7cbfc34-b76b-5518-8f2c-7c83ec3ec3be")
+	)
+	(global_label "V33"
+		(shape passive)
+		(at 246.38 35.56 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "78d28a8d-9536-5e0b-b287-6a2395d8a8c9")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 246.38 35.56 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 243.84 38.1)
+			(xy 246.38 38.1)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "12eb7dc4-fb7a-5063-aa9d-13995b0cd060")
+	)
+	(global_label "V12"
+		(shape passive)
+		(at 246.38 38.1 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "c0aa765a-bcfa-59a7-b164-56a957b602dc")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 246.38 38.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 243.84 40.64)
+			(xy 246.38 40.64)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "46b6fc95-ae57-5746-a5a9-ed0de91006d1")
+	)
+	(global_label "V12"
+		(shape passive)
+		(at 246.38 40.64 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "6004640f-a016-5f0b-ba72-6a27cc9ec17c")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 246.38 40.64 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 243.84 43.18)
+			(xy 246.38 43.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5d8dec1d-8e03-5101-95f2-c7b04adbdb8e")
+	)
+	(global_label "U2_PAD_VIN"
+		(shape passive)
+		(at 246.38 43.18 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "374fe603-94e5-55e6-8972-8831248df58c")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 246.38 43.18 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 243.84 45.72)
+			(xy 246.38 45.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ef3394ca-0fd9-5cb2-9a6e-9655bb9a45a1")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 246.38 45.72 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "4970160b-986b-5d29-b012-dcf55f4cbccb")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 246.38 45.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 243.84 48.26)
+			(xy 246.38 48.26)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c11533e3-733f-55d3-8d2f-6594155f515e")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 246.38 48.26 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "5c490136-28a0-531b-a127-8bb07e9ea075")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 246.38 48.26 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
+	(symbol
+		(lib_id "chiplet_system:EXT_PAD")
+		(at 53.34 72.39 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "4d75ddd2-c0b7-5a0f-8b30-879fe4ce2e59")
+		(property "Reference" "J_GND"
+			(at 53.34 68.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "EXT_PAD"
+			(at 53.34 76.2 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "chiplet_carrier:EXT_PAD_80um"
+			(at 53.34 72.39 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 53.34 72.39 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Edge" ""
+			(at 53.34 78.74 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "CHIPLET_COMPONENT" "interposer"
+			(at 53.34 72.39 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "IO_PAD_ID" "J_GND"
+			(at 53.34 72.39 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "a007fc9a-881b-56c9-adb2-5a8a0847beea")
+		)
+		(instances
+			(project "cf_two_die_sigma_delta_gf180.draft"
+				(path "/e9e9c1c6-a7b3-5ee0-8851-fdd7c79ecb95"
+					(reference "J_GND")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 48.26 72.39)
+			(xy 45.72 72.39)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "52eeb529-062b-5ce2-86f9-b11d35dc8d30")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 45.72 72.39 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "aa0fe7bb-2b91-5059-bdf1-a814a0af87ae")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 45.72 72.39 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(symbol
+		(lib_id "chiplet_system:EXT_PAD")
+		(at 53.34 80.01 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "e644c24d-3389-54aa-a9f3-04634a0a39ab")
+		(property "Reference" "J_U1_PAD_MCLK"
+			(at 53.34 76.2 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "EXT_PAD"
+			(at 53.34 83.82 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "chiplet_carrier:EXT_PAD_80um"
+			(at 53.34 80.01 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 53.34 80.01 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Edge" ""
+			(at 53.34 86.36 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "CHIPLET_COMPONENT" "interposer"
+			(at 53.34 80.01 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "IO_PAD_ID" "J_U1_PAD_MCLK"
+			(at 53.34 80.01 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "9204f001-a085-5eb1-9683-40a252367472")
+		)
+		(instances
+			(project "cf_two_die_sigma_delta_gf180.draft"
+				(path "/e9e9c1c6-a7b3-5ee0-8851-fdd7c79ecb95"
+					(reference "J_U1_PAD_MCLK")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 48.26 80.01)
+			(xy 45.72 80.01)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9fb839b1-ec94-58c5-a89d-660aaeaf33c4")
+	)
+	(global_label "U1_PAD_MCLK"
+		(shape passive)
+		(at 45.72 80.01 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "d252866a-6d89-5dd8-a4de-d2523f9a1e7a")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 45.72 80.01 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(symbol
+		(lib_id "chiplet_system:EXT_PAD")
+		(at 53.34 87.63 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "354ba8bc-2819-5b9f-b05f-0007946bdc0d")
+		(property "Reference" "J_U1_PAD_RST_N"
+			(at 53.34 83.82 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "EXT_PAD"
+			(at 53.34 91.44 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "chiplet_carrier:EXT_PAD_80um"
+			(at 53.34 87.63 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 53.34 87.63 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Edge" ""
+			(at 53.34 93.98 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "CHIPLET_COMPONENT" "interposer"
+			(at 53.34 87.63 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "IO_PAD_ID" "J_U1_PAD_RST_N"
+			(at 53.34 87.63 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "7a88c036-7924-5eaa-a47c-d34f5cdef573")
+		)
+		(instances
+			(project "cf_two_die_sigma_delta_gf180.draft"
+				(path "/e9e9c1c6-a7b3-5ee0-8851-fdd7c79ecb95"
+					(reference "J_U1_PAD_RST_N")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 48.26 87.63)
+			(xy 45.72 87.63)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "59c01fd6-70cf-57d3-951f-90ef89980959")
+	)
+	(global_label "U1_PAD_RST_N"
+		(shape passive)
+		(at 45.72 87.63 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "20f865e2-2880-5b24-8b2c-20cd1c67ce11")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 45.72 87.63 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(symbol
+		(lib_id "chiplet_system:EXT_PAD")
+		(at 53.34 95.25 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "7750e83e-55cf-5c76-9376-cb6e713f959f")
+		(property "Reference" "J_U1_PAD_SEL"
+			(at 53.34 91.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "EXT_PAD"
+			(at 53.34 99.06 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "chiplet_carrier:EXT_PAD_80um"
+			(at 53.34 95.25 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 53.34 95.25 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Edge" ""
+			(at 53.34 101.6 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "CHIPLET_COMPONENT" "interposer"
+			(at 53.34 95.25 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "IO_PAD_ID" "J_U1_PAD_SEL"
+			(at 53.34 95.25 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "a73548e8-52c0-56a3-b1eb-3df015ec8abf")
+		)
+		(instances
+			(project "cf_two_die_sigma_delta_gf180.draft"
+				(path "/e9e9c1c6-a7b3-5ee0-8851-fdd7c79ecb95"
+					(reference "J_U1_PAD_SEL")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 48.26 95.25)
+			(xy 45.72 95.25)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6234f05b-7380-5ef1-9a86-dc21e3805bab")
+	)
+	(global_label "U1_PAD_SEL"
+		(shape passive)
+		(at 45.72 95.25 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "04da37e9-6e1d-53fe-ac38-c27aaaa53187")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 45.72 95.25 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(symbol
+		(lib_id "chiplet_system:EXT_PAD")
+		(at 53.34 102.87 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "f6235031-b11e-5e06-9fa0-b72af7fd1faa")
+		(property "Reference" "J_U2_PAD_CM"
+			(at 53.34 99.06 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "EXT_PAD"
+			(at 53.34 106.68 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "chiplet_carrier:EXT_PAD_80um"
+			(at 53.34 102.87 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 53.34 102.87 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Edge" ""
+			(at 53.34 109.22 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "CHIPLET_COMPONENT" "interposer"
+			(at 53.34 102.87 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "IO_PAD_ID" "J_U2_PAD_CM"
+			(at 53.34 102.87 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "447361ac-907b-5394-83a7-23a383913cd6")
+		)
+		(instances
+			(project "cf_two_die_sigma_delta_gf180.draft"
+				(path "/e9e9c1c6-a7b3-5ee0-8851-fdd7c79ecb95"
+					(reference "J_U2_PAD_CM")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 48.26 102.87)
+			(xy 45.72 102.87)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bb05f08f-be28-5fc7-9864-0f35e619a40f")
+	)
+	(global_label "U2_PAD_CM"
+		(shape passive)
+		(at 45.72 102.87 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "a4da6b03-d0cb-5e0a-9fe5-9839c2d86e22")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 45.72 102.87 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(symbol
+		(lib_id "chiplet_system:EXT_PAD")
+		(at 53.34 110.49 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "9d709612-1ad4-527a-ac9d-b54857d2dd87")
+		(property "Reference" "J_U2_PAD_IBIAS"
+			(at 53.34 106.68 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "EXT_PAD"
+			(at 53.34 114.3 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "chiplet_carrier:EXT_PAD_80um"
+			(at 53.34 110.49 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 53.34 110.49 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Edge" ""
+			(at 53.34 116.84 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "CHIPLET_COMPONENT" "interposer"
+			(at 53.34 110.49 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "IO_PAD_ID" "J_U2_PAD_IBIAS"
+			(at 53.34 110.49 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "ea86bd8a-6d59-5bb3-afd1-1d3b61b1a8d8")
+		)
+		(instances
+			(project "cf_two_die_sigma_delta_gf180.draft"
+				(path "/e9e9c1c6-a7b3-5ee0-8851-fdd7c79ecb95"
+					(reference "J_U2_PAD_IBIAS")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 48.26 110.49)
+			(xy 45.72 110.49)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "935c7fe8-1fc0-563a-a963-1c6de1be368b")
+	)
+	(global_label "U2_PAD_IBIAS"
+		(shape passive)
+		(at 45.72 110.49 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "a906db54-76e5-544e-bd78-b71d424ce1cb")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 45.72 110.49 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(symbol
+		(lib_id "chiplet_system:EXT_PAD")
+		(at 53.34 118.11 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "8ad88538-b681-58d2-88e8-750528ea5f7f")
+		(property "Reference" "J_U2_PAD_VIN"
+			(at 53.34 114.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "EXT_PAD"
+			(at 53.34 121.92 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "chiplet_carrier:EXT_PAD_80um"
+			(at 53.34 118.11 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 53.34 118.11 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Edge" ""
+			(at 53.34 124.46 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "CHIPLET_COMPONENT" "interposer"
+			(at 53.34 118.11 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "IO_PAD_ID" "J_U2_PAD_VIN"
+			(at 53.34 118.11 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "199c7b85-bb04-59bd-93b0-f1c32d0cec1f")
+		)
+		(instances
+			(project "cf_two_die_sigma_delta_gf180.draft"
+				(path "/e9e9c1c6-a7b3-5ee0-8851-fdd7c79ecb95"
+					(reference "J_U2_PAD_VIN")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 48.26 118.11)
+			(xy 45.72 118.11)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "36c4b42d-7a3a-5a41-8695-885c7dcc7b89")
+	)
+	(global_label "U2_PAD_VIN"
+		(shape passive)
+		(at 45.72 118.11 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "23a56a91-5fd7-54fb-99b8-19e0f349537b")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 45.72 118.11 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(symbol
+		(lib_id "chiplet_system:EXT_PAD")
+		(at 53.34 125.73 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "51fbbc37-a0c3-5d8d-913c-97a3f0c44cc9")
+		(property "Reference" "J_V12"
+			(at 53.34 121.92 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "EXT_PAD"
+			(at 53.34 129.54 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "chiplet_carrier:EXT_PAD_80um"
+			(at 53.34 125.73 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 53.34 125.73 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Edge" ""
+			(at 53.34 132.08 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "CHIPLET_COMPONENT" "interposer"
+			(at 53.34 125.73 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "IO_PAD_ID" "J_V12"
+			(at 53.34 125.73 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "4b4b986b-55bf-5f49-b183-dac4e8af3c09")
+		)
+		(instances
+			(project "cf_two_die_sigma_delta_gf180.draft"
+				(path "/e9e9c1c6-a7b3-5ee0-8851-fdd7c79ecb95"
+					(reference "J_V12")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 48.26 125.73)
+			(xy 45.72 125.73)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "02adaff6-7578-5c14-90db-94203ee9709d")
+	)
+	(global_label "V12"
+		(shape passive)
+		(at 45.72 125.73 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "bc8b908a-60c5-5c10-8634-d4eb31235627")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 45.72 125.73 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(symbol
+		(lib_id "chiplet_system:EXT_PAD")
+		(at 53.34 133.35 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "69309f60-e5de-5d12-8a0a-08c5b09e6fd3")
+		(property "Reference" "J_V33"
+			(at 53.34 129.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "EXT_PAD"
+			(at 53.34 137.16 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "chiplet_carrier:EXT_PAD_80um"
+			(at 53.34 133.35 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 53.34 133.35 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Edge" ""
+			(at 53.34 139.7 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "CHIPLET_COMPONENT" "interposer"
+			(at 53.34 133.35 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "IO_PAD_ID" "J_V33"
+			(at 53.34 133.35 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "27f069fe-2bd0-5f54-86fe-cb3658868ed4")
+		)
+		(instances
+			(project "cf_two_die_sigma_delta_gf180.draft"
+				(path "/e9e9c1c6-a7b3-5ee0-8851-fdd7c79ecb95"
+					(reference "J_V33")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 48.26 133.35)
+			(xy 45.72 133.35)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "78ce17e3-5537-59d2-8e63-fd3d288b1321")
+	)
+	(global_label "V33"
+		(shape passive)
+		(at 45.72 133.35 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "6492421d-bc16-5e82-ae83-acb1723fa901")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 45.72 133.35 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)

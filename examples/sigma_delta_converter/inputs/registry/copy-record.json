@@ -1,0 +1,14 @@
+{
+  "source_commit": "e258d13ae04b58d8c808a2166a85f41945ba6592",
+  "method": "gf180mcu_flow_demo_pillar",
+  "base_method": "cupillar_opt1",
+  "technology": "gf180mcu",
+  "tree": "interconnect_pdk",
+  "subset_rule": "the files LICENSE, libs.tech/klayout/python/bump3d_generator.py, libs.tech/klayout/python/interconnect_manifest.py, libs.tech/klayout/tech/interconnect.lyp, manifest/interconnect_methods.json, and every string of the copied manifest that is the path of a file of the tree; nothing else",
+  "tree_sha256": "4411cb205e27341b3ad4f6806e2864550b86b82e37b93cb3e273f9b367be7430",
+  "tree_sha256_rule": "sha256 of the lines '<sha256>  ./<path>' for every file, sorted by path: (cd interconnect_pdk && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) | sha256sum",
+  "departures": "a subset of the tree, by subset_rule; the added method has no stackup_fragment, which the interconnect PDK's schema requires, and is absent from its rules mirror; the copy is not schema-valid",
+  "producer": "examples/mixed_gf180/copy_registry.py",
+  "die_words": "a gf180mcu die",
+  "claim": null
+}

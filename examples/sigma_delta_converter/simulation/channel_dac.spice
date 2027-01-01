@@ -1,0 +1,22 @@
+* A4 placeholder interposer channel for net dac (source: placeholder)
+* Written by chgen.py from the interposer PDK at bd6d4797f35c; not an extraction.
+* Pins in die order: a (A__dac), b (B__dac). Capacitors return to node 0, the Si
+* carrier, which the ITF names the extraction ground reference.
+* TopMetal2, W 2 um (TM2_a), length 1000 um (placeholder stated length, no routed length), 4 pi sections.
+* Rs 0.011 ohm/sq (ITF RPSQ, typical); R total 5.500000e+00 ohm.
+* C line 9.288422e-14 F: Sakurai-Tamaru, eps_r 4.1, H 7.8103 um, T 3 um, approximate (W/H 0.256,
+* below the fitted 0.3). C pad 9.126300e-15 F: parallel plate, 50 um TopMetal2 disc, lower bound.
+* Valid for edges >= 1.158547e-10 s: max(6 x flight 6.754158e-12 s, 0.35 / f_relax 3.021026e+09 Hz, Si sigma 2 S/m).
+.subckt ch_dac a b
+CPAD1 a 0 9.126300e-15
+CL0 a 0 1.161053e-14
+R1 a n1 1.375000e+00
+CL1 n1 0 2.322105e-14
+R2 n1 n2 1.375000e+00
+CL2 n2 0 2.322105e-14
+R3 n2 n3 1.375000e+00
+CL3 n3 0 2.322105e-14
+R4 n3 b 1.375000e+00
+CL4 b 0 1.161053e-14
+CPAD2 b 0 9.126300e-15
+.ends ch_dac

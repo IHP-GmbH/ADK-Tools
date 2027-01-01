@@ -1,0 +1,1038 @@
+{
+  "assembly": {
+    "components": [
+      {
+        "id": "interposer",
+        "io_pads": [
+          {
+            "id": "J_U1_PAD_SEL",
+            "net": "U1_PAD_SEL",
+            "pin": "1",
+            "position_um": [
+              850,
+              3360
+            ],
+            "size_um": [
+              80,
+              80
+            ],
+            "technology_layer": "TopMetal2"
+          },
+          {
+            "id": "J_U1_PAD_RST_N",
+            "net": "U1_PAD_RST_N",
+            "pin": "1",
+            "position_um": [
+              1000,
+              3360
+            ],
+            "size_um": [
+              80,
+              80
+            ],
+            "technology_layer": "TopMetal2"
+          },
+          {
+            "id": "J_U1_PAD_MCLK",
+            "net": "U1_PAD_MCLK",
+            "pin": "1",
+            "position_um": [
+              1150,
+              3360
+            ],
+            "size_um": [
+              80,
+              80
+            ],
+            "technology_layer": "TopMetal2"
+          },
+          {
+            "id": "J_V12",
+            "net": "V12",
+            "pin": "1",
+            "position_um": [
+              140,
+              1675
+            ],
+            "size_um": [
+              80,
+              80
+            ],
+            "technology_layer": "TopMetal2"
+          },
+          {
+            "id": "J_U2_PAD_VIN",
+            "net": "U2_PAD_VIN",
+            "pin": "1",
+            "position_um": [
+              140,
+              1825
+            ],
+            "size_um": [
+              80,
+              80
+            ],
+            "technology_layer": "TopMetal2"
+          },
+          {
+            "id": "J_U2_PAD_CM",
+            "net": "U2_PAD_CM",
+            "pin": "1",
+            "position_um": [
+              1860,
+              1675
+            ],
+            "size_um": [
+              80,
+              80
+            ],
+            "technology_layer": "TopMetal2"
+          },
+          {
+            "id": "J_U2_PAD_IBIAS",
+            "net": "U2_PAD_IBIAS",
+            "pin": "1",
+            "position_um": [
+              1860,
+              1825
+            ],
+            "size_um": [
+              80,
+              80
+            ],
+            "technology_layer": "TopMetal2"
+          },
+          {
+            "id": "J_V33",
+            "net": "V33",
+            "pin": "1",
+            "position_um": [
+              925,
+              140
+            ],
+            "size_um": [
+              80,
+              80
+            ],
+            "technology_layer": "TopMetal2"
+          },
+          {
+            "id": "J_GND",
+            "net": "GND",
+            "pin": "1",
+            "position_um": [
+              1075,
+              140
+            ],
+            "size_um": [
+              80,
+              80
+            ],
+            "technology_layer": "TopMetal2"
+          }
+        ],
+        "layers": [
+          {
+            "source": [
+              50,
+              0
+            ],
+            "technology_layer": "Metal4"
+          },
+          {
+            "source": [
+              50,
+              2
+            ],
+            "technology_layer": "Metal4"
+          },
+          {
+            "purpose": "fill",
+            "source": [
+              50,
+              22
+            ],
+            "technology_layer": "Metal4"
+          },
+          {
+            "source": [
+              67,
+              0
+            ],
+            "technology_layer": "Metal5"
+          },
+          {
+            "source": [
+              67,
+              2
+            ],
+            "technology_layer": "Metal5"
+          },
+          {
+            "purpose": "fill",
+            "source": [
+              67,
+              22
+            ],
+            "technology_layer": "Metal5"
+          },
+          {
+            "source": [
+              126,
+              0
+            ],
+            "technology_layer": "TopMetal1"
+          },
+          {
+            "source": [
+              126,
+              2
+            ],
+            "technology_layer": "TopMetal1"
+          },
+          {
+            "purpose": "fill",
+            "source": [
+              126,
+              22
+            ],
+            "technology_layer": "TopMetal1"
+          },
+          {
+            "source": [
+              134,
+              0
+            ],
+            "technology_layer": "TopMetal2"
+          },
+          {
+            "source": [
+              134,
+              2
+            ],
+            "technology_layer": "TopMetal2"
+          },
+          {
+            "purpose": "fill",
+            "source": [
+              134,
+              22
+            ],
+            "technology_layer": "TopMetal2"
+          },
+          {
+            "source": [
+              66,
+              0
+            ],
+            "technology_layer": "Via4"
+          },
+          {
+            "source": [
+              125,
+              0
+            ],
+            "technology_layer": "TopVia1"
+          },
+          {
+            "source": [
+              133,
+              0
+            ],
+            "technology_layer": "TopVia2"
+          },
+          {
+            "source": [
+              500,
+              35
+            ],
+            "technology_layer": "PILLAR"
+          },
+          {
+            "source": [
+              501,
+              35
+            ],
+            "technology_layer": "PILLAR"
+          },
+          {
+            "source": [
+              9,
+              35
+            ],
+            "technology_layer": "UBM"
+          }
+        ],
+        "layout": {
+          "path": "layout/interposer.gds",
+          "top_cell": "INTERPOSER"
+        },
+        "placement": {
+          "anchor_um": [
+            0,
+            0
+          ],
+          "mirror_x": false,
+          "position_um": [
+            0,
+            0
+          ],
+          "rotation_deg": 0
+        },
+        "role": "interposer"
+      },
+      {
+        "footprint_policy": {
+          "count": 1,
+          "unselected": "enclosing_frame"
+        },
+        "id": "U1",
+        "layers": [
+          {
+            "source": [
+              37,
+              0
+            ],
+            "technology_layer": "DIE_PAD"
+          }
+        ],
+        "layout": {
+          "path": "dies/U1/layout.gds",
+          "top_cell": "SD_CORE_BONDPAD"
+        },
+        "placement": {
+          "anchor_um": [
+            0,
+            0
+          ],
+          "mirror_x": true,
+          "position_um": [
+            1500,
+            2000
+          ],
+          "rotation_deg": 180
+        },
+        "role": "die"
+      },
+      {
+        "id": "U2",
+        "layers": [
+          {
+            "source": [
+              41,
+              0
+            ],
+            "technology_layer": "DIE_PAD"
+          }
+        ],
+        "layout": {
+          "path": "dies/U2/layout.gds",
+          "top_cell": "SD_AFE_BONDPAD"
+        },
+        "placement": {
+          "anchor_um": [
+            0,
+            0
+          ],
+          "mirror_x": true,
+          "position_um": [
+            1500,
+            500
+          ],
+          "rotation_deg": 180
+        },
+        "role": "die"
+      }
+    ],
+    "id": "cf_two_die_sigma_delta_gf180",
+    "interface": {
+      "kind": "2.5d-single",
+      "plane": "xy"
+    },
+    "units": "um"
+  },
+  "contracts": {
+    "interface_contacts": [
+      {
+        "id": "die_pad_to_pillar",
+        "layers": [
+          "DIE_PAD",
+          "PILLAR"
+        ],
+        "roles": [
+          "die",
+          "interposer"
+        ]
+      }
+    ],
+    "internal_equivalences": [],
+    "logical_nets": [
+      {
+        "connections": [
+          {
+            "component": "U1",
+            "pin": "PAD_CLK"
+          },
+          {
+            "component": "U2",
+            "pin": "PAD_CLK"
+          }
+        ],
+        "name": "CLK_n"
+      },
+      {
+        "connections": [
+          {
+            "component": "U1",
+            "pin": "PAD_DAC"
+          },
+          {
+            "component": "U2",
+            "pin": "PAD_DAC"
+          }
+        ],
+        "name": "DAC_n"
+      },
+      {
+        "connections": [
+          {
+            "component": "U2",
+            "pin": "PAD_ISHIGH"
+          },
+          {
+            "component": "U1",
+            "pin": "PAD_ISHIGH"
+          }
+        ],
+        "name": "ISHIGH_n"
+      },
+      {
+        "connections": [
+          {
+            "component": "U2",
+            "pin": "PAD_ISLOW"
+          },
+          {
+            "component": "U1",
+            "pin": "PAD_ISLOW"
+          }
+        ],
+        "name": "ISLOW_n"
+      },
+      {
+        "connections": [
+          {
+            "component": "U1",
+            "pin": "PAD_MCLK"
+          },
+          {
+            "component": "J_U1_PAD_MCLK",
+            "pin": "1"
+          }
+        ],
+        "name": "U1_PAD_MCLK"
+      },
+      {
+        "connections": [
+          {
+            "component": "U1",
+            "pin": "PAD_RST_N"
+          },
+          {
+            "component": "J_U1_PAD_RST_N",
+            "pin": "1"
+          }
+        ],
+        "name": "U1_PAD_RST_N"
+      },
+      {
+        "connections": [
+          {
+            "component": "U1",
+            "pin": "PAD_SEL"
+          },
+          {
+            "component": "J_U1_PAD_SEL",
+            "pin": "1"
+          }
+        ],
+        "name": "U1_PAD_SEL"
+      },
+      {
+        "connections": [
+          {
+            "component": "U2",
+            "pin": "PAD_CM"
+          },
+          {
+            "component": "J_U2_PAD_CM",
+            "pin": "1"
+          }
+        ],
+        "name": "U2_PAD_CM"
+      },
+      {
+        "connections": [
+          {
+            "component": "U2",
+            "pin": "PAD_IBIAS"
+          },
+          {
+            "component": "J_U2_PAD_IBIAS",
+            "pin": "1"
+          }
+        ],
+        "name": "U2_PAD_IBIAS"
+      },
+      {
+        "connections": [
+          {
+            "component": "U2",
+            "pin": "PAD_VIN"
+          },
+          {
+            "component": "J_U2_PAD_VIN",
+            "pin": "1"
+          }
+        ],
+        "name": "U2_PAD_VIN"
+      },
+      {
+        "class": "ground",
+        "connections": [
+          {
+            "component": "U1",
+            "pin": "PAD_VSS_E0"
+          },
+          {
+            "component": "U1",
+            "pin": "PAD_VSS_E1"
+          },
+          {
+            "component": "U1",
+            "pin": "PAD_VSS_W0"
+          },
+          {
+            "component": "U1",
+            "pin": "PAD_VSS_W1"
+          },
+          {
+            "component": "U2",
+            "pin": "PAD_VSS_E0"
+          },
+          {
+            "component": "U2",
+            "pin": "PAD_VSS_W0"
+          },
+          {
+            "component": "J_GND",
+            "pin": "1"
+          }
+        ],
+        "name": "GND"
+      },
+      {
+        "class": "power",
+        "connections": [
+          {
+            "component": "U2",
+            "pin": "PAD_VDD_E1"
+          },
+          {
+            "component": "U2",
+            "pin": "PAD_VDD_W1"
+          },
+          {
+            "component": "J_V12",
+            "pin": "1"
+          }
+        ],
+        "name": "V12"
+      },
+      {
+        "class": "power",
+        "connections": [
+          {
+            "component": "U1",
+            "pin": "PAD_VDD_E0"
+          },
+          {
+            "component": "U1",
+            "pin": "PAD_VDD_E1"
+          },
+          {
+            "component": "U1",
+            "pin": "PAD_VDD_W0"
+          },
+          {
+            "component": "U1",
+            "pin": "PAD_VDD_W1"
+          },
+          {
+            "component": "U2",
+            "pin": "PAD_VDD_E0"
+          },
+          {
+            "component": "U2",
+            "pin": "PAD_VDD_W0"
+          },
+          {
+            "component": "J_V33",
+            "pin": "1"
+          }
+        ],
+        "name": "V33"
+      }
+    ],
+    "terminals": [
+      {
+        "component": "U1",
+        "id": "2:U1.PAD_VDD_E0",
+        "pin": "PAD_VDD_E0",
+        "position_um": [
+          911,
+          242
+        ],
+        "size_um": [
+          60,
+          60
+        ],
+        "technology_layer": "DIE_PAD"
+      },
+      {
+        "component": "U1",
+        "id": "2:U1.PAD_VSS_E0",
+        "pin": "PAD_VSS_E0",
+        "position_um": [
+          911,
+          327
+        ],
+        "size_um": [
+          60,
+          60
+        ],
+        "technology_layer": "DIE_PAD"
+      },
+      {
+        "component": "U1",
+        "id": "2:U1.PAD_VDD_E1",
+        "pin": "PAD_VDD_E1",
+        "position_um": [
+          911,
+          677
+        ],
+        "size_um": [
+          60,
+          60
+        ],
+        "technology_layer": "DIE_PAD"
+      },
+      {
+        "component": "U1",
+        "id": "2:U1.PAD_VSS_E1",
+        "pin": "PAD_VSS_E1",
+        "position_um": [
+          911,
+          757
+        ],
+        "size_um": [
+          60,
+          60
+        ],
+        "technology_layer": "DIE_PAD"
+      },
+      {
+        "component": "U1",
+        "id": "2:U1.PAD_MCLK",
+        "pin": "PAD_MCLK",
+        "position_um": [
+          462.48,
+          914.275
+        ],
+        "size_um": [
+          60,
+          60
+        ],
+        "technology_layer": "DIE_PAD"
+      },
+      {
+        "component": "U1",
+        "id": "2:U1.PAD_RST_N",
+        "pin": "PAD_RST_N",
+        "position_um": [
+          537.52,
+          914.275
+        ],
+        "size_um": [
+          60,
+          60
+        ],
+        "technology_layer": "DIE_PAD"
+      },
+      {
+        "component": "U1",
+        "id": "2:U1.PAD_SEL",
+        "pin": "PAD_SEL",
+        "position_um": [
+          612.56,
+          914.275
+        ],
+        "size_um": [
+          60,
+          60
+        ],
+        "technology_layer": "DIE_PAD"
+      },
+      {
+        "component": "U1",
+        "id": "2:U1.PAD_VDD_W0",
+        "pin": "PAD_VDD_W0",
+        "position_um": [
+          89,
+          242
+        ],
+        "size_um": [
+          60,
+          60
+        ],
+        "technology_layer": "DIE_PAD"
+      },
+      {
+        "component": "U1",
+        "id": "2:U1.PAD_VSS_W0",
+        "pin": "PAD_VSS_W0",
+        "position_um": [
+          89,
+          327
+        ],
+        "size_um": [
+          60,
+          60
+        ],
+        "technology_layer": "DIE_PAD"
+      },
+      {
+        "component": "U1",
+        "id": "2:U1.PAD_VDD_W1",
+        "pin": "PAD_VDD_W1",
+        "position_um": [
+          89,
+          677
+        ],
+        "size_um": [
+          60,
+          60
+        ],
+        "technology_layer": "DIE_PAD"
+      },
+      {
+        "component": "U1",
+        "id": "2:U1.PAD_VSS_W1",
+        "pin": "PAD_VSS_W1",
+        "position_um": [
+          89,
+          757
+        ],
+        "size_um": [
+          60,
+          60
+        ],
+        "technology_layer": "DIE_PAD"
+      },
+      {
+        "component": "U1",
+        "id": "2:U1.PAD_ISHIGH",
+        "pin": "PAD_ISHIGH",
+        "position_um": [
+          312.4,
+          84.305
+        ],
+        "size_um": [
+          60,
+          60
+        ],
+        "technology_layer": "DIE_PAD"
+      },
+      {
+        "component": "U1",
+        "id": "2:U1.PAD_ISLOW",
+        "pin": "PAD_ISLOW",
+        "position_um": [
+          387.44,
+          84.305
+        ],
+        "size_um": [
+          60,
+          60
+        ],
+        "technology_layer": "DIE_PAD"
+      },
+      {
+        "component": "U1",
+        "id": "2:U1.PAD_CLK",
+        "pin": "PAD_CLK",
+        "position_um": [
+          462.48,
+          84.305
+        ],
+        "size_um": [
+          60,
+          60
+        ],
+        "technology_layer": "DIE_PAD"
+      },
+      {
+        "component": "U1",
+        "id": "2:U1.PAD_DAC",
+        "pin": "PAD_DAC",
+        "position_um": [
+          537.52,
+          84.305
+        ],
+        "size_um": [
+          60,
+          60
+        ],
+        "technology_layer": "DIE_PAD"
+      },
+      {
+        "component": "U2",
+        "id": "2:U2.PAD_VDD_E0",
+        "pin": "PAD_VDD_E0",
+        "position_um": [
+          900,
+          275
+        ],
+        "size_um": [
+          65.8,
+          65.8
+        ],
+        "technology_layer": "DIE_PAD"
+      },
+      {
+        "component": "U2",
+        "id": "2:U2.PAD_VSS_E0",
+        "pin": "PAD_VSS_E0",
+        "position_um": [
+          900,
+          451
+        ],
+        "size_um": [
+          65.8,
+          65.8
+        ],
+        "technology_layer": "DIE_PAD"
+      },
+      {
+        "component": "U2",
+        "id": "2:U2.PAD_VDD_E1",
+        "pin": "PAD_VDD_E1",
+        "position_um": [
+          900,
+          545
+        ],
+        "size_um": [
+          65.8,
+          65.8
+        ],
+        "technology_layer": "DIE_PAD"
+      },
+      {
+        "component": "U2",
+        "id": "2:U2.PAD_CM",
+        "pin": "PAD_CM",
+        "position_um": [
+          172,
+          900
+        ],
+        "size_um": [
+          65.8,
+          65.8
+        ],
+        "technology_layer": "DIE_PAD"
+      },
+      {
+        "component": "U2",
+        "id": "2:U2.PAD_IBIAS",
+        "pin": "PAD_IBIAS",
+        "position_um": [
+          254,
+          900
+        ],
+        "size_um": [
+          65.8,
+          65.8
+        ],
+        "technology_layer": "DIE_PAD"
+      },
+      {
+        "component": "U2",
+        "id": "2:U2.PAD_ISHIGH",
+        "pin": "PAD_ISHIGH",
+        "position_um": [
+          336,
+          900
+        ],
+        "size_um": [
+          65.8,
+          65.8
+        ],
+        "technology_layer": "DIE_PAD"
+      },
+      {
+        "component": "U2",
+        "id": "2:U2.PAD_ISLOW",
+        "pin": "PAD_ISLOW",
+        "position_um": [
+          418,
+          900
+        ],
+        "size_um": [
+          65.8,
+          65.8
+        ],
+        "technology_layer": "DIE_PAD"
+      },
+      {
+        "component": "U2",
+        "id": "2:U2.PAD_CLK",
+        "pin": "PAD_CLK",
+        "position_um": [
+          500,
+          900
+        ],
+        "size_um": [
+          65.8,
+          65.8
+        ],
+        "technology_layer": "DIE_PAD"
+      },
+      {
+        "component": "U2",
+        "id": "2:U2.PAD_DAC",
+        "pin": "PAD_DAC",
+        "position_um": [
+          582,
+          900
+        ],
+        "size_um": [
+          65.8,
+          65.8
+        ],
+        "technology_layer": "DIE_PAD"
+      },
+      {
+        "component": "U2",
+        "id": "2:U2.PAD_VIN",
+        "pin": "PAD_VIN",
+        "position_um": [
+          664,
+          900
+        ],
+        "size_um": [
+          65.8,
+          65.8
+        ],
+        "technology_layer": "DIE_PAD"
+      },
+      {
+        "component": "U2",
+        "id": "2:U2.PAD_VDD_W0",
+        "pin": "PAD_VDD_W0",
+        "position_um": [
+          100,
+          275
+        ],
+        "size_um": [
+          65.8,
+          65.8
+        ],
+        "technology_layer": "DIE_PAD"
+      },
+      {
+        "component": "U2",
+        "id": "2:U2.PAD_VSS_W0",
+        "pin": "PAD_VSS_W0",
+        "position_um": [
+          100,
+          451
+        ],
+        "size_um": [
+          65.8,
+          65.8
+        ],
+        "technology_layer": "DIE_PAD"
+      },
+      {
+        "component": "U2",
+        "id": "2:U2.PAD_VDD_W1",
+        "pin": "PAD_VDD_W1",
+        "position_um": [
+          100,
+          545
+        ],
+        "size_um": [
+          65.8,
+          65.8
+        ],
+        "technology_layer": "DIE_PAD"
+      }
+    ]
+  },
+  "provenance": {
+    "generator": "chiplet_flow.assembly_bundle",
+    "source": "r3-20261227-055637-full",
+    "source_revision": "b1a46fab116c01b51dc21e5889c2f3f63c4ec0ed837b3aa5432d2d87510641c7"
+  },
+  "schema_version": "assembly-lvs.resolved/v4",
+  "technology": {
+    "conductors": [
+      "Metal4",
+      "Metal5",
+      "TopMetal1",
+      "TopMetal2",
+      "PILLAR",
+      "DIE_PAD"
+    ],
+    "grid_um": 0.001,
+    "id": "ihp_sg13g2_intm4tm2_rdl2",
+    "vias": [
+      {
+        "connects": [
+          "Metal4",
+          "Metal5"
+        ],
+        "layer": "Via4"
+      },
+      {
+        "connects": [
+          "Metal5",
+          "TopMetal1"
+        ],
+        "layer": "TopVia1"
+      },
+      {
+        "connects": [
+          "TopMetal1",
+          "TopMetal2"
+        ],
+        "layer": "TopVia2"
+      },
+      {
+        "connects": [
+          "PILLAR",
+          "TopMetal2"
+        ],
+        "layer": "UBM"
+      }
+    ]
+  },
+  "uncertainty": {
+    "component_translation_um": {
+      "U1": 0,
+      "U2": 0,
+      "interposer": 0
+    },
+    "model": "bounded_linf_translation"
+  }
+}

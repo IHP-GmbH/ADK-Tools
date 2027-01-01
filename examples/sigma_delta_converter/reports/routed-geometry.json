@@ -1,0 +1,2547 @@
+{
+  "dbu_um": 0.001,
+  "devices": [
+    {
+      "layout": {
+        "path": "../../run/abstract/U1_abstract.gds",
+        "sha256": "4419c1bfc2dc3bfe3e0d136b37b4b7454c3a07d293b5af222dd50a6608da6a63"
+      },
+      "mirrored": true,
+      "origin": [
+        1500.0,
+        2000.0
+      ],
+      "pad_domains": {
+        "attachments": [
+          {
+            "pad_index": 0,
+            "pad_number": "PAD_VDD_E0"
+          },
+          {
+            "pad_index": 1,
+            "pad_number": "PAD_VSS_E0"
+          },
+          {
+            "pad_index": 2,
+            "pad_number": "PAD_VDD_E1"
+          },
+          {
+            "pad_index": 3,
+            "pad_number": "PAD_VSS_E1"
+          },
+          {
+            "pad_index": 4,
+            "pad_number": "PAD_MCLK"
+          },
+          {
+            "pad_index": 5,
+            "pad_number": "PAD_RST_N"
+          },
+          {
+            "pad_index": 6,
+            "pad_number": "PAD_SEL"
+          },
+          {
+            "pad_index": 7,
+            "pad_number": "PAD_VDD_W0"
+          },
+          {
+            "pad_index": 8,
+            "pad_number": "PAD_VSS_W0"
+          },
+          {
+            "pad_index": 9,
+            "pad_number": "PAD_VDD_W1"
+          },
+          {
+            "pad_index": 10,
+            "pad_number": "PAD_VSS_W1"
+          },
+          {
+            "pad_index": 11,
+            "pad_number": "PAD_ISHIGH"
+          },
+          {
+            "pad_index": 12,
+            "pad_number": "PAD_ISLOW"
+          },
+          {
+            "pad_index": 13,
+            "pad_number": "PAD_CLK"
+          },
+          {
+            "pad_index": 14,
+            "pad_number": "PAD_DAC"
+          }
+        ],
+        "carrier": {
+          "diameter_um": 50.0,
+          "frame": "die_local_gds_y_up",
+          "kicad_layer": "F.Cu",
+          "layer": "TopMetal2",
+          "shape": "circle",
+          "tech_sha256": "d4da4eb320562d1b7128ce7529f99d05e16eb38950cf4860398451533fe2cc28"
+        },
+        "component": "U1",
+        "die": {
+          "frame": "die_local_gds_y_up",
+          "pin_list": {
+            "chiplet_name": "SD_CORE_BONDPAD",
+            "coordinate_frame": "die-local DEF frame, Y up; the flip-chip footprint mirrors X",
+            "dbu_um": 0.001,
+            "die_bbox_dbu": {
+              "x_max": 1000000.0,
+              "x_min": 0.0,
+              "y_max": 1000000.0,
+              "y_min": 0.0
+            },
+            "gds_source": "layout.gds",
+            "geometry": "pin centre and size are the passivation opening; electrode_dbu is the LEF pin rectangle",
+            "identity": {
+              "alias": "authored port name with the assigner's ordinal; never a key",
+              "alias_rule": "coupon contact assigner: nearest die edge; sides right, top, left, bottom; ascending along the edge; repeated port labels gain _0, _1, ... in that order",
+              "electrical": "net, direction and role from the authored port contract, checked against DEF PINS",
+              "primary": "DEF instance name: the CHIPLET_BONDPADS key and the endpoint id prefix"
+            },
+            "pins": [
+              {
+                "alias": "VDD_0",
+                "center_x_dbu": 911000.0,
+                "center_y_dbu": 242000.0,
+                "direction": "INOUT",
+                "electrode_dbu": [
+                  877000,
+                  210000,
+                  945000,
+                  275320
+                ],
+                "height_dbu": 60000.0,
+                "name": "PAD_VDD_E0",
+                "net": "VDD",
+                "ordinal": 0,
+                "pad_index": 0,
+                "port": "VDD",
+                "role": "POWER",
+                "side": "right",
+                "type": "power_in",
+                "width_dbu": 60000.0
+              },
+              {
+                "alias": "VSS_0",
+                "center_x_dbu": 911000.0,
+                "center_y_dbu": 327000.0,
+                "direction": "INOUT",
+                "electrode_dbu": [
+                  877000,
+                  295000,
+                  945000,
+                  360320
+                ],
+                "height_dbu": 60000.0,
+                "name": "PAD_VSS_E0",
+                "net": "VSS",
+                "ordinal": 0,
+                "pad_index": 1,
+                "port": "VSS",
+                "role": "GROUND",
+                "side": "right",
+                "type": "power_in",
+                "width_dbu": 60000.0
+              },
+              {
+                "alias": "VDD_1",
+                "center_x_dbu": 911000.0,
+                "center_y_dbu": 677000.0,
+                "direction": "INOUT",
+                "electrode_dbu": [
+                  877000,
+                  645000,
+                  945000,
+                  710320
+                ],
+                "height_dbu": 60000.0,
+                "name": "PAD_VDD_E1",
+                "net": "VDD",
+                "ordinal": 1,
+                "pad_index": 2,
+                "port": "VDD",
+                "role": "POWER",
+                "side": "right",
+                "type": "power_in",
+                "width_dbu": 60000.0
+              },
+              {
+                "alias": "VSS_1",
+                "center_x_dbu": 911000.0,
+                "center_y_dbu": 757000.0,
+                "direction": "INOUT",
+                "electrode_dbu": [
+                  877000,
+                  725000,
+                  945000,
+                  790320
+                ],
+                "height_dbu": 60000.0,
+                "name": "PAD_VSS_E1",
+                "net": "VSS",
+                "ordinal": 1,
+                "pad_index": 3,
+                "port": "VSS",
+                "role": "GROUND",
+                "side": "right",
+                "type": "power_in",
+                "width_dbu": 60000.0
+              },
+              {
+                "alias": "MCLK",
+                "center_x_dbu": 462480.0,
+                "center_y_dbu": 914275.0,
+                "direction": "INPUT",
+                "electrode_dbu": [
+                  428480,
+                  882275,
+                  496480,
+                  947595
+                ],
+                "height_dbu": 60000.0,
+                "name": "PAD_MCLK",
+                "net": "MCLK",
+                "ordinal": 0,
+                "pad_index": 4,
+                "port": "MCLK",
+                "role": "SIGNAL",
+                "side": "top",
+                "type": "input",
+                "width_dbu": 60000.0
+              },
+              {
+                "alias": "RST_N",
+                "center_x_dbu": 537520.0,
+                "center_y_dbu": 914275.0,
+                "direction": "INPUT",
+                "electrode_dbu": [
+                  503520,
+                  882275,
+                  571520,
+                  947595
+                ],
+                "height_dbu": 60000.0,
+                "name": "PAD_RST_N",
+                "net": "RST_N",
+                "ordinal": 0,
+                "pad_index": 5,
+                "port": "RST_N",
+                "role": "SIGNAL",
+                "side": "top",
+                "type": "input",
+                "width_dbu": 60000.0
+              },
+              {
+                "alias": "SEL",
+                "center_x_dbu": 612560.0,
+                "center_y_dbu": 914275.0,
+                "direction": "INPUT",
+                "electrode_dbu": [
+                  578560,
+                  882275,
+                  646560,
+                  947595
+                ],
+                "height_dbu": 60000.0,
+                "name": "PAD_SEL",
+                "net": "SEL",
+                "ordinal": 0,
+                "pad_index": 6,
+                "port": "SEL",
+                "role": "SIGNAL",
+                "side": "top",
+                "type": "input",
+                "width_dbu": 60000.0
+              },
+              {
+                "alias": "VDD_2",
+                "center_x_dbu": 89000.0,
+                "center_y_dbu": 242000.0,
+                "direction": "INOUT",
+                "electrode_dbu": [
+                  55000,
+                  210000,
+                  123000,
+                  275320
+                ],
+                "height_dbu": 60000.0,
+                "name": "PAD_VDD_W0",
+                "net": "VDD",
+                "ordinal": 2,
+                "pad_index": 7,
+                "port": "VDD",
+                "role": "POWER",
+                "side": "left",
+                "type": "power_in",
+                "width_dbu": 60000.0
+              },
+              {
+                "alias": "VSS_2",
+                "center_x_dbu": 89000.0,
+                "center_y_dbu": 327000.0,
+                "direction": "INOUT",
+                "electrode_dbu": [
+                  55000,
+                  295000,
+                  123000,
+                  360320
+                ],
+                "height_dbu": 60000.0,
+                "name": "PAD_VSS_W0",
+                "net": "VSS",
+                "ordinal": 2,
+                "pad_index": 8,
+                "port": "VSS",
+                "role": "GROUND",
+                "side": "left",
+                "type": "power_in",
+                "width_dbu": 60000.0
+              },
+              {
+                "alias": "VDD_3",
+                "center_x_dbu": 89000.0,
+                "center_y_dbu": 677000.0,
+                "direction": "INOUT",
+                "electrode_dbu": [
+                  55000,
+                  645000,
+                  123000,
+                  710320
+                ],
+                "height_dbu": 60000.0,
+                "name": "PAD_VDD_W1",
+                "net": "VDD",
+                "ordinal": 3,
+                "pad_index": 9,
+                "port": "VDD",
+                "role": "POWER",
+                "side": "left",
+                "type": "power_in",
+                "width_dbu": 60000.0
+              },
+              {
+                "alias": "VSS_3",
+                "center_x_dbu": 89000.0,
+                "center_y_dbu": 757000.0,
+                "direction": "INOUT",
+                "electrode_dbu": [
+                  55000,
+                  725000,
+                  123000,
+                  790320
+                ],
+                "height_dbu": 60000.0,
+                "name": "PAD_VSS_W1",
+                "net": "VSS",
+                "ordinal": 3,
+                "pad_index": 10,
+                "port": "VSS",
+                "role": "GROUND",
+                "side": "left",
+                "type": "power_in",
+                "width_dbu": 60000.0
+              },
+              {
+                "alias": "ISHIGH",
+                "center_x_dbu": 312400.0,
+                "center_y_dbu": 84305.0,
+                "direction": "INPUT",
+                "electrode_dbu": [
+                  278400,
+                  52305,
+                  346400,
+                  117625
+                ],
+                "height_dbu": 60000.0,
+                "name": "PAD_ISHIGH",
+                "net": "ISHIGH",
+                "ordinal": 0,
+                "pad_index": 11,
+                "port": "ISHIGH",
+                "role": "SIGNAL",
+                "side": "bottom",
+                "type": "input",
+                "width_dbu": 60000.0
+              },
+              {
+                "alias": "ISLOW",
+                "center_x_dbu": 387440.0,
+                "center_y_dbu": 84305.0,
+                "direction": "INPUT",
+                "electrode_dbu": [
+                  353440,
+                  52305,
+                  421440,
+                  117625
+                ],
+                "height_dbu": 60000.0,
+                "name": "PAD_ISLOW",
+                "net": "ISLOW",
+                "ordinal": 0,
+                "pad_index": 12,
+                "port": "ISLOW",
+                "role": "SIGNAL",
+                "side": "bottom",
+                "type": "input",
+                "width_dbu": 60000.0
+              },
+              {
+                "alias": "CLK",
+                "center_x_dbu": 462480.0,
+                "center_y_dbu": 84305.0,
+                "direction": "OUTPUT",
+                "electrode_dbu": [
+                  428480,
+                  52305,
+                  496480,
+                  117625
+                ],
+                "height_dbu": 60000.0,
+                "name": "PAD_CLK",
+                "net": "CLK",
+                "ordinal": 0,
+                "pad_index": 13,
+                "port": "CLK",
+                "role": "SIGNAL",
+                "side": "bottom",
+                "type": "output",
+                "width_dbu": 60000.0
+              },
+              {
+                "alias": "DAC",
+                "center_x_dbu": 537520.0,
+                "center_y_dbu": 84305.0,
+                "direction": "OUTPUT",
+                "electrode_dbu": [
+                  503520,
+                  52305,
+                  571520,
+                  117625
+                ],
+                "height_dbu": 60000.0,
+                "name": "PAD_DAC",
+                "net": "DAC",
+                "ordinal": 0,
+                "pad_index": 14,
+                "port": "DAC",
+                "role": "SIGNAL",
+                "side": "bottom",
+                "type": "output",
+                "width_dbu": 60000.0
+              }
+            ],
+            "source": "final/def/SD_CORE_BONDPAD.def",
+            "source_type": "built_def_config_gds",
+            "version": "1.0"
+          },
+          "pins_sha256": "470f115b915303be0ac560ba54b2c76778d2960dc140eed9238fb578e5d96ad6"
+        },
+        "format": "chiplet_kicad.pad_domains",
+        "interconnect": {
+          "body_diameter_um": 44.0,
+          "fab_anchor": "ihp_cupillar_anchor",
+          "manifest_sha256": "eb3ff62df9aae35d3263cba41353c869915fa36a3714db0430278913fc983bcc",
+          "method": "gf180mcu_flow_demo_pillar",
+          "pad_metal_enclosure_um": 7.5,
+          "passivation_opening_um": 35.0
+        },
+        "version": 2
+      },
+      "ref": "U1",
+      "rotation_deg": 0.0
+    },
+    {
+      "layout": {
+        "path": "../../../../inputs/dies/SD_AFE_BONDPAD/layout.gds",
+        "sha256": "f536330fde4f5afe7bb8658fa9a456d6cc0faabc667c0b8dfcca10ed5e9b254b"
+      },
+      "mirrored": true,
+      "origin": [
+        1500.0,
+        500.0
+      ],
+      "pad_domains": {
+        "attachments": [
+          {
+            "pad_index": 0,
+            "pad_number": "PAD_VDD_E0"
+          },
+          {
+            "pad_index": 1,
+            "pad_number": "PAD_VSS_E0"
+          },
+          {
+            "pad_index": 2,
+            "pad_number": "PAD_VDD_E1"
+          },
+          {
+            "pad_index": 3,
+            "pad_number": "PAD_CM"
+          },
+          {
+            "pad_index": 4,
+            "pad_number": "PAD_IBIAS"
+          },
+          {
+            "pad_index": 5,
+            "pad_number": "PAD_ISHIGH"
+          },
+          {
+            "pad_index": 6,
+            "pad_number": "PAD_ISLOW"
+          },
+          {
+            "pad_index": 7,
+            "pad_number": "PAD_CLK"
+          },
+          {
+            "pad_index": 8,
+            "pad_number": "PAD_DAC"
+          },
+          {
+            "pad_index": 9,
+            "pad_number": "PAD_VIN"
+          },
+          {
+            "pad_index": 10,
+            "pad_number": "PAD_VDD_W0"
+          },
+          {
+            "pad_index": 11,
+            "pad_number": "PAD_VSS_W0"
+          },
+          {
+            "pad_index": 12,
+            "pad_number": "PAD_VDD_W1"
+          }
+        ],
+        "carrier": {
+          "diameter_um": 50.0,
+          "frame": "die_local_gds_y_up",
+          "kicad_layer": "F.Cu",
+          "layer": "TopMetal2",
+          "shape": "circle",
+          "tech_sha256": "d4da4eb320562d1b7128ce7529f99d05e16eb38950cf4860398451533fe2cc28"
+        },
+        "component": "U2",
+        "die": {
+          "frame": "die_local_gds_y_up",
+          "pin_list": {
+            "chiplet_name": "SD_AFE_BONDPAD",
+            "coordinate_frame": "die-local DEF frame, Y up; the flip-chip footprint mirrors X",
+            "dbu_um": 0.001,
+            "die_bbox_dbu": {
+              "x_max": 1000000.0,
+              "x_min": 0.0,
+              "y_max": 1000000.0,
+              "y_min": 0.0
+            },
+            "gds_source": "layout.gds",
+            "geometry": "pin centre and size are the passivation opening; electrode_dbu is the LEF pin rectangle",
+            "identity": {
+              "alias": "authored port name with the assigner's ordinal; never a key",
+              "alias_rule": "coupon contact assigner: nearest die edge; sides right, top, left, bottom; ascending along the edge; repeated port labels gain _0, _1, ... in that order",
+              "electrical": "net, direction and role from the authored port contract, checked against DEF PINS",
+              "primary": "DEF instance name: the CHIPLET_BONDPADS key and the endpoint id prefix"
+            },
+            "pins": [
+              {
+                "alias": "IOVDD_0",
+                "center_x_dbu": 900000.0,
+                "center_y_dbu": 275000.0,
+                "direction": "INOUT",
+                "electrode_dbu": [
+                  865000,
+                  240000,
+                  935000,
+                  310000
+                ],
+                "height_dbu": 65800.0,
+                "name": "PAD_VDD_E0",
+                "net": "IOVDD",
+                "ordinal": 0,
+                "pad_index": 0,
+                "port": "IOVDD",
+                "role": "POWER",
+                "side": "right",
+                "type": "power_in",
+                "width_dbu": 65800.0
+              },
+              {
+                "alias": "VSS_0",
+                "center_x_dbu": 900000.0,
+                "center_y_dbu": 451000.0,
+                "direction": "INOUT",
+                "electrode_dbu": [
+                  865000,
+                  416000,
+                  935000,
+                  486000
+                ],
+                "height_dbu": 65800.0,
+                "name": "PAD_VSS_E0",
+                "net": "VSS",
+                "ordinal": 0,
+                "pad_index": 1,
+                "port": "VSS",
+                "role": "GROUND",
+                "side": "right",
+                "type": "power_in",
+                "width_dbu": 65800.0
+              },
+              {
+                "alias": "VDD_0",
+                "center_x_dbu": 900000.0,
+                "center_y_dbu": 545000.0,
+                "direction": "INOUT",
+                "electrode_dbu": [
+                  865000,
+                  510000,
+                  935000,
+                  580000
+                ],
+                "height_dbu": 65800.0,
+                "name": "PAD_VDD_E1",
+                "net": "VDD",
+                "ordinal": 0,
+                "pad_index": 2,
+                "port": "VDD",
+                "role": "POWER",
+                "side": "right",
+                "type": "power_in",
+                "width_dbu": 65800.0
+              },
+              {
+                "alias": "CM",
+                "center_x_dbu": 172000.0,
+                "center_y_dbu": 900000.0,
+                "direction": "INOUT",
+                "electrode_dbu": [
+                  137000,
+                  865000,
+                  207000,
+                  935000
+                ],
+                "height_dbu": 65800.0,
+                "name": "PAD_CM",
+                "net": "CM",
+                "ordinal": 0,
+                "pad_index": 3,
+                "port": "CM",
+                "role": "SIGNAL",
+                "side": "top",
+                "type": "bidirectional",
+                "width_dbu": 65800.0
+              },
+              {
+                "alias": "IBIAS",
+                "center_x_dbu": 254000.0,
+                "center_y_dbu": 900000.0,
+                "direction": "INOUT",
+                "electrode_dbu": [
+                  219000,
+                  865000,
+                  289000,
+                  935000
+                ],
+                "height_dbu": 65800.0,
+                "name": "PAD_IBIAS",
+                "net": "IBIAS",
+                "ordinal": 0,
+                "pad_index": 4,
+                "port": "IBIAS",
+                "role": "SIGNAL",
+                "side": "top",
+                "type": "bidirectional",
+                "width_dbu": 65800.0
+              },
+              {
+                "alias": "ISHIGH",
+                "center_x_dbu": 336000.0,
+                "center_y_dbu": 900000.0,
+                "direction": "OUTPUT",
+                "electrode_dbu": [
+                  301000,
+                  865000,
+                  371000,
+                  935000
+                ],
+                "height_dbu": 65800.0,
+                "name": "PAD_ISHIGH",
+                "net": "ISHIGH",
+                "ordinal": 0,
+                "pad_index": 5,
+                "port": "ISHIGH",
+                "role": "SIGNAL",
+                "side": "top",
+                "type": "output",
+                "width_dbu": 65800.0
+              },
+              {
+                "alias": "ISLOW",
+                "center_x_dbu": 418000.0,
+                "center_y_dbu": 900000.0,
+                "direction": "OUTPUT",
+                "electrode_dbu": [
+                  383000,
+                  865000,
+                  453000,
+                  935000
+                ],
+                "height_dbu": 65800.0,
+                "name": "PAD_ISLOW",
+                "net": "ISLOW",
+                "ordinal": 0,
+                "pad_index": 6,
+                "port": "ISLOW",
+                "role": "SIGNAL",
+                "side": "top",
+                "type": "output",
+                "width_dbu": 65800.0
+              },
+              {
+                "alias": "CLK",
+                "center_x_dbu": 500000.0,
+                "center_y_dbu": 900000.0,
+                "direction": "INPUT",
+                "electrode_dbu": [
+                  465000,
+                  865000,
+                  535000,
+                  935000
+                ],
+                "height_dbu": 65800.0,
+                "name": "PAD_CLK",
+                "net": "CLK",
+                "ordinal": 0,
+                "pad_index": 7,
+                "port": "CLK",
+                "role": "SIGNAL",
+                "side": "top",
+                "type": "input",
+                "width_dbu": 65800.0
+              },
+              {
+                "alias": "DAC",
+                "center_x_dbu": 582000.0,
+                "center_y_dbu": 900000.0,
+                "direction": "INPUT",
+                "electrode_dbu": [
+                  547000,
+                  865000,
+                  617000,
+                  935000
+                ],
+                "height_dbu": 65800.0,
+                "name": "PAD_DAC",
+                "net": "DAC",
+                "ordinal": 0,
+                "pad_index": 8,
+                "port": "DAC",
+                "role": "SIGNAL",
+                "side": "top",
+                "type": "input",
+                "width_dbu": 65800.0
+              },
+              {
+                "alias": "VIN",
+                "center_x_dbu": 664000.0,
+                "center_y_dbu": 900000.0,
+                "direction": "INOUT",
+                "electrode_dbu": [
+                  629000,
+                  865000,
+                  699000,
+                  935000
+                ],
+                "height_dbu": 65800.0,
+                "name": "PAD_VIN",
+                "net": "VIN",
+                "ordinal": 0,
+                "pad_index": 9,
+                "port": "VIN",
+                "role": "SIGNAL",
+                "side": "top",
+                "type": "bidirectional",
+                "width_dbu": 65800.0
+              },
+              {
+                "alias": "IOVDD_1",
+                "center_x_dbu": 100000.0,
+                "center_y_dbu": 275000.0,
+                "direction": "INOUT",
+                "electrode_dbu": [
+                  65000,
+                  240000,
+                  135000,
+                  310000
+                ],
+                "height_dbu": 65800.0,
+                "name": "PAD_VDD_W0",
+                "net": "IOVDD",
+                "ordinal": 1,
+                "pad_index": 10,
+                "port": "IOVDD",
+                "role": "POWER",
+                "side": "left",
+                "type": "power_in",
+                "width_dbu": 65800.0
+              },
+              {
+                "alias": "VSS_1",
+                "center_x_dbu": 100000.0,
+                "center_y_dbu": 451000.0,
+                "direction": "INOUT",
+                "electrode_dbu": [
+                  65000,
+                  416000,
+                  135000,
+                  486000
+                ],
+                "height_dbu": 65800.0,
+                "name": "PAD_VSS_W0",
+                "net": "VSS",
+                "ordinal": 1,
+                "pad_index": 11,
+                "port": "VSS",
+                "role": "GROUND",
+                "side": "left",
+                "type": "power_in",
+                "width_dbu": 65800.0
+              },
+              {
+                "alias": "VDD_1",
+                "center_x_dbu": 100000.0,
+                "center_y_dbu": 545000.0,
+                "direction": "INOUT",
+                "electrode_dbu": [
+                  65000,
+                  510000,
+                  135000,
+                  580000
+                ],
+                "height_dbu": 65800.0,
+                "name": "PAD_VDD_W1",
+                "net": "VDD",
+                "ordinal": 1,
+                "pad_index": 12,
+                "port": "VDD",
+                "role": "POWER",
+                "side": "left",
+                "type": "power_in",
+                "width_dbu": 65800.0
+              }
+            ],
+            "source": "final/def/SD_AFE_BONDPAD.def",
+            "source_type": "built_def_config_gds",
+            "version": "1.0"
+          },
+          "pins_sha256": "7543389a0d0b221108ca7ff261fff8fa10ceedfaad533178e7f6cdb6c842efe4"
+        },
+        "format": "chiplet_kicad.pad_domains",
+        "interconnect": {
+          "body_diameter_um": 44.0,
+          "fab_anchor": "ihp_cupillar_anchor",
+          "manifest_sha256": "eb3ff62df9aae35d3263cba41353c869915fa36a3714db0430278913fc983bcc",
+          "method": "cupillar_opt1",
+          "pad_metal_enclosure_um": 7.5,
+          "passivation_opening_um": 35.0
+        },
+        "version": 2
+      },
+      "ref": "U2",
+      "rotation_deg": 0.0
+    }
+  ],
+  "frame": "interposer_local_y_up_um",
+  "inputs": {
+    "bumps": {
+      "path": "bumps.json",
+      "sha256": "6023c18ce05fb9330f3901d45155f040c15b2f99041a7067ebca0121f0920a15"
+    },
+    "chiplet": {
+      "path": "../design.chiplet",
+      "sha256": "b510ea6c1df53ee650a8358fa4e1f345c91c3309d338291e9172ce6aaf5c7076"
+    },
+    "physical_stack": {
+      "sha256": "46a5879540ece79cec3267975a29af51d617e81fb77e358dfd5af67452d24117"
+    },
+    "pins": {
+      "U1": {
+        "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/pins.json",
+        "sha256": "470f115b915303be0ac560ba54b2c76778d2960dc140eed9238fb578e5d96ad6"
+      },
+      "U2": {
+        "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/pins.json",
+        "sha256": "7543389a0d0b221108ca7ff261fff8fa10ceedfaad533178e7f6cdb6c842efe4"
+      }
+    },
+    "routing_tech": {
+      "sha256": "d4da4eb320562d1b7128ce7529f99d05e16eb38950cf4860398451533fe2cc28"
+    },
+    "tech_package": {
+      "sha256": "7feb95664cdcb36fed0be8a153ba0ffe811c46b6167b0f16750cef7933fa7c36"
+    },
+    "traces": {
+      "path": "traces.json",
+      "sha256": "29130c9783457896a8efcc1036181475899c78ce3b61fa49e6ab51fc8adaef81"
+    }
+  },
+  "interposer": {
+    "body_thickness_um": 260.81
+  },
+  "nets": [
+    {
+      "board_name": "CLK_n",
+      "drawn": [
+        {
+          "bottom_layer": "TopMetal1",
+          "cut": 0.9,
+          "enclosure": 0.5,
+          "k": 1,
+          "pad": [
+            1.9,
+            1.9
+          ],
+          "pitch": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 1000.0,
+          "y": 1918.8
+        },
+        {
+          "bottom_layer": "TopMetal1",
+          "cut": 0.9,
+          "enclosure": 0.5,
+          "k": 1,
+          "pad": [
+            1.9,
+            1.9
+          ],
+          "pitch": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 1036.0,
+          "y": 1918.8
+        }
+      ],
+      "name": "CLK_n",
+      "segments": [
+        {
+          "layer": "TopMetal1",
+          "width": 1.64,
+          "x0": 1000.0,
+          "x1": 1036.0,
+          "y0": 1918.8,
+          "y1": 1918.8
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 1000.0,
+          "x1": 1000.0,
+          "y0": 1423.52,
+          "y1": 1918.8
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 1036.0,
+          "x1": 1036.0,
+          "y0": 1918.8,
+          "y1": 2063.12
+        }
+      ],
+      "vias": [
+        {
+          "bottom_layer": "TopMetal1",
+          "size": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 1000.0,
+          "y": 1918.8
+        },
+        {
+          "bottom_layer": "TopMetal1",
+          "size": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 1036.0,
+          "y": 1918.8
+        }
+      ]
+    },
+    {
+      "board_name": "DAC_n",
+      "drawn": [],
+      "name": "DAC_n",
+      "segments": [
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 920.0,
+          "x1": 920.0,
+          "y0": 1423.52,
+          "y1": 2082.8
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 920.0,
+          "x1": 940.0,
+          "y0": 2082.8,
+          "y1": 2082.8
+        }
+      ],
+      "vias": []
+    },
+    {
+      "board_name": "GND",
+      "drawn": [
+        {
+          "bottom_layer": "TopMetal1",
+          "cut": 0.9,
+          "enclosure": 0.5,
+          "k": 1,
+          "pad": [
+            1.9,
+            1.9
+          ],
+          "pitch": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 1328.0,
+          "y": 2755.2000000000003
+        },
+        {
+          "bottom_layer": "TopMetal1",
+          "cut": 0.9,
+          "enclosure": 0.5,
+          "k": 1,
+          "pad": [
+            1.9,
+            1.9
+          ],
+          "pitch": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 1380.0,
+          "y": 2755.2000000000003
+        },
+        {
+          "bottom_layer": "TopMetal1",
+          "cut": 0.9,
+          "enclosure": 0.5,
+          "k": 1,
+          "pad": [
+            1.9,
+            1.9
+          ],
+          "pitch": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 644.0,
+          "y": 957.76
+        },
+        {
+          "bottom_layer": "TopMetal1",
+          "cut": 0.9,
+          "enclosure": 0.5,
+          "k": 1,
+          "pad": [
+            1.9,
+            1.9
+          ],
+          "pitch": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 664.0,
+          "y": 957.76
+        },
+        {
+          "bottom_layer": "TopMetal1",
+          "cut": 0.9,
+          "enclosure": 0.5,
+          "k": 1,
+          "pad": [
+            1.9,
+            1.9
+          ],
+          "pitch": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 664.0,
+          "y": 2335.36
+        },
+        {
+          "bottom_layer": "TopMetal1",
+          "cut": 0.9,
+          "enclosure": 0.5,
+          "k": 1,
+          "pad": [
+            1.9,
+            1.9
+          ],
+          "pitch": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 620.0,
+          "y": 2335.36
+        },
+        {
+          "bottom_layer": "TopMetal1",
+          "cut": 0.9,
+          "enclosure": 0.5,
+          "k": 1,
+          "pad": [
+            1.9,
+            1.9
+          ],
+          "pitch": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 1372.0,
+          "y": 951.2
+        },
+        {
+          "bottom_layer": "TopMetal1",
+          "cut": 0.9,
+          "enclosure": 0.5,
+          "k": 1,
+          "pad": [
+            1.9,
+            1.9
+          ],
+          "pitch": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 1328.0,
+          "y": 2335.36
+        },
+        {
+          "bottom_layer": "TopMetal1",
+          "cut": 0.9,
+          "enclosure": 0.5,
+          "k": 1,
+          "pad": [
+            1.9,
+            1.9
+          ],
+          "pitch": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 1376.0,
+          "y": 2335.36
+        },
+        {
+          "bottom_layer": "TopMetal1",
+          "cut": 0.9,
+          "enclosure": 0.5,
+          "k": 1,
+          "pad": [
+            1.9,
+            1.9
+          ],
+          "pitch": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 1036.0,
+          "y": 951.2
+        }
+      ],
+      "name": "GND",
+      "net_class": "ground",
+      "segments": [
+        {
+          "layer": "TopMetal1",
+          "width": 1.64,
+          "x0": 1328.0,
+          "x1": 1380.0,
+          "y0": 2755.2000000000003,
+          "y1": 2755.2000000000003
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 1380.0,
+          "x1": 1380.0,
+          "y0": 2755.2000000000003,
+          "y1": 2755.52
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 1380.0,
+          "x1": 1388.0,
+          "y0": 2755.52,
+          "y1": 2755.52
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 624.0,
+          "x1": 644.0,
+          "y0": 951.5600000000001,
+          "y1": 951.5600000000001
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 644.0,
+          "x1": 644.0,
+          "y0": 951.5600000000001,
+          "y1": 957.76
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 612.0,
+          "x1": 620.0,
+          "y0": 2328.8,
+          "y1": 2328.8
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 620.0,
+          "x1": 620.0,
+          "y0": 2328.8,
+          "y1": 2335.36
+        },
+        {
+          "layer": "TopMetal1",
+          "width": 1.64,
+          "x0": 620.0,
+          "x1": 664.0,
+          "y0": 2335.36,
+          "y1": 2335.36
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 664.0,
+          "x1": 664.0,
+          "y0": 957.76,
+          "y1": 2335.36
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 1372.0,
+          "x1": 1372.0,
+          "y0": 951.2,
+          "y1": 951.5600000000001
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 1372.0,
+          "x1": 1376.0,
+          "y0": 951.5600000000001,
+          "y1": 951.5600000000001
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 1376.0,
+          "x1": 1388.0,
+          "y0": 2328.8,
+          "y1": 2328.8
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 1376.0,
+          "x1": 1376.0,
+          "y0": 2328.8,
+          "y1": 2335.36
+        },
+        {
+          "layer": "TopMetal1",
+          "width": 1.64,
+          "x0": 1328.0,
+          "x1": 1376.0,
+          "y0": 2335.36,
+          "y1": 2335.36
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 1328.0,
+          "x1": 1328.0,
+          "y0": 2335.36,
+          "y1": 2755.2000000000003
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 556.0,
+          "x1": 565.0,
+          "y0": 2755.52,
+          "y1": 2755.52
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 556.0,
+          "x1": 565.0,
+          "y0": 2328.8,
+          "y1": 2328.8
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 556.0,
+          "x1": 556.0,
+          "y0": 2328.8,
+          "y1": 2755.52
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 1036.0,
+          "x1": 1040.0,
+          "y0": 590.4,
+          "y1": 590.4
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 1040.0,
+          "x1": 1040.0,
+          "y0": 177.12,
+          "y1": 590.4
+        },
+        {
+          "layer": "TopMetal1",
+          "width": 1.64,
+          "x0": 644.0,
+          "x1": 934.8000000000001,
+          "y0": 957.76,
+          "y1": 957.76
+        },
+        {
+          "layer": "TopMetal1",
+          "width": 1.64,
+          "x0": 934.8000000000001,
+          "x1": 934.8000000000001,
+          "y0": 951.2,
+          "y1": 957.76
+        },
+        {
+          "layer": "TopMetal1",
+          "width": 1.64,
+          "x0": 934.8000000000001,
+          "x1": 1036.0,
+          "y0": 951.2,
+          "y1": 951.2
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 1036.0,
+          "x1": 1036.0,
+          "y0": 590.4,
+          "y1": 951.2
+        },
+        {
+          "layer": "TopMetal1",
+          "width": 1.64,
+          "x0": 1036.0,
+          "x1": 1372.0,
+          "y0": 951.2,
+          "y1": 951.2
+        },
+        {
+          "layer": "TopMetal1",
+          "width": 1.64,
+          "x0": 664.0,
+          "x1": 1328.0,
+          "y0": 2335.36,
+          "y1": 2335.36
+        }
+      ],
+      "vias": [
+        {
+          "bottom_layer": "TopMetal1",
+          "size": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 1328.0,
+          "y": 2755.2000000000003
+        },
+        {
+          "bottom_layer": "TopMetal1",
+          "size": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 1380.0,
+          "y": 2755.2000000000003
+        },
+        {
+          "bottom_layer": "TopMetal1",
+          "size": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 644.0,
+          "y": 957.76
+        },
+        {
+          "bottom_layer": "TopMetal1",
+          "size": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 664.0,
+          "y": 957.76
+        },
+        {
+          "bottom_layer": "TopMetal1",
+          "size": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 664.0,
+          "y": 2335.36
+        },
+        {
+          "bottom_layer": "TopMetal1",
+          "size": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 620.0,
+          "y": 2335.36
+        },
+        {
+          "bottom_layer": "TopMetal1",
+          "size": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 1372.0,
+          "y": 951.2
+        },
+        {
+          "bottom_layer": "TopMetal1",
+          "size": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 1328.0,
+          "y": 2335.36
+        },
+        {
+          "bottom_layer": "TopMetal1",
+          "size": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 1376.0,
+          "y": 2335.36
+        },
+        {
+          "bottom_layer": "TopMetal1",
+          "size": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 1036.0,
+          "y": 951.2
+        }
+      ]
+    },
+    {
+      "board_name": "ISHIGH_n",
+      "drawn": [
+        {
+          "bottom_layer": "TopMetal1",
+          "cut": 0.9,
+          "enclosure": 0.5,
+          "k": 1,
+          "pad": [
+            1.9,
+            1.9
+          ],
+          "pitch": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 1164.0,
+          "y": 1918.8
+        },
+        {
+          "bottom_layer": "TopMetal1",
+          "cut": 0.9,
+          "enclosure": 0.5,
+          "k": 1,
+          "pad": [
+            1.9,
+            1.9
+          ],
+          "pitch": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 1188.0,
+          "y": 1918.8
+        }
+      ],
+      "name": "ISHIGH_n",
+      "segments": [
+        {
+          "layer": "TopMetal1",
+          "width": 1.64,
+          "x0": 1164.0,
+          "x1": 1188.0,
+          "y0": 1918.8,
+          "y1": 1918.8
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 1164.0,
+          "x1": 1164.0,
+          "y0": 1423.52,
+          "y1": 1918.8
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 1188.0,
+          "x1": 1188.0,
+          "y0": 1918.8,
+          "y1": 2063.12
+        }
+      ],
+      "vias": [
+        {
+          "bottom_layer": "TopMetal1",
+          "size": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 1164.0,
+          "y": 1918.8
+        },
+        {
+          "bottom_layer": "TopMetal1",
+          "size": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 1188.0,
+          "y": 1918.8
+        }
+      ]
+    },
+    {
+      "board_name": "ISLOW_n",
+      "drawn": [],
+      "name": "ISLOW_n",
+      "segments": [
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 1080.0,
+          "x1": 1088.0,
+          "y0": 2082.8,
+          "y1": 2082.8
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 1080.0,
+          "x1": 1080.0,
+          "y0": 1423.52,
+          "y1": 2082.8
+        }
+      ],
+      "vias": []
+    },
+    {
+      "board_name": "U1_PAD_MCLK",
+      "drawn": [
+        {
+          "bottom_layer": "TopMetal1",
+          "cut": 0.9,
+          "enclosure": 0.5,
+          "k": 1,
+          "pad": [
+            1.9,
+            1.9
+          ],
+          "pitch": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 1068.0,
+          "y": 3309.52
+        },
+        {
+          "bottom_layer": "TopMetal1",
+          "cut": 0.9,
+          "enclosure": 0.5,
+          "k": 1,
+          "pad": [
+            1.9,
+            1.9
+          ],
+          "pitch": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 1116.0,
+          "y": 3309.52
+        }
+      ],
+      "name": "U1_PAD_MCLK",
+      "segments": [
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 1060.0,
+          "x1": 1068.0,
+          "y0": 2916.05,
+          "y1": 2916.05
+        },
+        {
+          "layer": "TopMetal1",
+          "width": 1.64,
+          "x0": 1068.0,
+          "x1": 1116.0,
+          "y0": 3309.52,
+          "y1": 3309.52
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 1116.0,
+          "x1": 1116.0,
+          "y0": 3309.52,
+          "y1": 3322.64
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 1068.0,
+          "x1": 1068.0,
+          "y0": 2916.05,
+          "y1": 3309.52
+        }
+      ],
+      "vias": [
+        {
+          "bottom_layer": "TopMetal1",
+          "size": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 1068.0,
+          "y": 3309.52
+        },
+        {
+          "bottom_layer": "TopMetal1",
+          "size": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 1116.0,
+          "y": 3309.52
+        }
+      ]
+    },
+    {
+      "board_name": "U1_PAD_RST_N",
+      "drawn": [],
+      "name": "U1_PAD_RST_N",
+      "segments": [
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 964.0,
+          "x1": 964.0,
+          "y0": 2935.73,
+          "y1": 3322.64
+        }
+      ],
+      "vias": []
+    },
+    {
+      "board_name": "U1_PAD_SEL",
+      "drawn": [],
+      "name": "U1_PAD_SEL",
+      "segments": [
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 884.0,
+          "x1": 888.0,
+          "y0": 3309.52,
+          "y1": 3309.52
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 884.0,
+          "x1": 884.0,
+          "y0": 3309.52,
+          "y1": 3322.64
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 888.0,
+          "x1": 888.0,
+          "y0": 2935.6,
+          "y1": 3309.52
+        }
+      ],
+      "vias": []
+    },
+    {
+      "board_name": "U2_PAD_CM",
+      "drawn": [
+        {
+          "bottom_layer": "TopMetal1",
+          "cut": 0.9,
+          "enclosure": 0.5,
+          "k": 1,
+          "pad": [
+            1.9,
+            1.9
+          ],
+          "pitch": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 1328.0,
+          "y": 1718.72
+        },
+        {
+          "bottom_layer": "TopMetal1",
+          "cut": 0.9,
+          "enclosure": 0.5,
+          "k": 1,
+          "pad": [
+            1.9,
+            1.9
+          ],
+          "pitch": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 1824.0,
+          "y": 1725.28
+        }
+      ],
+      "name": "U2_PAD_CM",
+      "segments": [
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 1328.0,
+          "x1": 1328.0,
+          "y0": 1423.52,
+          "y1": 1718.72
+        },
+        {
+          "layer": "TopMetal1",
+          "width": 1.64,
+          "x0": 1824.0,
+          "x1": 1824.0,
+          "y0": 1718.72,
+          "y1": 1725.28
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 1824.0,
+          "x1": 1824.0,
+          "y0": 1713.08,
+          "y1": 1725.28
+        },
+        {
+          "layer": "TopMetal1",
+          "width": 1.64,
+          "x0": 1328.0,
+          "x1": 1824.0,
+          "y0": 1718.72,
+          "y1": 1718.72
+        }
+      ],
+      "vias": [
+        {
+          "bottom_layer": "TopMetal1",
+          "size": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 1328.0,
+          "y": 1718.72
+        },
+        {
+          "bottom_layer": "TopMetal1",
+          "size": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 1824.0,
+          "y": 1725.28
+        }
+      ]
+    },
+    {
+      "board_name": "U2_PAD_IBIAS",
+      "drawn": [
+        {
+          "bottom_layer": "TopMetal1",
+          "cut": 0.9,
+          "enclosure": 0.5,
+          "k": 1,
+          "pad": [
+            1.9,
+            1.9
+          ],
+          "pitch": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 1248.0,
+          "y": 1820.4
+        },
+        {
+          "bottom_layer": "TopMetal1",
+          "cut": 0.9,
+          "enclosure": 0.5,
+          "k": 1,
+          "pad": [
+            1.9,
+            1.9
+          ],
+          "pitch": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 1808.0,
+          "y": 1820.4
+        }
+      ],
+      "name": "U2_PAD_IBIAS",
+      "segments": [
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 1248.0,
+          "x1": 1248.0,
+          "y0": 1423.52,
+          "y1": 1820.4
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 1808.0,
+          "x1": 1808.0,
+          "y0": 1774.48,
+          "y1": 1820.4
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 1808.0,
+          "x1": 1824.0,
+          "y0": 1774.48,
+          "y1": 1774.48
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 1824.0,
+          "x1": 1824.0,
+          "y0": 1774.48,
+          "y1": 1787.64
+        },
+        {
+          "layer": "TopMetal1",
+          "width": 1.64,
+          "x0": 1248.0,
+          "x1": 1808.0,
+          "y0": 1820.4,
+          "y1": 1820.4
+        }
+      ],
+      "vias": [
+        {
+          "bottom_layer": "TopMetal1",
+          "size": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 1248.0,
+          "y": 1820.4
+        },
+        {
+          "bottom_layer": "TopMetal1",
+          "size": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 1808.0,
+          "y": 1820.4
+        }
+      ]
+    },
+    {
+      "board_name": "U2_PAD_VIN",
+      "drawn": [
+        {
+          "bottom_layer": "TopMetal1",
+          "cut": 0.9,
+          "enclosure": 0.5,
+          "k": 1,
+          "pad": [
+            1.9,
+            1.9
+          ],
+          "pitch": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 192.0,
+          "y": 1820.4
+        },
+        {
+          "bottom_layer": "TopMetal1",
+          "cut": 0.9,
+          "enclosure": 0.5,
+          "k": 1,
+          "pad": [
+            1.9,
+            1.9
+          ],
+          "pitch": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 836.0,
+          "y": 1820.4
+        }
+      ],
+      "name": "U2_PAD_VIN",
+      "segments": [
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 192.0,
+          "x1": 192.0,
+          "y0": 1774.48,
+          "y1": 1820.4
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 176.0,
+          "x1": 192.0,
+          "y0": 1774.48,
+          "y1": 1774.48
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 176.0,
+          "x1": 176.0,
+          "y0": 1774.48,
+          "y1": 1787.64
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 836.0,
+          "x1": 836.0,
+          "y0": 1423.52,
+          "y1": 1820.4
+        },
+        {
+          "layer": "TopMetal1",
+          "width": 1.64,
+          "x0": 192.0,
+          "x1": 836.0,
+          "y0": 1820.4,
+          "y1": 1820.4
+        }
+      ],
+      "vias": [
+        {
+          "bottom_layer": "TopMetal1",
+          "size": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 192.0,
+          "y": 1820.4
+        },
+        {
+          "bottom_layer": "TopMetal1",
+          "size": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 836.0,
+          "y": 1820.4
+        }
+      ]
+    },
+    {
+      "board_name": "V12",
+      "drawn": [
+        {
+          "bottom_layer": "TopMetal1",
+          "cut": 0.9,
+          "enclosure": 0.5,
+          "k": 1,
+          "pad": [
+            1.9,
+            1.9
+          ],
+          "pitch": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 176.0,
+          "y": 1728.56
+        },
+        {
+          "bottom_layer": "TopMetal1",
+          "cut": 0.9,
+          "enclosure": 0.5,
+          "k": 1,
+          "pad": [
+            1.9,
+            1.9
+          ],
+          "pitch": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 636.0,
+          "y": 1043.04
+        },
+        {
+          "bottom_layer": "TopMetal1",
+          "cut": 0.9,
+          "enclosure": 0.5,
+          "k": 1,
+          "pad": [
+            1.9,
+            1.9
+          ],
+          "pitch": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 600.0,
+          "y": 1718.72
+        },
+        {
+          "bottom_layer": "TopMetal1",
+          "cut": 0.9,
+          "enclosure": 0.5,
+          "k": 1,
+          "pad": [
+            1.9,
+            1.9
+          ],
+          "pitch": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 1372.0,
+          "y": 1043.04
+        }
+      ],
+      "name": "V12",
+      "net_class": "power",
+      "segments": [
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 176.0,
+          "x1": 176.0,
+          "y0": 1713.08,
+          "y1": 1728.56
+        },
+        {
+          "layer": "TopMetal1",
+          "width": 1.64,
+          "x0": 176.0,
+          "x1": 176.0,
+          "y0": 1722.0,
+          "y1": 1728.56
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 624.0,
+          "x1": 636.0,
+          "y0": 1045.56,
+          "y1": 1045.56
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 636.0,
+          "x1": 636.0,
+          "y0": 1043.04,
+          "y1": 1045.56
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 600.0,
+          "x1": 600.0,
+          "y0": 1068.52,
+          "y1": 1718.72
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 1372.0,
+          "x1": 1372.0,
+          "y0": 1043.04,
+          "y1": 1045.56
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 1372.0,
+          "x1": 1376.0,
+          "y0": 1045.56,
+          "y1": 1045.56
+        },
+        {
+          "layer": "TopMetal1",
+          "width": 1.64,
+          "x0": 176.0,
+          "x1": 246.0,
+          "y0": 1722.0,
+          "y1": 1722.0
+        },
+        {
+          "layer": "TopMetal1",
+          "width": 1.64,
+          "x0": 246.0,
+          "x1": 246.0,
+          "y0": 1718.72,
+          "y1": 1722.0
+        },
+        {
+          "layer": "TopMetal1",
+          "width": 1.64,
+          "x0": 246.0,
+          "x1": 600.0,
+          "y0": 1718.72,
+          "y1": 1718.72
+        },
+        {
+          "layer": "TopMetal1",
+          "width": 1.64,
+          "x0": 636.0,
+          "x1": 1372.0,
+          "y0": 1043.04,
+          "y1": 1043.04
+        }
+      ],
+      "vias": [
+        {
+          "bottom_layer": "TopMetal1",
+          "size": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 176.0,
+          "y": 1728.56
+        },
+        {
+          "bottom_layer": "TopMetal1",
+          "size": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 636.0,
+          "y": 1043.04
+        },
+        {
+          "bottom_layer": "TopMetal1",
+          "size": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 600.0,
+          "y": 1718.72
+        },
+        {
+          "bottom_layer": "TopMetal1",
+          "size": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 1372.0,
+          "y": 1043.04
+        }
+      ]
+    },
+    {
+      "board_name": "V33",
+      "drawn": [
+        {
+          "bottom_layer": "TopMetal1",
+          "cut": 0.9,
+          "enclosure": 0.5,
+          "k": 1,
+          "pad": [
+            1.9,
+            1.9
+          ],
+          "pitch": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 636.0,
+          "y": 744.5600000000001
+        },
+        {
+          "bottom_layer": "TopMetal1",
+          "cut": 0.9,
+          "enclosure": 0.5,
+          "k": 1,
+          "pad": [
+            1.9,
+            1.9
+          ],
+          "pitch": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 888.0,
+          "y": 744.5600000000001
+        },
+        {
+          "bottom_layer": "TopMetal1",
+          "cut": 0.9,
+          "enclosure": 0.5,
+          "k": 1,
+          "pad": [
+            1.9,
+            1.9
+          ],
+          "pitch": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 1372.0,
+          "y": 744.5600000000001
+        },
+        {
+          "bottom_layer": "TopMetal1",
+          "cut": 0.9,
+          "enclosure": 0.5,
+          "k": 1,
+          "pad": [
+            1.9,
+            1.9
+          ],
+          "pitch": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 1380.0,
+          "y": 2581.36
+        },
+        {
+          "bottom_layer": "TopMetal1",
+          "cut": 0.9,
+          "enclosure": 0.5,
+          "k": 1,
+          "pad": [
+            1.9,
+            1.9
+          ],
+          "pitch": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 552.0,
+          "y": 2581.36
+        },
+        {
+          "bottom_layer": "TopMetal1",
+          "cut": 0.9,
+          "enclosure": 0.5,
+          "k": 1,
+          "pad": [
+            1.9,
+            1.9
+          ],
+          "pitch": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 560.0,
+          "y": 2581.36
+        }
+      ],
+      "name": "V33",
+      "net_class": "power",
+      "segments": [
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 636.0,
+          "x1": 636.0,
+          "y0": 744.5600000000001,
+          "y1": 775.5600000000001
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 624.0,
+          "x1": 636.0,
+          "y0": 775.5600000000001,
+          "y1": 775.5600000000001
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 1372.0,
+          "x1": 1372.0,
+          "y0": 744.5600000000001,
+          "y1": 775.5600000000001
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 1372.0,
+          "x1": 1376.0,
+          "y0": 775.5600000000001,
+          "y1": 775.5600000000001
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 1380.0,
+          "x1": 1388.0,
+          "y0": 2243.8,
+          "y1": 2243.8
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 1380.0,
+          "x1": 1388.0,
+          "y0": 2675.52,
+          "y1": 2675.52
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 888.0,
+          "x1": 888.0,
+          "y0": 177.12,
+          "y1": 744.5600000000001
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 1372.0,
+          "x1": 1380.0,
+          "y0": 2341.92,
+          "y1": 2341.92
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 1372.0,
+          "x1": 1372.0,
+          "y0": 2322.2400000000002,
+          "y1": 2341.92
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 1372.0,
+          "x1": 1380.0,
+          "y0": 2322.2400000000002,
+          "y1": 2322.2400000000002
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 1380.0,
+          "x1": 1380.0,
+          "y0": 2243.8,
+          "y1": 2322.2400000000002
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 1380.0,
+          "x1": 1380.0,
+          "y0": 2341.92,
+          "y1": 2675.52
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 572.0,
+          "x1": 576.0,
+          "y0": 775.5600000000001,
+          "y1": 775.5600000000001
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 560.0,
+          "x1": 565.0,
+          "y0": 2240.52,
+          "y1": 2240.52
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 560.0,
+          "x1": 565.0,
+          "y0": 2675.52,
+          "y1": 2675.52
+        },
+        {
+          "layer": "TopMetal1",
+          "width": 1.64,
+          "x0": 636.0,
+          "x1": 1372.0,
+          "y0": 744.5600000000001,
+          "y1": 744.5600000000001
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 560.0,
+          "x1": 560.0,
+          "y0": 1968.0,
+          "y1": 2240.52
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 560.0,
+          "x1": 572.0,
+          "y0": 1968.0,
+          "y1": 1968.0
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 572.0,
+          "x1": 572.0,
+          "y0": 775.5600000000001,
+          "y1": 1968.0
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 560.0,
+          "x1": 560.0,
+          "y0": 2240.52,
+          "y1": 2312.4
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 552.0,
+          "x1": 552.0,
+          "y0": 2312.4,
+          "y1": 2581.36
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 552.0,
+          "x1": 560.0,
+          "y0": 2312.4,
+          "y1": 2312.4
+        },
+        {
+          "layer": "TopMetal2",
+          "width": 2.0,
+          "x0": 560.0,
+          "x1": 560.0,
+          "y0": 2581.36,
+          "y1": 2675.52
+        },
+        {
+          "layer": "TopMetal1",
+          "width": 1.64,
+          "x0": 552.0,
+          "x1": 1380.0,
+          "y0": 2581.36,
+          "y1": 2581.36
+        }
+      ],
+      "vias": [
+        {
+          "bottom_layer": "TopMetal1",
+          "size": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 636.0,
+          "y": 744.5600000000001
+        },
+        {
+          "bottom_layer": "TopMetal1",
+          "size": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 888.0,
+          "y": 744.5600000000001
+        },
+        {
+          "bottom_layer": "TopMetal1",
+          "size": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 1372.0,
+          "y": 744.5600000000001
+        },
+        {
+          "bottom_layer": "TopMetal1",
+          "size": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 1380.0,
+          "y": 2581.36
+        },
+        {
+          "bottom_layer": "TopMetal1",
+          "size": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 552.0,
+          "y": 2581.36
+        },
+        {
+          "bottom_layer": "TopMetal1",
+          "size": null,
+          "top_layer": "TopMetal2",
+          "via": "TopVia2_C",
+          "x": 560.0,
+          "y": 2581.36
+        }
+      ]
+    }
+  ],
+  "outline": [
+    [
+      0.0,
+      0.0
+    ],
+    [
+      2000.0,
+      0.0
+    ],
+    [
+      2000.0,
+      3500.0
+    ],
+    [
+      0.0,
+      3500.0
+    ]
+  ],
+  "producer": {
+    "tool": "interposer-pnr",
+    "version": "0.6.0.dev0"
+  },
+  "schema": "routed-geometry",
+  "stack": [
+    {
+      "cut_above": "Via4",
+      "metal": "Metal4"
+    },
+    {
+      "cut_above": "TopVia1",
+      "metal": "Metal5"
+    },
+    {
+      "cut_above": "TopVia2",
+      "metal": "TopMetal1"
+    },
+    {
+      "cut_above": null,
+      "metal": "TopMetal2"
+    }
+  ],
+  "version": "1.0"
+}

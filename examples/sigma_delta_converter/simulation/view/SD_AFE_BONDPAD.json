@@ -1,0 +1,100 @@
+{
+  "format": "chiplet-eda-views-transistor/v1",
+  "dialect": "spice",
+  "netlist_kind": "pnr",
+  "top": "SD_AFE_BONDPAD",
+  "top_form": "subckt",
+  "pins": [
+    {
+      "name": "CLK",
+      "role": "signal"
+    },
+    {
+      "name": "CM",
+      "role": "signal"
+    },
+    {
+      "name": "DAC",
+      "role": "signal"
+    },
+    {
+      "name": "IBIAS",
+      "role": "signal"
+    },
+    {
+      "name": "IOVDD",
+      "role": "supply"
+    },
+    {
+      "name": "ISHIGH",
+      "role": "signal"
+    },
+    {
+      "name": "ISLOW",
+      "role": "signal"
+    },
+    {
+      "name": "VDD",
+      "role": "supply"
+    },
+    {
+      "name": "VIN",
+      "role": "signal"
+    },
+    {
+      "name": "VSS",
+      "role": "supply"
+    }
+  ],
+  "devices": [
+    "rhigh",
+    "cap_cmim",
+    "sg13g2_inv_1",
+    "sg13_lv_nmos",
+    "sg13_lv_pmos",
+    "ntap1",
+    "ptap1",
+    "dantenna",
+    "dpantenna",
+    "sg13_hv_pmos",
+    "sg13_hv_nmos"
+  ],
+  "local_subckts": [
+    "sd_afe_core",
+    "OTA1336",
+    "ota1336_diff_pair",
+    "CMP7345",
+    "cc_pair_nmos",
+    "cc_pair_pmos",
+    "diff_pair",
+    "cx_ls_down",
+    "cx_ls_up",
+    "bondpad_70x70_novias"
+  ],
+  "pdk": {
+    "name": "ihp-sg13g2",
+    "revision": "22f43352dd8219f9007eb659e422e0d5fe28c5fb"
+  },
+  "files": [
+    {
+      "file": "0_SD_AFE_BONDPAD.cdl",
+      "sha256": "2f075f0815281abd382b42d58e604aaf964f3dbd6a6dac3e6560f0cb16fabbad"
+    },
+    {
+      "file": "1_sd_afe_core.spice",
+      "sha256": "2003acd18337e9946ffb60306159ecf29daa103d01697a03031e3768cd332bc2"
+    },
+    {
+      "file": "2_cx_ls_down.sim.spice",
+      "sha256": "cfc2da7b74d43490cc774c40c4b03e3766b639f490b76851ccdc43e11025757b"
+    },
+    {
+      "file": "3_cx_ls_up.spice",
+      "sha256": "70ae11015a44340c5f682dddfbea5edc82f27d0531a2ef8c3f34792978f2e224"
+    },
+    {
+      "file": "4_bondpad.cdl",
+      "sha256": "ccd5c8bd40a5a6c931f69d9767cf1f00b387005ab97257e7d3307529980add00"
+    }
+  ]
+}

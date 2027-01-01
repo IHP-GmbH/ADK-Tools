@@ -1,0 +1,326 @@
+{
+  "format": "interposer_pnr.bumps",
+  "version": 1,
+  "assembly": "cf_two_die_sigma_delta_gf180",
+  "rules_source": {
+    "interconnect_methods": {
+      "source": "/work/two_die_sigma_delta_gf180/inputs/registry/interconnect_pdk/manifest/interconnect_methods.json",
+      "sha256": "eb3ff62df9aae35d3263cba41353c869915fa36a3714db0430278913fc983bcc",
+      "version": "1.2"
+    }
+  },
+  "inputs": {
+    "chiplet": {
+      "source": "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/design.chiplet",
+      "sha256": "b510ea6c1df53ee650a8358fa4e1f345c91c3309d338291e9172ce6aaf5c7076"
+    },
+    "pins": {
+      "U1": {
+        "source": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/pins.json",
+        "sha256": "470f115b915303be0ac560ba54b2c76778d2960dc140eed9238fb578e5d96ad6"
+      },
+      "U2": {
+        "source": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/pins.json",
+        "sha256": "7543389a0d0b221108ca7ff261fff8fa10ceedfaad533178e7f6cdb6c842efe4"
+      }
+    }
+  },
+  "frame": "interposer canonical um, GDS origin at (0, 0), Y up",
+  "bumps": [
+    {
+      "net": "CLK_n",
+      "component": "U1",
+      "ordinal": 0,
+      "pad": "PAD_CLK",
+      "pad_index": 13,
+      "x_um": 1037.52,
+      "y_um": 2084.305,
+      "landing_um": 50.0
+    },
+    {
+      "net": "CLK_n",
+      "component": "U2",
+      "ordinal": 0,
+      "pad": "PAD_CLK",
+      "pad_index": 7,
+      "x_um": 1000.0,
+      "y_um": 1400.0,
+      "landing_um": 50.0
+    },
+    {
+      "net": "DAC_n",
+      "component": "U1",
+      "ordinal": 0,
+      "pad": "PAD_DAC",
+      "pad_index": 14,
+      "x_um": 962.48,
+      "y_um": 2084.305,
+      "landing_um": 50.0
+    },
+    {
+      "net": "DAC_n",
+      "component": "U2",
+      "ordinal": 0,
+      "pad": "PAD_DAC",
+      "pad_index": 8,
+      "x_um": 918.0,
+      "y_um": 1400.0,
+      "landing_um": 50.0
+    },
+    {
+      "net": "GND",
+      "component": "U1",
+      "ordinal": 0,
+      "pad": "PAD_VSS_E0",
+      "pad_index": 1,
+      "x_um": 589.0,
+      "y_um": 2327.0,
+      "landing_um": 50.0
+    },
+    {
+      "net": "GND",
+      "component": "U1",
+      "ordinal": 1,
+      "pad": "PAD_VSS_E1",
+      "pad_index": 3,
+      "x_um": 589.0,
+      "y_um": 2757.0,
+      "landing_um": 50.0
+    },
+    {
+      "net": "GND",
+      "component": "U1",
+      "ordinal": 2,
+      "pad": "PAD_VSS_W0",
+      "pad_index": 8,
+      "x_um": 1411.0,
+      "y_um": 2327.0,
+      "landing_um": 50.0
+    },
+    {
+      "net": "GND",
+      "component": "U1",
+      "ordinal": 3,
+      "pad": "PAD_VSS_W1",
+      "pad_index": 10,
+      "x_um": 1411.0,
+      "y_um": 2757.0,
+      "landing_um": 50.0
+    },
+    {
+      "net": "GND",
+      "component": "U2",
+      "ordinal": 0,
+      "pad": "PAD_VSS_E0",
+      "pad_index": 1,
+      "x_um": 600.0,
+      "y_um": 951.0,
+      "landing_um": 50.0
+    },
+    {
+      "net": "GND",
+      "component": "U2",
+      "ordinal": 1,
+      "pad": "PAD_VSS_W0",
+      "pad_index": 11,
+      "x_um": 1400.0,
+      "y_um": 951.0,
+      "landing_um": 50.0
+    },
+    {
+      "net": "ISHIGH_n",
+      "component": "U1",
+      "ordinal": 0,
+      "pad": "PAD_ISHIGH",
+      "pad_index": 11,
+      "x_um": 1187.6,
+      "y_um": 2084.305,
+      "landing_um": 50.0
+    },
+    {
+      "net": "ISHIGH_n",
+      "component": "U2",
+      "ordinal": 0,
+      "pad": "PAD_ISHIGH",
+      "pad_index": 5,
+      "x_um": 1164.0,
+      "y_um": 1400.0,
+      "landing_um": 50.0
+    },
+    {
+      "net": "ISLOW_n",
+      "component": "U1",
+      "ordinal": 0,
+      "pad": "PAD_ISLOW",
+      "pad_index": 12,
+      "x_um": 1112.56,
+      "y_um": 2084.305,
+      "landing_um": 50.0
+    },
+    {
+      "net": "ISLOW_n",
+      "component": "U2",
+      "ordinal": 0,
+      "pad": "PAD_ISLOW",
+      "pad_index": 6,
+      "x_um": 1082.0,
+      "y_um": 1400.0,
+      "landing_um": 50.0
+    },
+    {
+      "net": "U1_PAD_MCLK",
+      "component": "U1",
+      "ordinal": 0,
+      "pad": "PAD_MCLK",
+      "pad_index": 4,
+      "x_um": 1037.52,
+      "y_um": 2914.275,
+      "landing_um": 50.0
+    },
+    {
+      "net": "U1_PAD_RST_N",
+      "component": "U1",
+      "ordinal": 0,
+      "pad": "PAD_RST_N",
+      "pad_index": 5,
+      "x_um": 962.48,
+      "y_um": 2914.275,
+      "landing_um": 50.0
+    },
+    {
+      "net": "U1_PAD_SEL",
+      "component": "U1",
+      "ordinal": 0,
+      "pad": "PAD_SEL",
+      "pad_index": 6,
+      "x_um": 887.4399999999999,
+      "y_um": 2914.275,
+      "landing_um": 50.0
+    },
+    {
+      "net": "U2_PAD_CM",
+      "component": "U2",
+      "ordinal": 0,
+      "pad": "PAD_CM",
+      "pad_index": 3,
+      "x_um": 1328.0,
+      "y_um": 1400.0,
+      "landing_um": 50.0
+    },
+    {
+      "net": "U2_PAD_IBIAS",
+      "component": "U2",
+      "ordinal": 0,
+      "pad": "PAD_IBIAS",
+      "pad_index": 4,
+      "x_um": 1246.0,
+      "y_um": 1400.0,
+      "landing_um": 50.0
+    },
+    {
+      "net": "U2_PAD_VIN",
+      "component": "U2",
+      "ordinal": 0,
+      "pad": "PAD_VIN",
+      "pad_index": 9,
+      "x_um": 836.0,
+      "y_um": 1400.0,
+      "landing_um": 50.0
+    },
+    {
+      "net": "V12",
+      "component": "U2",
+      "ordinal": 0,
+      "pad": "PAD_VDD_E1",
+      "pad_index": 2,
+      "x_um": 600.0,
+      "y_um": 1045.0,
+      "landing_um": 50.0
+    },
+    {
+      "net": "V12",
+      "component": "U2",
+      "ordinal": 1,
+      "pad": "PAD_VDD_W1",
+      "pad_index": 12,
+      "x_um": 1400.0,
+      "y_um": 1045.0,
+      "landing_um": 50.0
+    },
+    {
+      "net": "V33",
+      "component": "U1",
+      "ordinal": 0,
+      "pad": "PAD_VDD_E0",
+      "pad_index": 0,
+      "x_um": 589.0,
+      "y_um": 2242.0,
+      "landing_um": 50.0
+    },
+    {
+      "net": "V33",
+      "component": "U1",
+      "ordinal": 1,
+      "pad": "PAD_VDD_E1",
+      "pad_index": 2,
+      "x_um": 589.0,
+      "y_um": 2677.0,
+      "landing_um": 50.0
+    },
+    {
+      "net": "V33",
+      "component": "U1",
+      "ordinal": 2,
+      "pad": "PAD_VDD_W0",
+      "pad_index": 7,
+      "x_um": 1411.0,
+      "y_um": 2242.0,
+      "landing_um": 50.0
+    },
+    {
+      "net": "V33",
+      "component": "U1",
+      "ordinal": 3,
+      "pad": "PAD_VDD_W1",
+      "pad_index": 9,
+      "x_um": 1411.0,
+      "y_um": 2677.0,
+      "landing_um": 50.0
+    },
+    {
+      "net": "V33",
+      "component": "U2",
+      "ordinal": 0,
+      "pad": "PAD_VDD_E0",
+      "pad_index": 0,
+      "x_um": 600.0,
+      "y_um": 775.0,
+      "landing_um": 50.0
+    },
+    {
+      "net": "V33",
+      "component": "U2",
+      "ordinal": 1,
+      "pad": "PAD_VDD_W0",
+      "pad_index": 10,
+      "x_um": 1400.0,
+      "y_um": 775.0,
+      "landing_um": 50.0
+    }
+  ],
+  "nets": 13,
+  "diagnostics": [],
+  "unbound_pads": {
+    "U1": {
+      "count": 0,
+      "pads": []
+    },
+    "U2": {
+      "count": 0,
+      "pads": []
+    }
+  },
+  "notes": [
+    "28 bump position(s) taken from die pin lists (U1, U2)"
+  ]
+}

@@ -1,0 +1,7 @@
+* Passive one-terminal artwork reference; no transistor or ideal connectivity model.
+* This master only lets native CDL preserve each physical pad instance and pin.
+* An empty subcircuit cannot verify pad/route continuity: final-metal extraction
+* and independent per-endpoint fault controls are required separately.
+.SUBCKT bondpad_70x70_novias pad
+*.PININFO pad:B
+.ENDS bondpad_70x70_novias

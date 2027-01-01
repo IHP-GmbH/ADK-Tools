@@ -1,0 +1,131 @@
+{
+ "case": "case.json",
+ "case_sha256": "93011822558e900facc086cc2ab0fa53f6542ea242648f475c89fae065022e32",
+ "cross_checks": {
+  "agrees_with_rpsq_3_digits": true,
+  "itf_thickness_equals_key": true,
+  "itf_wmin_equals_tm2_a": true,
+  "sigma_t_rs_ohm_sq": "1.100110e-02",
+  "xml_copies_agree": true
+ },
+ "derived": {
+  "c_pad_f": "9.126300e-15",
+  "c_per_m_f": "9.288422e-11",
+  "edge_si_s": "1.158547e-10",
+  "f_relax_hz": "3.021026e+09"
+ },
+ "formulas": {
+  "c_line": "eps0*eps_r*(1.15*(W/H) + 2.80*(T/H)^0.222) * length; Sakurai and Tamaru, IEEE TED 30(2), 1983; approximate, W/H below the fitted 0.3",
+  "c_pad": "eps0*eps_r*pi*(D/2)^2/H, D = diameter + 2*passEncl; lower bound",
+  "edge_min": "max(6 * length*sqrt(eps_r)/c0, 0.35 / f_relax)",
+  "f_relax": "sigma_si / (2*pi*eps0*eps_si)",
+  "r_total": "RPSQ * length / W"
+ },
+ "inputs": [
+  {
+   "path": "libs.tech/parasitics/itf/intm4tm2_typ.itf",
+   "sha256": "9ced16c5bae6d105d16788262af75ac7a4f744e178f426fdb0f8e0d07a4c8a36"
+  },
+  {
+   "path": "libs.tech/intm4tm2_stack.json",
+   "sha256": "2286f6e45642fece9f16f8718cab5e32af4296481607793e5923bf5abb1b4f4b"
+  },
+  {
+   "path": "libs.tech/klayout/tech/drc/rule_decks/interposer_tech_default.json",
+   "sha256": "fa7a3acdc6c922e1da6988bcc761da491b59f75841d54b2c784c0b7bc784898a"
+  },
+  {
+   "path": "libs.tech/klayout/python/intm4tm2_pycell_lib/ihp/CuPillarPad_code.py",
+   "sha256": "a08f3e4dfa83d829cfe36c76b0eb71134546124438b392be36281d78b135f2e8"
+  },
+  {
+   "path": "libs.tech/palace/workflow/INTM4TM2.xml",
+   "sha256": "3b46d01ef8d0f2fa483d150b4e2116243538c0a25c190c4339012106cdff2bd5"
+  },
+  {
+   "path": "libs.tech/openems/openems_intm4tm2/workflow/INTM4TM2.xml",
+   "sha256": "31d4bea245b27f4d25ed3166fab16c5ef222b0c61cd59f6fcbaf720e972da934"
+  }
+ ],
+ "interposer_commit": "bd6d4797f35cd4d429155c11439ef36cb904f3a3",
+ "interposer_electrical": "not claimed",
+ "layer": "TopMetal2",
+ "nets": [
+  {
+   "c_line_f": "9.288422e-14",
+   "c_pad_f": "9.126300e-15",
+   "c_total_f": "1.111368e-13",
+   "edge_min_s": "1.158547e-10",
+   "flight_s": "6.754158e-12",
+   "length_source": "placeholder stated length, no routed length",
+   "length_um": "1.000000e+03",
+   "net": "clk",
+   "pins": [
+    "A__clk",
+    "B__clk"
+   ],
+   "r_total_ohm": "5.500000e+00"
+  },
+  {
+   "c_line_f": "9.288422e-14",
+   "c_pad_f": "9.126300e-15",
+   "c_total_f": "1.111368e-13",
+   "edge_min_s": "1.158547e-10",
+   "flight_s": "6.754158e-12",
+   "length_source": "placeholder stated length, no routed length",
+   "length_um": "1.000000e+03",
+   "net": "dac",
+   "pins": [
+    "A__dac",
+    "B__dac"
+   ],
+   "r_total_ohm": "5.500000e+00"
+  },
+  {
+   "c_line_f": "9.288422e-14",
+   "c_pad_f": "9.126300e-15",
+   "c_total_f": "1.111368e-13",
+   "edge_min_s": "1.158547e-10",
+   "flight_s": "6.754158e-12",
+   "length_source": "placeholder stated length, no routed length",
+   "length_um": "1.000000e+03",
+   "net": "ishigh",
+   "pins": [
+    "A__ishigh",
+    "B__ishigh"
+   ],
+   "r_total_ohm": "5.500000e+00"
+  },
+  {
+   "c_line_f": "9.288422e-14",
+   "c_pad_f": "9.126300e-15",
+   "c_total_f": "1.111368e-13",
+   "edge_min_s": "1.158547e-10",
+   "flight_s": "6.754158e-12",
+   "length_source": "placeholder stated length, no routed length",
+   "length_um": "1.000000e+03",
+   "net": "islow",
+   "pins": [
+    "A__islow",
+    "B__islow"
+   ],
+   "r_total_ohm": "5.500000e+00"
+  }
+ ],
+ "read": {
+  "itf_thickness_um": "3.000000e+00",
+  "itf_wmin_um": "2.000000e+00",
+  "key_zmax_um": "1.081030e+01",
+  "key_zmin_um": "7.810300e+00",
+  "oxide_eps_r": "4.100000e+00",
+  "pad_diameter_um": "3.500000e+01",
+  "pad_pass_encl_um": "7.500000e+00",
+  "rpsq_ohm_sq": "1.100000e-02",
+  "si_eps_r": "1.190000e+01",
+  "tm2_a_um": "2.000000e+00",
+  "xml_metal_sigma_s_m": "3.030000e+07",
+  "xml_si_sigma_s_m": "2.000000e+00"
+ },
+ "source": "placeholder",
+ "validity_note": "Out of range is an annotation on the net in the run record, never an input to the verdict; on a transistor-driven net the run measures the edge."
+}

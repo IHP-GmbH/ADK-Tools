@@ -1,0 +1,19 @@
+.subckt cx_ls_up A X VDD VDDIO VSS
+*.PININFO A:I X:O VDD:B VDDIO:B VSS:B
+XMI1P ab A VDD VDD sg13_lv_pmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+XMI1N ab A VSS VSS sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1 mm_ok=1
+XMI2P a2 ab VDD VDD sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+XMI2N a2 ab VSS VSS sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+XMI3P ab2 a2 VDD VDD sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+XMI3N ab2 a2 VSS VSS sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+XMPB nr nl VDDIO VDDIO sg13_hv_pmos w=0.6u l=0.4u ng=1 m=1 mm_ok=1
+XMNA nr a2 VSS VSS sg13_hv_nmos w=6u l=0.45u ng=2 m=1 mm_ok=1
+XMPA nl nr VDDIO VDDIO sg13_hv_pmos w=0.6u l=0.4u ng=1 m=1 mm_ok=1
+XMNB nl ab2 VSS VSS sg13_hv_nmos w=6u l=0.45u ng=2 m=1 mm_ok=1
+XMP1 s1 nr VDDIO VDDIO sg13_hv_pmos w=2u l=0.4u ng=1 m=1 mm_ok=1
+XMN1 s1 nr VSS VSS sg13_hv_nmos w=0.8u l=0.45u ng=1 m=1 mm_ok=1
+XMP2 s2 s1 VDDIO VDDIO sg13_hv_pmos w=8u l=0.4u ng=2 m=1 mm_ok=1
+XMN2 s2 s1 VSS VSS sg13_hv_nmos w=3.2u l=0.45u ng=1 m=1 mm_ok=1
+XMP3 X s2 VDDIO VDDIO sg13_hv_pmos w=32.4u l=0.4u ng=6 m=1 mm_ok=1
+XMN3 X s2 VSS VSS sg13_hv_nmos w=14.1u l=0.45u ng=3 m=1 mm_ok=1
+.ends

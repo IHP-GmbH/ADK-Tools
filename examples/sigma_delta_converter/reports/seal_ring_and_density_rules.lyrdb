@@ -1,0 +1,268 @@
+<?xml version='1.0' encoding='utf-8'?>
+<report-database>
+ <description>Interposer DRC Report</description>
+ <original-file />
+ <generator>drc: script='/opt/adk-tools/OpenIntM4TM2/libs.tech/klayout/tech/drc/intm4tm2.drc'</generator>
+ <top-cell>INTERPOSER</top-cell>
+ <tags>
+ </tags>
+ <categories>
+  <category>
+   <name>Seal.l</name>
+   <description>6.10. Seal.l : No structures outside sealring boundary allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.n</name>
+   <description>6.10. Seal.n : Sealring must be enclosed by an unbroken Passiv ring</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>SEAL.REQ.3_ES</name>
+   <description>SEAL.REQ.3_ES : Seal ring layer is not a closed loop inside EdgeSeal</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>SEAL.REQ.3_M4</name>
+   <description>SEAL.REQ.3_M4 : Seal ring layer is not a closed loop inside EdgeSeal</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>SEAL.REQ.3_V4</name>
+   <description>SEAL.REQ.3_V4 : Seal ring layer is not a closed loop inside EdgeSeal</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>SEAL.REQ.3_M5</name>
+   <description>SEAL.REQ.3_M5 : Seal ring layer is not a closed loop inside EdgeSeal</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>SEAL.REQ.3_TV1</name>
+   <description>SEAL.REQ.3_TV1 : Seal ring layer is not a closed loop inside EdgeSeal</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>SEAL.REQ.3_TM1</name>
+   <description>SEAL.REQ.3_TM1 : Seal ring layer is not a closed loop inside EdgeSeal</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>SEAL.REQ.3_TV2</name>
+   <description>SEAL.REQ.3_TV2 : Seal ring layer is not a closed loop inside EdgeSeal</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>SEAL.REQ.3_TM2</name>
+   <description>SEAL.REQ.3_TM2 : Seal ring layer is not a closed loop inside EdgeSeal</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>SEAL.REQ.4</name>
+   <description>SEAL.REQ.4 : Fabricated shape outside the seal ring</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.k</name>
+   <description>6.10. Seal.k : Min. EdgeSeal 45-degree corner length is 21.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.m</name>
+   <description>6.10. Seal.m : Only one sealring per chip allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.a_Metal4</name>
+   <description>6.10. Seal.a_Metal4 : Min. EdgeSeal-Metal4 width is 3.5 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.a_Metal5</name>
+   <description>6.10. Seal.a_Metal5 : Min. EdgeSeal-Metal5 width is 3.5 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.a_TopMetal1</name>
+   <description>6.10. Seal.a_TopMetal1 : Min. EdgeSeal-TopMetal1 width is 3.5 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.a_TopMetal2</name>
+   <description>6.10. Seal.a_TopMetal2 : Min. EdgeSeal-TopMetal2 width is 3.5 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.c1.Via4</name>
+   <description>6.10. Seal.c1.Via4 : EdgeSeal-Via4 ring width is 0.19 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.c2</name>
+   <description>6.10. Seal.c2 : EdgeSeal-TopVia1 ring width is 0.42 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.c3</name>
+   <description>6.10. Seal.c3 : EdgeSeal-TopVia2 ring width is 0.9 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.e</name>
+   <description>6.10. Seal.e : Min. Passiv ring width outside of sealring is 4.2 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.f.Metal4</name>
+   <description>6.10. Seal.f.Metal4 : Min. Passiv ring outside of sealring space to EdgeSeal-Metal4 is 1.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.f.Metal5</name>
+   <description>6.10. Seal.f.Metal5 : Min. Passiv ring outside of sealring space to EdgeSeal-Metal5 is 1.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.f.TopMetal1</name>
+   <description>6.10. Seal.f.TopMetal1 : Min. Passiv ring outside of sealring space to EdgeSeal-TopMetal1 is 1.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.f.TopMetal2</name>
+   <description>6.10. Seal.f.TopMetal2 : Min. Passiv ring outside of sealring space to EdgeSeal-TopMetal2 is 1.0 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.b_Metal4</name>
+   <description>6.10. Seal.b_Metal4 : Min. design Metal4 space to EdgeSeal-Metal4 is 0.21 um, touching not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.b_Metal5</name>
+   <description>6.10. Seal.b_Metal5 : Min. design Metal5 space to EdgeSeal-Metal5 is 0.21 um, touching not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.b_TopMetal1</name>
+   <description>6.10. Seal.b_TopMetal1 : Min. design TopMetal1 space to EdgeSeal-TopMetal1 is 1.64 um, touching not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.b_TopMetal2</name>
+   <description>6.10. Seal.b_TopMetal2 : Min. design TopMetal2 space to EdgeSeal-TopMetal2 is 2.0 um, touching not allowed</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.d.Via4</name>
+   <description>6.10. Seal.d.Via4 : Min. EdgeSeal enclosure of EdgeSeal-Via4 is 1.3 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.d.TopVia1</name>
+   <description>6.10. Seal.d.TopVia1 : Min. EdgeSeal enclosure of EdgeSeal-TopVia1 is 1.3 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.d.TopVia2</name>
+   <description>6.10. Seal.d.TopVia2 : Min. EdgeSeal enclosure of EdgeSeal-TopVia2 is 1.3 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Seal.l1</name>
+   <description>6.10. Seal.l1 : Min. sealring boundary enclosure of EdgeSeal is 30.0 um</description>
+   <categories>
+   </categories>
+  </category>
+ <category>
+   <name>M4Fil.h</name>
+   <description>5.18. M4Fil.h : Min. Metal4 and Metal4:filler coverage ratio for any 800.0 x 800.0 um^2 chip area: 25.00%</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>M4Fil.k</name>
+   <description>5.18. M4Fil.k : Max. Metal4 and Metal4:filler coverage ratio for any 800.0 x 800.0 um^2 chip area: 75.00%</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>M5Fil.h</name>
+   <description>5.18. M5Fil.h : Min. Metal5 and Metal5:filler coverage ratio for any 800.0 x 800.0 um^2 chip area: 25.00%</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>M5Fil.k</name>
+   <description>5.18. M5Fil.k : Max. Metal5 and Metal5:filler coverage ratio for any 800.0 x 800.0 um^2 chip area: 75.00%</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Slt.i_M4</name>
+   <description>7.3. Slt.i_M4 : Min. Metal4:slit density for any Metal4 plate bigger than 35.0 um x 35.0 um: 6.00%</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Slt.i_M5</name>
+   <description>7.3. Slt.i_M5 : Min. Metal5:slit density for any Metal5 plate bigger than 35.0 um x 35.0 um: 6.00%</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Slt.i_TM1</name>
+   <description>7.3. Slt.i_TM1 : Min. TopMetal1:slit density for any TopMetal1 plate bigger than 35.0 um x 35.0 um: 6.00%</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Slt.i_TM2</name>
+   <description>7.3. Slt.i_TM2 : Min. TopMetal2:slit density for any TopMetal2 plate bigger than 35.0 um x 35.0 um: 6.00%</description>
+   <categories>
+   </categories>
+  </category>
+ </categories>
+ <cells>
+  <cell>
+   <name>INTERPOSER</name>
+   <variant />
+   <layout-name />
+   <references>
+   </references>
+  </cell>
+ </cells>
+ <items>
+ </items>
+</report-database>

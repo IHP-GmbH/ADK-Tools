@@ -1,0 +1,29 @@
+* cx_ls_down, simulation view (drop d4), for simulation only. No CDL, LVS deck or LVS script
+* reads it.
+* D1 is simulated as a 0.69 fF capacitor, the largest junction capacitance the PDK card gives at
+* the checked corners and biases with its tt term set aside.
+* Layout, DRC and LVS keep the diode.
+* At ss 125 C and VDDIO, the PDK card itself gives 1.29 fF, of which 0.89 fF is that tt term.
+* Checked: D1 alone, ngspice operating point, at tt 25 C, ss 125 C and ff -40 C, with A at 0 and at
+* VDDIO (3.3, 3.0 and 3.6 V), with the PDK card and with a copy that sets tt=0 on darea and dperim.
+* With the diode, ngspice transients of this cell slow down or stop. With the capacitor, they
+* complete.
+* Derived from xschem/cx_ls_down.spice, sha256
+*   2b66213cb261cde37d6dd704d2cb4ecd55966d03605fc3d3aeaac8147f7c5509,
+* by replacing one line,
+*   XD1 VSS A dantenna l=0.78u w=0.78u
+* with
+*   CXD1 A VSS 0.69f
+* Every other file in drop d4 is byte-equal to drop d3, README.md included.
+.subckt cx_ls_down A X VDD VDDIO VSS
+*.PININFO A:I X:O VDD:B VDDIO:B VSS:B
+XMP1 n1 A VDDIO VDDIO sg13_hv_pmos w=2u l=0.4u ng=1 m=1 mm_ok=1
+XMN1 n1 A VSS VSS sg13_hv_nmos w=1u l=0.45u ng=1 m=1 mm_ok=1
+XMP2 n1b n1 VDDIO VDDIO sg13_hv_pmos w=2u l=0.4u ng=1 m=1 mm_ok=1
+XMN2 n1b n1 VSS VSS sg13_hv_nmos w=1u l=0.45u ng=1 m=1 mm_ok=1
+XMNU VDD n1 n2 VSS sg13_hv_nmos w=1.5u l=0.45u ng=1 m=1 mm_ok=1
+XMND n2 n1b VSS VSS sg13_hv_nmos w=1u l=0.45u ng=1 m=1 mm_ok=1
+XMPO X n2 VDD VDD sg13_lv_pmos w=2.24u l=0.13u ng=1 m=1 mm_ok=1
+XMNO X n2 VSS VSS sg13_lv_nmos w=1.48u l=0.13u ng=1 m=1 mm_ok=1
+CXD1 A VSS 0.69f
+.ends

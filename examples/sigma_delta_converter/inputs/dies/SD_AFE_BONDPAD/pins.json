@@ -1,0 +1,310 @@
+{
+  "version": "1.0",
+  "chiplet_name": "SD_AFE_BONDPAD",
+  "source": "final/def/SD_AFE_BONDPAD.def",
+  "source_type": "built_def_config_gds",
+  "dbu_um": 0.001,
+  "coordinate_frame": "die-local DEF frame, Y up; the flip-chip footprint mirrors X",
+  "geometry": "pin centre and size are the passivation opening; electrode_dbu is the LEF pin rectangle",
+  "gds_source": "layout.gds",
+  "identity": {
+    "alias": "authored port name with the assigner's ordinal; never a key",
+    "alias_rule": "coupon contact assigner: nearest die edge; sides right, top, left, bottom; ascending along the edge; repeated port labels gain _0, _1, ... in that order",
+    "electrical": "net, direction and role from the authored port contract, checked against DEF PINS",
+    "primary": "DEF instance name: the CHIPLET_BONDPADS key and the endpoint id prefix"
+  },
+  "die_bbox_dbu": {
+    "x_min": 0.0,
+    "y_min": 0.0,
+    "x_max": 1000000.0,
+    "y_max": 1000000.0
+  },
+  "pins": [
+    {
+      "name": "PAD_VDD_E0",
+      "type": "power_in",
+      "side": "right",
+      "pad_index": 0,
+      "center_x_dbu": 900000.0,
+      "center_y_dbu": 275000.0,
+      "width_dbu": 65800.0,
+      "height_dbu": 65800.0,
+      "port": "IOVDD",
+      "ordinal": 0,
+      "net": "IOVDD",
+      "direction": "INOUT",
+      "role": "POWER",
+      "alias": "IOVDD_0",
+      "electrode_dbu": [
+        865000,
+        240000,
+        935000,
+        310000
+      ]
+    },
+    {
+      "name": "PAD_VSS_E0",
+      "type": "power_in",
+      "side": "right",
+      "pad_index": 1,
+      "center_x_dbu": 900000.0,
+      "center_y_dbu": 451000.0,
+      "width_dbu": 65800.0,
+      "height_dbu": 65800.0,
+      "port": "VSS",
+      "ordinal": 0,
+      "net": "VSS",
+      "direction": "INOUT",
+      "role": "GROUND",
+      "alias": "VSS_0",
+      "electrode_dbu": [
+        865000,
+        416000,
+        935000,
+        486000
+      ]
+    },
+    {
+      "name": "PAD_VDD_E1",
+      "type": "power_in",
+      "side": "right",
+      "pad_index": 2,
+      "center_x_dbu": 900000.0,
+      "center_y_dbu": 545000.0,
+      "width_dbu": 65800.0,
+      "height_dbu": 65800.0,
+      "port": "VDD",
+      "ordinal": 0,
+      "net": "VDD",
+      "direction": "INOUT",
+      "role": "POWER",
+      "alias": "VDD_0",
+      "electrode_dbu": [
+        865000,
+        510000,
+        935000,
+        580000
+      ]
+    },
+    {
+      "name": "PAD_CM",
+      "type": "bidirectional",
+      "side": "top",
+      "pad_index": 3,
+      "center_x_dbu": 172000.0,
+      "center_y_dbu": 900000.0,
+      "width_dbu": 65800.0,
+      "height_dbu": 65800.0,
+      "port": "CM",
+      "ordinal": 0,
+      "net": "CM",
+      "direction": "INOUT",
+      "role": "SIGNAL",
+      "alias": "CM",
+      "electrode_dbu": [
+        137000,
+        865000,
+        207000,
+        935000
+      ]
+    },
+    {
+      "name": "PAD_IBIAS",
+      "type": "bidirectional",
+      "side": "top",
+      "pad_index": 4,
+      "center_x_dbu": 254000.0,
+      "center_y_dbu": 900000.0,
+      "width_dbu": 65800.0,
+      "height_dbu": 65800.0,
+      "port": "IBIAS",
+      "ordinal": 0,
+      "net": "IBIAS",
+      "direction": "INOUT",
+      "role": "SIGNAL",
+      "alias": "IBIAS",
+      "electrode_dbu": [
+        219000,
+        865000,
+        289000,
+        935000
+      ]
+    },
+    {
+      "name": "PAD_ISHIGH",
+      "type": "output",
+      "side": "top",
+      "pad_index": 5,
+      "center_x_dbu": 336000.0,
+      "center_y_dbu": 900000.0,
+      "width_dbu": 65800.0,
+      "height_dbu": 65800.0,
+      "port": "ISHIGH",
+      "ordinal": 0,
+      "net": "ISHIGH",
+      "direction": "OUTPUT",
+      "role": "SIGNAL",
+      "alias": "ISHIGH",
+      "electrode_dbu": [
+        301000,
+        865000,
+        371000,
+        935000
+      ]
+    },
+    {
+      "name": "PAD_ISLOW",
+      "type": "output",
+      "side": "top",
+      "pad_index": 6,
+      "center_x_dbu": 418000.0,
+      "center_y_dbu": 900000.0,
+      "width_dbu": 65800.0,
+      "height_dbu": 65800.0,
+      "port": "ISLOW",
+      "ordinal": 0,
+      "net": "ISLOW",
+      "direction": "OUTPUT",
+      "role": "SIGNAL",
+      "alias": "ISLOW",
+      "electrode_dbu": [
+        383000,
+        865000,
+        453000,
+        935000
+      ]
+    },
+    {
+      "name": "PAD_CLK",
+      "type": "input",
+      "side": "top",
+      "pad_index": 7,
+      "center_x_dbu": 500000.0,
+      "center_y_dbu": 900000.0,
+      "width_dbu": 65800.0,
+      "height_dbu": 65800.0,
+      "port": "CLK",
+      "ordinal": 0,
+      "net": "CLK",
+      "direction": "INPUT",
+      "role": "SIGNAL",
+      "alias": "CLK",
+      "electrode_dbu": [
+        465000,
+        865000,
+        535000,
+        935000
+      ]
+    },
+    {
+      "name": "PAD_DAC",
+      "type": "input",
+      "side": "top",
+      "pad_index": 8,
+      "center_x_dbu": 582000.0,
+      "center_y_dbu": 900000.0,
+      "width_dbu": 65800.0,
+      "height_dbu": 65800.0,
+      "port": "DAC",
+      "ordinal": 0,
+      "net": "DAC",
+      "direction": "INPUT",
+      "role": "SIGNAL",
+      "alias": "DAC",
+      "electrode_dbu": [
+        547000,
+        865000,
+        617000,
+        935000
+      ]
+    },
+    {
+      "name": "PAD_VIN",
+      "type": "bidirectional",
+      "side": "top",
+      "pad_index": 9,
+      "center_x_dbu": 664000.0,
+      "center_y_dbu": 900000.0,
+      "width_dbu": 65800.0,
+      "height_dbu": 65800.0,
+      "port": "VIN",
+      "ordinal": 0,
+      "net": "VIN",
+      "direction": "INOUT",
+      "role": "SIGNAL",
+      "alias": "VIN",
+      "electrode_dbu": [
+        629000,
+        865000,
+        699000,
+        935000
+      ]
+    },
+    {
+      "name": "PAD_VDD_W0",
+      "type": "power_in",
+      "side": "left",
+      "pad_index": 10,
+      "center_x_dbu": 100000.0,
+      "center_y_dbu": 275000.0,
+      "width_dbu": 65800.0,
+      "height_dbu": 65800.0,
+      "port": "IOVDD",
+      "ordinal": 1,
+      "net": "IOVDD",
+      "direction": "INOUT",
+      "role": "POWER",
+      "alias": "IOVDD_1",
+      "electrode_dbu": [
+        65000,
+        240000,
+        135000,
+        310000
+      ]
+    },
+    {
+      "name": "PAD_VSS_W0",
+      "type": "power_in",
+      "side": "left",
+      "pad_index": 11,
+      "center_x_dbu": 100000.0,
+      "center_y_dbu": 451000.0,
+      "width_dbu": 65800.0,
+      "height_dbu": 65800.0,
+      "port": "VSS",
+      "ordinal": 1,
+      "net": "VSS",
+      "direction": "INOUT",
+      "role": "GROUND",
+      "alias": "VSS_1",
+      "electrode_dbu": [
+        65000,
+        416000,
+        135000,
+        486000
+      ]
+    },
+    {
+      "name": "PAD_VDD_W1",
+      "type": "power_in",
+      "side": "left",
+      "pad_index": 12,
+      "center_x_dbu": 100000.0,
+      "center_y_dbu": 545000.0,
+      "width_dbu": 65800.0,
+      "height_dbu": 65800.0,
+      "port": "VDD",
+      "ordinal": 1,
+      "net": "VDD",
+      "direction": "INOUT",
+      "role": "POWER",
+      "alias": "VDD_1",
+      "electrode_dbu": [
+        65000,
+        510000,
+        135000,
+        580000
+      ]
+    }
+  ]
+}

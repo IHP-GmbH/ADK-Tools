@@ -1,0 +1,419 @@
+{
+  "bumps": [],
+  "chiplet_name": "SD_AFE_BONDPAD",
+  "dbu_um": 0.001,
+  "frame": "die_local_gds_origin",
+  "layers": [
+    {
+      "gds_datatype": 0,
+      "gds_layer": 9,
+      "purpose": "pin"
+    },
+    {
+      "gds_datatype": 0,
+      "gds_layer": 206,
+      "purpose": "boundary"
+    }
+  ],
+  "obstructions": [],
+  "outline": {
+    "polygon_dbu": [
+      [
+        0,
+        0
+      ],
+      [
+        1000000,
+        0
+      ],
+      [
+        1000000,
+        1000000
+      ],
+      [
+        0,
+        1000000
+      ]
+    ]
+  },
+  "pins": [
+    {
+      "direction": "bidir",
+      "name": "PAD_VDD_E0",
+      "net": "IOVDD",
+      "ordinal": 0,
+      "pad_index": 0,
+      "port": "IOVDD",
+      "role": "power",
+      "shapes": [
+        {
+          "kind": "rect",
+          "layer": [
+            9,
+            0
+          ],
+          "points_dbu": [
+            [
+              867100,
+              242100
+            ],
+            [
+              932900,
+              307900
+            ]
+          ]
+        }
+      ],
+      "supply_domain": "IOVDD"
+    },
+    {
+      "direction": "bidir",
+      "name": "PAD_VSS_E0",
+      "net": "VSS",
+      "ordinal": 0,
+      "pad_index": 1,
+      "port": "VSS",
+      "role": "ground",
+      "shapes": [
+        {
+          "kind": "rect",
+          "layer": [
+            9,
+            0
+          ],
+          "points_dbu": [
+            [
+              867100,
+              418100
+            ],
+            [
+              932900,
+              483900
+            ]
+          ]
+        }
+      ],
+      "supply_domain": "VSS"
+    },
+    {
+      "direction": "bidir",
+      "name": "PAD_VDD_E1",
+      "net": "VDD",
+      "ordinal": 0,
+      "pad_index": 2,
+      "port": "VDD",
+      "role": "power",
+      "shapes": [
+        {
+          "kind": "rect",
+          "layer": [
+            9,
+            0
+          ],
+          "points_dbu": [
+            [
+              867100,
+              512100
+            ],
+            [
+              932900,
+              577900
+            ]
+          ]
+        }
+      ],
+      "supply_domain": "VDD"
+    },
+    {
+      "direction": "bidir",
+      "name": "PAD_CM",
+      "net": "CM",
+      "ordinal": 0,
+      "pad_index": 3,
+      "port": "CM",
+      "role": "signal",
+      "shapes": [
+        {
+          "kind": "rect",
+          "layer": [
+            9,
+            0
+          ],
+          "points_dbu": [
+            [
+              139100,
+              867100
+            ],
+            [
+              204900,
+              932900
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "direction": "bidir",
+      "name": "PAD_IBIAS",
+      "net": "IBIAS",
+      "ordinal": 0,
+      "pad_index": 4,
+      "port": "IBIAS",
+      "role": "signal",
+      "shapes": [
+        {
+          "kind": "rect",
+          "layer": [
+            9,
+            0
+          ],
+          "points_dbu": [
+            [
+              221100,
+              867100
+            ],
+            [
+              286900,
+              932900
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "direction": "output",
+      "name": "PAD_ISHIGH",
+      "net": "ISHIGH",
+      "ordinal": 0,
+      "pad_index": 5,
+      "port": "ISHIGH",
+      "role": "signal",
+      "shapes": [
+        {
+          "kind": "rect",
+          "layer": [
+            9,
+            0
+          ],
+          "points_dbu": [
+            [
+              303100,
+              867100
+            ],
+            [
+              368900,
+              932900
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "direction": "output",
+      "name": "PAD_ISLOW",
+      "net": "ISLOW",
+      "ordinal": 0,
+      "pad_index": 6,
+      "port": "ISLOW",
+      "role": "signal",
+      "shapes": [
+        {
+          "kind": "rect",
+          "layer": [
+            9,
+            0
+          ],
+          "points_dbu": [
+            [
+              385100,
+              867100
+            ],
+            [
+              450900,
+              932900
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "direction": "input",
+      "name": "PAD_CLK",
+      "net": "CLK",
+      "ordinal": 0,
+      "pad_index": 7,
+      "port": "CLK",
+      "role": "signal",
+      "shapes": [
+        {
+          "kind": "rect",
+          "layer": [
+            9,
+            0
+          ],
+          "points_dbu": [
+            [
+              467100,
+              867100
+            ],
+            [
+              532900,
+              932900
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "direction": "input",
+      "name": "PAD_DAC",
+      "net": "DAC",
+      "ordinal": 0,
+      "pad_index": 8,
+      "port": "DAC",
+      "role": "signal",
+      "shapes": [
+        {
+          "kind": "rect",
+          "layer": [
+            9,
+            0
+          ],
+          "points_dbu": [
+            [
+              549100,
+              867100
+            ],
+            [
+              614900,
+              932900
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "direction": "bidir",
+      "name": "PAD_VIN",
+      "net": "VIN",
+      "ordinal": 0,
+      "pad_index": 9,
+      "port": "VIN",
+      "role": "signal",
+      "shapes": [
+        {
+          "kind": "rect",
+          "layer": [
+            9,
+            0
+          ],
+          "points_dbu": [
+            [
+              631100,
+              867100
+            ],
+            [
+              696900,
+              932900
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "direction": "bidir",
+      "name": "PAD_VDD_W0",
+      "net": "IOVDD",
+      "ordinal": 1,
+      "pad_index": 10,
+      "port": "IOVDD",
+      "role": "power",
+      "shapes": [
+        {
+          "kind": "rect",
+          "layer": [
+            9,
+            0
+          ],
+          "points_dbu": [
+            [
+              67100,
+              242100
+            ],
+            [
+              132900,
+              307900
+            ]
+          ]
+        }
+      ],
+      "supply_domain": "IOVDD"
+    },
+    {
+      "direction": "bidir",
+      "name": "PAD_VSS_W0",
+      "net": "VSS",
+      "ordinal": 1,
+      "pad_index": 11,
+      "port": "VSS",
+      "role": "ground",
+      "shapes": [
+        {
+          "kind": "rect",
+          "layer": [
+            9,
+            0
+          ],
+          "points_dbu": [
+            [
+              67100,
+              418100
+            ],
+            [
+              132900,
+              483900
+            ]
+          ]
+        }
+      ],
+      "supply_domain": "VSS"
+    },
+    {
+      "direction": "bidir",
+      "name": "PAD_VDD_W1",
+      "net": "VDD",
+      "ordinal": 1,
+      "pad_index": 12,
+      "port": "VDD",
+      "role": "power",
+      "shapes": [
+        {
+          "kind": "rect",
+          "layer": [
+            9,
+            0
+          ],
+          "points_dbu": [
+            [
+              67100,
+              512100
+            ],
+            [
+              132900,
+              577900
+            ]
+          ]
+        }
+      ],
+      "supply_domain": "VDD"
+    }
+  ],
+  "schema": "chiplet_die.abstract",
+  "sources": {
+    "contract_sha256": "08f64fed6faabd0f078df051a1cfd4f52886b984c76f71ad73dc0618affd5d65",
+    "layout_sha256": "f536330fde4f5afe7bb8658fa9a456d6cc0faabc667c0b8dfcca10ed5e9b254b",
+    "pins_sha256": "7543389a0d0b221108ca7ff261fff8fa10ceedfaad533178e7f6cdb6c842efe4"
+  },
+  "top_cell": "SD_AFE_BONDPAD",
+  "version": "1.0"
+}

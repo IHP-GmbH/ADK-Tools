@@ -1,0 +1,310 @@
+{
+ "carrier_drc": {
+  "carrier_drc_ok": "true",
+  "carrier_markers": "0",
+  "carrier_rules": "0",
+  "scope": "deck defaults under adk-verify-carrier-drc; the density deck is not run"
+ },
+ "findings": [],
+ "frame": "gds_bbox_corner_um",
+ "generator": "chiplet_flow.terminals.judge_map",
+ "inputs": [
+  {
+   "path": "out/export/layout/cf_two_die_sigma_delta_gf180.draft_interposer.gds",
+   "produced_by": "gds",
+   "sha256": "8a5bb0596a5103a5a2b980398a053a40f6d6af4e5e49bef0d8d293242e0e9449"
+  },
+  {
+   "path": "pnr/route.json",
+   "produced_by": "route",
+   "sha256": "e44b4302cbffc0172a369082fccd223fca92919dab815eebe44c2e4fbf21c510"
+  },
+  {
+   "path": "pnr/traces.json",
+   "produced_by": "route",
+   "sha256": "29130c9783457896a8efcc1036181475899c78ce3b61fa49e6ab51fc8adaef81"
+  },
+  {
+   "path": "design.chiplet",
+   "produced_by": "elaborate",
+   "sha256": "b510ea6c1df53ee650a8358fa4e1f345c91c3309d338291e9172ce6aaf5c7076"
+  }
+ ],
+ "io_pads": [
+  {
+   "expected": {
+    "io_class": "wire_bond",
+    "layer": "TopMetal2",
+    "net": "GND",
+    "size_x_um": 80.0,
+    "size_y_um": 80.0,
+    "x_um": 1075.0,
+    "y_um": 140.0
+   },
+   "io_class": "wire_bond",
+   "layer": "TopMetal2",
+   "net": "GND",
+   "ref": "J_GND",
+   "size_x_um": 80.0,
+   "size_y_um": 80.0,
+   "status": "MATCH",
+   "x_um": 1075.0,
+   "y_um": 140.0
+  },
+  {
+   "expected": {
+    "io_class": "wire_bond",
+    "layer": "TopMetal2",
+    "net": "U1_PAD_MCLK",
+    "size_x_um": 80.0,
+    "size_y_um": 80.0,
+    "x_um": 1150.0,
+    "y_um": 3360.0
+   },
+   "io_class": "wire_bond",
+   "layer": "TopMetal2",
+   "net": "U1_PAD_MCLK",
+   "ref": "J_U1_PAD_MCLK",
+   "size_x_um": 80.0,
+   "size_y_um": 80.0,
+   "status": "MATCH",
+   "x_um": 1150.0,
+   "y_um": 3360.0
+  },
+  {
+   "expected": {
+    "io_class": "wire_bond",
+    "layer": "TopMetal2",
+    "net": "U1_PAD_RST_N",
+    "size_x_um": 80.0,
+    "size_y_um": 80.0,
+    "x_um": 1000.0,
+    "y_um": 3360.0
+   },
+   "io_class": "wire_bond",
+   "layer": "TopMetal2",
+   "net": "U1_PAD_RST_N",
+   "ref": "J_U1_PAD_RST_N",
+   "size_x_um": 80.0,
+   "size_y_um": 80.0,
+   "status": "MATCH",
+   "x_um": 1000.0,
+   "y_um": 3360.0
+  },
+  {
+   "expected": {
+    "io_class": "wire_bond",
+    "layer": "TopMetal2",
+    "net": "U1_PAD_SEL",
+    "size_x_um": 80.0,
+    "size_y_um": 80.0,
+    "x_um": 850.0,
+    "y_um": 3360.0
+   },
+   "io_class": "wire_bond",
+   "layer": "TopMetal2",
+   "net": "U1_PAD_SEL",
+   "ref": "J_U1_PAD_SEL",
+   "size_x_um": 80.0,
+   "size_y_um": 80.0,
+   "status": "MATCH",
+   "x_um": 850.0,
+   "y_um": 3360.0
+  },
+  {
+   "expected": {
+    "io_class": "wire_bond",
+    "layer": "TopMetal2",
+    "net": "U2_PAD_CM",
+    "size_x_um": 80.0,
+    "size_y_um": 80.0,
+    "x_um": 1860.0,
+    "y_um": 1675.0
+   },
+   "io_class": "wire_bond",
+   "layer": "TopMetal2",
+   "net": "U2_PAD_CM",
+   "ref": "J_U2_PAD_CM",
+   "size_x_um": 80.0,
+   "size_y_um": 80.0,
+   "status": "MATCH",
+   "x_um": 1860.0,
+   "y_um": 1675.0
+  },
+  {
+   "expected": {
+    "io_class": "wire_bond",
+    "layer": "TopMetal2",
+    "net": "U2_PAD_IBIAS",
+    "size_x_um": 80.0,
+    "size_y_um": 80.0,
+    "x_um": 1860.0,
+    "y_um": 1825.0
+   },
+   "io_class": "wire_bond",
+   "layer": "TopMetal2",
+   "net": "U2_PAD_IBIAS",
+   "ref": "J_U2_PAD_IBIAS",
+   "size_x_um": 80.0,
+   "size_y_um": 80.0,
+   "status": "MATCH",
+   "x_um": 1860.0,
+   "y_um": 1825.0
+  },
+  {
+   "expected": {
+    "io_class": "wire_bond",
+    "layer": "TopMetal2",
+    "net": "U2_PAD_VIN",
+    "size_x_um": 80.0,
+    "size_y_um": 80.0,
+    "x_um": 140.0,
+    "y_um": 1825.0
+   },
+   "io_class": "wire_bond",
+   "layer": "TopMetal2",
+   "net": "U2_PAD_VIN",
+   "ref": "J_U2_PAD_VIN",
+   "size_x_um": 80.0,
+   "size_y_um": 80.0,
+   "status": "MATCH",
+   "x_um": 140.0,
+   "y_um": 1825.0
+  },
+  {
+   "expected": {
+    "io_class": "wire_bond",
+    "layer": "TopMetal2",
+    "net": "V12",
+    "size_x_um": 80.0,
+    "size_y_um": 80.0,
+    "x_um": 140.0,
+    "y_um": 1675.0
+   },
+   "io_class": "wire_bond",
+   "layer": "TopMetal2",
+   "net": "V12",
+   "ref": "J_V12",
+   "size_x_um": 80.0,
+   "size_y_um": 80.0,
+   "status": "MATCH",
+   "x_um": 140.0,
+   "y_um": 1675.0
+  },
+  {
+   "expected": {
+    "io_class": "wire_bond",
+    "layer": "TopMetal2",
+    "net": "V33",
+    "size_x_um": 80.0,
+    "size_y_um": 80.0,
+    "x_um": 925.0,
+    "y_um": 140.0
+   },
+   "io_class": "wire_bond",
+   "layer": "TopMetal2",
+   "net": "V33",
+   "ref": "J_V33",
+   "size_x_um": 80.0,
+   "size_y_um": 80.0,
+   "status": "MATCH",
+   "x_um": 925.0,
+   "y_um": 140.0
+  }
+ ],
+ "resolved": {
+  "assumed": {
+   "edge_clearance_um": {
+    "value": 100.0,
+    "why": "pad metal to prBoundary; room for a future seal ring and dicing lane of unknown width"
+   },
+   "pad_size_um": {
+    "value": 80.0,
+    "why": "bondpad PCell default diameter; no bonding source"
+   },
+   "pitch_um": {
+    "value": 150.0,
+    "why": "no bonder or wire source"
+   }
+  },
+  "gds_layers": {
+   "boundary": {
+    "name": "prBoundary.drawing",
+    "value": "235/0"
+   },
+   "metal": {
+    "name": "TopMetal2.drawing",
+    "value": "134/0"
+   },
+   "opening": {
+    "name": "Passiv.drawing",
+    "value": "9/0"
+   },
+   "pad_mark": {
+    "name": "dfpad.drawing",
+    "value": "41/0"
+   }
+  },
+  "manufacturing_grid_um": 0.005,
+  "opening_um": {
+   "opening": 75.8,
+   "space": 74.2,
+   "to_edge": 102.1
+  },
+  "pdk": {
+   "opening_enclosure": {
+    "key": "Pas_c",
+    "value": 2.1
+   },
+   "opening_max": {
+    "key": "Pad_a1",
+    "value": 150.0
+   },
+   "opening_min": {
+    "key": "Pad_aR",
+    "value": 30.0
+   },
+   "opening_space": {
+    "key": "Pad_bR",
+    "value": 8.4
+   },
+   "opening_to_edge": {
+    "key": "Pad_dR",
+    "value": 25.0
+   }
+  },
+  "pdk_layers": {
+   "path": "libs.tech/klayout/tech/intm4tm2.lyp",
+   "sha256": "96fe744ba8ed4817a7e79800d68027d4782b649c208d9996b5de4a6fd6c823d8"
+  },
+  "pdk_rules": {
+   "path": "libs.tech/klayout/tech/drc/rule_decks/interposer_tech_default.json",
+   "sha256": "3ffe436b68484df57029cc52ef9cbfdd86535f55fd63f8ab11c067663a5d4af2",
+   "version": "1.9"
+  },
+  "profile": {
+   "id": "intm4tm2_wire_bond_v0",
+   "sha256": "9784dab6e5d64c3f07c11242d428abd62718c9113bbfbd82201217e42d08a86a"
+  },
+  "rule_params": {
+   "path": "config/rule_params.json",
+   "sha256": "cf95da5d52486e70b9cac2879a13122ec9c6e1040f59a905fa7240e3bab484ad",
+   "version": "0.3.0"
+  },
+  "ruled": {
+   "die_keepout_um": {
+    "key": "ASM_g",
+    "rule": "ASM.g",
+    "value": 200.0
+   }
+  },
+  "stated": {
+   "io_class": "wire_bond",
+   "layer": "TopMetal2",
+   "shape": "square"
+  }
+ },
+ "schema": "chiplet-io-pad-manifest",
+ "verdict": "match",
+ "version": "1.0.0"
+}

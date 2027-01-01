@@ -1,0 +1,325 @@
+{
+  "schema": "cosim-binding",
+  "version": "0.5",
+  "config": {
+    "path": "sd_built_tt_0v45.cosim.yaml",
+    "sha256": "e7e3b383f1d1d16635bd628143c07eaaeb17c01c78807e61a7eed6f7b8f505f5"
+  },
+  "assembly_sha256": "d1303f4d2079b506825843776091d64c32ea9eb8cdb4c44bf3af80500613ad16",
+  "models": [
+    {
+      "pdk_name": "ihp-sg13g2",
+      "revision": "22f43352dd8219f9007eb659e422e0d5fe28c5fb",
+      "files": [
+        {
+          "file": "libs.tech/ngspice/models/cornerMOSlv.lib",
+          "section": "mos_tt",
+          "sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67"
+        },
+        {
+          "file": "libs.tech/ngspice/models/cornerMOShv.lib",
+          "section": "mos_tt",
+          "sha256": "5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a"
+        },
+        {
+          "file": "libs.tech/ngspice/models/cornerDIO.lib",
+          "section": "dio_tt",
+          "sha256": "28e747e8f7437a3f539c5cc36f50c9d17c57c03ed463a4c9ee8f0a93a823fe0b"
+        },
+        {
+          "file": "libs.tech/ngspice/models/cornerRES.lib",
+          "section": "res_typ",
+          "sha256": "c6d749e72cfa2e06e4a14fac3f5662541bf6197b89265ecbedd632fd3503c425"
+        },
+        {
+          "file": "libs.tech/ngspice/models/cornerCAP.lib",
+          "section": "cap_typ",
+          "sha256": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56"
+        },
+        {
+          "file": "libs.ref/sg13g2_stdcell/spice/sg13g2_stdcell.spice",
+          "section": null,
+          "sha256": "e9d9d5f58f118326588323dbb7a0c669ddfc19af700d838d0772e0e31f0841ac"
+        }
+      ],
+      "osdi": [
+        {
+          "file": "libs.tech/ngspice/osdi/psp103.osdi",
+          "sha256": "fcc57da3bcfe6253edad267f09fdc21779a988f91aea73e8f3cdb31d985ca7f5"
+        },
+        {
+          "file": "libs.tech/ngspice/osdi/psp103_nqs.osdi",
+          "sha256": "3e0ed0cb86247690dfbb3e6ddb93c1e3414642bb92ebbfc7072864179e45fa21"
+        },
+        {
+          "file": "libs.tech/ngspice/osdi/r3_cmc.osdi",
+          "sha256": "a09a386b12c19aa8691863fc0dca370c5a4ffd3165b05b8154c688560fe05c4b"
+        },
+        {
+          "file": "libs.tech/ngspice/osdi/mosvar.osdi",
+          "sha256": "aeafd7f93d276f41bafa1de8af3d7083500b8044baffa1347a1e14a414dd2053"
+        }
+      ],
+      "reached": [
+        {
+          "file": "libs.tech/ngspice/models/cornerMOSlv.lib",
+          "sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67"
+        },
+        {
+          "file": "libs.tech/ngspice/models/sg13g2_moslv_mod.lib",
+          "sha256": "84ec57080b9dd4666417f05db6f7b34c8dd3f12118929f9b308018613bece16e"
+        },
+        {
+          "file": "libs.tech/ngspice/models/sg13g2_moslv_parm.lib",
+          "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+        },
+        {
+          "file": "libs.tech/ngspice/models/cornerMOShv.lib",
+          "sha256": "5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a"
+        },
+        {
+          "file": "libs.tech/ngspice/models/sg13g2_moshv_mod.lib",
+          "sha256": "58ce3084c253f2d3753c3b95386e8f4b81dcadfed4f4503dce56862a556c3328"
+        },
+        {
+          "file": "libs.tech/ngspice/models/sg13g2_moshv_parm.lib",
+          "sha256": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35"
+        },
+        {
+          "file": "libs.tech/ngspice/models/sg13g2_svaricaphv_mod.lib",
+          "sha256": "b6ae39c7334c75c222ecdee9d6b04c9be48657e91351429aebac47d1192a9abb"
+        },
+        {
+          "file": "libs.tech/ngspice/models/cornerDIO.lib",
+          "sha256": "28e747e8f7437a3f539c5cc36f50c9d17c57c03ed463a4c9ee8f0a93a823fe0b"
+        },
+        {
+          "file": "libs.tech/ngspice/models/diodes.lib",
+          "sha256": "66fa37819fa8a5c8af4dbb85f11208c3e38faa49c117de55c35a1538786715e8"
+        },
+        {
+          "file": "libs.tech/ngspice/models/sg13g2_esd.lib",
+          "sha256": "4a4fb26a87f64bc6ed807f161cc7b3afaeb8d5ca7230b08ebba728e805caa925"
+        },
+        {
+          "file": "libs.tech/ngspice/models/sg13g2_dschottky_nbl1_mod.lib",
+          "sha256": "c3552c165acd21524043ff9a9b3938c71565722466e9568cf6b109408d5ff6da"
+        },
+        {
+          "file": "libs.tech/ngspice/models/cornerRES.lib",
+          "sha256": "c6d749e72cfa2e06e4a14fac3f5662541bf6197b89265ecbedd632fd3503c425"
+        },
+        {
+          "file": "libs.tech/ngspice/models/resistors_mod.lib",
+          "sha256": "7c77da0c0419c8a332550da3f934f530262bd452734090db827b68ff88d09c43"
+        },
+        {
+          "file": "libs.tech/ngspice/models/cornerCAP.lib",
+          "sha256": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56"
+        },
+        {
+          "file": "libs.tech/ngspice/models/capacitors_mod.lib",
+          "sha256": "ff9eb4cc9fdccc0645d9db0bd37e25e9fee2a633765910a7f55ac2084c49695f"
+        },
+        {
+          "file": "libs.tech/ngspice/models/cap_cmomi.lib",
+          "sha256": "ae6270ea4abf6ad409065d6d24df2a9aa5b121cba3d6facbc14d6a3ceb7b424f"
+        },
+        {
+          "file": "libs.tech/ngspice/models/cap_cmomf.lib",
+          "sha256": "410001def252a236f221442efcea6353874d1614db593db4142ea3b8a499a207"
+        },
+        {
+          "file": "libs.ref/sg13g2_stdcell/spice/sg13g2_stdcell.spice",
+          "sha256": "e9d9d5f58f118326588323dbb7a0c669ddfc19af700d838d0772e0e31f0841ac"
+        }
+      ]
+    },
+    {
+      "pdk_name": "gf180mcuD",
+      "revision": "7636804aa430fed842535e3d660f94de8ac4754c",
+      "files": [
+        {
+          "file": "libs.tech/ngspice/design.ngspice",
+          "section": null,
+          "sha256": "091cb530bf85160a1f07878fb81f789ca367d018991c8ab41a584cd1a85c6692"
+        },
+        {
+          "file": "libs.tech/ngspice/sm141064.ngspice",
+          "section": "typical",
+          "sha256": "6edba54d23b38a2c60f8ffdbaa3eb75a7568c615e4820808969bd1121b77b1aa"
+        }
+      ],
+      "osdi": [],
+      "reached": [
+        {
+          "file": "libs.tech/ngspice/design.ngspice",
+          "sha256": "091cb530bf85160a1f07878fb81f789ca367d018991c8ab41a584cd1a85c6692"
+        },
+        {
+          "file": "libs.tech/ngspice/sm141064.ngspice",
+          "sha256": "6edba54d23b38a2c60f8ffdbaa3eb75a7568c615e4820808969bd1121b77b1aa"
+        }
+      ]
+    }
+  ],
+  "cells": [],
+  "spice": [
+    {
+      "die": "A",
+      "block": "pad_clk",
+      "view_sha256": "0e9daaaaef7275fe52afed7063008a68d1037b0b5b52151f8863814ba1c6161a",
+      "dialect": "spice",
+      "netlist_kind": "schematic",
+      "top_form": "subckt",
+      "deck_text_sha256": "1517f19f70a7f08f1090a9dbe75d1b67e91df1ad784df457f00688e6f50e2346"
+    },
+    {
+      "die": "A",
+      "block": "pad_dac",
+      "view_sha256": "0e9daaaaef7275fe52afed7063008a68d1037b0b5b52151f8863814ba1c6161a",
+      "dialect": "spice",
+      "netlist_kind": "schematic",
+      "top_form": "subckt",
+      "deck_text_sha256": "1517f19f70a7f08f1090a9dbe75d1b67e91df1ad784df457f00688e6f50e2346"
+    },
+    {
+      "die": "A",
+      "block": "pad_hi",
+      "view_sha256": "43597ce1230c46e4bcb79f07be64cb5e72bbfbf403a36a82749602f29aefe9a0",
+      "dialect": "spice",
+      "netlist_kind": "schematic",
+      "top_form": "subckt",
+      "deck_text_sha256": "409fb98672c79649b45bfd33606d15f8f34668e32aff7f97ff34d0dc1430dd97"
+    },
+    {
+      "die": "A",
+      "block": "pad_lo",
+      "view_sha256": "43597ce1230c46e4bcb79f07be64cb5e72bbfbf403a36a82749602f29aefe9a0",
+      "dialect": "spice",
+      "netlist_kind": "schematic",
+      "top_form": "subckt",
+      "deck_text_sha256": "409fb98672c79649b45bfd33606d15f8f34668e32aff7f97ff34d0dc1430dd97"
+    },
+    {
+      "die": "B",
+      "block": "top",
+      "view_sha256": "d7e6853bf2dbd2231b56716394e1a652f7fc345dbaa9d0a3a1fbb080e506465a",
+      "dialect": "spice",
+      "netlist_kind": "pnr",
+      "top_form": "subckt",
+      "deck_text_sha256": "f575f77523234fbaa5b3e2ce53d970ae4d44ba0041fefc0d95bb87d30fd0cd5e"
+    }
+  ],
+  "gates": [
+    {
+      "die": "A",
+      "eda_views_sha256": "0ea5b6667687ae9a0b044af12a0d9334bdd42612db487721e685f4f14d9f7d47",
+      "die_contract_sha256": "c743ad684564e84cb21f092912709991fb0a7406a62018dee3c4ba0c8f1b3a20",
+      "design": "SD_CORE_BONDPAD",
+      "closure": [
+        {
+          "role": "sim_model",
+          "path": "sim_model/primitives.v",
+          "sha256": "ccc0f447f71ce35c635e08d49eb0ed77aa2ec91cf31d8e3e45a246114d3cae92",
+          "source": "supplementary:gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/verilog/primitives.v",
+          "status": "unqualified",
+          "limit": "named with --supplementary and not declared in chiplet.inputs-before.json, so no run attests these bytes"
+        },
+        {
+          "role": "sim_model",
+          "path": "sim_model/gf180mcu_fd_sc_mcu7t5v0.v",
+          "sha256": "9a21c5f98200acfe77d8ba52067164e0802284dc1c1e117f0e64fb6ac42eb64b",
+          "source": "input:CELL_VERILOG_MODELS",
+          "status": "recorded"
+        },
+        {
+          "role": "sim_model",
+          "path": "sim_model/gf180mcu_bondpad_5lm.v",
+          "sha256": "1e53647c4c7a54e7c389c8c057249ad930e330431184a455ef2d376b88bcd69b",
+          "source": "generated:lef/gf180mcu_bondpad_5lm.lef",
+          "status": "unqualified",
+          "limit": "ideal functional view with no electrical model: a module whose one port is the pad pin, generated from lef/gf180mcu_bondpad_5lm.lef"
+        },
+        {
+          "role": "netlist",
+          "path": "netlist/sd_core_cx.nl.v",
+          "sha256": "a83a0267f57d79ec9aa11154012926c9794bd32d6fdcd1b475d7ddded726c75d",
+          "source": "input:MACROS.sd_core_cx.nl",
+          "status": "unqualified",
+          "limit": "macro netlist bound to no built core identity; core_binding declared-unbound"
+        },
+        {
+          "role": "netlist",
+          "path": "netlist/SD_CORE_BONDPAD.nl.v",
+          "sha256": "91ef734caeea2f3d86c03ea90315dd9284c54de32ebf8dbff8a06c552e6fc316",
+          "source": "run:final/nl/SD_CORE_BONDPAD.nl.v",
+          "status": "recorded"
+        }
+      ]
+    }
+  ],
+  "rtl": [],
+  "hdl_sha256": [
+    "ccc0f447f71ce35c635e08d49eb0ed77aa2ec91cf31d8e3e45a246114d3cae92",
+    "9a21c5f98200acfe77d8ba52067164e0802284dc1c1e117f0e64fb6ac42eb64b",
+    "1e53647c4c7a54e7c389c8c057249ad930e330431184a455ef2d376b88bcd69b",
+    "a83a0267f57d79ec9aa11154012926c9794bd32d6fdcd1b475d7ddded726c75d",
+    "91ef734caeea2f3d86c03ea90315dd9284c54de32ebf8dbff8a06c552e6fc316"
+  ],
+  "bench": {
+    "sha256": "41b8c591d1e9690a0d6c8bef9ec89b031a7f8bd9938f04666864f25ab6c61737",
+    "subckt": "sd_bench"
+  },
+  "channels": [
+    {
+      "net": "CLK",
+      "sha256": "8a9b3e6ec7b1292c31f41d11150df6a09adca0d33b3584fede215d88d0d5ab23",
+      "subckt": "ch_clk",
+      "source": "placeholder"
+    },
+    {
+      "net": "DAC",
+      "sha256": "bff1289c5fa6a62688f9f76c94fb67a69fb8346dd8bf088ddc236521423dbb23",
+      "subckt": "ch_dac",
+      "source": "placeholder"
+    },
+    {
+      "net": "ISHIGH",
+      "sha256": "8b58b677f417278c1e028f6dee8f9f974b43996e0fba34ca97924862d4caba3f",
+      "subckt": "ch_ishigh",
+      "source": "placeholder"
+    },
+    {
+      "net": "ISLOW",
+      "sha256": "75d312be9608f41bcf80e5ad402628186a68468eba991655789491cfbb6ac2f0",
+      "subckt": "ch_islow",
+      "source": "placeholder"
+    }
+  ],
+  "channel_origins": [
+    {
+      "net": "CLK",
+      "sha256": "6edbe5aa4a622545ed1d4416ad585e355c4e0954065bb2fb62a7b0941d5c1932"
+    },
+    {
+      "net": "DAC",
+      "sha256": "6edbe5aa4a622545ed1d4416ad585e355c4e0954065bb2fb62a7b0941d5c1932"
+    },
+    {
+      "net": "ISHIGH",
+      "sha256": "6edbe5aa4a622545ed1d4416ad585e355c4e0954065bb2fb62a7b0941d5c1932"
+    },
+    {
+      "net": "ISLOW",
+      "sha256": "6edbe5aa4a622545ed1d4416ad585e355c4e0954065bb2fb62a7b0941d5c1932"
+    }
+  ],
+  "test_module": {
+    "sha256": "d8be86a72fc9e2eb75a535eda3c365e7f766c2512be05acde26088cdd8c81fd2"
+  },
+  "diagnostics": {
+    "engine": "ngspice",
+    "sha256": "28d8599bfc310a20fa174ee1dd4fcd0dfba0eccd63ff439a7461b626f4f2c6ee"
+  }
+}

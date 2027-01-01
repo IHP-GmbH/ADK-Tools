@@ -1,0 +1,40 @@
+{
+  "mode": "closure",
+  "M4": {
+    "coverage_pct": 47.47,
+    "band": [
+      35.0,
+      60.0
+    ],
+    "state": "ok",
+    "converged": true
+  },
+  "M5": {
+    "coverage_pct": 47.47,
+    "band": [
+      35.0,
+      60.0
+    ],
+    "state": "ok",
+    "converged": true
+  },
+  "TM1": {
+    "coverage_pct": 44.84,
+    "band": [
+      25.0,
+      70.0
+    ],
+    "state": "ok",
+    "converged": true
+  },
+  "TM2": {
+    "coverage_pct": 45.3,
+    "band": [
+      25.0,
+      70.0
+    ],
+    "state": "ok",
+    "converged": true
+  },
+  "converged": true
+}

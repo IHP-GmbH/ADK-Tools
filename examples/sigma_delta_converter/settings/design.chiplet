@@ -1,0 +1,277 @@
+format_version: '1.0'
+assembly:
+  name: cf_two_die_sigma_delta_gf180
+  description: sigma-delta converter, its digital core built on gf180mcu and its analog
+    front end on sg13g2, placed from emitted die contracts on an IntM4TM2 carrier
+    with three shared rails and nine wire-bond pads
+  units: um
+technologies:
+  intm4tm2:
+    description: IHP 130nm IntM4TM2 aluminium BEOL interposer
+    layer_properties: ${INTERPOSER_PDK_ROOT}/libs.tech/klayout/tech/intm4tm2.lyp
+    stackup: ${CHIPLET_STUDIO_ROOT}/configs/stackups/intm4tm2.yaml
+    dbu: 0.001
+  gf180mcu:
+    layer_properties: ${GF180MCU_PDK_ROOT}/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyp
+    stackup: ${CHIPLET_STUDIO_ROOT}/configs/stackups/gf180mcu.yaml
+    dbu: 0.001
+  sg13g2:
+    description: IHP SG13G2 130nm BiCMOS die
+    layer_properties: ${PDK_ROOT}/ihp-sg13g2/libs.tech/klayout/tech/sg13g2.lyp
+    stackup: ${CHIPLET_STUDIO_ROOT}/configs/stackups/ihp-sg13g2.yaml
+    dbu: 0.001
+components:
+- id: interposer
+  type: interposer
+  technology: intm4tm2
+  anchor: bbox_center
+  top_cell: CF_CARRIER
+  position:
+    x: 1000.0
+    y: 1750.0
+    z: 0.0
+  dimensions:
+    width: 2000.0
+    height: 3500.0
+    thickness: 10.8103
+  attachment_surface_z: 10.8103
+  io_pads:
+  - id: J_U1_PAD_SEL
+    io_class: wire_bond
+    net: U1_PAD_SEL
+    position:
+      x: 850.0
+      y: 3360.0
+    size:
+      x: 80.0
+      y: 80.0
+    layer: TopMetal2
+  - id: J_U1_PAD_RST_N
+    io_class: wire_bond
+    net: U1_PAD_RST_N
+    position:
+      x: 1000.0
+      y: 3360.0
+    size:
+      x: 80.0
+      y: 80.0
+    layer: TopMetal2
+  - id: J_U1_PAD_MCLK
+    io_class: wire_bond
+    net: U1_PAD_MCLK
+    position:
+      x: 1150.0
+      y: 3360.0
+    size:
+      x: 80.0
+      y: 80.0
+    layer: TopMetal2
+  - id: J_V12
+    io_class: wire_bond
+    net: V12
+    position:
+      x: 140.0
+      y: 1675.0
+    size:
+      x: 80.0
+      y: 80.0
+    layer: TopMetal2
+  - id: J_U2_PAD_VIN
+    io_class: wire_bond
+    net: U2_PAD_VIN
+    position:
+      x: 140.0
+      y: 1825.0
+    size:
+      x: 80.0
+      y: 80.0
+    layer: TopMetal2
+  - id: J_U2_PAD_CM
+    io_class: wire_bond
+    net: U2_PAD_CM
+    position:
+      x: 1860.0
+      y: 1675.0
+    size:
+      x: 80.0
+      y: 80.0
+    layer: TopMetal2
+  - id: J_U2_PAD_IBIAS
+    io_class: wire_bond
+    net: U2_PAD_IBIAS
+    position:
+      x: 1860.0
+      y: 1825.0
+    size:
+      x: 80.0
+      y: 80.0
+    layer: TopMetal2
+  - id: J_V33
+    io_class: wire_bond
+    net: V33
+    position:
+      x: 925.0
+      y: 140.0
+    size:
+      x: 80.0
+      y: 80.0
+    layer: TopMetal2
+  - id: J_GND
+    io_class: wire_bond
+    net: GND
+    position:
+      x: 1075.0
+      y: 140.0
+    size:
+      x: 80.0
+      y: 80.0
+    layer: TopMetal2
+- id: U1
+  type: die
+  technology: gf180mcu
+  anchor: bbox_center
+  orientation: flip_chip
+  connection: gf180mcu_flow_demo_pillar
+  top_cell: SD_CORE_BONDPAD
+  position:
+    x: 1000.0
+    y: 2500.0
+    z: 54.8103
+  dimensions:
+    width: 1000.0
+    height: 1000.0
+    thickness: 725.0
+  rotation:
+    z: 0.0
+- id: U2
+  type: die
+  technology: sg13g2
+  anchor: bbox_center
+  orientation: flip_chip
+  connection: cupillar_opt1
+  top_cell: SD_AFE_BONDPAD
+  position:
+    x: 1000.0
+    y: 1000.0
+    z: 54.8103
+  dimensions:
+    width: 1000.0
+    height: 1000.0
+    thickness: 750.0
+  rotation:
+    z: 0.0
+netlist:
+  nets:
+  - name: CLK_n
+    connections:
+    - component: U1
+      pin: PAD_CLK
+      layer: TopMetal2
+    - component: U2
+      pin: PAD_CLK
+      layer: TopMetal2
+  - name: DAC_n
+    connections:
+    - component: U1
+      pin: PAD_DAC
+      layer: TopMetal2
+    - component: U2
+      pin: PAD_DAC
+      layer: TopMetal2
+  - name: ISHIGH_n
+    connections:
+    - component: U2
+      pin: PAD_ISHIGH
+      layer: TopMetal2
+    - component: U1
+      pin: PAD_ISHIGH
+      layer: TopMetal2
+  - name: ISLOW_n
+    connections:
+    - component: U2
+      pin: PAD_ISLOW
+      layer: TopMetal2
+    - component: U1
+      pin: PAD_ISLOW
+      layer: TopMetal2
+  - name: U1_PAD_MCLK
+    connections:
+    - component: U1
+      pin: PAD_MCLK
+      layer: TopMetal2
+  - name: U1_PAD_RST_N
+    connections:
+    - component: U1
+      pin: PAD_RST_N
+      layer: TopMetal2
+  - name: U1_PAD_SEL
+    connections:
+    - component: U1
+      pin: PAD_SEL
+      layer: TopMetal2
+  - name: U2_PAD_CM
+    connections:
+    - component: U2
+      pin: PAD_CM
+      layer: TopMetal2
+  - name: U2_PAD_IBIAS
+    connections:
+    - component: U2
+      pin: PAD_IBIAS
+      layer: TopMetal2
+  - name: U2_PAD_VIN
+    connections:
+    - component: U2
+      pin: PAD_VIN
+      layer: TopMetal2
+  - name: GND
+    class: ground
+    connections:
+    - component: U1
+      pin: PAD_VSS_E0
+      layer: TopMetal2
+    - component: U1
+      pin: PAD_VSS_E1
+      layer: TopMetal2
+    - component: U1
+      pin: PAD_VSS_W0
+      layer: TopMetal2
+    - component: U1
+      pin: PAD_VSS_W1
+      layer: TopMetal2
+    - component: U2
+      pin: PAD_VSS_E0
+      layer: TopMetal2
+    - component: U2
+      pin: PAD_VSS_W0
+      layer: TopMetal2
+  - name: V12
+    class: power
+    connections:
+    - component: U2
+      pin: PAD_VDD_E1
+      layer: TopMetal2
+    - component: U2
+      pin: PAD_VDD_W1
+      layer: TopMetal2
+  - name: V33
+    class: power
+    connections:
+    - component: U1
+      pin: PAD_VDD_E0
+      layer: TopMetal2
+    - component: U1
+      pin: PAD_VDD_E1
+      layer: TopMetal2
+    - component: U1
+      pin: PAD_VDD_W0
+      layer: TopMetal2
+    - component: U1
+      pin: PAD_VDD_W1
+      layer: TopMetal2
+    - component: U2
+      pin: PAD_VDD_E0
+      layer: TopMetal2
+    - component: U2
+      pin: PAD_VDD_W0
+      layer: TopMetal2

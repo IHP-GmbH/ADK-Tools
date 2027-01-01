@@ -1,0 +1,19 @@
+* The sigma-delta bench on the two built dies, input 0.45 V: the input source, the
+* common mode, the OTA bias and a timing aid. Every element is ideal. Die B's
+* integrator R and C and the comparator's load are its own. It is the built
+* form's bench without its strap on SEL: die A's SEL pad is on no net here, so
+* the test module, not the bench, says which input this is.
+.subckt sd_bench VIN CM IBIAS
+VI VIN 0 0.45
+VCM CM 0 0.6
+IB IBIAS 0 80e-6
+* VBK and RBK are a simulator timing aid on a node no device reads. TD is
+* master_clock's low half in the test module, TR = PW = TF one MCLK period and
+* PER three, so every corner of VBK is a rising MCLK edge, where die A's outputs
+* change. ngspice never steps over a corner, so the step that follows an HDL
+* output starts on its instant.
+VBK bk 0 PULSE(0 1 5n 10n 10n 10n 30n)
+RBK bk 0 1e6
+.ends sd_bench
+.meas tran dac_mean AVG v(B__DAC) FROM=5e-6 TO=4.5e-5
+.meas tran clk_period TRIG v(B__CLK) VAL=1.65 RISE=10 TARG v(B__CLK) VAL=1.65 RISE=11

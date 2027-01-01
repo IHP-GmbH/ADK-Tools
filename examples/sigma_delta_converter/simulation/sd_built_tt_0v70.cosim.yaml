@@ -1,0 +1,80 @@
+# The sigma-delta case on the two built dies: tt at 27 C, input 0.70 V. Die A is its gate view, read
+# from its record; die B is the pinned SPICE view in view/, whose die top is SD_AFE_BONDPAD.cdl
+# (8aa7f84d) from die B's build out seal 9ed985d1, with its decap and fill cells dropped by
+# transform/drop_supply_fill.py. Die B has no record keys and runs declared_unbound. The four case
+# files of this drop differ only in the lock name, the MOS and gf180 sections, the bench and its
+# test module, the stop and the temperature, and in this comment.
+schema: cosim-config
+version: 0.6
+lock: sd_built_tt_0v70.cosim.lock
+scope: {abstraction: mixed_signal_functional, signal_domain: mixed_signal, supplies: ideal,
+        engine: ngspice_dcosim}
+views_roots:
+  eda_views: {root_env: COSIM_EDA_VIEWS}
+  die_contracts: {root_env: COSIM_DIE_CONTRACTS}
+models:
+  - pdk: {name: ihp-sg13g2, revision: 22f43352dd8219f9007eb659e422e0d5fe28c5fb}
+    files:
+      - {file: libs.tech/ngspice/models/cornerMOSlv.lib, section: mos_tt}
+      - {file: libs.tech/ngspice/models/cornerMOShv.lib, section: mos_tt}
+      - {file: libs.tech/ngspice/models/cornerDIO.lib, section: dio_tt}
+      - {file: libs.tech/ngspice/models/cornerRES.lib, section: res_typ}
+      - {file: libs.tech/ngspice/models/cornerCAP.lib, section: cap_typ}
+      - {file: libs.ref/sg13g2_stdcell/spice/sg13g2_stdcell.spice}
+    osdi: [libs.tech/ngspice/osdi/psp103.osdi, libs.tech/ngspice/osdi/psp103_nqs.osdi,
+           libs.tech/ngspice/osdi/r3_cmc.osdi, libs.tech/ngspice/osdi/mosvar.osdi]
+  - pdk: {name: gf180mcuD, revision: 7636804aa430fed842535e3d660f94de8ac4754c}
+    files:
+      - {file: libs.tech/ngspice/design.ngspice}
+      - {file: libs.tech/ngspice/sm141064.ngspice, section: typical}
+dies:
+  A:
+    top_cell: SD_CORE_BONDPAD
+    treatment: modelled
+    view: gate
+    pdk: gf180mcuD
+    eda_views: {root: eda_views, path: eda-views.json}
+    contract: {root: die_contracts, path: die}
+    binding_declared: core_identity
+    blocks:
+      - {name: pad_clk, view: a/pad_gf180.view.json, pins: {p: CLK, vss: GND}}
+      - {name: pad_dac, view: a/pad_gf180.view.json, pins: {p: DAC, vss: GND}}
+      - {name: pad_hi, view: a/pad_rx_gf180.view.json, pins: {p: ISHIGH, vss: GND}}
+      - {name: pad_lo, view: a/pad_rx_gf180.view.json, pins: {p: ISLOW, vss: GND}}
+  B:
+    top_cell: SD_AFE_BONDPAD
+    treatment: modelled
+    view: spice
+    pdk: ihp-sg13g2
+    blocks:
+      - {name: top, view: view/SD_AFE_BONDPAD.json,
+         pins: {CLK: CLK, CM: CM, DAC: DAC, IBIAS: IBIAS, IOVDD: V33, ISHIGH: ISHIGH, ISLOW: ISLOW,
+                VDD: V12, VIN: VIN, VSS: GND}}
+conversions:
+  - {die: A, port: CLK, net: CLK, supply: V33, low: 0, high: 3.3, rise: 7.400433e-9, fall: 3.861158e-9}
+  - {die: A, port: DAC, net: DAC, supply: V33, low: 0, high: 3.3, rise: 7.445008e-9, fall: 3.909436e-9}
+  - {die: A, port: ISHIGH, net: ISHIGH, supply: V33, low: 1.0, high: 2.3, rise: 1e-12, fall: 1e-12}
+  - {die: A, port: ISLOW, net: ISLOW, supply: V33, low: 1.0, high: 2.3, rise: 1e-12, fall: 1e-12}
+supplies: {mode: ideal, nets: {V33: 3.3, V12: 1.2, GND: 0}}
+bench:
+  file: bench/sd_bench_0v70.cir
+  subckt: sd_bench
+  pins: {VIN: VIN, CM: CM, IBIAS: IBIAS}
+crossings:
+  CLK: {channel: channel_clk.spice, subckt: ch_clk, source: placeholder, origin: channel_origin.json,
+        edge: 3.861158e-9}
+  DAC: {channel: channel_dac.spice, subckt: ch_dac, source: placeholder, origin: channel_origin.json,
+        edge: 3.909436e-9}
+  ISHIGH: {channel: channel_ishigh.spice, subckt: ch_ishigh, source: placeholder,
+           origin: channel_origin.json, edge: 1e-9}
+  ISLOW: {channel: channel_islow.spice, subckt: ch_islow, source: placeholder,
+          origin: channel_origin.json, edge: 1e-9}
+probes:
+  - {die: B, net: CM}
+  - {die: B, block: top, path: [Xu_afe], net: integ}
+  - {die: B, block: top, path: [Xu_afe], net: clkb}
+  - {die: B, block: top, path: [], net: ihl}
+  - {die: B, block: top, path: [], net: ill}
+tran: {step: 1e-9, stop: 4.5e-5}
+temp: 27
+stimulus: {kind: cocotb, test_module: bench/sd_gate_case_0v70.py, tests: [density_in_band], waves: vcd}

@@ -1,0 +1,9 @@
+* pad_rx_gf180: the load on die A's ISHIGH and ISLOW pads in the gate view, 204.44 fF.
+* The bondpad gf180mcu_bondpad_5lm's capacitance to the substrate at its high-C corner,
+* 163.04 fF (shielded, Magic extract variants hrhc and lrhc, read from the pad master's GDS
+* 9e0d2d29), plus the receiver's input load on ISHIGH at max_ss_125C_3v00, 41.4 fF, from die
+* A's sealed crossing read. ISLOW's receiver load, 35.2 fF, is under it. The receiver's own
+* time is not here: it is the STA's. An ideal capacitor: no PDK device stands for a bondpad.
+.subckt pad_rx_gf180 p vss
+C1 p vss 204.44e-15
+.ends pad_rx_gf180

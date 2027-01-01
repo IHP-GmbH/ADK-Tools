@@ -1,0 +1,15 @@
+{
+  "format": "interposer_pnr.placement",
+  "version": 1,
+  "assembly": "cf_two_die_sigma_delta_gf180",
+  "rules_source": {
+    "assembly_rules": {
+      "source": "/opt/adk-tools/adk/config/rule_params.json",
+      "sha256": "cf95da5d52486e70b9cac2879a13122ec9c6e1040f59a905fa7240e3bab484ad",
+      "version": "0.3"
+    }
+  },
+  "components": 3,
+  "clean": true,
+  "violations": []
+}

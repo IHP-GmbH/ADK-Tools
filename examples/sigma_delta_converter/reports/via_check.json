@@ -1,0 +1,28 @@
+{
+  "board_file": {
+    "compared": false,
+    "pieces_not_compared": null,
+    "reason": "no_board_file"
+  },
+  "judged": {
+    "kind": "routed_geometry",
+    "sha256": "3ee64836f03fbb80014693e6adb7d4fa9b323c54802a603b2247c5eadc5c8535"
+  },
+  "layout": {
+    "sha256": "8a5bb0596a5103a5a2b980398a053a40f6d6af4e5e49bef0d8d293242e0e9449"
+  },
+  "not_judged": [
+    {
+      "count": 4,
+      "first": {
+        "x_um": 1000.0,
+        "y_um": 1750.0
+      },
+      "reason": "pad_not_named"
+    }
+  ],
+  "schema": "adk-via-check",
+  "space_not_stated": [],
+  "version": "1.1.0",
+  "vias_checked": 32
+}

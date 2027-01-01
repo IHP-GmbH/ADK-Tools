@@ -1,0 +1,861 @@
+{
+  "schema": "cosim-verdict",
+  "version": "0.19",
+  "mode": "run",
+  "verdict_identity": "e69ed70302e435317725f39206b5c2304c4d4fd12c2b9901d82c5fb34a8433b8",
+  "outcome": {
+    "class": "PASS",
+    "sub_reason": "",
+    "stage": "run",
+    "exit_code": 0,
+    "line": "VERDICT pass",
+    "detail": "",
+    "reading": "PASS"
+  },
+  "findings": [],
+  "finding_keys": [],
+  "scope": {
+    "abstraction": "mixed_signal_functional",
+    "signal_domain": "mixed_signal",
+    "supplies": "ideal",
+    "engine": "ngspice_dcosim",
+    "declared": [
+      "hier_refs_complete",
+      "power_ground_pad_to_rail"
+    ],
+    "not_claimed": [
+      "timing",
+      "gate_level",
+      "supply_hookup",
+      "lvs",
+      "interposer_electrical",
+      "pin_identity",
+      "admitted_die_identity",
+      "model_to_die_binding",
+      "package_io_access",
+      "port_completeness",
+      "port_direction",
+      "image_reproducibility",
+      "device_accuracy",
+      "corner_coverage"
+    ]
+  },
+  "inputs": {
+    "config": {
+      "path": "/result/sigma_delta/cases/sd/sd_built_tt_0v70.cosim.yaml",
+      "sha256": "60a61f5f4a79c7d64ebf0f84fc306049afa7671d4e999c40a5b4d3df09fdaffe"
+    },
+    "lock": {
+      "path": "/result/sigma_delta/cases/sd/sd_built_tt_0v70.cosim.lock",
+      "sha256": "7a40e7e618f66d715905ed534b982280bec3f2bcc15ee0aa5bea0fd67afa5d0d"
+    },
+    "document": {
+      "path": "/result/sigma_delta/cases/sd/sd_built.chiplet",
+      "sha256": "d1303f4d2079b506825843776091d64c32ea9eb8cdb4c44bf3af80500613ad16"
+    }
+  },
+  "identity": [
+    "runner mixed_run.py@821578439ea7e5285e9d7d8a369adc28d42967f3ec89044233eb40b65cc5cb48",
+    "module child_process.py@b814da719255a644de608adab065ac824e632cd1e5c6d299fa8c04ef92791bbf",
+    "module cosim_binding.py@305ecde603f776e0760cb6f71fc9501be52a5b408e802b89fa6a2ad8916cfc03",
+    "module cosim_capability.py@654b3ae8959979cf7bf15e936a60e58512f185af67c78888775677594fa944ea",
+    "module cosim_census.py@9c02403f8ed6fdfa21c5b6540eb82a710205fd4544591d1640579f3f3dab0211",
+    "module cosim_config.py@673f994926d9444f7608f919c6dbf155b6f652a73be2bee267776c2e1824b58f",
+    "module cosim_engine_cocotb.py@c89664c02606ce9981366249350646ce2270cee3f4b3127c813dcc2c0998030d",
+    "module cosim_gate.py@4ab8966ff4152ada4bed461867da4e2e7e6b174d967f8379bed7122d0e803de8",
+    "module cosim_record.py@aadd9bc1543b03b1ba7cecdb82b38ac187fe4b4bd82b6050e6179f5172099c14",
+    "module cosim_test_params.py@1628b9eb1009545d67e1b44d0c6d1f33b6ffd0d0be56dcdd2b10902e7c271af2",
+    "module git_checkout.py@e8f8d52661796e250b28cde122052d8a5f2b4e8f26a918fcd6ed9b4bb9c51aab",
+    "module mixed_case.py@d79ea06cd57de87cdd75d66b5ac60ffaecc18b027b4417cb5a1621bbaf9678b9",
+    "module mixed_config.py@aee77ad520c3b51000a0aa71bc4e6a61821565b4f92f3bf2936908d51bfb81b0",
+    "module mixed_lock.py@b846baf4135761e18995aa88d27b4d0fc01117d08ef61d11ecd7bb1e82918863",
+    "module mixed_models.py@4d3cda9be61bec3baaef1cceeb3900ba21a51f8e3b5ed71e30ec4d300f23d0ed",
+    "module mixed_names.py@48144163279bf665931697847b88b0695aa68ba30c2f1200013ac4d38fa3faa1",
+    "module mixed_record.py@2ae2e7cd06e3cd7eee95787a49737a6777a789100aa47703a60a73ca4a372494",
+    "module readings.py@99675e83345e2ea683f032b9c62059122c67312758e8ada9fdf5bddc396d2bf8",
+    "module sim_run.py@292b6d2312f4ce329f6e7b181e38a2f9f9b2a66b5340d9437b230516060bdf64",
+    "module strict_reader.py@d3e718b54f5f4fc5145fd4162af328db85540415d1c984bfed1a1b3695021b0a",
+    "module system_top.py@cc2edb7abf8978ccb85957a69af527c93aead86861b6d825e05902c4adc2b256",
+    "module unavailable.py@da88ce1fe4949c8850a2d76c9fad6d5975108064b44240c711e3e849a56cf577",
+    "module wire_case.py@7e85f9e167d1bfb2c9a584074ebf09062d24a1e2265ee5252210441e30aef352",
+    "reader 1.44.0/5",
+    "package chiplet_format_io@3357dd45107a128cb8cbe68774552c02685b839f38360f3e2b340a20ede8d764",
+    "package chiplet_system_description@b3e732558ea4b54e807984f252cd486a687fcb55d96e7530b00f9652d1771660",
+    "ngspice@2ca13fe7a30b7f1a68a5701672b0ffc226326305a420bcdb45ec368213821677",
+    "codemodel digital.cm@ce7e52a94eb966c399a7d5d808484c4aec43c8ced00da6dff6c56310bdccde42",
+    "shim ivlng.so@f2adb4bc8939c7910354b6570896230e0f60f4227abcb54d88b88e3c8804daf1",
+    "libvvp.so@76e12c7380ee32ed35212a49f880b8175baae4476d6a758a5f0e9711fe2c68fc",
+    "ivlng.vpi@d8980fab8a24b01b48183ef82d615d070b8cfad5fdc38a3d190ea58333b69eaf",
+    "iverilog@306a3cfee0a36c00ece42493a8a5d4266e19b2b6316b47c77a5e57925b7dd570",
+    "stdbuf@bc8074484da609f40497d0ff1d438cc1ba12e738dffe4489c11e0200b5dc4d72",
+    "libstdbuf.so@4a39a63192cd5b5d2ffc3a7fcfabf86b53b38c53f343b4764483e13b70da52a7",
+    "ivlpp@2ca2a8e3fda89b0c4b1191ae13439950b88c01780e48d08d9deabd26c05d3ea1",
+    "ivl@e732c8cb2b540ff86839be686bcfcfa24a75a8c7ca1bd6bdb911794181c92467",
+    "vvp.conf@2a0c2ff19ddc455b530430f451e0eab8fedd9697d32f7cabd39a18d9d344c3b0",
+    "vvp.tgt@a8ec45c5d2e6b37727eea07efedeb2e985cdfc1d0d04e7f42b86d24fccc20588",
+    "cosim_delay 1p",
+    "vpi_module libcocotbvpi_icarus.vpl@fd58fbbbf438c108bc2bd0c432f9ff63d840d397be04ae54d13768fd9bde4538",
+    "vpi_module system.vpi@e66d9709bbc254d51dd1e3d59631d0ee15d96cefb15af5f17c84317c892a9eab",
+    "vpi_module vhdl_sys.vpi@e0d87e823f0762f6fdf49d2dc849932369e375b59293ea37a2134324b2479888",
+    "vpi_module vhdl_textio.vpi@cb1177606a03c7df05f52bd642e527d7eceb08bf10cfa995d68b18e5496cbd36",
+    "vpi_module v2005_math.vpi@922478ef79158d8aa0076fb90adbadcded0b03494c521b625fd8562acb5435cb",
+    "vpi_module va_math.vpi@d694ac73a1e8e8ce770023b096fc1324ac69565266d36871e1e6faee5d5de419",
+    "diagnostics ngspice@28d8599bfc310a20fa174ee1dd4fcd0dfba0eccd63ff439a7461b626f4f2c6ee",
+    "python@6089315ff298ff5ef084e0ef5bf693cf3e60bc5782c4a0294612fe51b44f278a",
+    "libpython@9e6108dfbca87841a987bcf9ae7c17e8ec28f8ab13b5294a3b8e7f7ec4097ee3",
+    "cocotb 2.0.0",
+    "cocotb_package@ed7fc2d3695bda3b30bfda6a923c177ad41aa77399d4e04eb8df211876d7b423",
+    "test_library cosim_cocotb_lib.py@7b49db267a744c71e19482275c430a164db723c02777de47be1cb66f1b2950f7",
+    "test_module sd_gate_case_0v70.py@09a899c5ae3d111d5f5fd5bdd1a14af05e1aa3a86a36ebdf5ef19ceb40cddc1d",
+    "tests density_in_band",
+    "seed 1",
+    "hdl_precision 1e-12",
+    "osdi fcc57da3bcfe6253edad267f09fdc21779a988f91aea73e8f3cdb31d985ca7f5",
+    "osdi 3e0ed0cb86247690dfbb3e6ddb93c1e3414642bb92ebbfc7072864179e45fa21",
+    "osdi a09a386b12c19aa8691863fc0dca370c5a4ffd3165b05b8154c688560fe05c4b",
+    "osdi aeafd7f93d276f41bafa1de8af3d7083500b8044baffa1347a1e14a414dd2053",
+    "spinit 923270e28837a90655d6ba2d86bbe1e642eb25fead09e681017e06539855b289",
+    "model 03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67 mos_tt",
+    "model 5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a mos_tt",
+    "model 28e747e8f7437a3f539c5cc36f50c9d17c57c03ed463a4c9ee8f0a93a823fe0b dio_tt",
+    "model c6d749e72cfa2e06e4a14fac3f5662541bf6197b89265ecbedd632fd3503c425 res_typ",
+    "model 4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56 cap_typ",
+    "model e9d9d5f58f118326588323dbb7a0c669ddfc19af700d838d0772e0e31f0841ac -",
+    "model 091cb530bf85160a1f07878fb81f789ca367d018991c8ab41a584cd1a85c6692 -",
+    "model 6edba54d23b38a2c60f8ffdbaa3eb75a7568c615e4820808969bd1121b77b1aa typical",
+    "model_revision ihp-sg13g2 22f43352dd8219f9007eb659e422e0d5fe28c5fb",
+    "model_entry ihp-sg13g2",
+    "model_load libs.tech/ngspice/models/cornerMOSlv.lib mos_tt",
+    "model_load libs.tech/ngspice/models/cornerMOShv.lib mos_tt",
+    "model_load libs.tech/ngspice/models/cornerDIO.lib dio_tt",
+    "model_load libs.tech/ngspice/models/cornerRES.lib res_typ",
+    "model_load libs.tech/ngspice/models/cornerCAP.lib cap_typ",
+    "model_load libs.ref/sg13g2_stdcell/spice/sg13g2_stdcell.spice -",
+    "model_file libs.tech/ngspice/models/cornerMOSlv.lib@03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+    "model_file libs.tech/ngspice/models/sg13g2_moslv_mod.lib@84ec57080b9dd4666417f05db6f7b34c8dd3f12118929f9b308018613bece16e",
+    "model_file libs.tech/ngspice/models/sg13g2_moslv_parm.lib@cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e",
+    "model_file libs.tech/ngspice/models/cornerMOShv.lib@5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a",
+    "model_file libs.tech/ngspice/models/sg13g2_moshv_mod.lib@58ce3084c253f2d3753c3b95386e8f4b81dcadfed4f4503dce56862a556c3328",
+    "model_file libs.tech/ngspice/models/sg13g2_moshv_parm.lib@eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35",
+    "model_file libs.tech/ngspice/models/sg13g2_svaricaphv_mod.lib@b6ae39c7334c75c222ecdee9d6b04c9be48657e91351429aebac47d1192a9abb",
+    "model_file libs.tech/ngspice/models/cornerDIO.lib@28e747e8f7437a3f539c5cc36f50c9d17c57c03ed463a4c9ee8f0a93a823fe0b",
+    "model_file libs.tech/ngspice/models/diodes.lib@66fa37819fa8a5c8af4dbb85f11208c3e38faa49c117de55c35a1538786715e8",
+    "model_file libs.tech/ngspice/models/sg13g2_esd.lib@4a4fb26a87f64bc6ed807f161cc7b3afaeb8d5ca7230b08ebba728e805caa925",
+    "model_file libs.tech/ngspice/models/sg13g2_dschottky_nbl1_mod.lib@c3552c165acd21524043ff9a9b3938c71565722466e9568cf6b109408d5ff6da",
+    "model_file libs.tech/ngspice/models/cornerRES.lib@c6d749e72cfa2e06e4a14fac3f5662541bf6197b89265ecbedd632fd3503c425",
+    "model_file libs.tech/ngspice/models/resistors_mod.lib@7c77da0c0419c8a332550da3f934f530262bd452734090db827b68ff88d09c43",
+    "model_file libs.tech/ngspice/models/cornerCAP.lib@4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56",
+    "model_file libs.tech/ngspice/models/capacitors_mod.lib@ff9eb4cc9fdccc0645d9db0bd37e25e9fee2a633765910a7f55ac2084c49695f",
+    "model_file libs.tech/ngspice/models/cap_cmomi.lib@ae6270ea4abf6ad409065d6d24df2a9aa5b121cba3d6facbc14d6a3ceb7b424f",
+    "model_file libs.tech/ngspice/models/cap_cmomf.lib@410001def252a236f221442efcea6353874d1614db593db4142ea3b8a499a207",
+    "model_file libs.ref/sg13g2_stdcell/spice/sg13g2_stdcell.spice@e9d9d5f58f118326588323dbb7a0c669ddfc19af700d838d0772e0e31f0841ac",
+    "model_revision gf180mcuD 7636804aa430fed842535e3d660f94de8ac4754c",
+    "model_entry gf180mcuD",
+    "model_load libs.tech/ngspice/design.ngspice -",
+    "model_load libs.tech/ngspice/sm141064.ngspice typical",
+    "model_file libs.tech/ngspice/design.ngspice@091cb530bf85160a1f07878fb81f789ca367d018991c8ab41a584cd1a85c6692",
+    "model_file libs.tech/ngspice/sm141064.ngspice@6edba54d23b38a2c60f8ffdbaa3eb75a7568c615e4820808969bd1121b77b1aa",
+    "block A__pad_clk pad_gf180 1517f19f70a7f08f1090a9dbe75d1b67e91df1ad784df457f00688e6f50e2346 p=A__CLK vss=GND",
+    "block A__pad_dac pad_gf180 1517f19f70a7f08f1090a9dbe75d1b67e91df1ad784df457f00688e6f50e2346 p=A__DAC vss=GND",
+    "block A__pad_hi pad_rx_gf180 409fb98672c79649b45bfd33606d15f8f34668e32aff7f97ff34d0dc1430dd97 p=A__ISHIGH vss=GND",
+    "block A__pad_lo pad_rx_gf180 409fb98672c79649b45bfd33606d15f8f34668e32aff7f97ff34d0dc1430dd97 p=A__ISLOW vss=GND",
+    "block B__top SD_AFE_BONDPAD f575f77523234fbaa5b3e2ce53d970ae4d44ba0041fefc0d95bb87d30fd0cd5e CLK=B__CLK CM=CM DAC=B__DAC IBIAS=IBIAS IOVDD=V33 ISHIGH=B__ISHIGH ISLOW=B__ISLOW VDD=V12 VIN=VIN VSS=GND",
+    "block channel__CLK ch_clk 8a9b3e6ec7b1292c31f41d11150df6a09adca0d33b3584fede215d88d0d5ab23 a=A__CLK b=B__CLK",
+    "block channel__DAC ch_dac bff1289c5fa6a62688f9f76c94fb67a69fb8346dd8bf088ddc236521423dbb23 a=A__DAC b=B__DAC",
+    "block channel__ISHIGH ch_ishigh 8b58b677f417278c1e028f6dee8f9f974b43996e0fba34ca97924862d4caba3f a=A__ISHIGH b=B__ISHIGH",
+    "block channel__ISLOW ch_islow 75d312be9608f41bcf80e5ad402628186a68468eba991655789491cfbb6ac2f0 a=A__ISLOW b=B__ISLOW",
+    "block bench sd_bench 366397f7a3bcb2422a6d0e2ef18c89dcb1231034874f5e8f106dacb5751efd40 VIN=VIN CM=CM IBIAS=IBIAS",
+    "hdl_timescale 1ns/1ps",
+    "hdl_ahead ccc0f447f71ce35c635e08d49eb0ed77aa2ec91cf31d8e3e45a246114d3cae92",
+    "hdl_ahead 9a21c5f98200acfe77d8ba52067164e0802284dc1c1e117f0e64fb6ac42eb64b",
+    "hdl_ahead 1e53647c4c7a54e7c389c8c057249ad930e330431184a455ef2d376b88bcd69b",
+    "hdl_ahead a83a0267f57d79ec9aa11154012926c9794bd32d6fdcd1b475d7ddded726c75d",
+    "hdl_ahead 91ef734caeea2f3d86c03ea90315dd9284c54de32ebf8dbff8a06c552e6fc316",
+    "hdl_generated system_top.v 27ee5005be6c7af70a4a8f65110a9c729dc32706d7127951217fc25bad48123f",
+    "hdl_top cf_system_top",
+    "bridge A__CLK A__CLK 0 3.3 7.400433e-9 3.861158e-9",
+    "bridge A__DAC A__DAC 0 3.3 7.445008e-9 3.909436e-9",
+    "bridge A__ISHIGH A__ISHIGH 1.0 2.3 1e-12 1e-12",
+    "bridge A__ISLOW A__ISLOW 1.0 2.3 1e-12 1e-12",
+    "glue fb13f7ca2a526c31c8970c23a1c2ad59402974efbb7753959d9a4a4ce276b951",
+    "config sd_built_tt_0v70.cosim.yaml@60a61f5f4a79c7d64ebf0f84fc306049afa7671d4e999c40a5b4d3df09fdaffe",
+    "document d1303f4d2079b506825843776091d64c32ea9eb8cdb4c44bf3af80500613ad16",
+    "system_top cf_system_top timescale 1ns/1ps",
+    "system_top_port A__CLK output CLK",
+    "system_top_port A__DAC output DAC",
+    "system_top_port A__ISHIGH input ISHIGH",
+    "system_top_port A__ISLOW input ISLOW",
+    "system_top_spice_die B",
+    "system_top_unconnected A__MCLK input A.MCLK",
+    "system_top_unconnected A__RST_N input A.RST_N",
+    "system_top_unconnected A__SEL input A.SEL",
+    "system_top_supply_unconnected A.VDD power",
+    "system_top_supply_unconnected A.VSS ground",
+    "supply V33 3.3",
+    "supply V12 1.2",
+    "supply GND 0",
+    "crossing CLK channel ch_clk",
+    "crossing DAC channel ch_dac",
+    "crossing ISHIGH channel ch_ishigh",
+    "crossing ISLOW channel ch_islow",
+    "channel_pins CLK a=A b=B",
+    "channel_pins DAC a=A b=B",
+    "channel_pins ISHIGH a=A b=B",
+    "channel_pins ISLOW a=A b=B",
+    "not_compared {\"die\": \"A\", \"pins\": [\"PAD_VDD_E0\", \"PAD_VDD_E1\", \"PAD_VDD_W0\", \"PAD_VDD_W1\", \"PAD_VSS_E0\", \"PAD_VSS_E1\", \"PAD_VSS_W0\", \"PAD_VSS_W1\"]}",
+    "view A pad_clk 0e9daaaaef7275fe52afed7063008a68d1037b0b5b52151f8863814ba1c6161a schematic",
+    "view A pad_dac 0e9daaaaef7275fe52afed7063008a68d1037b0b5b52151f8863814ba1c6161a schematic",
+    "view A pad_hi 43597ce1230c46e4bcb79f07be64cb5e72bbfbf403a36a82749602f29aefe9a0 schematic",
+    "view A pad_lo 43597ce1230c46e4bcb79f07be64cb5e72bbfbf403a36a82749602f29aefe9a0 schematic",
+    "view B top d7e6853bf2dbd2231b56716394e1a652f7fc345dbaa9d0a3a1fbb080e506465a pnr",
+    "gate_die A 0ea5b6667687ae9a0b044af12a0d9334bdd42612db487721e685f4f14d9f7d47 c743ad684564e84cb21f092912709991fb0a7406a62018dee3c4ba0c8f1b3a20 SD_CORE_BONDPAD",
+    "tran 1e-9 4.5e-5",
+    "temp 27",
+    "timeout_s 900",
+    "abort_grace_s 10"
+  ],
+  "top": {
+    "description": [
+      "system_top cf_system_top timescale 1ns/1ps",
+      "system_top_port A__CLK output CLK",
+      "system_top_port A__DAC output DAC",
+      "system_top_port A__ISHIGH input ISHIGH",
+      "system_top_port A__ISLOW input ISLOW",
+      "system_top_spice_die B",
+      "system_top_unconnected A__MCLK input A.MCLK",
+      "system_top_unconnected A__RST_N input A.RST_N",
+      "system_top_unconnected A__SEL input A.SEL",
+      "system_top_supply_unconnected A.VDD power",
+      "system_top_supply_unconnected A.VSS ground"
+    ]
+  },
+  "crossings": [
+    {
+      "net": "CLK",
+      "choice": "channel ch_clk",
+      "pins": [
+        {
+          "pin": "a",
+          "die": "A"
+        },
+        {
+          "pin": "b",
+          "die": "B"
+        }
+      ]
+    },
+    {
+      "net": "DAC",
+      "choice": "channel ch_dac",
+      "pins": [
+        {
+          "pin": "a",
+          "die": "A"
+        },
+        {
+          "pin": "b",
+          "die": "B"
+        }
+      ]
+    },
+    {
+      "net": "ISHIGH",
+      "choice": "channel ch_ishigh",
+      "pins": [
+        {
+          "pin": "a",
+          "die": "A"
+        },
+        {
+          "pin": "b",
+          "die": "B"
+        }
+      ]
+    },
+    {
+      "net": "ISLOW",
+      "choice": "channel ch_islow",
+      "pins": [
+        {
+          "pin": "a",
+          "die": "A"
+        },
+        {
+          "pin": "b",
+          "die": "B"
+        }
+      ]
+    }
+  ],
+  "not_compared": [
+    {
+      "die": "A",
+      "pins": [
+        "PAD_VDD_E0",
+        "PAD_VDD_E1",
+        "PAD_VDD_W0",
+        "PAD_VDD_W1",
+        "PAD_VSS_E0",
+        "PAD_VSS_E1",
+        "PAD_VSS_W0",
+        "PAD_VSS_W1"
+      ]
+    }
+  ],
+  "open_inputs": [
+    {
+      "die": "B",
+      "ports": null,
+      "not_read": null
+    }
+  ],
+  "bridges": [
+    {
+      "port": "A__CLK",
+      "net": "A__CLK",
+      "kind": "dac_bridge",
+      "low": "0",
+      "high": "3.3",
+      "rise": "7.400433e-9",
+      "fall": "3.861158e-9",
+      "undefined": "1.65"
+    },
+    {
+      "port": "A__DAC",
+      "net": "A__DAC",
+      "kind": "dac_bridge",
+      "low": "0",
+      "high": "3.3",
+      "rise": "7.445008e-9",
+      "fall": "3.909436e-9",
+      "undefined": "1.65"
+    },
+    {
+      "port": "A__ISHIGH",
+      "net": "A__ISHIGH",
+      "kind": "adc_bridge",
+      "low": "1.0",
+      "high": "2.3",
+      "rise": "1e-12",
+      "fall": "1e-12"
+    },
+    {
+      "port": "A__ISLOW",
+      "net": "A__ISLOW",
+      "kind": "adc_bridge",
+      "low": "1.0",
+      "high": "2.3",
+      "rise": "1e-12",
+      "fall": "1e-12"
+    }
+  ],
+  "tolerated": [
+    "Note: No compatibility mode selected!",
+    "Instance: ahdl   Message: WARNING: output scheduled with impossible delay (-9.02e-12) at 1.002e-11/0.",
+    "Note: Starting dynamic gmin stepping",
+    "Note: Dynamic gmin stepping completed"
+  ],
+  "edges": [
+    {
+      "net": "CLK",
+      "stated_s": "3.861158e-9",
+      "edge_min_s": "1.158547e-10",
+      "edge_max_s": null,
+      "origin": {
+        "path": "channel_origin.json",
+        "sha256": "6edbe5aa4a622545ed1d4416ad585e355c4e0954065bb2fb62a7b0941d5c1932"
+      },
+      "measured": [
+        {
+          "node": "A__CLK",
+          "fastest_s": "3.088868e-09"
+        },
+        {
+          "node": "B__CLK",
+          "fastest_s": "3.089267e-09"
+        }
+      ],
+      "measured_s": "3.088868e-09",
+      "step_s": "1e-9",
+      "range": "inside",
+      "why": "the stated edge and every measured edge are no faster than edge_min_s",
+      "wire_case": null
+    },
+    {
+      "net": "DAC",
+      "stated_s": "3.909436e-9",
+      "edge_min_s": "1.158547e-10",
+      "edge_max_s": null,
+      "origin": {
+        "path": "channel_origin.json",
+        "sha256": "6edbe5aa4a622545ed1d4416ad585e355c4e0954065bb2fb62a7b0941d5c1932"
+      },
+      "measured": [
+        {
+          "node": "A__DAC",
+          "fastest_s": "3.127485e-09"
+        },
+        {
+          "node": "B__DAC",
+          "fastest_s": "3.127824e-09"
+        }
+      ],
+      "measured_s": "3.127485e-09",
+      "step_s": "1e-9",
+      "range": "inside",
+      "why": "the stated edge and every measured edge are no faster than edge_min_s",
+      "wire_case": null
+    },
+    {
+      "net": "ISHIGH",
+      "stated_s": "1e-9",
+      "edge_min_s": "1.158547e-10",
+      "edge_max_s": null,
+      "origin": {
+        "path": "channel_origin.json",
+        "sha256": "6edbe5aa4a622545ed1d4416ad585e355c4e0954065bb2fb62a7b0941d5c1932"
+      },
+      "measured": [
+        {
+          "node": "A__ISHIGH",
+          "fastest_s": "1.842754e-10"
+        },
+        {
+          "node": "B__ISHIGH",
+          "fastest_s": "1.842496e-10"
+        }
+      ],
+      "measured_s": "1.842496e-10",
+      "step_s": "1e-9",
+      "range": "inside",
+      "why": "the stated edge and every measured edge are no faster than edge_min_s",
+      "wire_case": null
+    },
+    {
+      "net": "ISLOW",
+      "stated_s": "1e-9",
+      "edge_min_s": "1.158547e-10",
+      "edge_max_s": null,
+      "origin": {
+        "path": "channel_origin.json",
+        "sha256": "6edbe5aa4a622545ed1d4416ad585e355c4e0954065bb2fb62a7b0941d5c1932"
+      },
+      "measured": [
+        {
+          "node": "A__ISLOW",
+          "fastest_s": "1.842059e-10"
+        },
+        {
+          "node": "B__ISLOW",
+          "fastest_s": "1.843094e-10"
+        }
+      ],
+      "measured_s": "1.842059e-10",
+      "step_s": "1e-9",
+      "range": "inside",
+      "why": "the stated edge and every measured edge are no faster than edge_min_s",
+      "wire_case": null
+    }
+  ],
+  "measures": [
+    {
+      "name": "dac_mean",
+      "value": "2.058112e+00"
+    },
+    {
+      "name": "clk_period",
+      "value": "5.000000e-07"
+    }
+  ],
+  "measures_note": [
+    "CLK: The return current through the ground is not in this run, and the wire file holds no check of its effect on this wire. When other wires switch at the same time, the effect can be large. Do not take a timing decision from this delay alone: check this wire with its neighbours and ground wires in a field solver.",
+    "DAC: The return current through the ground is not in this run, and the wire file holds no check of its effect on this wire. When other wires switch at the same time, the effect can be large. Do not take a timing decision from this delay alone: check this wire with its neighbours and ground wires in a field solver.",
+    "ISHIGH: The return current through the ground is not in this run, and the wire file holds no check of its effect on this wire. When other wires switch at the same time, the effect can be large. Do not take a timing decision from this delay alone: check this wire with its neighbours and ground wires in a field solver.",
+    "ISLOW: The return current through the ground is not in this run, and the wire file holds no check of its effect on this wire. When other wires switch at the same time, the effect can be large. Do not take a timing decision from this delay alone: check this wire with its neighbours and ground wires in a field solver."
+  ],
+  "waves": {
+    "format": "vcd",
+    "path": "run/waves.vcd",
+    "sha256": "7aed57fdeb48bdb9b0467543601324a214687115e182e65c902d71cf635ea47f"
+  },
+  "raw": {
+    "format": "ngspice_raw",
+    "path": "run/waves.raw",
+    "sha256": "31fe2113d058a4c0a443ac096048bae67323c0c7b8581be6f652e76d2fe3e0de"
+  },
+  "tests": {
+    "density_in_band": {
+      "params": null,
+      "results": null,
+      "seen_at": null,
+      "seen_at_message": null
+    }
+  },
+  "environment": {
+    "python": "3.12.3",
+    "packages": {
+      "chiplet_cosim": {
+        "version": "0.1.0",
+        "commit": "unavailable: git cannot read a checkout at /w/src/chiplet_cosim: fatal: not a git repository (or any parent up to mount point /)",
+        "path": "/w/src/chiplet_cosim"
+      },
+      "chiplet_system_description": {
+        "version": "1.1.0",
+        "commit": "unavailable: git cannot read a checkout at /w/spec-description/chiplet_system_description: fatal: not a git repository (or any parent up to mount point /)",
+        "path": "/w/spec-description/chiplet_system_description"
+      },
+      "chiplet_format_io": {
+        "version": "1.44.0",
+        "commit": "unavailable: git cannot read a checkout at /w/spec-reference/chiplet_format_io: fatal: not a git repository (or any parent up to mount point /)",
+        "path": "/w/spec-reference/chiplet_format_io"
+      }
+    },
+    "roots": {
+      "gf180mcuD": {
+        "path": "/opt/adk-tools/gf180mcu/gf180mcuD",
+        "commit": "unavailable: git cannot read a checkout at /opt/adk-tools/gf180mcu/gf180mcuD: fatal: not a git repository (or any of the parent directories): .git"
+      },
+      "ihp-sg13cmos5l": {
+        "path": "/opt/adk-tools/IHP-Open-PDK/ihp-sg13cmos5l",
+        "commit": "unavailable: git cannot read a checkout at /opt/adk-tools/IHP-Open-PDK/ihp-sg13cmos5l: fatal: not a git repository (or any of the parent directories): .git"
+      },
+      "ihp-sg13g2": {
+        "path": "/opt/adk-tools/IHP-Open-PDK/ihp-sg13g2",
+        "commit": "unavailable: git cannot read a checkout at /opt/adk-tools/IHP-Open-PDK/ihp-sg13g2: fatal: not a git repository (or any of the parent directories): .git"
+      }
+    },
+    "tools": {
+      "ngspice": "/opt/adk-tools/mixsim-devshell/bin/ngspice",
+      "codemodel digital.cm": "/opt/adk-tools/mixsim-devshell/lib/ngspice/digital.cm",
+      "shim ivlng.so": "/opt/adk-tools/mixsim-devshell/lib/ngspice/ivlng.so",
+      "libvvp.so": "/opt/adk-tools/mixsim-devshell/lib/libvvp.so",
+      "ivlng.vpi": "/opt/adk-tools/mixsim-devshell/lib/ngspice/ivlng.vpi",
+      "iverilog": "/opt/adk-tools/mixsim-devshell/bin/iverilog",
+      "stdbuf": "/nix/store/imad8dvhp77h0pjbckp6wvmnyhp8dpgg-coreutils-9.8/bin/stdbuf",
+      "libstdbuf.so": "/nix/store/imad8dvhp77h0pjbckp6wvmnyhp8dpgg-coreutils-9.8/libexec/coreutils/libstdbuf.so",
+      "python": "/opt/adk-tools/cosim-devshell/bin/python3"
+    },
+    "revisions": [
+      {
+        "pdk_name": "ihp-sg13g2",
+        "revision": "22f43352dd8219f9007eb659e422e0d5fe28c5fb",
+        "verified": false,
+        "why": "fatal: not a git repository (or any of the parent directories): .git"
+      },
+      {
+        "pdk_name": "gf180mcuD",
+        "revision": "7636804aa430fed842535e3d660f94de8ac4754c",
+        "verified": false,
+        "why": "fatal: not a git repository (or any of the parent directories): .git"
+      }
+    ]
+  },
+  "run": {
+    "work": "/result/sigma_delta/runs/T70/run",
+    "deck": "/result/sigma_delta/runs/T70/run/case.cir",
+    "log": "/result/sigma_delta/runs/T70/run/ngspice.log",
+    "error_log": "/result/sigma_delta/runs/T70/run/ngspice-errors.log"
+  },
+  "capability": {
+    "model_files_measured": true,
+    "table": {
+      "origin": "fixture",
+      "sha256": "a0faa1e7ea942ae9cb760c58d92182062f5cca375fb57ed38878cb13c1d5af2b",
+      "entries": 3
+    },
+    "context": {
+      "tools": [
+        {
+          "name": "ngspice",
+          "sha256": "2ca13fe7a30b7f1a68a5701672b0ffc226326305a420bcdb45ec368213821677"
+        },
+        {
+          "name": "codemodel digital.cm",
+          "sha256": "ce7e52a94eb966c399a7d5d808484c4aec43c8ced00da6dff6c56310bdccde42"
+        },
+        {
+          "name": "shim ivlng.so",
+          "sha256": "f2adb4bc8939c7910354b6570896230e0f60f4227abcb54d88b88e3c8804daf1"
+        },
+        {
+          "name": "libvvp.so",
+          "sha256": "76e12c7380ee32ed35212a49f880b8175baae4476d6a758a5f0e9711fe2c68fc"
+        },
+        {
+          "name": "ivlng.vpi",
+          "sha256": "d8980fab8a24b01b48183ef82d615d070b8cfad5fdc38a3d190ea58333b69eaf"
+        },
+        {
+          "name": "iverilog",
+          "sha256": "306a3cfee0a36c00ece42493a8a5d4266e19b2b6316b47c77a5e57925b7dd570"
+        },
+        {
+          "name": "stdbuf",
+          "sha256": "bc8074484da609f40497d0ff1d438cc1ba12e738dffe4489c11e0200b5dc4d72"
+        },
+        {
+          "name": "libstdbuf.so",
+          "sha256": "4a39a63192cd5b5d2ffc3a7fcfabf86b53b38c53f343b4764483e13b70da52a7"
+        },
+        {
+          "name": "ivlpp",
+          "sha256": "2ca2a8e3fda89b0c4b1191ae13439950b88c01780e48d08d9deabd26c05d3ea1"
+        },
+        {
+          "name": "ivl",
+          "sha256": "e732c8cb2b540ff86839be686bcfcfa24a75a8c7ca1bd6bdb911794181c92467"
+        },
+        {
+          "name": "vvp.conf",
+          "sha256": "2a0c2ff19ddc455b530430f451e0eab8fedd9697d32f7cabd39a18d9d344c3b0"
+        },
+        {
+          "name": "vvp.tgt",
+          "sha256": "a8ec45c5d2e6b37727eea07efedeb2e985cdfc1d0d04e7f42b86d24fccc20588"
+        }
+      ],
+      "vpi_modules": [
+        {
+          "name": "libcocotbvpi_icarus.vpl",
+          "sha256": "fd58fbbbf438c108bc2bd0c432f9ff63d840d397be04ae54d13768fd9bde4538"
+        },
+        {
+          "name": "system.vpi",
+          "sha256": "e66d9709bbc254d51dd1e3d59631d0ee15d96cefb15af5f17c84317c892a9eab"
+        },
+        {
+          "name": "vhdl_sys.vpi",
+          "sha256": "e0d87e823f0762f6fdf49d2dc849932369e375b59293ea37a2134324b2479888"
+        },
+        {
+          "name": "vhdl_textio.vpi",
+          "sha256": "cb1177606a03c7df05f52bd642e527d7eceb08bf10cfa995d68b18e5496cbd36"
+        },
+        {
+          "name": "v2005_math.vpi",
+          "sha256": "922478ef79158d8aa0076fb90adbadcded0b03494c521b625fd8562acb5435cb"
+        },
+        {
+          "name": "va_math.vpi",
+          "sha256": "d694ac73a1e8e8ce770023b096fc1324ac69565266d36871e1e6faee5d5de419"
+        }
+      ],
+      "spinit_sha256": "89a5dcf3591dcf92932cbe5c7b5149e1662d5a9ad95067be1831a7af2962132d",
+      "python_sha256": "6089315ff298ff5ef084e0ef5bf693cf3e60bc5782c4a0294612fe51b44f278a",
+      "libpython_sha256": "9e6108dfbca87841a987bcf9ae7c17e8ec28f8ab13b5294a3b8e7f7ec4097ee3",
+      "cocotb_version": "2.0.0",
+      "cocotb_package_sha256": "ed7fc2d3695bda3b30bfda6a923c177ad41aa77399d4e04eb8df211876d7b423",
+      "hdl_precision": "1e-12",
+      "cosim_delay": "1p",
+      "code": [
+        {
+          "name": "mixed_run.py",
+          "sha256": "821578439ea7e5285e9d7d8a369adc28d42967f3ec89044233eb40b65cc5cb48"
+        },
+        {
+          "name": "mixed_case.py",
+          "sha256": "d79ea06cd57de87cdd75d66b5ac60ffaecc18b027b4417cb5a1621bbaf9678b9"
+        },
+        {
+          "name": "mixed_models.py",
+          "sha256": "4d3cda9be61bec3baaef1cceeb3900ba21a51f8e3b5ed71e30ec4d300f23d0ed"
+        },
+        {
+          "name": "mixed_names.py",
+          "sha256": "48144163279bf665931697847b88b0695aa68ba30c2f1200013ac4d38fa3faa1"
+        },
+        {
+          "name": "system_top.py",
+          "sha256": "cc2edb7abf8978ccb85957a69af527c93aead86861b6d825e05902c4adc2b256"
+        },
+        {
+          "name": "sim_run.py",
+          "sha256": "292b6d2312f4ce329f6e7b181e38a2f9f9b2a66b5340d9437b230516060bdf64"
+        },
+        {
+          "name": "cosim_engine_cocotb.py",
+          "sha256": "c89664c02606ce9981366249350646ce2270cee3f4b3127c813dcc2c0998030d"
+        },
+        {
+          "name": "cosim_cocotb_lib.py",
+          "sha256": "7b49db267a744c71e19482275c430a164db723c02777de47be1cb66f1b2950f7"
+        },
+        {
+          "name": "diagnostics/ngspice.json",
+          "sha256": "28d8599bfc310a20fa174ee1dd4fcd0dfba0eccd63ff439a7461b626f4f2c6ee"
+        }
+      ],
+      "models": [
+        {
+          "pdk_name": "ihp-sg13g2",
+          "sections": [
+            {
+              "file": "libs.tech/ngspice/models/cornerMOSlv.lib",
+              "section": "mos_tt"
+            },
+            {
+              "file": "libs.tech/ngspice/models/cornerMOShv.lib",
+              "section": "mos_tt"
+            },
+            {
+              "file": "libs.tech/ngspice/models/cornerDIO.lib",
+              "section": "dio_tt"
+            },
+            {
+              "file": "libs.tech/ngspice/models/cornerRES.lib",
+              "section": "res_typ"
+            },
+            {
+              "file": "libs.tech/ngspice/models/cornerCAP.lib",
+              "section": "cap_typ"
+            },
+            {
+              "file": "libs.ref/sg13g2_stdcell/spice/sg13g2_stdcell.spice",
+              "section": null
+            }
+          ],
+          "reached": [
+            {
+              "file": "libs.tech/ngspice/models/cornerMOSlv.lib",
+              "sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67"
+            },
+            {
+              "file": "libs.tech/ngspice/models/sg13g2_moslv_mod.lib",
+              "sha256": "84ec57080b9dd4666417f05db6f7b34c8dd3f12118929f9b308018613bece16e"
+            },
+            {
+              "file": "libs.tech/ngspice/models/sg13g2_moslv_parm.lib",
+              "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+            },
+            {
+              "file": "libs.tech/ngspice/models/cornerMOShv.lib",
+              "sha256": "5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a"
+            },
+            {
+              "file": "libs.tech/ngspice/models/sg13g2_moshv_mod.lib",
+              "sha256": "58ce3084c253f2d3753c3b95386e8f4b81dcadfed4f4503dce56862a556c3328"
+            },
+            {
+              "file": "libs.tech/ngspice/models/sg13g2_moshv_parm.lib",
+              "sha256": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35"
+            },
+            {
+              "file": "libs.tech/ngspice/models/sg13g2_svaricaphv_mod.lib",
+              "sha256": "b6ae39c7334c75c222ecdee9d6b04c9be48657e91351429aebac47d1192a9abb"
+            },
+            {
+              "file": "libs.tech/ngspice/models/cornerDIO.lib",
+              "sha256": "28e747e8f7437a3f539c5cc36f50c9d17c57c03ed463a4c9ee8f0a93a823fe0b"
+            },
+            {
+              "file": "libs.tech/ngspice/models/diodes.lib",
+              "sha256": "66fa37819fa8a5c8af4dbb85f11208c3e38faa49c117de55c35a1538786715e8"
+            },
+            {
+              "file": "libs.tech/ngspice/models/sg13g2_esd.lib",
+              "sha256": "4a4fb26a87f64bc6ed807f161cc7b3afaeb8d5ca7230b08ebba728e805caa925"
+            },
+            {
+              "file": "libs.tech/ngspice/models/sg13g2_dschottky_nbl1_mod.lib",
+              "sha256": "c3552c165acd21524043ff9a9b3938c71565722466e9568cf6b109408d5ff6da"
+            },
+            {
+              "file": "libs.tech/ngspice/models/cornerRES.lib",
+              "sha256": "c6d749e72cfa2e06e4a14fac3f5662541bf6197b89265ecbedd632fd3503c425"
+            },
+            {
+              "file": "libs.tech/ngspice/models/resistors_mod.lib",
+              "sha256": "7c77da0c0419c8a332550da3f934f530262bd452734090db827b68ff88d09c43"
+            },
+            {
+              "file": "libs.tech/ngspice/models/cornerCAP.lib",
+              "sha256": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56"
+            },
+            {
+              "file": "libs.tech/ngspice/models/capacitors_mod.lib",
+              "sha256": "ff9eb4cc9fdccc0645d9db0bd37e25e9fee2a633765910a7f55ac2084c49695f"
+            },
+            {
+              "file": "libs.tech/ngspice/models/cap_cmomi.lib",
+              "sha256": "ae6270ea4abf6ad409065d6d24df2a9aa5b121cba3d6facbc14d6a3ceb7b424f"
+            },
+            {
+              "file": "libs.tech/ngspice/models/cap_cmomf.lib",
+              "sha256": "410001def252a236f221442efcea6353874d1614db593db4142ea3b8a499a207"
+            },
+            {
+              "file": "libs.ref/sg13g2_stdcell/spice/sg13g2_stdcell.spice",
+              "sha256": "e9d9d5f58f118326588323dbb7a0c669ddfc19af700d838d0772e0e31f0841ac"
+            }
+          ],
+          "osdi": [
+            {
+              "file": "libs.tech/ngspice/osdi/psp103.osdi",
+              "sha256": "fcc57da3bcfe6253edad267f09fdc21779a988f91aea73e8f3cdb31d985ca7f5"
+            },
+            {
+              "file": "libs.tech/ngspice/osdi/psp103_nqs.osdi",
+              "sha256": "3e0ed0cb86247690dfbb3e6ddb93c1e3414642bb92ebbfc7072864179e45fa21"
+            },
+            {
+              "file": "libs.tech/ngspice/osdi/r3_cmc.osdi",
+              "sha256": "a09a386b12c19aa8691863fc0dca370c5a4ffd3165b05b8154c688560fe05c4b"
+            },
+            {
+              "file": "libs.tech/ngspice/osdi/mosvar.osdi",
+              "sha256": "aeafd7f93d276f41bafa1de8af3d7083500b8044baffa1347a1e14a414dd2053"
+            }
+          ]
+        },
+        {
+          "pdk_name": "gf180mcuD",
+          "sections": [
+            {
+              "file": "libs.tech/ngspice/design.ngspice",
+              "section": null
+            },
+            {
+              "file": "libs.tech/ngspice/sm141064.ngspice",
+              "section": "typical"
+            }
+          ],
+          "reached": [
+            {
+              "file": "libs.tech/ngspice/design.ngspice",
+              "sha256": "091cb530bf85160a1f07878fb81f789ca367d018991c8ab41a584cd1a85c6692"
+            },
+            {
+              "file": "libs.tech/ngspice/sm141064.ngspice",
+              "sha256": "6edba54d23b38a2c60f8ffdbaa3eb75a7568c615e4820808969bd1121b77b1aa"
+            }
+          ],
+          "osdi": []
+        }
+      ],
+      "gate_library": {
+        "library_sources": [
+          "ccc0f447f71ce35c635e08d49eb0ed77aa2ec91cf31d8e3e45a246114d3cae92",
+          "9a21c5f98200acfe77d8ba52067164e0802284dc1c1e117f0e64fb6ac42eb64b"
+        ],
+        "defines": [],
+        "timescale": [
+          "1ns",
+          "1ps"
+        ],
+        "effective_timescale": [
+          "1ns/1ps",
+          "1ns/1ps"
+        ],
+        "masters": [
+          "gf180mcu_fd_sc_mcu7t5v0__dffrnq_1"
+        ]
+      }
+    },
+    "entry": {
+      "id": "mixed.reference",
+      "property": "the reference runs",
+      "evidence": "these rows"
+    },
+    "differs": []
+  }
+}

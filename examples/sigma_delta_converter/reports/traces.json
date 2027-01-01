@@ -1,0 +1,1099 @@
+{
+  "format": "interposer_pnr.routed_traces",
+  "version": 1,
+  "dbu_um": 0.001,
+  "source": "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/pnr/work/cf_two_die_sigma_delta_gf180.routed.def",
+  "notes": [],
+  "nets": [
+    {
+      "name": "CLK_n",
+      "segments": [
+        {
+          "layer": "TopMetal1",
+          "x0": 1000.0,
+          "y0": 1918.8,
+          "x1": 1036.0,
+          "y1": 1918.8,
+          "width": 1.64
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 1000.0,
+          "y0": 1423.52,
+          "x1": 1000.0,
+          "y1": 1918.8,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 1036.0,
+          "y0": 1918.8,
+          "x1": 1036.0,
+          "y1": 2063.12,
+          "width": 2.0
+        }
+      ],
+      "vias": [
+        {
+          "via": "TopVia2_C",
+          "x": 1000.0,
+          "y": 1918.8,
+          "bottom_layer": "TopMetal1",
+          "top_layer": "TopMetal2",
+          "size": null
+        },
+        {
+          "via": "TopVia2_C",
+          "x": 1036.0,
+          "y": 1918.8,
+          "bottom_layer": "TopMetal1",
+          "top_layer": "TopMetal2",
+          "size": null
+        }
+      ]
+    },
+    {
+      "name": "DAC_n",
+      "segments": [
+        {
+          "layer": "TopMetal2",
+          "x0": 920.0,
+          "y0": 1423.52,
+          "x1": 920.0,
+          "y1": 2082.8,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 920.0,
+          "y0": 2082.8,
+          "x1": 940.0,
+          "y1": 2082.8,
+          "width": 2.0
+        }
+      ],
+      "vias": []
+    },
+    {
+      "name": "GND",
+      "segments": [
+        {
+          "layer": "TopMetal1",
+          "x0": 1328.0,
+          "y0": 2755.2000000000003,
+          "x1": 1380.0,
+          "y1": 2755.2000000000003,
+          "width": 1.64
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 1380.0,
+          "y0": 2755.2000000000003,
+          "x1": 1380.0,
+          "y1": 2755.52,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 1380.0,
+          "y0": 2755.52,
+          "x1": 1388.0,
+          "y1": 2755.52,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 624.0,
+          "y0": 951.5600000000001,
+          "x1": 644.0,
+          "y1": 951.5600000000001,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 644.0,
+          "y0": 951.5600000000001,
+          "x1": 644.0,
+          "y1": 957.76,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 612.0,
+          "y0": 2328.8,
+          "x1": 620.0,
+          "y1": 2328.8,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 620.0,
+          "y0": 2328.8,
+          "x1": 620.0,
+          "y1": 2335.36,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal1",
+          "x0": 620.0,
+          "y0": 2335.36,
+          "x1": 664.0,
+          "y1": 2335.36,
+          "width": 1.64
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 664.0,
+          "y0": 957.76,
+          "x1": 664.0,
+          "y1": 2335.36,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 1372.0,
+          "y0": 951.2,
+          "x1": 1372.0,
+          "y1": 951.5600000000001,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 1372.0,
+          "y0": 951.5600000000001,
+          "x1": 1376.0,
+          "y1": 951.5600000000001,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 1376.0,
+          "y0": 2328.8,
+          "x1": 1388.0,
+          "y1": 2328.8,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 1376.0,
+          "y0": 2328.8,
+          "x1": 1376.0,
+          "y1": 2335.36,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal1",
+          "x0": 1328.0,
+          "y0": 2335.36,
+          "x1": 1376.0,
+          "y1": 2335.36,
+          "width": 1.64
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 1328.0,
+          "y0": 2335.36,
+          "x1": 1328.0,
+          "y1": 2755.2000000000003,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 556.0,
+          "y0": 2755.52,
+          "x1": 565.0,
+          "y1": 2755.52,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 556.0,
+          "y0": 2328.8,
+          "x1": 565.0,
+          "y1": 2328.8,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 556.0,
+          "y0": 2328.8,
+          "x1": 556.0,
+          "y1": 2755.52,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 1036.0,
+          "y0": 590.4,
+          "x1": 1040.0,
+          "y1": 590.4,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 1040.0,
+          "y0": 177.12,
+          "x1": 1040.0,
+          "y1": 590.4,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal1",
+          "x0": 644.0,
+          "y0": 957.76,
+          "x1": 934.8000000000001,
+          "y1": 957.76,
+          "width": 1.64
+        },
+        {
+          "layer": "TopMetal1",
+          "x0": 934.8000000000001,
+          "y0": 951.2,
+          "x1": 934.8000000000001,
+          "y1": 957.76,
+          "width": 1.64
+        },
+        {
+          "layer": "TopMetal1",
+          "x0": 934.8000000000001,
+          "y0": 951.2,
+          "x1": 1036.0,
+          "y1": 951.2,
+          "width": 1.64
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 1036.0,
+          "y0": 590.4,
+          "x1": 1036.0,
+          "y1": 951.2,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal1",
+          "x0": 1036.0,
+          "y0": 951.2,
+          "x1": 1372.0,
+          "y1": 951.2,
+          "width": 1.64
+        },
+        {
+          "layer": "TopMetal1",
+          "x0": 664.0,
+          "y0": 2335.36,
+          "x1": 1328.0,
+          "y1": 2335.36,
+          "width": 1.64
+        }
+      ],
+      "vias": [
+        {
+          "via": "TopVia2_C",
+          "x": 1328.0,
+          "y": 2755.2000000000003,
+          "bottom_layer": "TopMetal1",
+          "top_layer": "TopMetal2",
+          "size": null
+        },
+        {
+          "via": "TopVia2_C",
+          "x": 1380.0,
+          "y": 2755.2000000000003,
+          "bottom_layer": "TopMetal1",
+          "top_layer": "TopMetal2",
+          "size": null
+        },
+        {
+          "via": "TopVia2_C",
+          "x": 644.0,
+          "y": 957.76,
+          "bottom_layer": "TopMetal1",
+          "top_layer": "TopMetal2",
+          "size": null
+        },
+        {
+          "via": "TopVia2_C",
+          "x": 664.0,
+          "y": 957.76,
+          "bottom_layer": "TopMetal1",
+          "top_layer": "TopMetal2",
+          "size": null
+        },
+        {
+          "via": "TopVia2_C",
+          "x": 664.0,
+          "y": 2335.36,
+          "bottom_layer": "TopMetal1",
+          "top_layer": "TopMetal2",
+          "size": null
+        },
+        {
+          "via": "TopVia2_C",
+          "x": 620.0,
+          "y": 2335.36,
+          "bottom_layer": "TopMetal1",
+          "top_layer": "TopMetal2",
+          "size": null
+        },
+        {
+          "via": "TopVia2_C",
+          "x": 1372.0,
+          "y": 951.2,
+          "bottom_layer": "TopMetal1",
+          "top_layer": "TopMetal2",
+          "size": null
+        },
+        {
+          "via": "TopVia2_C",
+          "x": 1328.0,
+          "y": 2335.36,
+          "bottom_layer": "TopMetal1",
+          "top_layer": "TopMetal2",
+          "size": null
+        },
+        {
+          "via": "TopVia2_C",
+          "x": 1376.0,
+          "y": 2335.36,
+          "bottom_layer": "TopMetal1",
+          "top_layer": "TopMetal2",
+          "size": null
+        },
+        {
+          "via": "TopVia2_C",
+          "x": 1036.0,
+          "y": 951.2,
+          "bottom_layer": "TopMetal1",
+          "top_layer": "TopMetal2",
+          "size": null
+        }
+      ],
+      "net_class": "ground"
+    },
+    {
+      "name": "ISHIGH_n",
+      "segments": [
+        {
+          "layer": "TopMetal1",
+          "x0": 1164.0,
+          "y0": 1918.8,
+          "x1": 1188.0,
+          "y1": 1918.8,
+          "width": 1.64
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 1164.0,
+          "y0": 1423.52,
+          "x1": 1164.0,
+          "y1": 1918.8,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 1188.0,
+          "y0": 1918.8,
+          "x1": 1188.0,
+          "y1": 2063.12,
+          "width": 2.0
+        }
+      ],
+      "vias": [
+        {
+          "via": "TopVia2_C",
+          "x": 1164.0,
+          "y": 1918.8,
+          "bottom_layer": "TopMetal1",
+          "top_layer": "TopMetal2",
+          "size": null
+        },
+        {
+          "via": "TopVia2_C",
+          "x": 1188.0,
+          "y": 1918.8,
+          "bottom_layer": "TopMetal1",
+          "top_layer": "TopMetal2",
+          "size": null
+        }
+      ]
+    },
+    {
+      "name": "ISLOW_n",
+      "segments": [
+        {
+          "layer": "TopMetal2",
+          "x0": 1080.0,
+          "y0": 2082.8,
+          "x1": 1088.0,
+          "y1": 2082.8,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 1080.0,
+          "y0": 1423.52,
+          "x1": 1080.0,
+          "y1": 2082.8,
+          "width": 2.0
+        }
+      ],
+      "vias": []
+    },
+    {
+      "name": "U1_PAD_MCLK",
+      "segments": [
+        {
+          "layer": "TopMetal2",
+          "x0": 1060.0,
+          "y0": 2916.05,
+          "x1": 1068.0,
+          "y1": 2916.05,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal1",
+          "x0": 1068.0,
+          "y0": 3309.52,
+          "x1": 1116.0,
+          "y1": 3309.52,
+          "width": 1.64
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 1116.0,
+          "y0": 3309.52,
+          "x1": 1116.0,
+          "y1": 3322.64,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 1068.0,
+          "y0": 2916.05,
+          "x1": 1068.0,
+          "y1": 3309.52,
+          "width": 2.0
+        }
+      ],
+      "vias": [
+        {
+          "via": "TopVia2_C",
+          "x": 1068.0,
+          "y": 3309.52,
+          "bottom_layer": "TopMetal1",
+          "top_layer": "TopMetal2",
+          "size": null
+        },
+        {
+          "via": "TopVia2_C",
+          "x": 1116.0,
+          "y": 3309.52,
+          "bottom_layer": "TopMetal1",
+          "top_layer": "TopMetal2",
+          "size": null
+        }
+      ]
+    },
+    {
+      "name": "U1_PAD_RST_N",
+      "segments": [
+        {
+          "layer": "TopMetal2",
+          "x0": 964.0,
+          "y0": 2935.73,
+          "x1": 964.0,
+          "y1": 3322.64,
+          "width": 2.0
+        }
+      ],
+      "vias": []
+    },
+    {
+      "name": "U1_PAD_SEL",
+      "segments": [
+        {
+          "layer": "TopMetal2",
+          "x0": 884.0,
+          "y0": 3309.52,
+          "x1": 888.0,
+          "y1": 3309.52,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 884.0,
+          "y0": 3309.52,
+          "x1": 884.0,
+          "y1": 3322.64,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 888.0,
+          "y0": 2935.6,
+          "x1": 888.0,
+          "y1": 3309.52,
+          "width": 2.0
+        }
+      ],
+      "vias": []
+    },
+    {
+      "name": "U2_PAD_CM",
+      "segments": [
+        {
+          "layer": "TopMetal2",
+          "x0": 1328.0,
+          "y0": 1423.52,
+          "x1": 1328.0,
+          "y1": 1718.72,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal1",
+          "x0": 1824.0,
+          "y0": 1718.72,
+          "x1": 1824.0,
+          "y1": 1725.28,
+          "width": 1.64
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 1824.0,
+          "y0": 1713.08,
+          "x1": 1824.0,
+          "y1": 1725.28,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal1",
+          "x0": 1328.0,
+          "y0": 1718.72,
+          "x1": 1824.0,
+          "y1": 1718.72,
+          "width": 1.64
+        }
+      ],
+      "vias": [
+        {
+          "via": "TopVia2_C",
+          "x": 1328.0,
+          "y": 1718.72,
+          "bottom_layer": "TopMetal1",
+          "top_layer": "TopMetal2",
+          "size": null
+        },
+        {
+          "via": "TopVia2_C",
+          "x": 1824.0,
+          "y": 1725.28,
+          "bottom_layer": "TopMetal1",
+          "top_layer": "TopMetal2",
+          "size": null
+        }
+      ]
+    },
+    {
+      "name": "U2_PAD_IBIAS",
+      "segments": [
+        {
+          "layer": "TopMetal2",
+          "x0": 1248.0,
+          "y0": 1423.52,
+          "x1": 1248.0,
+          "y1": 1820.4,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 1808.0,
+          "y0": 1774.48,
+          "x1": 1808.0,
+          "y1": 1820.4,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 1808.0,
+          "y0": 1774.48,
+          "x1": 1824.0,
+          "y1": 1774.48,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 1824.0,
+          "y0": 1774.48,
+          "x1": 1824.0,
+          "y1": 1787.64,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal1",
+          "x0": 1248.0,
+          "y0": 1820.4,
+          "x1": 1808.0,
+          "y1": 1820.4,
+          "width": 1.64
+        }
+      ],
+      "vias": [
+        {
+          "via": "TopVia2_C",
+          "x": 1248.0,
+          "y": 1820.4,
+          "bottom_layer": "TopMetal1",
+          "top_layer": "TopMetal2",
+          "size": null
+        },
+        {
+          "via": "TopVia2_C",
+          "x": 1808.0,
+          "y": 1820.4,
+          "bottom_layer": "TopMetal1",
+          "top_layer": "TopMetal2",
+          "size": null
+        }
+      ]
+    },
+    {
+      "name": "U2_PAD_VIN",
+      "segments": [
+        {
+          "layer": "TopMetal2",
+          "x0": 192.0,
+          "y0": 1774.48,
+          "x1": 192.0,
+          "y1": 1820.4,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 176.0,
+          "y0": 1774.48,
+          "x1": 192.0,
+          "y1": 1774.48,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 176.0,
+          "y0": 1774.48,
+          "x1": 176.0,
+          "y1": 1787.64,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 836.0,
+          "y0": 1423.52,
+          "x1": 836.0,
+          "y1": 1820.4,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal1",
+          "x0": 192.0,
+          "y0": 1820.4,
+          "x1": 836.0,
+          "y1": 1820.4,
+          "width": 1.64
+        }
+      ],
+      "vias": [
+        {
+          "via": "TopVia2_C",
+          "x": 192.0,
+          "y": 1820.4,
+          "bottom_layer": "TopMetal1",
+          "top_layer": "TopMetal2",
+          "size": null
+        },
+        {
+          "via": "TopVia2_C",
+          "x": 836.0,
+          "y": 1820.4,
+          "bottom_layer": "TopMetal1",
+          "top_layer": "TopMetal2",
+          "size": null
+        }
+      ]
+    },
+    {
+      "name": "V12",
+      "segments": [
+        {
+          "layer": "TopMetal2",
+          "x0": 176.0,
+          "y0": 1713.08,
+          "x1": 176.0,
+          "y1": 1728.56,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal1",
+          "x0": 176.0,
+          "y0": 1722.0,
+          "x1": 176.0,
+          "y1": 1728.56,
+          "width": 1.64
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 624.0,
+          "y0": 1045.56,
+          "x1": 636.0,
+          "y1": 1045.56,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 636.0,
+          "y0": 1043.04,
+          "x1": 636.0,
+          "y1": 1045.56,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 600.0,
+          "y0": 1068.52,
+          "x1": 600.0,
+          "y1": 1718.72,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 1372.0,
+          "y0": 1043.04,
+          "x1": 1372.0,
+          "y1": 1045.56,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 1372.0,
+          "y0": 1045.56,
+          "x1": 1376.0,
+          "y1": 1045.56,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal1",
+          "x0": 176.0,
+          "y0": 1722.0,
+          "x1": 246.0,
+          "y1": 1722.0,
+          "width": 1.64
+        },
+        {
+          "layer": "TopMetal1",
+          "x0": 246.0,
+          "y0": 1718.72,
+          "x1": 246.0,
+          "y1": 1722.0,
+          "width": 1.64
+        },
+        {
+          "layer": "TopMetal1",
+          "x0": 246.0,
+          "y0": 1718.72,
+          "x1": 600.0,
+          "y1": 1718.72,
+          "width": 1.64
+        },
+        {
+          "layer": "TopMetal1",
+          "x0": 636.0,
+          "y0": 1043.04,
+          "x1": 1372.0,
+          "y1": 1043.04,
+          "width": 1.64
+        }
+      ],
+      "vias": [
+        {
+          "via": "TopVia2_C",
+          "x": 176.0,
+          "y": 1728.56,
+          "bottom_layer": "TopMetal1",
+          "top_layer": "TopMetal2",
+          "size": null
+        },
+        {
+          "via": "TopVia2_C",
+          "x": 636.0,
+          "y": 1043.04,
+          "bottom_layer": "TopMetal1",
+          "top_layer": "TopMetal2",
+          "size": null
+        },
+        {
+          "via": "TopVia2_C",
+          "x": 600.0,
+          "y": 1718.72,
+          "bottom_layer": "TopMetal1",
+          "top_layer": "TopMetal2",
+          "size": null
+        },
+        {
+          "via": "TopVia2_C",
+          "x": 1372.0,
+          "y": 1043.04,
+          "bottom_layer": "TopMetal1",
+          "top_layer": "TopMetal2",
+          "size": null
+        }
+      ],
+      "net_class": "power"
+    },
+    {
+      "name": "V33",
+      "segments": [
+        {
+          "layer": "TopMetal2",
+          "x0": 636.0,
+          "y0": 744.5600000000001,
+          "x1": 636.0,
+          "y1": 775.5600000000001,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 624.0,
+          "y0": 775.5600000000001,
+          "x1": 636.0,
+          "y1": 775.5600000000001,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 1372.0,
+          "y0": 744.5600000000001,
+          "x1": 1372.0,
+          "y1": 775.5600000000001,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 1372.0,
+          "y0": 775.5600000000001,
+          "x1": 1376.0,
+          "y1": 775.5600000000001,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 1380.0,
+          "y0": 2243.8,
+          "x1": 1388.0,
+          "y1": 2243.8,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 1380.0,
+          "y0": 2675.52,
+          "x1": 1388.0,
+          "y1": 2675.52,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 888.0,
+          "y0": 177.12,
+          "x1": 888.0,
+          "y1": 744.5600000000001,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 1372.0,
+          "y0": 2341.92,
+          "x1": 1380.0,
+          "y1": 2341.92,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 1372.0,
+          "y0": 2322.2400000000002,
+          "x1": 1372.0,
+          "y1": 2341.92,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 1372.0,
+          "y0": 2322.2400000000002,
+          "x1": 1380.0,
+          "y1": 2322.2400000000002,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 1380.0,
+          "y0": 2243.8,
+          "x1": 1380.0,
+          "y1": 2322.2400000000002,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 1380.0,
+          "y0": 2341.92,
+          "x1": 1380.0,
+          "y1": 2675.52,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 572.0,
+          "y0": 775.5600000000001,
+          "x1": 576.0,
+          "y1": 775.5600000000001,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 560.0,
+          "y0": 2240.52,
+          "x1": 565.0,
+          "y1": 2240.52,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 560.0,
+          "y0": 2675.52,
+          "x1": 565.0,
+          "y1": 2675.52,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal1",
+          "x0": 636.0,
+          "y0": 744.5600000000001,
+          "x1": 1372.0,
+          "y1": 744.5600000000001,
+          "width": 1.64
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 560.0,
+          "y0": 1968.0,
+          "x1": 560.0,
+          "y1": 2240.52,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 560.0,
+          "y0": 1968.0,
+          "x1": 572.0,
+          "y1": 1968.0,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 572.0,
+          "y0": 775.5600000000001,
+          "x1": 572.0,
+          "y1": 1968.0,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 560.0,
+          "y0": 2240.52,
+          "x1": 560.0,
+          "y1": 2312.4,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 552.0,
+          "y0": 2312.4,
+          "x1": 552.0,
+          "y1": 2581.36,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 552.0,
+          "y0": 2312.4,
+          "x1": 560.0,
+          "y1": 2312.4,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal2",
+          "x0": 560.0,
+          "y0": 2581.36,
+          "x1": 560.0,
+          "y1": 2675.52,
+          "width": 2.0
+        },
+        {
+          "layer": "TopMetal1",
+          "x0": 552.0,
+          "y0": 2581.36,
+          "x1": 1380.0,
+          "y1": 2581.36,
+          "width": 1.64
+        }
+      ],
+      "vias": [
+        {
+          "via": "TopVia2_C",
+          "x": 636.0,
+          "y": 744.5600000000001,
+          "bottom_layer": "TopMetal1",
+          "top_layer": "TopMetal2",
+          "size": null
+        },
+        {
+          "via": "TopVia2_C",
+          "x": 888.0,
+          "y": 744.5600000000001,
+          "bottom_layer": "TopMetal1",
+          "top_layer": "TopMetal2",
+          "size": null
+        },
+        {
+          "via": "TopVia2_C",
+          "x": 1372.0,
+          "y": 744.5600000000001,
+          "bottom_layer": "TopMetal1",
+          "top_layer": "TopMetal2",
+          "size": null
+        },
+        {
+          "via": "TopVia2_C",
+          "x": 1380.0,
+          "y": 2581.36,
+          "bottom_layer": "TopMetal1",
+          "top_layer": "TopMetal2",
+          "size": null
+        },
+        {
+          "via": "TopVia2_C",
+          "x": 552.0,
+          "y": 2581.36,
+          "bottom_layer": "TopMetal1",
+          "top_layer": "TopMetal2",
+          "size": null
+        },
+        {
+          "via": "TopVia2_C",
+          "x": 560.0,
+          "y": 2581.36,
+          "bottom_layer": "TopMetal1",
+          "top_layer": "TopMetal2",
+          "size": null
+        }
+      ],
+      "net_class": "power"
+    }
+  ]
+}

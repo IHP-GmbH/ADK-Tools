@@ -1,0 +1,34 @@
+# Example 9: a sigma-delta converter split across two processes, from two emitted die contracts.
+format_version: "1.1"
+_metadata:
+  finalize_required: true
+  finalizer: "packaging-flow run"
+assembly:
+  name: cf_two_die_sigma_delta_gf180
+  description: "sigma-delta converter, its digital core built on gf180mcu and its analog front end on sg13g2, placed from emitted die contracts on an IntM4TM2 carrier with three shared rails and nine wire-bond pads"
+  units: um
+interposer:
+  adapter: intm4tm2
+system:
+  carrier: {technology: intm4tm2, top_cell: CF_CARRIER, size: [2000, 3500]}
+  registry: inputs/registry/interconnect_pdk
+  dies:
+    - {id: U1, die: inputs/dies/SD_CORE_BONDPAD, at: [1000, 2500], rotation: 0, method: gf180mcu_flow_demo_pillar, thickness: 725}
+    - {id: U2, die: inputs/dies/SD_AFE_BONDPAD, at: [1000, 1000], rotation: 0, method: cupillar_opt1, thickness: 750}
+  buses:
+    - {ends: [U1, U2], ports: [CLK, DAC, ISHIGH, ISLOW], net_suffix: _n}
+  rails:
+    - {name: GND, class: ground, ports: [U1.VSS, U2.VSS]}
+    - {name: V12, class: power, ports: [U2.VDD]}
+    - {name: V33, class: power, ports: [U1.VDD, U2.IOVDD]}
+  external:
+    profile: intm4tm2_wire_bond_v0
+    edges:
+      north: [U1.SEL, U1.RST_N, U1.MCLK]
+      west: [V12, U2.VIN]
+      east: [U2.CM, U2.IBIAS]
+      south: [V33, GND]
+flow:
+  packaging_flow:
+    route: {tech: ihp_sg13g2_intm4tm2_rdl2, interconnect_adapter: ihp_cupillar}
+    checks: {template: signoff}

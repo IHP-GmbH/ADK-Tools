@@ -1,0 +1,87 @@
+DRC margins of interposer.gds (top cell INTERPOSER), flagged rules first, then the smallest margin.
+The window W of a rule is 25% of its value, at least 50 nm and at most 5000 nm.
+A rule with nothing inside its window reads ">= W nm". A negative margin is a
+violation the main DRC reports too, and so is a rule that reads "flagged": the
+deck flags its shapes whatever the distance (a shape not wholly on its metal, or
+over a layer it must keep clear of).
+
+Rule          Floor um  Thinnest um  Margin nm  Margin %  Pairs  At um
+Pas.c            2.100        2.100          0       0.0     46  886.050, 140.000
+TM1.a            1.640        1.640          0       0.0    197  1130.000, 744.560
+TM2.a            2.000        2.000          0       0.0    105  836.000, 1623.188
+TM2.b            2.000        2.000          0       0.0     41  558.000, 2628.440
+TV2.c            0.500        0.500          0       0.0    242  1000.000, 1919.500
+Padc.c           7.490        7.495      4.927       0.1   6989  1409.707, 2735.790
+Padc.b          39.990       40.040         50       0.1  12070  1000.000, 2914.275
+TV2.d            0.500        0.550         50      10.0     92  1327.275, 2755.200
+LBE.a          100.000            -    >= 5000         -      0  -
+LBE.c          100.000            -    >= 5000         -      0  -
+LBE.d          150.000            -    >= 5000         -      0  -
+LBE.e.Passiv    50.000            -    >= 5000         -      0  -
+LBE.e.dfPad     50.000            -    >= 5000         -      0  -
+M4.a             0.200            -      >= 50         -      0  -
+M4.b             0.210            -      >= 52         -      0  -
+M4.e             0.240            -      >= 60         -      0  -
+M4.f             0.600            -     >= 150         -      0  -
+M4.g             0.240            -      >= 60         -      0  -
+M4.i             0.240            -      >= 60         -      0  -
+M5.a             0.200            -      >= 50         -      0  -
+M5.b             0.210            -      >= 52         -      0  -
+M5.e             0.240            -      >= 60         -      0  -
+M5.f             0.600            -     >= 150         -      0  -
+M5.g             0.240            -      >= 60         -      0  -
+M5.i             0.240            -      >= 60         -      0  -
+MIM.a            1.140            -     >= 285         -      0  -
+MIM.b            0.600            -     >= 150         -      0  -
+MIM.c            0.600            -     >= 150         -      0  -
+MIM.d            0.360            -      >= 90         -      0  -
+MIM.e            0.600            -     >= 150         -      0  -
+Pad.d            7.500            -    >= 1875         -      0  -
+Pad.dR          25.000            -    >= 5000         -      0  -
+PadU.s           3.490            -     >= 875         -      0  -
+PadU.w           2.090            -     >= 525         -      0  -
+Padb.b          69.990            -    >= 5000         -      0  -
+Padb.c           9.990            -    >= 2500         -      0  -
+Padb.d          50.000            -    >= 5000         -      0  -
+Padc.d          30.000            -    >= 5000         -      0  -
+Pas.a            2.100            -     >= 525         -      0  -
+Pas.b            3.500            -     >= 875         -      0  -
+Slt.a_M4         2.800            -     >= 700         -      0  -
+Slt.a_M5         2.800            -     >= 700         -      0  -
+Slt.a_TM1        2.800            -     >= 700         -      0  -
+Slt.a_TM2        2.800            -     >= 700         -      0  -
+Slt.f_M4         1.000            -     >= 250         -      0  -
+Slt.f_M5         1.000            -     >= 250         -      0  -
+Slt.f_TM1        1.000            -     >= 250         -      0  -
+Slt.f_TM2        1.000            -     >= 250         -      0  -
+Slt.g_M5         0.600            -     >= 150         -      0  -
+Slt.g_TM1        0.600            -     >= 150         -      0  -
+Slt.h2_M4        0.300            -      >= 75         -      0  -
+Slt.h2_M5        0.300            -      >= 75         -      0  -
+Slt.h3           1.000            -     >= 250         -      0  -
+Slt.h4           1.000            -     >= 250         -      0  -
+TM1.b            1.640            -     >= 410         -      0  -
+TM2.bR           5.000            -    >= 1250         -      0  -
+TV1.b            0.420            -     >= 105         -      0  -
+TV1.c            0.100            -      >= 50         -      0  -
+TV1.d            0.420            -     >= 105         -      0  -
+TV2.b            1.060            -     >= 265         -      0  -
+V4.b             0.220            -      >= 55         -      0  -
+V4.c             0.005            -      >= 50         -      0  -
+V4.c2            0.005            -      >= 50         -      0  -
+
+Not measured:
+  exact size: V4.a, TV1.a, TV2.a, Padc.a, Padb.a
+  maximum: LBE.b, LBE.b1, MIM.g, MIM.gR, Slt.b_M4, Slt.b_M5, Slt.b_TM1, Slt.b_TM2
+  minimum area: MIM.f, LBE.b2
+  derived geometry, no single distance: V4.b1, Slt.c_M4, Slt.c_M5, Slt.c_TM1, Slt.c_TM2, Pad.fR_M4, Pad.fR_M5, Pad.fR_TM1, Pad.fR_TM2
+  a pattern of sides, no single distance: V4.c1, M5.c1
+  presence or shape: Pad.m, Pad.i, Padc.f, Padb.f, MIM.e.NoVia, MIM.h, LBE.h, Slt.e_M4, Slt.e_M5, Slt.e_TM1, Slt.e_TM2, Slt.e1_M4, Slt.e1_M5, Slt.e1_TM1, Slt.e1_TM2
+  deck offgrid: grid, not a distance
+  deck angle: angles, not a distance
+  deck metalnfiller: fill, placed at the generator's clearance by construction
+  deck topmetal1filler: fill, placed at the generator's clearance by construction
+  deck topmetal2filler: fill, placed at the generator's clearance by construction
+  deck sealring: seal ring geometry, not a margin of the design
+  deck density: coverage, in the density report
+  deck tfr: thin film resistor rules, not measured yet

@@ -32,6 +32,37 @@ fixtures under `tests/nix-tail/nix-2.30.1/` are output of an earlier tree kept
 byte for byte: five of them carry the SPDX line they were recorded with
 (`Apache-2.0` or `GPL-3.0-or-later`), and those lines stay.
 
+The converter under `examples/sigma_delta_converter/` is ours
+(`GPL-3.0-or-later`) except for these parts, which keep their `Apache-2.0`
+licence (text in `formats/LICENSE`):
+
+- Cells of the IHP SG13G2 open PDK (https://github.com/IHP-GmbH/IHP-Open-PDK, at
+  `22f43352`, Copyright 2023-2025 IHP PDK Authors) and the cell
+  `bondpad_70x70_novias` of
+  https://github.com/IHP-GmbH/ihp-sg13g2-librelane-template: in
+  `inputs/dies/SD_AFE_BONDPAD/layout.gds` and in the copy of that die in
+  `outputs/system.oas`.
+- OTA1336 (https://github.com/KrzysztofHerman/IHP__OTA1336, at
+  `34a743da5b78b867554d3ee7a7b54770fae114b0`) and CMP7345
+  (https://github.com/KrzysztofHerman/IHP__CMP7345, at
+  `688ee1cfb81b82e6058699e429825682b25d3002`), the amplifier and the comparator of
+  the analog die, by Krzysztof Herman, both changed: in the same two layouts, and
+  in `simulation/view/1_sd_afe_core.spice`, whose comments say what was changed in
+  the netlists. The two receipt files those comments name are not here.
+- Cells of the GF180MCU PDK (Copyright 2022 GlobalFoundries PDK Authors; the copy
+  used is https://github.com/wafer-space/gf180mcu, at
+  `77cb86086e6bcded39e5e3f2d25ab234b6cdee65`) and a bond pad cut from a cell of
+  that PDK: in `inputs/dies/SD_CORE_BONDPAD/layout.gds`.
+- `inputs/registry/interconnect_pdk/`, a subset of IHP-Interconnect-IntM4TM2
+  (https://github.com/IHP-GmbH/IHP-Interconnect-IntM4TM2, at `e258d13a`), with its
+  `LICENSE`. `manifest/interconnect_methods.json` is changed: one method is added;
+  `inputs/registry/copy-record.json` says so.
+- The seal ring and wire-bond pads of OpenIntM4TM2 and the pillars of
+  IHP-Interconnect-IntM4TM2, in both layouts under `outputs/`.
+
+The netlists of the two level shifters in `simulation/view/`,
+`2_cx_ls_down.sim.spice` and `3_cx_ls_up.spice`, are ours and `Apache-2.0`.
+
 ## Redistribution obligation
 
 The image contains **GPL-licensed programs**: the KiCad fork, Chiplet Studio,

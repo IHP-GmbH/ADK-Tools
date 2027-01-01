@@ -1,0 +1,2986 @@
+{
+ "format": "chiplet_flow.manifest",
+ "version": 5,
+ "run_id": "r3-20261227-055637-full",
+ "tier": "full",
+ "spec": {
+  "path": "/work/two_die_sigma_delta_gf180/system.chiplet",
+  "sha256": "57a0e81b28050c64e38096c8d72e7c9ffab7edccdfca823c8015e1d662996dc1",
+  "projection": {
+   "placement": "c85d6b8555eb7619a89db23e6955de60555c9e245136982d13cefe417a45b684",
+   "connection": "1832a4a7f0159c40c86f566dca330758d00d8e35dc4952b0fe037fdcf79b4699",
+   "external": "2026a77f87fc74b03d6f4025240e6a44eab06060b7730c323a78334102c97376"
+  },
+  "system": "cf_two_die_sigma_delta_gf180",
+  "source": "system_chiplet",
+  "template": "signoff",
+  "checks": {}
+ },
+ "die_plan": {
+  "build": [],
+  "admit": [
+   "U1",
+   "U2"
+  ]
+ },
+ "plan": [
+  "spec",
+  "elaborate",
+  "terminals",
+  "admit:U1",
+  "admit:U2",
+  "cosim-select",
+  "halt:die",
+  "place-check",
+  "bumps",
+  "route",
+  "routed-geometry",
+  "net-pins",
+  "export",
+  "report",
+  "schematic",
+  "connection-sheet",
+  "signoff-check",
+  "gds",
+  "interposer-drc",
+  "halt:interposer",
+  "drc",
+  "terminal-map",
+  "assembly-lvs",
+  "halt:assembly",
+  "package-drc",
+  "halt:external",
+  "verdict"
+ ],
+ "tools": {
+  "flow": {
+   "version": "0.1.0",
+   "commit": "86e26d19504f45742bedcab9f498dc9bf699aa2e",
+   "path": "/opt/adk-tools/staging/packaging-flow/src/packaging_flow"
+  },
+  "chiplet_system": {
+   "version": "1.1.0",
+   "commit": "3ee25a3e743f8617794fbc9227a17f9894fdde06",
+   "path": "/opt/adk-tools/staging/chiplet-spec/description/src/chiplet_system_description"
+  },
+  "interposer_pnr": {
+   "version": "0.6.0.dev0",
+   "commit": "b343bc4dfe4119519124ec4ac2dca0ada4273ffb",
+   "path": "/opt/adk-tools/staging/interposer-pnr/src/interposer_pnr"
+  },
+  "die_contract_reader": {
+   "release": "1.44.0",
+   "capability": 5,
+   "path": "/opt/adk-tools/staging/chiplet-spec/reference/python/chiplet_format_io/die_contract.py"
+  },
+  "python": "3.12.3",
+  "descriptor": {
+   "name": "ihp_sg13g2_intm4tm2_rdl2",
+   "path": "/opt/adk-tools/staging/interposer-pnr/src/interposer_pnr/descriptors/ihp_sg13g2_intm4tm2_rdl2.routing_tech.json",
+   "sha256": "d4da4eb320562d1b7128ce7529f99d05e16eb38950cf4860398451533fe2cc28"
+  },
+  "engine": {
+   "interpreter": "/opt/adk-tools/venv/bin/python3",
+   "adk_root": "/opt/adk-tools/adk",
+   "interconnect_pdk_root": "/work/two_die_sigma_delta_gf180/inputs/registry/interconnect_pdk",
+   "interposer_pdk_root": "/opt/adk-tools/OpenIntM4TM2",
+   "rule_params": {
+    "path": "/opt/adk-tools/adk/config/rule_params.json",
+    "sha256": "cf95da5d52486e70b9cac2879a13122ec9c6e1040f59a905fa7240e3bab484ad",
+    "version": "0.3.0"
+   },
+   "interconnect_methods": {
+    "path": "/work/two_die_sigma_delta_gf180/inputs/registry/interconnect_pdk/manifest/interconnect_methods.json",
+    "sha256": "eb3ff62df9aae35d3263cba41353c869915fa36a3714db0430278913fc983bcc",
+    "version": "1.2"
+   },
+   "intm4tm2_stack": {
+    "path": "/opt/adk-tools/OpenIntM4TM2/libs.tech/intm4tm2_stack.json",
+    "sha256": "46a5879540ece79cec3267975a29af51d617e81fb77e358dfd5af67452d24117",
+    "version": "1.1"
+   }
+  },
+  "assembly_lvs": {
+   "executable": "/usr/local/bin/assembly-lvs",
+   "sha256": "55135bee0a07a36dda736dbda4e7965f4b7020a4661278ccd9162d0c42303e0f"
+  },
+  "thread_cap": 2,
+  "thread_cap_source": "env",
+  "build_thread_cap": 2
+ },
+ "identity": {
+  "spec_sha256": "57a0e81b28050c64e38096c8d72e7c9ffab7edccdfca823c8015e1d662996dc1",
+  "inputs_sha256": "fc2ca38bc9b63dcac0ffa5a03cee280ba09a18734a4c3385888aad7eef6f7c23",
+  "tools": {
+   "flow": {
+    "version": "0.1.0",
+    "commit": "86e26d19504f45742bedcab9f498dc9bf699aa2e",
+    "path": "/opt/adk-tools/staging/packaging-flow/src/packaging_flow"
+   },
+   "chiplet_system": {
+    "version": "1.1.0",
+    "commit": "3ee25a3e743f8617794fbc9227a17f9894fdde06",
+    "path": "/opt/adk-tools/staging/chiplet-spec/description/src/chiplet_system_description"
+   },
+   "interposer_pnr": {
+    "version": "0.6.0.dev0",
+    "commit": "b343bc4dfe4119519124ec4ac2dca0ada4273ffb",
+    "path": "/opt/adk-tools/staging/interposer-pnr/src/interposer_pnr"
+   },
+   "die_contract_reader": {
+    "release": "1.44.0",
+    "capability": 5,
+    "path": "/opt/adk-tools/staging/chiplet-spec/reference/python/chiplet_format_io/die_contract.py"
+   },
+   "python": "3.12.3",
+   "descriptor": {
+    "name": "ihp_sg13g2_intm4tm2_rdl2",
+    "path": "/opt/adk-tools/staging/interposer-pnr/src/interposer_pnr/descriptors/ihp_sg13g2_intm4tm2_rdl2.routing_tech.json",
+    "sha256": "d4da4eb320562d1b7128ce7529f99d05e16eb38950cf4860398451533fe2cc28"
+   },
+   "engine": {
+    "interpreter": "/opt/adk-tools/venv/bin/python3",
+    "adk_root": "/opt/adk-tools/adk",
+    "interconnect_pdk_root": "/work/two_die_sigma_delta_gf180/inputs/registry/interconnect_pdk",
+    "interposer_pdk_root": "/opt/adk-tools/OpenIntM4TM2",
+    "rule_params": {
+     "path": "/opt/adk-tools/adk/config/rule_params.json",
+     "sha256": "cf95da5d52486e70b9cac2879a13122ec9c6e1040f59a905fa7240e3bab484ad",
+     "version": "0.3.0"
+    },
+    "interconnect_methods": {
+     "path": "/work/two_die_sigma_delta_gf180/inputs/registry/interconnect_pdk/manifest/interconnect_methods.json",
+     "sha256": "eb3ff62df9aae35d3263cba41353c869915fa36a3714db0430278913fc983bcc",
+     "version": "1.2"
+    },
+    "intm4tm2_stack": {
+     "path": "/opt/adk-tools/OpenIntM4TM2/libs.tech/intm4tm2_stack.json",
+     "sha256": "46a5879540ece79cec3267975a29af51d617e81fb77e358dfd5af67452d24117",
+     "version": "1.1"
+    }
+   },
+   "assembly_lvs": {
+    "executable": "/usr/local/bin/assembly-lvs",
+    "sha256": "55135bee0a07a36dda736dbda4e7965f4b7020a4661278ccd9162d0c42303e0f"
+   }
+  },
+  "thread_cap": 2,
+  "build_thread_cap": 2,
+  "tier": "full",
+  "pdk_bindings": null,
+  "tools_sha256": "c002087d2d263de1b629c3d526bc0895e62464ef5ef9d60eae165242881c2388"
+ },
+ "verification": {
+  "root": "verification",
+  "project_id": "two_die_sigma_delta_gf180",
+  "environment": "docker",
+  "tools_sha256": "c002087d2d263de1b629c3d526bc0895e62464ef5ef9d60eae165242881c2388",
+  "environ": {
+   "variables": {
+    "COSIM_DEVSHELL": "/opt/adk-tools/cosim-devshell",
+    "INTERPOSER_PDK_ROOT": "/opt/adk-tools/OpenIntM4TM2",
+    "PDK_ROOT": "/opt/adk-tools/IHP-Open-PDK"
+   },
+   "klayout_path": [
+    "/opt/adk-tools/OpenIntM4TM2/libs.tech/klayout"
+   ]
+  },
+  "view_store": {
+   "path": "/opt/adk-tools/die-views",
+   "tree_sha256": "890af975f9296c25203d32e2ed278f09a203dc5e8e3222dfa32b23eb65b0b2f8",
+   "from": "--view-store"
+  }
+ },
+ "state": "completed",
+ "halts": [
+  {
+   "kind": "GatePending",
+   "stage": "halt:die",
+   "message": "halt:die: gate die:U1 is unsigned; run packaging-flow verify-sign /work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z --gate die:U1, then resume",
+   "at": "2026-12-27T05:58:43.325242+00:00"
+  },
+  {
+   "kind": "GatePending",
+   "stage": "halt:interposer",
+   "message": "halt:interposer: gate interposer is unsigned; the routed interposer is ready for review. Open it with packaging-flow verify-open /work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z layout interposer.layout, review it, and sign with verify-sign. Run packaging-flow verify-sign /work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z --gate interposer, then resume",
+   "at": "2026-12-27T06:03:00.411716+00:00"
+  },
+  {
+   "kind": "GatePending",
+   "stage": "halt:assembly",
+   "message": "halt:assembly: gate assembly is unsigned; run packaging-flow verify-sign /work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z --gate assembly, then resume",
+   "at": "2026-12-27T06:08:07.818279+00:00"
+  },
+  {
+   "kind": "GatePending",
+   "stage": "halt:external",
+   "message": "halt:external: gate external is unsigned; run packaging-flow verify-sign /work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z --gate external, then resume",
+   "at": "2026-12-27T06:11:05.817343+00:00"
+  }
+ ],
+ "external_inputs": [
+  {
+   "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/die-contract.json",
+   "sha256": "c743ad684564e84cb21f092912709991fb0a7406a62018dee3c4ba0c8f1b3a20"
+  },
+  {
+   "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/pins.json",
+   "sha256": "470f115b915303be0ac560ba54b2c76778d2960dc140eed9238fb578e5d96ad6"
+  },
+  {
+   "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/layout.gds",
+   "sha256": "c3ae28b1c9d51befba6672f7ae4010cbccc860f2615a06305bb86c69e1df233e"
+  },
+  {
+   "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/build-record.json",
+   "sha256": "d58f350acbaa9045f3d8e5ef8216a6f00fdbfc7e78fd91bbf3d9440babae9329"
+  },
+  {
+   "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/die-contract.json",
+   "sha256": "08f64fed6faabd0f078df051a1cfd4f52886b984c76f71ad73dc0618affd5d65"
+  },
+  {
+   "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/pins.json",
+   "sha256": "7543389a0d0b221108ca7ff261fff8fa10ceedfaad533178e7f6cdb6c842efe4"
+  },
+  {
+   "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/layout.gds",
+   "sha256": "f536330fde4f5afe7bb8658fa9a456d6cc0faabc667c0b8dfcca10ed5e9b254b"
+  },
+  {
+   "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/build-record.json",
+   "sha256": "da65313805a4bff6a61b280aa0f31a08c43990339f2f7c6b8bdfd3f003798347"
+  },
+  {
+   "path": "/opt/adk-tools/OpenIntM4TM2/libs.tech/adk/profiles/intm4tm2_wire_bond_v0.json",
+   "sha256": "9784dab6e5d64c3f07c11242d428abd62718c9113bbfbd82201217e42d08a86a"
+  },
+  {
+   "path": "/opt/adk-tools/OpenIntM4TM2/libs.tech/klayout/tech/drc/rule_decks/interposer_tech_default.json",
+   "sha256": "3ffe436b68484df57029cc52ef9cbfdd86535f55fd63f8ab11c067663a5d4af2"
+  },
+  {
+   "path": "/opt/adk-tools/OpenIntM4TM2/libs.tech/klayout/tech/intm4tm2.lyp",
+   "sha256": "96fe744ba8ed4817a7e79800d68027d4782b649c208d9996b5de4a6fd6c823d8"
+  },
+  {
+   "path": "/opt/adk-tools/adk/config/rule_params.json",
+   "sha256": "cf95da5d52486e70b9cac2879a13122ec9c6e1040f59a905fa7240e3bab484ad"
+  }
+ ],
+ "stages": [
+  {
+   "id": "spec",
+   "command": null,
+   "cwd": null,
+   "started": "2026-12-27T05:56:39.857903+00:00",
+   "ended": "2026-12-27T05:56:39.883980+00:00",
+   "exit_code": 0,
+   "process_exit_code": null,
+   "inputs": [],
+   "outputs": [
+    {
+     "path": "out/interposer_drc/baseline.json",
+     "sha256": "58227c5ce5c0b49a9eceaea5c94a35eb3ab5b6611782cdbe229070f5fb952a10"
+    },
+    {
+     "path": "spec/system.chiplet",
+     "sha256": "57a0e81b28050c64e38096c8d72e7c9ffab7edccdfca823c8015e1d662996dc1"
+    }
+   ],
+   "facts": {},
+   "row_key_version": "row-key/1",
+   "key": "07ca3210cad4bddc2de9737638f8c5c2a8e3ef586527b352b8dc780954bd187d",
+   "reads": "06010f8a94af1fca8a98d0522374be6822952af247b7d91aaf8034ce9ecbffcd",
+   "key_by": {
+    "argv": "value",
+    "cwd": "value",
+    "declaration": "value",
+    "environ:COSIM_DEVSHELL": "value",
+    "environ:INTERPOSER_PDK_ROOT": "value",
+    "environ:KLAYOUT_HOME": "value",
+    "environ:KLAYOUT_PATH": "value",
+    "environ:PDK_ROOT": "value",
+    "program": "value",
+    "tier": "value",
+    "tree:flow": "identity"
+   }
+  },
+  {
+   "id": "elaborate",
+   "command": null,
+   "cwd": null,
+   "started": "2026-12-27T05:56:39.907315+00:00",
+   "ended": "2026-12-27T05:56:39.938999+00:00",
+   "exit_code": 0,
+   "process_exit_code": null,
+   "inputs": [],
+   "outputs": [
+    {
+     "path": "design.chiplet",
+     "sha256": "b510ea6c1df53ee650a8358fa4e1f345c91c3309d338291e9172ce6aaf5c7076"
+    }
+   ],
+   "facts": {},
+   "row_key_version": "row-key/1",
+   "key": "d26c627e05fbb34f1429544672d21d3576fe943bf147342f6e956d6471324e97",
+   "reads": "456b51bec3deec3dc56502da45f31b5b11856d7a891f94f37ead4cdfddc45563",
+   "key_by": {
+    "argv": "value",
+    "cwd": "value",
+    "declaration": "value",
+    "environ:COSIM_DEVSHELL": "value",
+    "environ:INTERPOSER_PDK_ROOT": "value",
+    "environ:KLAYOUT_HOME": "value",
+    "environ:KLAYOUT_PATH": "value",
+    "environ:PDK_ROOT": "value",
+    "program": "value",
+    "tier": "value",
+    "tree:flow": "identity"
+   }
+  },
+  {
+   "id": "terminals",
+   "command": null,
+   "cwd": null,
+   "started": "2026-12-27T05:56:39.977709+00:00",
+   "ended": "2026-12-27T05:56:40.023455+00:00",
+   "exit_code": 0,
+   "process_exit_code": null,
+   "inputs": [
+    {
+     "path": "/opt/adk-tools/OpenIntM4TM2/libs.tech/adk/profiles/intm4tm2_wire_bond_v0.json",
+     "sha256": "9784dab6e5d64c3f07c11242d428abd62718c9113bbfbd82201217e42d08a86a",
+     "produced_by": "external"
+    },
+    {
+     "path": "/opt/adk-tools/OpenIntM4TM2/libs.tech/klayout/tech/drc/rule_decks/interposer_tech_default.json",
+     "sha256": "3ffe436b68484df57029cc52ef9cbfdd86535f55fd63f8ab11c067663a5d4af2",
+     "produced_by": "external"
+    },
+    {
+     "path": "/opt/adk-tools/OpenIntM4TM2/libs.tech/klayout/tech/intm4tm2.lyp",
+     "sha256": "96fe744ba8ed4817a7e79800d68027d4782b649c208d9996b5de4a6fd6c823d8",
+     "produced_by": "external"
+    },
+    {
+     "path": "/opt/adk-tools/adk/config/rule_params.json",
+     "sha256": "cf95da5d52486e70b9cac2879a13122ec9c6e1040f59a905fa7240e3bab484ad",
+     "produced_by": "external"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "terminals/profile.resolved.json",
+     "sha256": "9ab2406ed1b9a5d5261928317e29da7d0ccd8043a18841ef99fcebeb69cf3e09"
+    },
+    {
+     "path": "terminals/findings.json",
+     "sha256": "ef2e7e04d1d57609eb0115bc2335634f546dd4adc3ac1fd50403402693671cab"
+    }
+   ],
+   "facts": {
+    "profile": "intm4tm2_wire_bond_v0",
+    "findings": "0"
+   },
+   "row_key_version": "row-key/1",
+   "key": "ad3e13c79396068a5757aeabd6236bf3d8042efccd0d7e3fc4d1f7f3a70b630e",
+   "reads": "7677461bb4e741d09480d850f1de20f7c16bb3a353119bc04d6059a55ad8c097",
+   "key_by": {
+    "argv": "value",
+    "cwd": "value",
+    "declaration": "value",
+    "environ:COSIM_DEVSHELL": "value",
+    "environ:INTERPOSER_PDK_ROOT": "value",
+    "environ:KLAYOUT_HOME": "value",
+    "environ:KLAYOUT_PATH": "value",
+    "environ:PDK_ROOT": "value",
+    "input:/opt/adk-tools/OpenIntM4TM2/libs.tech/adk/profiles/intm4tm2_wire_bond_v0.json": "recorded",
+    "input:/opt/adk-tools/OpenIntM4TM2/libs.tech/klayout/tech/drc/rule_decks/interposer_tech_default.json": "recorded",
+    "input:/opt/adk-tools/OpenIntM4TM2/libs.tech/klayout/tech/intm4tm2.lyp": "recorded",
+    "input:/opt/adk-tools/adk/config/rule_params.json": "recorded",
+    "program": "value",
+    "tier": "value",
+    "tree:flow": "identity"
+   }
+  },
+  {
+   "id": "admit:U1",
+   "command": null,
+   "cwd": null,
+   "started": "2026-12-27T05:56:40.053003+00:00",
+   "ended": "2026-12-27T05:56:40.424722+00:00",
+   "exit_code": 0,
+   "process_exit_code": null,
+   "inputs": [
+    {
+     "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/die-contract.json",
+     "sha256": "c743ad684564e84cb21f092912709991fb0a7406a62018dee3c4ba0c8f1b3a20",
+     "produced_by": "external"
+    },
+    {
+     "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/pins.json",
+     "sha256": "470f115b915303be0ac560ba54b2c76778d2960dc140eed9238fb578e5d96ad6",
+     "produced_by": "external"
+    },
+    {
+     "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/layout.gds",
+     "sha256": "c3ae28b1c9d51befba6672f7ae4010cbccc860f2615a06305bb86c69e1df233e",
+     "produced_by": "external"
+    },
+    {
+     "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/build-record.json",
+     "sha256": "d58f350acbaa9045f3d8e5ef8216a6f00fdbfc7e78fd91bbf3d9440babae9329",
+     "produced_by": "external"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "abstract/U1_abstract.gds",
+     "sha256": "4419c1bfc2dc3bfe3e0d136b37b4b7454c3a07d293b5af222dd50a6608da6a63"
+    }
+   ],
+   "facts": {
+    "top_cell": "SD_CORE_BONDPAD",
+    "die_box_um": "1000.0 x 1000.0",
+    "terminals": "15",
+    "contract_version": "1.1",
+    "process_pdk": "gf180mcuD",
+    "process_pdk_version": "77cb86086e6bcded39e5e3f2d25ab234b6cdee65",
+    "process_technology": "gf180mcu",
+    "build_pdk_inputs_sha256": "\"86c32ba29471403324994a6cf68381c94c3d526fb14777e2c2b33e56a05752ba\"",
+    "build_pdk": "gf180mcuD",
+    "reader_release": "1.44.0",
+    "reader_capability": "5",
+    "build_status": "\"built-not-qualified\"",
+    "build_qualified": "false",
+    "level1": "met",
+    "level1_detail": "state_gds not_checked:ports",
+    "frame_dbu_um": "0.001",
+    "frame_top_cell": "SD_CORE_BONDPAD",
+    "frame_bbox_dbu": "[0, 0, 1000000, 1000000]",
+    "frame_klayout": "0.30.5",
+    "openings_compared": "15",
+    "openings_other_pieces": "{\"37/0\": 1}",
+    "pad_names": "checked",
+    "pad_names_compared": "15",
+    "abstract_window": "2000"
+   },
+   "row_key_version": "row-key/1",
+   "key": "91479be6e975ac8917c2e94f6c02fd9ed71243218a95e6beed783ce32dac0993",
+   "reads": "13606fa7cb1c9d5955bf389644310f5fa17a6441d6da62482bbcb0690ce01855",
+   "key_by": {
+    "argv": "value",
+    "cwd": "value",
+    "declaration": "value",
+    "environ:COSIM_DEVSHELL": "value",
+    "environ:INTERPOSER_PDK_ROOT": "value",
+    "environ:KLAYOUT_HOME": "value",
+    "environ:KLAYOUT_PATH": "value",
+    "environ:PDK_ROOT": "value",
+    "input:/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/build-record.json": "content",
+    "input:/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/die-contract.json": "content",
+    "input:/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/layout.gds": "content",
+    "input:/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/pins.json": "content",
+    "program": "value",
+    "tier": "value",
+    "tree:flow": "identity"
+   }
+  },
+  {
+   "id": "admit:U2",
+   "command": null,
+   "cwd": null,
+   "started": "2026-12-27T05:56:41.346094+00:00",
+   "ended": "2026-12-27T05:56:42.109439+00:00",
+   "exit_code": 0,
+   "process_exit_code": null,
+   "inputs": [
+    {
+     "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/die-contract.json",
+     "sha256": "08f64fed6faabd0f078df051a1cfd4f52886b984c76f71ad73dc0618affd5d65",
+     "produced_by": "external"
+    },
+    {
+     "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/pins.json",
+     "sha256": "7543389a0d0b221108ca7ff261fff8fa10ceedfaad533178e7f6cdb6c842efe4",
+     "produced_by": "external"
+    },
+    {
+     "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/layout.gds",
+     "sha256": "f536330fde4f5afe7bb8658fa9a456d6cc0faabc667c0b8dfcca10ed5e9b254b",
+     "produced_by": "external"
+    },
+    {
+     "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/build-record.json",
+     "sha256": "da65313805a4bff6a61b280aa0f31a08c43990339f2f7c6b8bdfd3f003798347",
+     "produced_by": "external"
+    }
+   ],
+   "outputs": [],
+   "facts": {
+    "top_cell": "SD_AFE_BONDPAD",
+    "die_box_um": "1000.0 x 1000.0",
+    "terminals": "13",
+    "contract_version": "1.1",
+    "process_pdk": "ihp-sg13g2",
+    "process_pdk_version": "22f43352dd8219f9007eb659e422e0d5fe28c5fb",
+    "process_technology": "sg13g2",
+    "build_pdk_inputs_sha256": "\"0a254b9080fec5eebe4d1058a0b5972e2f0099c0d793962c52c74c4b978d9e47\"",
+    "build_pdk": "ihp-sg13g2",
+    "reader_release": "1.44.0",
+    "reader_capability": "5",
+    "build_status": "\"built-not-qualified\"",
+    "build_qualified": "false",
+    "level1": "met",
+    "level1_detail": "fill_flattened",
+    "pad_names": "checked",
+    "pad_names_compared": "13"
+   },
+   "row_key_version": "row-key/1",
+   "key": "34ffa8ca12133f8359d6c5366a6d587d4f4661e82572b679f9cccfd5960079f0",
+   "reads": "13606fa7cb1c9d5955bf389644310f5fa17a6441d6da62482bbcb0690ce01855",
+   "key_by": {
+    "argv": "value",
+    "cwd": "value",
+    "declaration": "value",
+    "environ:COSIM_DEVSHELL": "value",
+    "environ:INTERPOSER_PDK_ROOT": "value",
+    "environ:KLAYOUT_HOME": "value",
+    "environ:KLAYOUT_PATH": "value",
+    "environ:PDK_ROOT": "value",
+    "input:/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/build-record.json": "content",
+    "input:/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/die-contract.json": "content",
+    "input:/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/layout.gds": "content",
+    "input:/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/pins.json": "content",
+    "program": "value",
+    "tier": "value",
+    "tree:flow": "identity"
+   }
+  },
+  {
+   "id": "cosim-select",
+   "command": [
+    "/opt/adk-tools/venv/bin/chiplet-cosim",
+    "select",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run",
+    "--view-store",
+    "/opt/adk-tools/die-views"
+   ],
+   "cwd": "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run",
+   "started": "2026-12-27T05:56:42.645681+00:00",
+   "ended": "2026-12-27T05:56:43.850058+00:00",
+   "exit_code": 0,
+   "process_exit_code": 4,
+   "inputs": [
+    {
+     "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/build-record.json",
+     "sha256": "da65313805a4bff6a61b280aa0f31a08c43990339f2f7c6b8bdfd3f003798347",
+     "produced_by": "external"
+    },
+    {
+     "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/die-contract.json",
+     "sha256": "08f64fed6faabd0f078df051a1cfd4f52886b984c76f71ad73dc0618affd5d65",
+     "produced_by": "external"
+    },
+    {
+     "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/layout.gds",
+     "sha256": "f536330fde4f5afe7bb8658fa9a456d6cc0faabc667c0b8dfcca10ed5e9b254b",
+     "produced_by": "external"
+    },
+    {
+     "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/pins.json",
+     "sha256": "7543389a0d0b221108ca7ff261fff8fa10ceedfaad533178e7f6cdb6c842efe4",
+     "produced_by": "external"
+    },
+    {
+     "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/build-record.json",
+     "sha256": "d58f350acbaa9045f3d8e5ef8216a6f00fdbfc7e78fd91bbf3d9440babae9329",
+     "produced_by": "external"
+    },
+    {
+     "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/die-contract.json",
+     "sha256": "c743ad684564e84cb21f092912709991fb0a7406a62018dee3c4ba0c8f1b3a20",
+     "produced_by": "external"
+    },
+    {
+     "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/layout.gds",
+     "sha256": "c3ae28b1c9d51befba6672f7ae4010cbccc860f2615a06305bb86c69e1df233e",
+     "produced_by": "external"
+    },
+    {
+     "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/pins.json",
+     "sha256": "470f115b915303be0ac560ba54b2c76778d2960dc140eed9238fb578e5d96ad6",
+     "produced_by": "external"
+    },
+    {
+     "path": "design.chiplet",
+     "sha256": "b510ea6c1df53ee650a8358fa4e1f345c91c3309d338291e9172ce6aaf5c7076",
+     "produced_by": "elaborate"
+    }
+   ],
+   "outputs": [],
+   "facts": {
+    "inputs_sha256": "ad1a28fa93244929d270c49a6692cb1e41f875c40ca27007d556388c8f1c5d70",
+    "view_store_sha256": "890af975f9296c25203d32e2ed278f09a203dc5e8e3222dfa32b23eb65b0b2f8",
+    "variables": {
+     "COSIM_DEVSHELL": "/opt/adk-tools/cosim-devshell"
+    },
+    "select_exit": 4,
+    "stdout_sha256": "4f8b21d6ba68839961a398a6849742bcec7f54387277248fea5f575a115ee05d",
+    "answer": "not_covered",
+    "why": null
+   },
+   "row_key_version": "row-key/1",
+   "key": "e74c45335bedff8cbf6ee70d62e7eb3ffb4cb0b693a6ac41bc64faed91fe1c71",
+   "reads": "9e38803c3ad40f47094c4530ff4943e71db5fe498f4dcf37cf77a77d4f218c44",
+   "key_by": {
+    "argv": "value",
+    "cwd": "value",
+    "declaration": "value",
+    "environ:COSIM_DEVSHELL": "value",
+    "environ:INTERPOSER_PDK_ROOT": "value",
+    "environ:KLAYOUT_HOME": "value",
+    "environ:KLAYOUT_PATH": "value",
+    "environ:PDK_ROOT": "value",
+    "input:/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/build-record.json": "content",
+    "input:/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/die-contract.json": "content",
+    "input:/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/layout.gds": "content",
+    "input:/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/pins.json": "content",
+    "input:/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/build-record.json": "content",
+    "input:/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/die-contract.json": "content",
+    "input:/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/layout.gds": "content",
+    "input:/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/pins.json": "content",
+    "input:design.chiplet": "content",
+    "program": "value",
+    "tier": "value",
+    "tool:chiplet-cosim": "table"
+   }
+  },
+  {
+   "id": "halt:die",
+   "command": null,
+   "cwd": null,
+   "started": "2026-12-27T05:59:32.752296+00:00",
+   "ended": "2026-12-27T05:59:34.166792+00:00",
+   "exit_code": 0,
+   "process_exit_code": null,
+   "inputs": [],
+   "outputs": [],
+   "facts": {
+    "signing_version": "2"
+   },
+   "row_key_version": "row-key/1",
+   "key": "dcf686297c9c1e550e862c03a51837c3f6a61268833e29fd1354be7dd00e71e9",
+   "reads": "0e55f96a4781f18911297abc4d88128aa6c2029274055993bf4aaff694766391",
+   "key_by": {
+    "argv": "value",
+    "cwd": "value",
+    "declaration": "value",
+    "environ:COSIM_DEVSHELL": "value",
+    "environ:INTERPOSER_PDK_ROOT": "value",
+    "environ:KLAYOUT_HOME": "value",
+    "environ:KLAYOUT_PATH": "value",
+    "environ:PDK_ROOT": "value",
+    "program": "value",
+    "tier": "value",
+    "tree:flow": "identity"
+   }
+  },
+  {
+   "id": "place-check",
+   "command": [
+    "/opt/adk-tools/venv/bin/python3",
+    "-m",
+    "interposer_pnr",
+    "--adk-root",
+    "/opt/adk-tools/adk",
+    "--interconnect-pdk-root",
+    "/work/two_die_sigma_delta_gf180/inputs/registry/interconnect_pdk",
+    "--interposer-pdk-root",
+    "/opt/adk-tools/OpenIntM4TM2",
+    "place-check",
+    "--chiplet",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/design.chiplet",
+    "--pins",
+    "U1=/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/pins.json",
+    "--pins",
+    "U2=/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/pins.json",
+    "--out",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/pnr/placement.json"
+   ],
+   "cwd": "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run",
+   "started": "2026-12-27T05:59:34.607546+00:00",
+   "ended": "2026-12-27T05:59:35.478881+00:00",
+   "exit_code": 0,
+   "process_exit_code": 0,
+   "inputs": [
+    {
+     "path": "design.chiplet",
+     "sha256": "b510ea6c1df53ee650a8358fa4e1f345c91c3309d338291e9172ce6aaf5c7076",
+     "produced_by": "elaborate"
+    },
+    {
+     "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/pins.json",
+     "sha256": "470f115b915303be0ac560ba54b2c76778d2960dc140eed9238fb578e5d96ad6",
+     "produced_by": "external"
+    },
+    {
+     "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/pins.json",
+     "sha256": "7543389a0d0b221108ca7ff261fff8fa10ceedfaad533178e7f6cdb6c842efe4",
+     "produced_by": "external"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "pnr/placement.json",
+     "sha256": "4de640849239dd733e47fd0e772f767f742cd845b83337e65fc8e7a8414eed70"
+    }
+   ],
+   "facts": {
+    "rules_source": "live"
+   },
+   "row_key_version": "row-key/1",
+   "key": "11ac9de9e14ebc0bcf70167e0b456aec9ecdfad1bcbe61ade39c7e690d3565fb",
+   "reads": "3632f1e09e3198a528bf2feb740dfb6ae97e02df9e8e17148f0785ed0126cef5",
+   "key_by": {
+    "argv": "value",
+    "cwd": "value",
+    "declaration": "value",
+    "environ:COSIM_DEVSHELL": "value",
+    "environ:INTERPOSER_PDK_ROOT": "value",
+    "environ:KLAYOUT_HOME": "value",
+    "environ:KLAYOUT_PATH": "value",
+    "environ:PDK_ROOT": "value",
+    "input:/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/pins.json": "content",
+    "input:/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/pins.json": "content",
+    "input:design.chiplet": "content",
+    "path:/work/two_die_sigma_delta_gf180/inputs/registry/interconnect_pdk": "start",
+    "program": "value",
+    "tier": "value",
+    "tool:python": "table",
+    "tree:adk": "start",
+    "tree:interposer": "start",
+    "tree:interposer_pnr": "identity"
+   },
+   "start_entry": 0
+  },
+  {
+   "id": "bumps",
+   "command": [
+    "/opt/adk-tools/venv/bin/python3",
+    "-m",
+    "interposer_pnr",
+    "--adk-root",
+    "/opt/adk-tools/adk",
+    "--interconnect-pdk-root",
+    "/work/two_die_sigma_delta_gf180/inputs/registry/interconnect_pdk",
+    "--interposer-pdk-root",
+    "/opt/adk-tools/OpenIntM4TM2",
+    "bumps",
+    "--chiplet",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/design.chiplet",
+    "--pins",
+    "U1=/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/pins.json",
+    "--pins",
+    "U2=/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/pins.json",
+    "--out",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/pnr/bumps.json"
+   ],
+   "cwd": "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run",
+   "started": "2026-12-27T05:59:35.995173+00:00",
+   "ended": "2026-12-27T05:59:37.000383+00:00",
+   "exit_code": 0,
+   "process_exit_code": 0,
+   "inputs": [
+    {
+     "path": "design.chiplet",
+     "sha256": "b510ea6c1df53ee650a8358fa4e1f345c91c3309d338291e9172ce6aaf5c7076",
+     "produced_by": "elaborate"
+    },
+    {
+     "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/pins.json",
+     "sha256": "470f115b915303be0ac560ba54b2c76778d2960dc140eed9238fb578e5d96ad6",
+     "produced_by": "external"
+    },
+    {
+     "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/pins.json",
+     "sha256": "7543389a0d0b221108ca7ff261fff8fa10ceedfaad533178e7f6cdb6c842efe4",
+     "produced_by": "external"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "pnr/bumps.json",
+     "sha256": "6023c18ce05fb9330f3901d45155f040c15b2f99041a7067ebca0121f0920a15"
+    }
+   ],
+   "facts": {
+    "rules_source": "live"
+   },
+   "row_key_version": "row-key/1",
+   "key": "a7e554bb5a3b815259b0ff72912feac205d1f8bed9269866526b62345e8e6cda",
+   "reads": "61afb3c0b43b3f37ca4fd5f5bb4bc1e98256937d16d63f8fe9d3e8362a67cc0b",
+   "key_by": {
+    "argv": "value",
+    "cwd": "value",
+    "declaration": "value",
+    "input:/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/pins.json": "content",
+    "input:/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/pins.json": "content",
+    "input:design.chiplet": "content",
+    "path:/work/two_die_sigma_delta_gf180/inputs/registry/interconnect_pdk": "start",
+    "program": "value",
+    "tier": "value",
+    "tool:python": "table",
+    "tree:adk": "start",
+    "tree:chiplet-spec": "start",
+    "tree:interposer": "start",
+    "tree:interposer_pnr": "identity"
+   },
+   "start_entry": 0
+  },
+  {
+   "id": "route",
+   "command": [
+    "/opt/adk-tools/venv/bin/python3",
+    "-m",
+    "interposer_pnr",
+    "--adk-root",
+    "/opt/adk-tools/adk",
+    "--interconnect-pdk-root",
+    "/work/two_die_sigma_delta_gf180/inputs/registry/interconnect_pdk",
+    "--interposer-pdk-root",
+    "/opt/adk-tools/OpenIntM4TM2",
+    "route",
+    "--chiplet",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/design.chiplet",
+    "--tech",
+    "ihp_sg13g2_intm4tm2_rdl2",
+    "--bumps",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/pnr/bumps.json",
+    "--work-dir",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/pnr/work",
+    "--out",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/pnr/traces.json",
+    "--report",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/pnr/route.json",
+    "--log",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/pnr/openroad.log"
+   ],
+   "cwd": "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run",
+   "started": "2026-12-27T05:59:37.478754+00:00",
+   "ended": "2026-12-27T05:59:51.732460+00:00",
+   "exit_code": 0,
+   "process_exit_code": 0,
+   "inputs": [
+    {
+     "path": "design.chiplet",
+     "sha256": "b510ea6c1df53ee650a8358fa4e1f345c91c3309d338291e9172ce6aaf5c7076",
+     "produced_by": "elaborate"
+    },
+    {
+     "path": "pnr/bumps.json",
+     "sha256": "6023c18ce05fb9330f3901d45155f040c15b2f99041a7067ebca0121f0920a15",
+     "produced_by": "bumps"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "pnr/traces.json",
+     "sha256": "29130c9783457896a8efcc1036181475899c78ce3b61fa49e6ab51fc8adaef81"
+    },
+    {
+     "path": "pnr/route.json",
+     "sha256": "e44b4302cbffc0172a369082fccd223fca92919dab815eebe44c2e4fbf21c510"
+    },
+    {
+     "path": "pnr/openroad.log",
+     "sha256": "8a5b1cb19ffcc24653d7183f95f3639169c351301a6ba7374f9a04eee4efcbb0"
+    },
+    {
+     "path": "pnr/work/cf_two_die_sigma_delta_gf180.routed.def",
+     "sha256": "54fcde2dbc23f00b3c26a51b32a23cbfd346ff7451645f2c642d3f8d5cc65b1a"
+    }
+   ],
+   "facts": {
+    "fully_routed": "true",
+    "rules_source": "live"
+   },
+   "row_key_version": "row-key/1",
+   "key": "107667cea871a791de428e16280d5ced661db4275ce5de2792550bf5e8d78356",
+   "reads": "7bea51d7f138fb375440ee2f8df6e69f0e75806697bce31e1e53674f5f161dd9",
+   "key_by": {
+    "argv": "value",
+    "cwd": "value",
+    "declaration": "value",
+    "environ:COSIM_DEVSHELL": "value",
+    "environ:INTERPOSER_PDK_ROOT": "value",
+    "environ:KLAYOUT_HOME": "value",
+    "environ:KLAYOUT_PATH": "value",
+    "environ:PDK_ROOT": "value",
+    "input:design.chiplet": "content",
+    "input:pnr/bumps.json": "content",
+    "path:/work/two_die_sigma_delta_gf180/inputs/registry/interconnect_pdk": "start",
+    "program": "value",
+    "tier": "value",
+    "tool:openroad": "table",
+    "tool:python": "table",
+    "tree:adk": "start",
+    "tree:interposer": "start",
+    "tree:interposer_pnr": "identity"
+   },
+   "start_entry": 0
+  },
+  {
+   "id": "routed-geometry",
+   "command": [
+    "/opt/adk-tools/venv/bin/python3",
+    "-m",
+    "interposer_pnr",
+    "--adk-root",
+    "/opt/adk-tools/adk",
+    "--interconnect-pdk-root",
+    "/work/two_die_sigma_delta_gf180/inputs/registry/interconnect_pdk",
+    "--interposer-pdk-root",
+    "/opt/adk-tools/OpenIntM4TM2",
+    "routed-geometry",
+    "--traces",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/pnr/traces.json",
+    "--tech",
+    "ihp_sg13g2_intm4tm2_rdl2",
+    "--chiplet",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/design.chiplet",
+    "--bumps",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/pnr/bumps.json",
+    "--pins",
+    "U1=/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/pins.json",
+    "--pins",
+    "U2=/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/pins.json",
+    "--out",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/pnr/routed-geometry.json",
+    "--io-pads-out",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/pnr/routed-io-pads.json",
+    "--layout",
+    "U1=../../run/abstract/U1_abstract.gds",
+    "--layout",
+    "U2=../../../../inputs/dies/SD_AFE_BONDPAD/layout.gds",
+    "--board-relative-layout"
+   ],
+   "cwd": "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run",
+   "started": "2026-12-27T05:59:52.180713+00:00",
+   "ended": "2026-12-27T05:59:53.102075+00:00",
+   "exit_code": 0,
+   "process_exit_code": 0,
+   "inputs": [
+    {
+     "path": "pnr/traces.json",
+     "sha256": "29130c9783457896a8efcc1036181475899c78ce3b61fa49e6ab51fc8adaef81",
+     "produced_by": "route"
+    },
+    {
+     "path": "design.chiplet",
+     "sha256": "b510ea6c1df53ee650a8358fa4e1f345c91c3309d338291e9172ce6aaf5c7076",
+     "produced_by": "elaborate"
+    },
+    {
+     "path": "pnr/bumps.json",
+     "sha256": "6023c18ce05fb9330f3901d45155f040c15b2f99041a7067ebca0121f0920a15",
+     "produced_by": "bumps"
+    },
+    {
+     "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/pins.json",
+     "sha256": "470f115b915303be0ac560ba54b2c76778d2960dc140eed9238fb578e5d96ad6",
+     "produced_by": "external"
+    },
+    {
+     "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/pins.json",
+     "sha256": "7543389a0d0b221108ca7ff261fff8fa10ceedfaad533178e7f6cdb6c842efe4",
+     "produced_by": "external"
+    },
+    {
+     "path": "abstract/U1_abstract.gds",
+     "sha256": "4419c1bfc2dc3bfe3e0d136b37b4b7454c3a07d293b5af222dd50a6608da6a63",
+     "produced_by": "admit:U1"
+    },
+    {
+     "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/layout.gds",
+     "sha256": "f536330fde4f5afe7bb8658fa9a456d6cc0faabc667c0b8dfcca10ed5e9b254b",
+     "produced_by": "external"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "pnr/routed-geometry.json",
+     "sha256": "3ee64836f03fbb80014693e6adb7d4fa9b323c54802a603b2247c5eadc5c8535"
+    },
+    {
+     "path": "pnr/routed-io-pads.json",
+     "sha256": "75637ab0bb22f83106c79c0eb540ab76644eaf795571cfd5fc95fa6ee9d300d4"
+    }
+   ],
+   "facts": {},
+   "row_key_version": "row-key/1",
+   "key": "ae95a861c6869ad56fc4156229a1b70174403258928642fba783bd7710dd35cc",
+   "reads": "34a9a94bc7044f61c06cfdde93768abd61d8683625c1a8ee2d49bc3d7d999434",
+   "key_by": {
+    "argv": "value",
+    "cwd": "value",
+    "declaration": "value",
+    "environ:COSIM_DEVSHELL": "value",
+    "environ:INTERPOSER_PDK_ROOT": "value",
+    "environ:KLAYOUT_HOME": "value",
+    "environ:KLAYOUT_PATH": "value",
+    "environ:PDK_ROOT": "value",
+    "input:/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/layout.gds": "content",
+    "input:/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/pins.json": "content",
+    "input:/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/pins.json": "content",
+    "input:abstract/U1_abstract.gds": "content",
+    "input:design.chiplet": "content",
+    "input:pnr/bumps.json": "content",
+    "input:pnr/traces.json": "content",
+    "path:/work/two_die_sigma_delta_gf180/inputs/registry/interconnect_pdk": "start",
+    "program": "value",
+    "tier": "value",
+    "tool:python": "table",
+    "tree:adk": "start",
+    "tree:interposer": "start",
+    "tree:interposer_pnr": "identity"
+   },
+   "start_entry": 0
+  },
+  {
+   "id": "net-pins",
+   "command": null,
+   "cwd": null,
+   "started": "2026-12-27T05:59:53.554267+00:00",
+   "ended": "2026-12-27T05:59:53.998223+00:00",
+   "exit_code": 0,
+   "process_exit_code": null,
+   "inputs": [
+    {
+     "path": "design.chiplet",
+     "sha256": "b510ea6c1df53ee650a8358fa4e1f345c91c3309d338291e9172ce6aaf5c7076",
+     "produced_by": "elaborate"
+    },
+    {
+     "path": "pnr/routed-geometry.json",
+     "sha256": "3ee64836f03fbb80014693e6adb7d4fa9b323c54802a603b2247c5eadc5c8535",
+     "produced_by": "routed-geometry"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "net-pins.json",
+     "sha256": "d779bd45bb191f09f30b1a1b9d292c8dbe253ce798726cf23199bcf20f12785a"
+    }
+   ],
+   "facts": {},
+   "row_key_version": "row-key/1",
+   "key": "d3c0e41279c05819a471cdd3bc27ff792305d552ed27adc38642158aa127c620",
+   "reads": "609d44ef5e95fdec9e9b8561ea9ef46aba69aa14c00f8e279d8fdd473511cf35",
+   "key_by": {
+    "argv": "value",
+    "cwd": "value",
+    "declaration": "value",
+    "environ:COSIM_DEVSHELL": "value",
+    "environ:INTERPOSER_PDK_ROOT": "value",
+    "environ:KLAYOUT_HOME": "value",
+    "environ:KLAYOUT_PATH": "value",
+    "environ:PDK_ROOT": "value",
+    "input:design.chiplet": "content",
+    "input:pnr/routed-geometry.json": "content",
+    "program": "value",
+    "tier": "value",
+    "tree:flow": "identity"
+   }
+  },
+  {
+   "id": "export",
+   "command": [
+    "/opt/adk-tools/venv/bin/python3",
+    "-m",
+    "interposer_pnr",
+    "--adk-root",
+    "/opt/adk-tools/adk",
+    "--interconnect-pdk-root",
+    "/work/two_die_sigma_delta_gf180/inputs/registry/interconnect_pdk",
+    "--interposer-pdk-root",
+    "/opt/adk-tools/OpenIntM4TM2",
+    "export",
+    "--traces",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/pnr/traces.json",
+    "--tech",
+    "ihp_sg13g2_intm4tm2_rdl2",
+    "--chiplet",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/design.chiplet",
+    "--bumps",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/pnr/bumps.json",
+    "--route-report",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/pnr/route.json",
+    "--pins",
+    "U1=/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/pins.json",
+    "--pins",
+    "U2=/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/pins.json",
+    "--out",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/pnr/cf_two_die_sigma_delta_gf180.draft.kicad_pcb",
+    "--report",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/pnr/export.json",
+    "--layout",
+    "U1=../../run/abstract/U1_abstract.gds",
+    "--layout",
+    "U2=../../../../inputs/dies/SD_AFE_BONDPAD/layout.gds",
+    "--board-relative-layout"
+   ],
+   "cwd": "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run",
+   "started": "2026-12-27T05:59:54.422966+00:00",
+   "ended": "2026-12-27T05:59:55.376255+00:00",
+   "exit_code": 0,
+   "process_exit_code": 0,
+   "inputs": [
+    {
+     "path": "pnr/traces.json",
+     "sha256": "29130c9783457896a8efcc1036181475899c78ce3b61fa49e6ab51fc8adaef81",
+     "produced_by": "route"
+    },
+    {
+     "path": "design.chiplet",
+     "sha256": "b510ea6c1df53ee650a8358fa4e1f345c91c3309d338291e9172ce6aaf5c7076",
+     "produced_by": "elaborate"
+    },
+    {
+     "path": "pnr/bumps.json",
+     "sha256": "6023c18ce05fb9330f3901d45155f040c15b2f99041a7067ebca0121f0920a15",
+     "produced_by": "bumps"
+    },
+    {
+     "path": "pnr/route.json",
+     "sha256": "e44b4302cbffc0172a369082fccd223fca92919dab815eebe44c2e4fbf21c510",
+     "produced_by": "route"
+    },
+    {
+     "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/pins.json",
+     "sha256": "470f115b915303be0ac560ba54b2c76778d2960dc140eed9238fb578e5d96ad6",
+     "produced_by": "external"
+    },
+    {
+     "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/pins.json",
+     "sha256": "7543389a0d0b221108ca7ff261fff8fa10ceedfaad533178e7f6cdb6c842efe4",
+     "produced_by": "external"
+    },
+    {
+     "path": "abstract/U1_abstract.gds",
+     "sha256": "4419c1bfc2dc3bfe3e0d136b37b4b7454c3a07d293b5af222dd50a6608da6a63",
+     "produced_by": "admit:U1"
+    },
+    {
+     "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/layout.gds",
+     "sha256": "f536330fde4f5afe7bb8658fa9a456d6cc0faabc667c0b8dfcca10ed5e9b254b",
+     "produced_by": "external"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "pnr/cf_two_die_sigma_delta_gf180.draft.kicad_pcb",
+     "sha256": "2b5a11f6131046f3ebf1f96324190e14a434e47308bad83f15f326f675b34294"
+    },
+    {
+     "path": "pnr/export.json",
+     "sha256": "6822dada4f39712fb5057d97f03e4bc17b33d987bc2ce97500ceb8a8fa78a26f"
+    },
+    {
+     "path": "pnr/sent/cf_two_die_sigma_delta_gf180.sent.kicad_pcb",
+     "sha256": "2b5a11f6131046f3ebf1f96324190e14a434e47308bad83f15f326f675b34294"
+    }
+   ],
+   "facts": {
+    "rules_source": "live"
+   },
+   "row_key_version": "row-key/1",
+   "key": "317cf876a4e662af9d918a07fa9ffcc005de5401f38331557c851329c9af4044",
+   "reads": "408c15253db0e74ec683942fd8be2669646edfe66c4bb3e6926669b4f5d35df4",
+   "key_by": {
+    "argv": "value",
+    "cwd": "value",
+    "declaration": "value",
+    "environ:COSIM_DEVSHELL": "value",
+    "environ:INTERPOSER_PDK_ROOT": "value",
+    "environ:KLAYOUT_HOME": "value",
+    "environ:KLAYOUT_PATH": "value",
+    "environ:PDK_ROOT": "value",
+    "input:/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/layout.gds": "content",
+    "input:/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/pins.json": "content",
+    "input:/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/pins.json": "content",
+    "input:abstract/U1_abstract.gds": "content",
+    "input:design.chiplet": "content",
+    "input:pnr/bumps.json": "content",
+    "input:pnr/route.json": "content",
+    "input:pnr/traces.json": "content",
+    "path:/work/two_die_sigma_delta_gf180/inputs/registry/interconnect_pdk": "start",
+    "program": "value",
+    "tier": "value",
+    "tool:python": "table",
+    "tree:adk": "start",
+    "tree:interposer": "start",
+    "tree:interposer_pnr": "identity"
+   },
+   "start_entry": 0
+  },
+  {
+   "id": "report",
+   "command": [
+    "/opt/adk-tools/venv/bin/python3",
+    "-m",
+    "interposer_pnr",
+    "--adk-root",
+    "/opt/adk-tools/adk",
+    "--interconnect-pdk-root",
+    "/work/two_die_sigma_delta_gf180/inputs/registry/interconnect_pdk",
+    "--interposer-pdk-root",
+    "/opt/adk-tools/OpenIntM4TM2",
+    "report",
+    "--route",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/pnr/route.json",
+    "--export",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/pnr/export.json",
+    "--out",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/pnr/run.json"
+   ],
+   "cwd": "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run",
+   "started": "2026-12-27T05:59:55.837442+00:00",
+   "ended": "2026-12-27T05:59:56.631964+00:00",
+   "exit_code": 0,
+   "process_exit_code": 0,
+   "inputs": [
+    {
+     "path": "pnr/route.json",
+     "sha256": "e44b4302cbffc0172a369082fccd223fca92919dab815eebe44c2e4fbf21c510",
+     "produced_by": "route"
+    },
+    {
+     "path": "pnr/export.json",
+     "sha256": "6822dada4f39712fb5057d97f03e4bc17b33d987bc2ce97500ceb8a8fa78a26f",
+     "produced_by": "export"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "pnr/run.json",
+     "sha256": "1cdbd8da6782d0c54ab3aeeb08123fe7abe1e67283c8e26502748fd17e458a51"
+    }
+   ],
+   "facts": {
+    "rules_source": "live"
+   },
+   "row_key_version": "row-key/1",
+   "key": "f45a9bbe2fcdecb98af0fd108b315d8f98d079c6fb50b5d121ee17a7b97b6627",
+   "reads": "128f61f80ee879caeeefd03e9c9006d8b71c2d65535fc9b1839db7b8cc135497",
+   "key_by": {
+    "argv": "value",
+    "cwd": "value",
+    "declaration": "value",
+    "environ:COSIM_DEVSHELL": "value",
+    "environ:INTERPOSER_PDK_ROOT": "value",
+    "environ:KLAYOUT_HOME": "value",
+    "environ:KLAYOUT_PATH": "value",
+    "environ:PDK_ROOT": "value",
+    "input:pnr/export.json": "content",
+    "input:pnr/route.json": "content",
+    "path:/work/two_die_sigma_delta_gf180/inputs/registry/interconnect_pdk": "start",
+    "program": "value",
+    "tier": "value",
+    "tool:python": "table",
+    "tree:adk": "start",
+    "tree:interposer": "start",
+    "tree:interposer_pnr": "identity"
+   },
+   "start_entry": 0
+  },
+  {
+   "id": "schematic",
+   "command": [
+    "/opt/adk-tools/venv/bin/python3",
+    "/opt/adk-tools/gds_to_kicad/chiplet_to_kicad_sch.py",
+    "--chiplet",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/design.chiplet",
+    "--pins",
+    "U1=/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/pins.json",
+    "--pins",
+    "U2=/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/pins.json",
+    "--out",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/pnr/cf_two_die_sigma_delta_gf180.draft.kicad_sch",
+    "--report",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/pnr/schematic.json",
+    "--check"
+   ],
+   "cwd": "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run",
+   "started": "2026-12-27T05:59:57.072206+00:00",
+   "ended": "2026-12-27T06:00:04.229825+00:00",
+   "exit_code": 0,
+   "process_exit_code": 0,
+   "inputs": [
+    {
+     "path": "design.chiplet",
+     "sha256": "b510ea6c1df53ee650a8358fa4e1f345c91c3309d338291e9172ce6aaf5c7076",
+     "produced_by": "elaborate"
+    },
+    {
+     "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/pins.json",
+     "sha256": "470f115b915303be0ac560ba54b2c76778d2960dc140eed9238fb578e5d96ad6",
+     "produced_by": "external"
+    },
+    {
+     "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/pins.json",
+     "sha256": "7543389a0d0b221108ca7ff261fff8fa10ceedfaad533178e7f6cdb6c842efe4",
+     "produced_by": "external"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "pnr/cf_two_die_sigma_delta_gf180.draft.kicad_sch",
+     "sha256": "1414ed339d30d4766ea782cfe88ebcd17a91be2da0788c08ce207a37ffe03e22"
+    },
+    {
+     "path": "pnr/schematic.json",
+     "sha256": "4d2f48defa6a081ea9aee986d5db5039df46e43b02256481779af2ebb3d54831"
+    }
+   ],
+   "facts": {
+    "schematic": "written",
+    "schematic_check": "matches",
+    "schematic_exit": "0",
+    "schematic_nets": "13",
+    "schematic_refusals": "",
+    "schematic_reason": "",
+    "schematic_tool": "/opt/adk-tools/gds_to_kicad/chiplet_to_kicad_sch.py",
+    "schematic_tool_sha256": "676de94634b3c32379509d3b060d00199112ed87742de97c37e6444a80cfac00",
+    "schematic_python": "/opt/adk-tools/venv/bin/python3"
+   },
+   "row_key_version": "row-key/1",
+   "key": "d4e812806417ffb53c2b912795e297097621be3fe1c0d4090db8a103c253a491",
+   "reads": "dc9ee7fda4a46b36f9ab1f95e3d02b381e473dda76c62a6e29814b43615bb1c2",
+   "key_by": {
+    "argv": "value",
+    "cwd": "value",
+    "declaration": "value",
+    "environ:COSIM_DEVSHELL": "value",
+    "environ:INTERPOSER_PDK_ROOT": "value",
+    "environ:KLAYOUT_HOME": "value",
+    "environ:KLAYOUT_PATH": "value",
+    "environ:PDK_ROOT": "value",
+    "input:/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/pins.json": "content",
+    "input:/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/pins.json": "content",
+    "input:design.chiplet": "content",
+    "program": "value",
+    "tier": "value",
+    "tool:python": "table",
+    "tree:gds_to_kicad": "start"
+   },
+   "start_entry": 0
+  },
+  {
+   "id": "connection-sheet",
+   "command": [
+    "/opt/adk-tools/venv/bin/python3",
+    "/opt/adk-tools/gds_to_kicad/chiplet_to_kicad_sch.py",
+    "--chiplet",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/design.chiplet",
+    "--pins",
+    "U1=/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/pins.json",
+    "--pins",
+    "U2=/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/pins.json",
+    "--svg",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/pnr/cf_two_die_sigma_delta_gf180.draft.connection-sheet.svg",
+    "--report",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/pnr/connection-sheet.json"
+   ],
+   "cwd": "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run",
+   "started": "2026-12-27T06:00:04.664547+00:00",
+   "ended": "2026-12-27T06:00:05.276597+00:00",
+   "exit_code": 0,
+   "process_exit_code": 0,
+   "inputs": [
+    {
+     "path": "design.chiplet",
+     "sha256": "b510ea6c1df53ee650a8358fa4e1f345c91c3309d338291e9172ce6aaf5c7076",
+     "produced_by": "elaborate"
+    },
+    {
+     "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/pins.json",
+     "sha256": "470f115b915303be0ac560ba54b2c76778d2960dc140eed9238fb578e5d96ad6",
+     "produced_by": "external"
+    },
+    {
+     "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/pins.json",
+     "sha256": "7543389a0d0b221108ca7ff261fff8fa10ceedfaad533178e7f6cdb6c842efe4",
+     "produced_by": "external"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "pnr/cf_two_die_sigma_delta_gf180.draft.connection-sheet.svg",
+     "sha256": "3f581266ef50c429677a0324e1618e2f993aa85351cf36976e44f9f71b1e2a93"
+    },
+    {
+     "path": "pnr/connection-sheet.json",
+     "sha256": "9aff07c8623fa90ae31b3391308d0bea393a23a01e7a44ffb1b0f947922c7c27"
+    }
+   ],
+   "facts": {
+    "schematic_tool": "/opt/adk-tools/gds_to_kicad/chiplet_to_kicad_sch.py",
+    "schematic_tool_sha256": "676de94634b3c32379509d3b060d00199112ed87742de97c37e6444a80cfac00",
+    "schematic_python": "/opt/adk-tools/venv/bin/python3"
+   },
+   "row_key_version": "row-key/1",
+   "key": "2aec62c622f8d0a348f577d02457b7c5b79a1469303e2e3070a9773ccb3ff28d",
+   "reads": "8e9dfdf5ae6a5962e0cfe9ae09211e494068de0f047124a06b7f2c6a945f65df",
+   "key_by": {
+    "argv": "value",
+    "cwd": "value",
+    "declaration": "value",
+    "environ:COSIM_DEVSHELL": "value",
+    "environ:INTERPOSER_PDK_ROOT": "value",
+    "environ:KLAYOUT_HOME": "value",
+    "environ:KLAYOUT_PATH": "value",
+    "environ:PDK_ROOT": "value",
+    "input:/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/pins.json": "content",
+    "input:/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/pins.json": "content",
+    "input:design.chiplet": "content",
+    "program": "value",
+    "tier": "value",
+    "tool:python": "table",
+    "tree:gds_to_kicad": "start"
+   },
+   "start_entry": 0
+  },
+  {
+   "id": "signoff-check",
+   "command": [
+    "/opt/adk-tools/venv/bin/python3",
+    "-m",
+    "interposer_pnr",
+    "--adk-root",
+    "/opt/adk-tools/adk",
+    "--interconnect-pdk-root",
+    "/work/two_die_sigma_delta_gf180/inputs/registry/interconnect_pdk",
+    "--interposer-pdk-root",
+    "/opt/adk-tools/OpenIntM4TM2",
+    "signoff",
+    "--board",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/pnr/cf_two_die_sigma_delta_gf180.draft.kicad_pcb",
+    "--check",
+    "--report",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/pnr/export.json",
+    "--record",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/pnr/signoff-check.json"
+   ],
+   "cwd": "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run",
+   "started": "2026-12-27T06:00:05.726099+00:00",
+   "ended": "2026-12-27T06:00:06.538320+00:00",
+   "exit_code": 0,
+   "process_exit_code": 0,
+   "inputs": [
+    {
+     "path": "pnr/cf_two_die_sigma_delta_gf180.draft.kicad_pcb",
+     "sha256": "2b5a11f6131046f3ebf1f96324190e14a434e47308bad83f15f326f675b34294",
+     "produced_by": "draft@1"
+    },
+    {
+     "path": "pnr/export.json",
+     "sha256": "6822dada4f39712fb5057d97f03e4bc17b33d987bc2ce97500ceb8a8fa78a26f",
+     "produced_by": "export"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "pnr/signoff-check.json",
+     "sha256": "8edd150b6e0db2fd9a69d883de196fb76a8e15c95b65dc4e1e14225ef0179352"
+    },
+    {
+     "path": "pnr/checked/cf_two_die_sigma_delta_gf180.1.checked.kicad_pcb",
+     "sha256": "2b5a11f6131046f3ebf1f96324190e14a434e47308bad83f15f326f675b34294"
+    }
+   ],
+   "facts": {
+    "copper": "as_drawn",
+    "board_sha256": "2b5a11f6131046f3ebf1f96324190e14a434e47308bad83f15f326f675b34294"
+   },
+   "row_key_version": "row-key/1",
+   "key": "e7fa1d780a65bc2fa4d57c510b81f0398cb7ee39886c8b92a38c17ca8dc6a5dc",
+   "reads": "7b5d10746df3bd32496983a0ab4ede1a7ee084292425ad44efd52d5e74cef010",
+   "key_by": {
+    "argv": "value",
+    "cwd": "value",
+    "declaration": "value",
+    "environ:COSIM_DEVSHELL": "value",
+    "environ:INTERPOSER_PDK_ROOT": "value",
+    "environ:KLAYOUT_HOME": "value",
+    "environ:KLAYOUT_PATH": "value",
+    "environ:PDK_ROOT": "value",
+    "input:pnr/cf_two_die_sigma_delta_gf180.draft.kicad_pcb": "content",
+    "input:pnr/export.json": "content",
+    "path:/work/two_die_sigma_delta_gf180/inputs/registry/interconnect_pdk": "start",
+    "program": "value",
+    "tier": "value",
+    "tool:python": "table",
+    "tree:adk": "start",
+    "tree:interposer": "start",
+    "tree:interposer_pnr": "identity"
+   },
+   "start_entry": 0
+  },
+  {
+   "id": "gds",
+   "command": [
+    "chiplet-export",
+    "--board",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/pnr/cf_two_die_sigma_delta_gf180.draft.kicad_pcb",
+    "--system-chiplet",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/design.chiplet",
+    "--output-dir",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/out/export",
+    "--interposer-adapter",
+    "intm4tm2",
+    "--interconnect-adapter",
+    "ihp_cupillar",
+    "--export-report",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/pnr/export.json",
+    "--allow-drc-fail",
+    "--seal-ring",
+    "--insert-metal-fill",
+    "--fill-mode",
+    "closure",
+    "--die-layouts",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/out/die_layouts.json",
+    "--routed-geometry",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/pnr/routed-geometry.json",
+    "--name",
+    "cf_two_die_sigma_delta_gf180.draft",
+    "--io-pads",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/pnr/routed-io-pads.json"
+   ],
+   "cwd": "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run",
+   "started": "2026-12-27T06:00:06.998334+00:00",
+   "ended": "2026-12-27T06:01:05.840255+00:00",
+   "exit_code": 0,
+   "process_exit_code": 0,
+   "inputs": [
+    {
+     "path": "pnr/cf_two_die_sigma_delta_gf180.draft.kicad_pcb",
+     "sha256": "2b5a11f6131046f3ebf1f96324190e14a434e47308bad83f15f326f675b34294",
+     "produced_by": "draft@1"
+    },
+    {
+     "path": "design.chiplet",
+     "sha256": "b510ea6c1df53ee650a8358fa4e1f345c91c3309d338291e9172ce6aaf5c7076",
+     "produced_by": "elaborate"
+    },
+    {
+     "path": "pnr/export.json",
+     "sha256": "6822dada4f39712fb5057d97f03e4bc17b33d987bc2ce97500ceb8a8fa78a26f",
+     "produced_by": "export"
+    },
+    {
+     "path": "pnr/signoff-check.json",
+     "sha256": "8edd150b6e0db2fd9a69d883de196fb76a8e15c95b65dc4e1e14225ef0179352",
+     "produced_by": "signoff-check"
+    },
+    {
+     "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/layout.gds",
+     "sha256": "c3ae28b1c9d51befba6672f7ae4010cbccc860f2615a06305bb86c69e1df233e",
+     "produced_by": "external"
+    },
+    {
+     "path": "pnr/routed-geometry.json",
+     "sha256": "3ee64836f03fbb80014693e6adb7d4fa9b323c54802a603b2247c5eadc5c8535",
+     "produced_by": "routed-geometry"
+    },
+    {
+     "path": "pnr/routed-io-pads.json",
+     "sha256": "75637ab0bb22f83106c79c0eb540ab76644eaf795571cfd5fc95fa6ee9d300d4",
+     "produced_by": "routed-geometry"
+    },
+    {
+     "path": "abstract/U1_abstract.gds",
+     "sha256": "4419c1bfc2dc3bfe3e0d136b37b4b7454c3a07d293b5af222dd50a6608da6a63",
+     "produced_by": "admit:U1"
+    },
+    {
+     "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/layout.gds",
+     "sha256": "f536330fde4f5afe7bb8658fa9a456d6cc0faabc667c0b8dfcca10ed5e9b254b",
+     "produced_by": "external"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "out/export/layout/cf_two_die_sigma_delta_gf180.draft_interposer.gds",
+     "sha256": "8a5bb0596a5103a5a2b980398a053a40f6d6af4e5e49bef0d8d293242e0e9449"
+    },
+    {
+     "path": "out/export/layout/cf_two_die_sigma_delta_gf180.draft_complete.gds",
+     "sha256": "8bd6b6248fa6a1f41495ca5022f3b108e13a210fe426f6384d6f5f81a24f879c"
+    },
+    {
+     "path": "out/export/layout/cf_two_die_sigma_delta_gf180.draft_complete.boundaries.json",
+     "sha256": "2547c3a057aea035f8f8e972943df2a7e51caa3c2c9365f65c3cd72134894984"
+    },
+    {
+     "path": "out/export/layout/cf_two_die_sigma_delta_gf180.draft_interposer.boundaries.json",
+     "sha256": "9a3dcc8bcb247fc0fd3d663b878438b3d2728c458a5f812c4638c7f1a7d172f0"
+    },
+    {
+     "path": "out/export/layout/cf_two_die_sigma_delta_gf180.draft_complete.ixn_methods.json",
+     "sha256": "d14f1a6ff987d43906c6f63d3b00aac7481b1df60aafc3bf4fe95faf999ae1a9"
+    },
+    {
+     "path": "out/export/layout/cf_two_die_sigma_delta_gf180.draft_complete.pillars.json",
+     "sha256": "bf143a1e7dcea414e269db7717226c797c2c03ef4de57f8e616b0a7c24cc428c"
+    },
+    {
+     "path": "out/export/layout/cf_two_die_sigma_delta_gf180.draft_interposer.pillars.json",
+     "sha256": "e711cbb664e2a59e4f81d12006dc337efa35dde4e1a7faccf47b7e9c25b5ae90"
+    },
+    {
+     "path": "out/export/reports/cf_two_die_sigma_delta_gf180.draft_fill_density.json",
+     "sha256": "21261bcea42689261a9540b18f669c448469c600d7b6bae72ec92d7f87b58307"
+    },
+    {
+     "path": "out/export/cf_two_die_sigma_delta_gf180.draft.chiplet",
+     "sha256": "c1f15ecf91b32808f38ec8e4f94350ccb1db9c3881458d7d0d23183634443bc1"
+    },
+    {
+     "path": "out/die_layouts.json",
+     "sha256": "4b60b71716a8de0bef551a10c19cbd5e77eb07b29a7689193d6c8e91050b2fb2"
+    }
+   ],
+   "facts": {
+    "dies_built": "",
+    "dies_admitted": "U1,U2",
+    "die_layouts": "U1=abstract/U1_abstract.gds;U2=/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/layout.gds",
+    "composition": "routed",
+    "boundaries": "U1,U2",
+    "boundaries_missing": "",
+    "ixn_dies": "U1,U2",
+    "ixn_missing": "",
+    "pillars_moved": "0",
+    "finish": "ring+fill",
+    "seal_ring": "drawn",
+    "fill_engine": "/opt/adk-tools/OpenIntM4TM2/libs.tech/klayout/python/fill_closure.py",
+    "fill_engine_root": "/opt/adk-tools/OpenIntM4TM2",
+    "fill_engine_sha256": "35050f9369515714371600b4c6cdfc1ebd1545ffd20d4762dcbb24cf2c253e45",
+    "seal_ring_outline": "(0.000, 0.000)-(2000.000, 3500.000) um, 2000.000 x 3500.000 um",
+    "fill_converged": "true",
+    "fill_report": "out/export/reports/cf_two_die_sigma_delta_gf180.draft_fill_density.json",
+    "fill_unconverged": ""
+   },
+   "row_key_version": "row-key/1",
+   "key": null,
+   "reads": "11601e9c3d84662464216862ab26a040aac0e1458ce421ccdd024b4b79a396ea",
+   "key_by": {
+    "argv": "value",
+    "cwd": "value",
+    "declaration": "value",
+    "environ:COSIM_DEVSHELL": "value",
+    "environ:INTERPOSER_PDK_ROOT": "value",
+    "environ:KLAYOUT_HOME": "value",
+    "environ:KLAYOUT_PATH": "value",
+    "environ:PDK_ROOT": "value",
+    "input:/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/layout.gds": "content",
+    "input:/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/layout.gds": "content",
+    "input:abstract/U1_abstract.gds": "content",
+    "input:design.chiplet": "content",
+    "input:pnr/cf_two_die_sigma_delta_gf180.draft.kicad_pcb": "content",
+    "input:pnr/export.json": "content",
+    "input:pnr/routed-geometry.json": "content",
+    "input:pnr/routed-io-pads.json": "content",
+    "input:pnr/signoff-check.json": "content",
+    "program": "value",
+    "tier": "value"
+   },
+   "key_unresolved": [
+    [
+     "program-not-declared",
+     "chiplet-export"
+    ]
+   ]
+  },
+  {
+   "id": "interposer-drc",
+   "command": [
+    "adk-verify-carrier-drc",
+    "--gds",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/out/export/layout/cf_two_die_sigma_delta_gf180.draft_interposer.gds",
+    "--topcell",
+    "INTERPOSER",
+    "--baseline",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/out/interposer_drc/baseline.json",
+    "--run-dir",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/out/interposer_drc/run",
+    "--pdk-root",
+    "/opt/adk-tools/OpenIntM4TM2",
+    "--interconnect-root",
+    "/work/two_die_sigma_delta_gf180/inputs/registry/interconnect_pdk"
+   ],
+   "cwd": "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run",
+   "started": "2026-12-27T06:01:15.643954+00:00",
+   "ended": "2026-12-27T06:02:00.792646+00:00",
+   "exit_code": 0,
+   "process_exit_code": 0,
+   "inputs": [
+    {
+     "path": "out/export/layout/cf_two_die_sigma_delta_gf180.draft_interposer.gds",
+     "sha256": "8a5bb0596a5103a5a2b980398a053a40f6d6af4e5e49bef0d8d293242e0e9449",
+     "produced_by": "gds"
+    },
+    {
+     "path": "out/interposer_drc/baseline.json",
+     "sha256": "58227c5ce5c0b49a9eceaea5c94a35eb3ab5b6611782cdbe229070f5fb952a10",
+     "produced_by": "spec"
+    },
+    {
+     "path": "out/export/layout/cf_two_die_sigma_delta_gf180.draft_interposer.pillars.json",
+     "sha256": "e711cbb664e2a59e4f81d12006dc337efa35dde4e1a7faccf47b7e9c25b5ae90",
+     "produced_by": "gds"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "out/interposer_drc/run/cf_two_die_sigma_delta_gf180.draft_interposer_INTERPOSER_all.lyrdb",
+     "sha256": "ee2482e060de2f039ed3c6cf56314bd1c39b8f6822fef05bf73f3906277f1c67"
+    }
+   ],
+   "facts": {
+    "carrier_drc_ok": "true",
+    "carrier_markers": "0",
+    "carrier_rules": "0"
+   },
+   "row_key_version": "row-key/1",
+   "key": "9d1c9205f8b709b2a50d6043163742992a0b3e7a07710689c0b91a2a06580378",
+   "reads": "97db0778ef664ee0e137cc112cd15f7eb8ffa7c07a3911c51bfcc3473bb10eb8",
+   "key_by": {
+    "argv": "value",
+    "cwd": "value",
+    "declaration": "value",
+    "environ:COSIM_DEVSHELL": "value",
+    "environ:INTERPOSER_PDK_ROOT": "value",
+    "environ:KLAYOUT_HOME": "value",
+    "environ:KLAYOUT_PATH": "value",
+    "environ:PDK_ROOT": "value",
+    "input:out/export/layout/cf_two_die_sigma_delta_gf180.draft_interposer.gds": "content",
+    "input:out/export/layout/cf_two_die_sigma_delta_gf180.draft_interposer.pillars.json": "content",
+    "input:out/interposer_drc/baseline.json": "content",
+    "path:/work/two_die_sigma_delta_gf180/inputs/registry/interconnect_pdk": "start",
+    "program": "value",
+    "tier": "value",
+    "tool:adk-verify-carrier-drc": "table",
+    "tree:interposer": "start"
+   },
+   "start_entry": 0
+  },
+  {
+   "id": "halt:interposer",
+   "command": null,
+   "cwd": null,
+   "started": "2026-12-27T06:04:27.983623+00:00",
+   "ended": "2026-12-27T06:04:34.217111+00:00",
+   "exit_code": 0,
+   "process_exit_code": null,
+   "inputs": [],
+   "outputs": [],
+   "facts": {
+    "signing_version": "2"
+   },
+   "row_key_version": "row-key/1",
+   "key": "dcf686297c9c1e550e862c03a51837c3f6a61268833e29fd1354be7dd00e71e9",
+   "reads": "0e55f96a4781f18911297abc4d88128aa6c2029274055993bf4aaff694766391",
+   "key_by": {
+    "argv": "value",
+    "cwd": "value",
+    "declaration": "value",
+    "environ:COSIM_DEVSHELL": "value",
+    "environ:INTERPOSER_PDK_ROOT": "value",
+    "environ:KLAYOUT_HOME": "value",
+    "environ:KLAYOUT_PATH": "value",
+    "environ:PDK_ROOT": "value",
+    "program": "value",
+    "tier": "value",
+    "tree:flow": "identity"
+   }
+  },
+  {
+   "id": "drc",
+   "command": [
+    "adk-drc",
+    "--path",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/out/export/layout/cf_two_die_sigma_delta_gf180.draft_complete.gds",
+    "--interposer-adapter",
+    "intm4tm2",
+    "--interconnect-adapter",
+    "ihp_cupillar",
+    "--manifest",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/out/export/layout/cf_two_die_sigma_delta_gf180.draft_complete.boundaries.json",
+    "--interconnect-methods",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/out/export/layout/cf_two_die_sigma_delta_gf180.draft_complete.ixn_methods.json",
+    "--report",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/out/reports/cf_two_die_sigma_delta_gf180.draft_assembly_drc.lyrdb",
+    "--run_dir",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/out/reports/assembly_drc"
+   ],
+   "cwd": "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run",
+   "started": "2026-12-27T06:04:36.366876+00:00",
+   "ended": "2026-12-27T06:04:40.445214+00:00",
+   "exit_code": 0,
+   "process_exit_code": 0,
+   "inputs": [
+    {
+     "path": "out/export/layout/cf_two_die_sigma_delta_gf180.draft_complete.gds",
+     "sha256": "8bd6b6248fa6a1f41495ca5022f3b108e13a210fe426f6384d6f5f81a24f879c",
+     "produced_by": "gds"
+    },
+    {
+     "path": "out/export/layout/cf_two_die_sigma_delta_gf180.draft_complete.boundaries.json",
+     "sha256": "2547c3a057aea035f8f8e972943df2a7e51caa3c2c9365f65c3cd72134894984",
+     "produced_by": "gds"
+    },
+    {
+     "path": "out/export/layout/cf_two_die_sigma_delta_gf180.draft_complete.ixn_methods.json",
+     "sha256": "d14f1a6ff987d43906c6f63d3b00aac7481b1df60aafc3bf4fe95faf999ae1a9",
+     "produced_by": "gds"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "out/reports/cf_two_die_sigma_delta_gf180.draft_assembly_drc.lyrdb",
+     "sha256": "9815b0816abc532ae091aaec5c73164bb67b9c1dba4ef623404ef1e110c59fe5"
+    }
+   ],
+   "facts": {
+    "assembly_drc_report": "out/reports/cf_two_die_sigma_delta_gf180.draft_assembly_drc.lyrdb",
+    "assembly_drc": "0",
+    "assembly_drc_source": "report"
+   },
+   "row_key_version": "row-key/1",
+   "key": "4699d2c6d8400d4b3be0ad8b2899131cb9dac9e98a7370031884e11a4f184075",
+   "reads": "00e2dc3d35d6056853c4b6f51476b32e1f01a656b4cc358d60451d763e47efe6",
+   "key_by": {
+    "argv": "value",
+    "cwd": "value",
+    "declaration": "value",
+    "environ:COSIM_DEVSHELL": "value",
+    "environ:INTERPOSER_PDK_ROOT": "value",
+    "environ:KLAYOUT_HOME": "value",
+    "environ:KLAYOUT_PATH": "value",
+    "environ:PDK_ROOT": "value",
+    "input:out/export/layout/cf_two_die_sigma_delta_gf180.draft_complete.boundaries.json": "content",
+    "input:out/export/layout/cf_two_die_sigma_delta_gf180.draft_complete.gds": "content",
+    "input:out/export/layout/cf_two_die_sigma_delta_gf180.draft_complete.ixn_methods.json": "content",
+    "program": "value",
+    "tier": "value",
+    "tool:adk-drc": "table"
+   }
+  },
+  {
+   "id": "terminal-map",
+   "command": [
+    "/opt/adk-tools/venv/bin/python3",
+    "/opt/adk-tools/staging/packaging-flow/src/packaging_flow/klayout_scripts/observe_terminals.py",
+    "--gds",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/out/export/layout/cf_two_die_sigma_delta_gf180.draft_interposer.gds",
+    "--topcell",
+    "INTERPOSER",
+    "--metal",
+    "134/0",
+    "--pad-mark",
+    "41/0",
+    "--opening",
+    "9/0",
+    "--boundary",
+    "235/0",
+    "-o",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/logs/terminal-map.observation.json"
+   ],
+   "cwd": "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run",
+   "started": "2026-12-27T06:04:42.839122+00:00",
+   "ended": "2026-12-27T06:04:45.509237+00:00",
+   "exit_code": 0,
+   "process_exit_code": null,
+   "inputs": [
+    {
+     "path": "out/export/layout/cf_two_die_sigma_delta_gf180.draft_interposer.gds",
+     "sha256": "8a5bb0596a5103a5a2b980398a053a40f6d6af4e5e49bef0d8d293242e0e9449",
+     "produced_by": "gds"
+    },
+    {
+     "path": "pnr/route.json",
+     "sha256": "e44b4302cbffc0172a369082fccd223fca92919dab815eebe44c2e4fbf21c510",
+     "produced_by": "route"
+    },
+    {
+     "path": "pnr/traces.json",
+     "sha256": "29130c9783457896a8efcc1036181475899c78ce3b61fa49e6ab51fc8adaef81",
+     "produced_by": "route"
+    },
+    {
+     "path": "design.chiplet",
+     "sha256": "b510ea6c1df53ee650a8358fa4e1f345c91c3309d338291e9172ce6aaf5c7076",
+     "produced_by": "elaborate"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "terminals/terminal_map.json",
+     "sha256": "98e9d4af13fac203b36bb7e573f5b8d3a4a8c345f6a5e8664db427a0fd53a3e8"
+    },
+    {
+     "path": "terminals/pads.json",
+     "sha256": "e1c6a5702e63bb8112d9834500ff17f09d2ab58461718237c4ed0089fadbc9a4"
+    }
+   ],
+   "facts": {
+    "terminal_map": "match",
+    "terminal_map_authored": "9",
+    "terminal_map_built": "9",
+    "terminal_map_matched": "9",
+    "terminal_map_findings": ""
+   },
+   "row_key_version": "row-key/1",
+   "key": "3c59f9b25a42c2466c6508287c47e635ec183b36c46c5dbeaca6b5a77b9d9c11",
+   "reads": "c3cd06a48231170e462d31c679d447aed8efb8cf9e5a294958fe8c978d1c1970",
+   "key_by": {
+    "argv": "value",
+    "cwd": "value",
+    "declaration": "value",
+    "environ:COSIM_DEVSHELL": "value",
+    "environ:INTERPOSER_PDK_ROOT": "value",
+    "environ:KLAYOUT_HOME": "value",
+    "environ:KLAYOUT_PATH": "value",
+    "environ:PDK_ROOT": "value",
+    "input:design.chiplet": "content",
+    "input:out/export/layout/cf_two_die_sigma_delta_gf180.draft_interposer.gds": "content",
+    "input:pnr/route.json": "content",
+    "input:pnr/traces.json": "content",
+    "program": "value",
+    "tier": "value",
+    "tool:klayout-python": "table",
+    "tool:python": "table",
+    "tree:flow": "identity"
+   }
+  },
+  {
+   "id": "assembly-lvs",
+   "command": [
+    "/usr/local/bin/assembly-lvs",
+    "verify",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/out/assembly-lvs/resolved.json",
+    "--report",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/out/reports/assembly_lvs.json",
+    "--quiet"
+   ],
+   "cwd": "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run",
+   "started": "2026-12-27T06:04:47.907774+00:00",
+   "ended": "2026-12-27T06:06:19.727934+00:00",
+   "exit_code": 0,
+   "process_exit_code": null,
+   "inputs": [
+    {
+     "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/die-contract.json",
+     "sha256": "08f64fed6faabd0f078df051a1cfd4f52886b984c76f71ad73dc0618affd5d65",
+     "produced_by": "external"
+    },
+    {
+     "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/layout.gds",
+     "sha256": "f536330fde4f5afe7bb8658fa9a456d6cc0faabc667c0b8dfcca10ed5e9b254b",
+     "produced_by": "external"
+    },
+    {
+     "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/pins.json",
+     "sha256": "7543389a0d0b221108ca7ff261fff8fa10ceedfaad533178e7f6cdb6c842efe4",
+     "produced_by": "external"
+    },
+    {
+     "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/die-contract.json",
+     "sha256": "c743ad684564e84cb21f092912709991fb0a7406a62018dee3c4ba0c8f1b3a20",
+     "produced_by": "external"
+    },
+    {
+     "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/layout.gds",
+     "sha256": "c3ae28b1c9d51befba6672f7ae4010cbccc860f2615a06305bb86c69e1df233e",
+     "produced_by": "external"
+    },
+    {
+     "path": "/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/pins.json",
+     "sha256": "470f115b915303be0ac560ba54b2c76778d2960dc140eed9238fb578e5d96ad6",
+     "produced_by": "external"
+    },
+    {
+     "path": "design.chiplet",
+     "sha256": "b510ea6c1df53ee650a8358fa4e1f345c91c3309d338291e9172ce6aaf5c7076",
+     "produced_by": "elaborate"
+    },
+    {
+     "path": "out/export/layout/cf_two_die_sigma_delta_gf180.draft_complete.boundaries.json",
+     "sha256": "2547c3a057aea035f8f8e972943df2a7e51caa3c2c9365f65c3cd72134894984",
+     "produced_by": "gds"
+    },
+    {
+     "path": "out/export/layout/cf_two_die_sigma_delta_gf180.draft_complete.ixn_methods.json",
+     "sha256": "d14f1a6ff987d43906c6f63d3b00aac7481b1df60aafc3bf4fe95faf999ae1a9",
+     "produced_by": "gds"
+    },
+    {
+     "path": "out/export/layout/cf_two_die_sigma_delta_gf180.draft_complete.pillars.json",
+     "sha256": "bf143a1e7dcea414e269db7717226c797c2c03ef4de57f8e616b0a7c24cc428c",
+     "produced_by": "gds"
+    },
+    {
+     "path": "out/export/layout/cf_two_die_sigma_delta_gf180.draft_interposer.boundaries.json",
+     "sha256": "9a3dcc8bcb247fc0fd3d663b878438b3d2728c458a5f812c4638c7f1a7d172f0",
+     "produced_by": "gds"
+    },
+    {
+     "path": "out/export/layout/cf_two_die_sigma_delta_gf180.draft_interposer.gds",
+     "sha256": "8a5bb0596a5103a5a2b980398a053a40f6d6af4e5e49bef0d8d293242e0e9449",
+     "produced_by": "gds"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "out/assembly-lvs/resolved.json",
+     "sha256": "acd500064a821021cd3dfb511da8de4ff46531643883c5b5f1219b9025cd3b77"
+    },
+    {
+     "path": "out/assembly-lvs/layout/interposer.gds",
+     "sha256": "8a5bb0596a5103a5a2b980398a053a40f6d6af4e5e49bef0d8d293242e0e9449"
+    },
+    {
+     "path": "out/assembly-lvs/dies/U1/layout.gds",
+     "sha256": "c3ae28b1c9d51befba6672f7ae4010cbccc860f2615a06305bb86c69e1df233e"
+    },
+    {
+     "path": "out/assembly-lvs/dies/U2/layout.gds",
+     "sha256": "f536330fde4f5afe7bb8658fa9a456d6cc0faabc667c0b8dfcca10ed5e9b254b"
+    },
+    {
+     "path": "out/reports/assembly_lvs.json",
+     "sha256": "c2d4a7e2e4c4ca324f1d170d644ee16cef40e4bf0f756f218422a705cd098fbf"
+    }
+   ],
+   "facts": {
+    "state": "robust_match",
+    "reported_artifacts_checked": "true",
+    "layout_inventory_reconciled": "true",
+    "contract_inventory_reconciled": "true",
+    "layouts_expected": "3",
+    "contracts_expected": "0",
+    "contract_evidence": "declared_empty",
+    "report_shape": "extracted",
+    "run_id": "run:bfb7ad3a69953fad1746046374883c0d56aded8c0e1d8025a92e0ef1295237d2",
+    "engine_version": "0.8.0",
+    "input_sha256": "acd500064a821021cd3dfb511da8de4ff46531643883c5b5f1219b9025cd3b77",
+    "layout_artifacts": "3",
+    "component_contracts": "0",
+    "limitations_sha256": "a21ba6f7d038ef5a0c3ce4071b30735c74e5a41b173437596d7e8cb9385f67e2",
+    "klayout_version": "0.30.5",
+    "footprint_policies": "U1 enclosing_frame 1",
+    "footprint_isolated_atoms": "U1 1",
+    "footprint_isolation_sha256": "af05c49cffa053e72f3f936d99842fac08cb08ce7d4c0d0d60090da0f72d1d20",
+    "fill_removed": "interposer Metal4 821352; interposer Metal5 821352; interposer TopMetal1 61815; interposer TopMetal2 59933",
+    "fill_kept_fill_only": "interposer Metal4 0; interposer Metal5 0; interposer TopMetal1 0; interposer TopMetal2 0",
+    "fill_pruning_sha256": "fd68c341955953429e091c728c6042e0e30953d59fc6d64707ba56b989e9fbf7",
+    "process_exit_code": "0"
+   },
+   "row_key_version": "row-key/1",
+   "key": "bbf5e4c1698c7f2211a5c48085822e32d477a259dd335b301678dbca3a3d06ad",
+   "reads": "2df08082ec9fd9d21f34ec07ef09b6ab0150f48d5f08a57348bf7c5ac28aab2f",
+   "key_by": {
+    "argv": "value",
+    "cwd": "value",
+    "declaration": "value",
+    "environ:COSIM_DEVSHELL": "value",
+    "environ:INTERPOSER_PDK_ROOT": "value",
+    "environ:KLAYOUT_HOME": "value",
+    "environ:KLAYOUT_PATH": "value",
+    "environ:PDK_ROOT": "value",
+    "identity:assembly_lvs": "identity",
+    "input:/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/die-contract.json": "content",
+    "input:/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/layout.gds": "content",
+    "input:/work/two_die_sigma_delta_gf180/inputs/dies/SD_AFE_BONDPAD/pins.json": "content",
+    "input:/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/die-contract.json": "content",
+    "input:/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/layout.gds": "content",
+    "input:/work/two_die_sigma_delta_gf180/inputs/dies/SD_CORE_BONDPAD/pins.json": "content",
+    "input:design.chiplet": "content",
+    "input:out/export/layout/cf_two_die_sigma_delta_gf180.draft_complete.boundaries.json": "content",
+    "input:out/export/layout/cf_two_die_sigma_delta_gf180.draft_complete.ixn_methods.json": "content",
+    "input:out/export/layout/cf_two_die_sigma_delta_gf180.draft_complete.pillars.json": "content",
+    "input:out/export/layout/cf_two_die_sigma_delta_gf180.draft_interposer.boundaries.json": "content",
+    "input:out/export/layout/cf_two_die_sigma_delta_gf180.draft_interposer.gds": "content",
+    "program": "value",
+    "tier": "value"
+   }
+  },
+  {
+   "id": "halt:assembly",
+   "command": null,
+   "cwd": null,
+   "started": "2026-12-27T06:09:22.756217+00:00",
+   "ended": "2026-12-27T06:09:30.365494+00:00",
+   "exit_code": 0,
+   "process_exit_code": null,
+   "inputs": [],
+   "outputs": [],
+   "facts": {
+    "signing_version": "2"
+   },
+   "row_key_version": "row-key/1",
+   "key": "dcf686297c9c1e550e862c03a51837c3f6a61268833e29fd1354be7dd00e71e9",
+   "reads": "0e55f96a4781f18911297abc4d88128aa6c2029274055993bf4aaff694766391",
+   "key_by": {
+    "argv": "value",
+    "cwd": "value",
+    "declaration": "value",
+    "environ:COSIM_DEVSHELL": "value",
+    "environ:INTERPOSER_PDK_ROOT": "value",
+    "environ:KLAYOUT_HOME": "value",
+    "environ:KLAYOUT_PATH": "value",
+    "environ:PDK_ROOT": "value",
+    "program": "value",
+    "tier": "value",
+    "tree:flow": "identity"
+   }
+  },
+  {
+   "id": "package-drc",
+   "command": [
+    "/opt/adk-tools/venv/bin/python3",
+    "/opt/adk-tools/OpenIntM4TM2/libs.tech/klayout/tech/drc/run_drc.py",
+    "--path",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/out/export/layout/cf_two_die_sigma_delta_gf180.draft_interposer.gds",
+    "--topcell",
+    "INTERPOSER",
+    "--run_dir",
+    "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run/out/package_drc/run",
+    "--threads",
+    "4",
+    "--mp",
+    "1",
+    "--deck",
+    "sealring",
+    "--density",
+    "--require_sealring"
+   ],
+   "cwd": "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run",
+   "started": "2026-12-27T06:09:33.136175+00:00",
+   "ended": "2026-12-27T06:10:10.538786+00:00",
+   "exit_code": 0,
+   "process_exit_code": 0,
+   "inputs": [
+    {
+     "path": "out/export/layout/cf_two_die_sigma_delta_gf180.draft_interposer.gds",
+     "sha256": "8a5bb0596a5103a5a2b980398a053a40f6d6af4e5e49bef0d8d293242e0e9449",
+     "produced_by": "gds"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "out/package_drc/run/cf_two_die_sigma_delta_gf180.draft_interposer_INTERPOSER_full.lyrdb",
+     "sha256": "df89eeb6f6a26a7e7611c49995b8205f3e5296a58e2f4355c51be1b90d42bfe7"
+    }
+   ],
+   "facts": {
+    "package_drc_exit": "0",
+    "package_drc_state": "clean",
+    "package_drc_rules": "",
+    "package_drc_missing": "",
+    "package_drc_measures": "ring_geometry, ring_clearances",
+    "package_drc_report": "out/package_drc/run/cf_two_die_sigma_delta_gf180.draft_interposer_INTERPOSER_full.lyrdb",
+    "package_drc_python": "/opt/adk-tools/venv/bin/python3",
+    "drc_tree_sha256": "33c0ba788b91a890be1ecb92f1efb4abd63772180a1b99de34d04f4294e132f7",
+    "klayout_version": "0.30.5"
+   },
+   "row_key_version": "row-key/1",
+   "key": "68c3837af51795abea414eedd4cc7b444f864a24bcc5f2798a54fb793bb9ef28",
+   "reads": "e4b940eb302fb60493184cdcff948ad284765cffa939a0227a6c3f3eedeed99e",
+   "key_by": {
+    "argv": "value",
+    "cwd": "value",
+    "declaration": "value",
+    "environ:COSIM_DEVSHELL": "value",
+    "environ:INTERPOSER_PDK_ROOT": "value",
+    "environ:KLAYOUT_HOME": "value",
+    "environ:KLAYOUT_PATH": "value",
+    "environ:PDK_ROOT": "value",
+    "input:out/export/layout/cf_two_die_sigma_delta_gf180.draft_interposer.gds": "content",
+    "program": "value",
+    "tier": "value",
+    "tool:intm4tm2-run-drc": "table",
+    "tool:python": "table"
+   }
+  },
+  {
+   "id": "halt:external",
+   "command": null,
+   "cwd": null,
+   "started": "2026-12-27T06:12:19.616545+00:00",
+   "ended": "2026-12-27T06:12:27.291440+00:00",
+   "exit_code": 0,
+   "process_exit_code": null,
+   "inputs": [],
+   "outputs": [],
+   "facts": {
+    "signing_version": "2"
+   },
+   "row_key_version": "row-key/1",
+   "key": "dcf686297c9c1e550e862c03a51837c3f6a61268833e29fd1354be7dd00e71e9",
+   "reads": "0e55f96a4781f18911297abc4d88128aa6c2029274055993bf4aaff694766391",
+   "key_by": {
+    "argv": "value",
+    "cwd": "value",
+    "declaration": "value",
+    "environ:COSIM_DEVSHELL": "value",
+    "environ:INTERPOSER_PDK_ROOT": "value",
+    "environ:KLAYOUT_HOME": "value",
+    "environ:KLAYOUT_PATH": "value",
+    "environ:PDK_ROOT": "value",
+    "program": "value",
+    "tier": "value",
+    "tree:flow": "identity"
+   }
+  },
+  {
+   "id": "verdict",
+   "command": null,
+   "cwd": null,
+   "started": "2026-12-27T06:12:30.091987+00:00",
+   "ended": "2026-12-27T06:12:32.850438+00:00",
+   "exit_code": 0,
+   "process_exit_code": null,
+   "inputs": [],
+   "outputs": [],
+   "facts": {
+    "green": "true"
+   },
+   "row_key_version": "row-key/1",
+   "key": "999613857c90eb09c553a1a19284d9798c9c8ff46f07668d36d0a9b9bbecad52",
+   "reads": "b0f44416afb17692c00a1830d78201112c476e14a65ec3d453d7c9ddc0cd6a65",
+   "key_by": {
+    "argv": "value",
+    "cwd": "value",
+    "declaration": "value",
+    "environ:COSIM_DEVSHELL": "value",
+    "environ:INTERPOSER_PDK_ROOT": "value",
+    "environ:KLAYOUT_HOME": "value",
+    "environ:KLAYOUT_PATH": "value",
+    "environ:PDK_ROOT": "value",
+    "program": "value",
+    "tier": "value",
+    "tree:flow": "identity"
+   }
+  }
+ ],
+ "cosim_select": {
+  "schema": "cosim-select",
+  "version": 1,
+  "answer": "not_covered",
+  "manifest": {
+   "format": "chiplet_flow.manifest",
+   "version": 5,
+   "state": "running"
+  },
+  "refusals": [],
+  "not_covered": [
+   "U1 SD_CORE_BONDPAD on gf180mcu: no co-simulation case for this top cell and technology",
+   "U2 SD_AFE_BONDPAD on sg13g2: no co-simulation case for this top cell and technology"
+  ],
+  "views_missing": [],
+  "case": null
+ },
+ "gates": {
+  "die:U1": {
+   "key": "51ab3497a724f71b4bd85818db8ee59afa05d08de22982ec536216aa2102caf4",
+   "record": "signatures/51ab3497a724f71b4bd85818db8ee59afa05d08de22982ec536216aa2102caf4/0001.json",
+   "run": "2026-12-27_05-56-36Z"
+  },
+  "die:U2": {
+   "key": "19d9fdbb5e7b0d9eaff371ba0fcb8eacd1ca10c1a8ff7c54be0d3290325372fb",
+   "record": "signatures/19d9fdbb5e7b0d9eaff371ba0fcb8eacd1ca10c1a8ff7c54be0d3290325372fb/0001.json",
+   "run": "2026-12-27_05-56-36Z"
+  },
+  "interposer": {
+   "key": "22ee46cbec1d381e721e10849c73ea3aed4c0f4ca78a2da70a1588ac426c1e73",
+   "record": "signatures/22ee46cbec1d381e721e10849c73ea3aed4c0f4ca78a2da70a1588ac426c1e73/0001.json",
+   "run": "2026-12-27_05-56-36Z"
+  },
+  "assembly": {
+   "key": "ffa80d20e4abfeb5d5adab2a48bfbbaedc7325f6e14c72049d24bd4af1984624",
+   "record": "signatures/ffa80d20e4abfeb5d5adab2a48bfbbaedc7325f6e14c72049d24bd4af1984624/0001.json",
+   "run": "2026-12-27_05-56-36Z"
+  },
+  "external": {
+   "key": "a8a47f67c0682716081919aaedbdc58286df823d97b9c7dd02638ad479c87cb0",
+   "record": "signatures/a8a47f67c0682716081919aaedbdc58286df823d97b9c7dd02638ad479c87cb0/0001.json",
+   "run": "2026-12-27_05-56-36Z"
+  }
+ },
+ "verdict": {
+  "green": true,
+  "hand_edits": [],
+  "human_artifacts": [
+   "pnr/signoff.json"
+  ]
+ },
+ "digests": {
+  "format": "packaging_flow.digests",
+  "version": 1,
+  "rows": [
+   {
+    "place": "external_inputs.[].sha256",
+    "kind": "bytes",
+    "subject": "@path",
+    "rule": "manifest.pin_external_inputs"
+   },
+   {
+    "place": "stages[*].inputs.[].sha256",
+    "kind": "bytes",
+    "subject": "@path",
+    "rule": "runner._check_inputs"
+   },
+   {
+    "place": "stages[*].outputs.[].sha256",
+    "kind": "bytes",
+    "subject": "@path",
+    "rule": "runner._record_outputs"
+   },
+   {
+    "place": "spec.sha256",
+    "kind": "bytes",
+    "subject": "@path",
+    "rule": "manifest._spec_block"
+   },
+   {
+    "place": "spec.admissions.*.sha256",
+    "kind": "bytes",
+    "subject": "@path",
+    "rule": "system_source admissions"
+   },
+   {
+    "place": "spec.builds.*.sha256.config",
+    "kind": "bytes",
+    "subject": "die build configuration",
+    "rule": "system_source._recorded"
+   },
+   {
+    "place": "spec.builds.*.sha256.pins_json",
+    "kind": "bytes",
+    "subject": "die pin list",
+    "rule": "system_source._recorded"
+   },
+   {
+    "place": "spec.builds.*.sha256.padmap_plan",
+    "kind": "bytes",
+    "subject": "die pad map plan",
+    "rule": "system_source._recorded"
+   },
+   {
+    "place": "spec.projection.placement",
+    "kind": "projection:placement",
+    "subject": "spec source",
+    "rule": "system_source.projections"
+   },
+   {
+    "place": "spec.projection.connection",
+    "kind": "projection:connection",
+    "subject": "spec source",
+    "rule": "system_source.projections"
+   },
+   {
+    "place": "spec.projection.external",
+    "kind": "projection:external",
+    "subject": "spec source",
+    "rule": "system_source.projections"
+   },
+   {
+    "place": "identity.spec_sha256",
+    "kind": "bytes",
+    "subject": "spec file",
+    "rule": "runner._identity"
+   },
+   {
+    "place": "identity.inputs_sha256",
+    "kind": "set",
+    "subject": "external_inputs",
+    "rule": "manifest.inputs_digest"
+   },
+   {
+    "place": "identity.tools_sha256",
+    "kind": "bytes",
+    "subject": "tool table",
+    "rule": "verification.key.load_tool_table"
+   },
+   {
+    "place": "identity.tools.*.sha256",
+    "kind": "bytes",
+    "subject": "@path",
+    "rule": "provenance.tool_identity"
+   },
+   {
+    "place": "identity.tools.engine.*.sha256",
+    "kind": "bytes",
+    "subject": "@path",
+    "rule": "provenance.tool_identity"
+   },
+   {
+    "place": "tools.*.sha256",
+    "kind": "bytes",
+    "subject": "@path",
+    "rule": "provenance.tool_identity"
+   },
+   {
+    "place": "tools.engine.*.sha256",
+    "kind": "bytes",
+    "subject": "@path",
+    "rule": "provenance.tool_identity"
+   },
+   {
+    "place": "technology_packages.*.sha256",
+    "kind": "bytes",
+    "subject": "@manifest",
+    "rule": "carrier.recorded"
+   },
+   {
+    "place": "gates.*.key",
+    "kind": "key",
+    "subject": "gate",
+    "rule": "verification.signature.Gate.key"
+   },
+   {
+    "place": "verification.tools_sha256",
+    "kind": "bytes",
+    "subject": "tool table",
+    "rule": "verification.key.load_tool_table"
+   },
+   {
+    "place": "verification.view_store.tree_sha256",
+    "kind": "tree",
+    "subject": "view store",
+    "rule": "verification.execute.folder_digest"
+   },
+   {
+    "place": "gate.board_sha256",
+    "kind": "bytes",
+    "subject": "draft board",
+    "rule": "manifest.record_board_gate"
+   },
+   {
+    "place": "gate.ack_sha256",
+    "kind": "bytes",
+    "subject": "@ack",
+    "rule": "manifest.record_board_gate"
+   },
+   {
+    "place": "gate.status_sha256",
+    "kind": "canonical-json",
+    "subject": "verify status, signed part",
+    "rule": "verification.status.status_sha256"
+   },
+   {
+    "place": "gate.attempts.[]",
+    "kind": "bytes",
+    "subject": "deciding attempt record",
+    "rule": "verification.enforce.attempts"
+   },
+   {
+    "place": "stages[build:*].facts.build_record_sha256",
+    "kind": "bytes",
+    "subject": "@build_record",
+    "rule": "runner build row facts"
+   },
+   {
+    "place": "stages[build:*].facts.view_sha256",
+    "kind": "bytes",
+    "subject": "@view",
+    "rule": "runner build row facts"
+   },
+   {
+    "place": "stages[emit:*].facts.ports_sha256",
+    "kind": "bytes",
+    "subject": "die port comparison",
+    "rule": "port_compare.row_facts"
+   },
+   {
+    "place": "stages[signoff-check].facts.board_sha256",
+    "kind": "bytes",
+    "subject": "draft board",
+    "rule": "stages.signoff facts"
+   },
+   {
+    "place": "stages[package-drc].facts.drc_tree_sha256",
+    "kind": "set",
+    "subject": "package DRC tree",
+    "rule": "stages.drc_tree_sha256"
+   },
+   {
+    "place": "stages[sheet-review].facts.files.*",
+    "kind": "bytes",
+    "subject": "sheet file",
+    "rule": "sheet review files"
+   },
+   {
+    "place": "stages[schematic].facts.schematic_tool_sha256",
+    "kind": "bytes",
+    "subject": "schematic tool",
+    "rule": "stages.SCHEMATIC_TOOL_SHA_FACT"
+   },
+   {
+    "place": "stages[connection-sheet].facts.schematic_tool_sha256",
+    "kind": "bytes",
+    "subject": "schematic tool",
+    "rule": "stages.SCHEMATIC_TOOL_SHA_FACT"
+   },
+   {
+    "place": "stages[gds].facts.fill_engine_sha256",
+    "kind": "bytes",
+    "subject": "fill engine",
+    "rule": "stages.FILL_ENGINE_SHA_FACT"
+   },
+   {
+    "place": "stages[gds].facts.nofill_sidecar_sha256",
+    "kind": "bytes",
+    "subject": "halo sidecar",
+    "rule": "fill_keepout.NOFILL_SIDECAR_FACT"
+   },
+   {
+    "place": "stages[halo].facts.halo_record_sha256",
+    "kind": "bytes",
+    "subject": "halo record",
+    "rule": "fill_keepout.HALO_RECORD_SHA_FACT"
+   },
+   {
+    "place": "stages[halo].facts.halo_sidecar_sha256",
+    "kind": "bytes",
+    "subject": "halo sidecar",
+    "rule": "fill_keepout.HALO_SIDECAR_SHA_FACT"
+   },
+   {
+    "place": "stages[halo].facts.halo_source",
+    "kind": "bytes",
+    "subject": "fill halo widths",
+    "rule": "fill_keepout.HALO_SOURCE_FACT"
+   },
+   {
+    "place": "stages[halo].facts.halo_widths_sha256",
+    "kind": "bytes",
+    "subject": "fill halo widths",
+    "rule": "fill_keepout.HALO_WIDTHS_SHA_FACT"
+   },
+   {
+    "place": "stages[halo].facts.halo_tool_sha256",
+    "kind": "bytes",
+    "subject": "routed load tool",
+    "rule": "fill_keepout.HALO_TOOL_SHA_FACT"
+   },
+   {
+    "place": "stages[halo].command.[]",
+    "kind": "bytes",
+    "subject": "fill halo widths",
+    "rule": "fill_keepout halo command, --halo-source argument"
+   },
+   {
+    "place": "stages[halo-check].facts.halo_check_report_sha256",
+    "kind": "bytes",
+    "subject": "halo check report",
+    "rule": "fill_keepout.HALO_CHECK_REPORT_FACT"
+   },
+   {
+    "place": "stages[assembly-lvs].facts.input_sha256",
+    "kind": "bytes",
+    "subject": "assembly-LVS input",
+    "rule": "assembly_gate input binding"
+   },
+   {
+    "place": "stages[assembly-lvs].facts.limitations_sha256",
+    "kind": "canonical-json",
+    "subject": "report limitations",
+    "rule": "assembly_gate._sha256_json"
+   },
+   {
+    "place": "stages[assembly-lvs].facts.footprint_isolation_sha256",
+    "kind": "canonical-json",
+    "subject": "report footprint_isolation section",
+    "rule": "assembly_gate._sha256_json"
+   },
+   {
+    "place": "stages[assembly-lvs].facts.fill_pruning_sha256",
+    "kind": "canonical-json",
+    "subject": "report fill_pruning section",
+    "rule": "assembly_gate._sha256_json"
+   },
+   {
+    "place": "stages[cosim-select].facts.inputs_sha256",
+    "kind": "canonical-json",
+    "subject": "co-simulation plan",
+    "rule": "cosim plan inputs_sha256"
+   },
+   {
+    "place": "stages[cosim-select].facts.stdout_sha256",
+    "kind": "bytes",
+    "subject": "chiplet-cosim select output",
+    "rule": "runner._exec_cosim_select"
+   },
+   {
+    "place": "stages[cosim-select].facts.view_store_sha256",
+    "kind": "tree",
+    "subject": "view store",
+    "rule": "cosim plan view_store_sha256"
+   },
+   {
+    "place": "cosim_select.**",
+    "kind": "foreign",
+    "subject": "chiplet-cosim select answer",
+    "rule": "chiplet-cosim cosim-select/1"
+   },
+   {
+    "place": "stages[*].key",
+    "kind": "key",
+    "subject": "row key document",
+    "rule": "row_key.key_of"
+   },
+   {
+    "place": "stages[*].reads",
+    "kind": "canonical-json",
+    "subject": "stage reads declaration and run-wide tables",
+    "rule": "reads.declaration_sha256"
+   },
+   {
+    "place": "start_trees.[].trees.*.sha256",
+    "kind": "tree",
+    "subject": "recorded tree",
+    "rule": "row_key start trees"
+   },
+   {
+    "place": "identity.tools.die_flow.librelane_runtime_launcher.runtime_launcher_sha256",
+    "kind": "bytes",
+    "subject": "@runtime_launcher_path",
+    "rule": "chiplet-flow LibreLaneBuilder launcher binding"
+   },
+   {
+    "place": "tools.die_flow.librelane_runtime_launcher.runtime_launcher_sha256",
+    "kind": "bytes",
+    "subject": "@runtime_launcher_path",
+    "rule": "chiplet-flow LibreLaneBuilder launcher binding"
+   },
+   {
+    "place": "stages[build:*].facts.config_sha256",
+    "kind": "bytes",
+    "subject": "@config",
+    "rule": "chiplet-flow build plan config bytes"
+   },
+   {
+    "place": "stages[build:*].facts.run_dir_digest",
+    "kind": "foreign",
+    "subject": "@run_dir",
+    "rule": "chiplet-flow LibreLaneBuilder._run_dir_digest"
+   },
+   {
+    "place": "stages[build:*].facts.runtime_launcher_sha256",
+    "kind": "bytes",
+    "subject": "@runtime_launcher_path",
+    "rule": "chiplet-flow LibreLaneBuilder launcher binding"
+   },
+   {
+    "place": "opened_from.sha256",
+    "kind": "bytes",
+    "subject": "donor manifest or saved state index",
+    "rule": "reuse.Source"
+   },
+   {
+    "place": "stages[*].taken_from.state",
+    "kind": "bytes",
+    "subject": "saved state index",
+    "rule": "reuse.taken_row"
+   },
+   {
+    "place": "stages[*].taken_from.key",
+    "kind": "key",
+    "subject": "row key document",
+    "rule": "row_key.key_of"
+   },
+   {
+    "place": "stages[*].taken_from.first.row_sha256",
+    "kind": "canonical-json",
+    "subject": "first producer's row record",
+    "rule": "reuse.first_of"
+   },
+   {
+    "place": "opened_from.tools_sha256",
+    "kind": "bytes",
+    "subject": "donor's tool table",
+    "rule": "verification.key.load_tool_table"
+   },
+   {
+    "place": "earlier_drafts.[].sha256",
+    "kind": "bytes",
+    "subject": "@path",
+    "rule": "manifest.RunManifest.drop_draft"
+   },
+   {
+    "place": "earlier_drafts.[].stages[*].inputs.[].sha256",
+    "kind": "bytes",
+    "subject": "@path",
+    "rule": "runner._check_inputs"
+   },
+   {
+    "place": "earlier_drafts.[].stages[*].outputs.[].sha256",
+    "kind": "bytes",
+    "subject": "@path",
+    "rule": "runner._record_outputs"
+   },
+   {
+    "place": "earlier_drafts.[].gates.*.key",
+    "kind": "key",
+    "subject": "gate",
+    "rule": "verification.signature.Gate.key"
+   },
+   {
+    "place": "earlier_drafts.[].stages[build:*].facts.build_record_sha256",
+    "kind": "bytes",
+    "subject": "@build_record",
+    "rule": "runner build row facts"
+   },
+   {
+    "place": "earlier_drafts.[].stages[build:*].facts.view_sha256",
+    "kind": "bytes",
+    "subject": "@view",
+    "rule": "runner build row facts"
+   },
+   {
+    "place": "earlier_drafts.[].stages[emit:*].facts.ports_sha256",
+    "kind": "bytes",
+    "subject": "die port comparison",
+    "rule": "port_compare.row_facts"
+   },
+   {
+    "place": "earlier_drafts.[].stages[signoff-check].facts.board_sha256",
+    "kind": "bytes",
+    "subject": "draft board",
+    "rule": "stages.signoff facts"
+   },
+   {
+    "place": "earlier_drafts.[].stages[package-drc].facts.drc_tree_sha256",
+    "kind": "set",
+    "subject": "package DRC tree",
+    "rule": "stages.drc_tree_sha256"
+   },
+   {
+    "place": "earlier_drafts.[].stages[sheet-review].facts.files.*",
+    "kind": "bytes",
+    "subject": "sheet file",
+    "rule": "sheet review files"
+   },
+   {
+    "place": "earlier_drafts.[].stages[schematic].facts.schematic_tool_sha256",
+    "kind": "bytes",
+    "subject": "schematic tool",
+    "rule": "stages.SCHEMATIC_TOOL_SHA_FACT"
+   },
+   {
+    "place": "earlier_drafts.[].stages[connection-sheet].facts.schematic_tool_sha256",
+    "kind": "bytes",
+    "subject": "schematic tool",
+    "rule": "stages.SCHEMATIC_TOOL_SHA_FACT"
+   },
+   {
+    "place": "earlier_drafts.[].stages[gds].facts.fill_engine_sha256",
+    "kind": "bytes",
+    "subject": "fill engine",
+    "rule": "stages.FILL_ENGINE_SHA_FACT"
+   },
+   {
+    "place": "earlier_drafts.[].stages[gds].facts.nofill_sidecar_sha256",
+    "kind": "bytes",
+    "subject": "halo sidecar",
+    "rule": "fill_keepout.NOFILL_SIDECAR_FACT"
+   },
+   {
+    "place": "earlier_drafts.[].stages[halo].facts.halo_record_sha256",
+    "kind": "bytes",
+    "subject": "halo record",
+    "rule": "fill_keepout.HALO_RECORD_SHA_FACT"
+   },
+   {
+    "place": "earlier_drafts.[].stages[halo].facts.halo_sidecar_sha256",
+    "kind": "bytes",
+    "subject": "halo sidecar",
+    "rule": "fill_keepout.HALO_SIDECAR_SHA_FACT"
+   },
+   {
+    "place": "earlier_drafts.[].stages[halo].facts.halo_source",
+    "kind": "bytes",
+    "subject": "fill halo widths",
+    "rule": "fill_keepout.HALO_SOURCE_FACT"
+   },
+   {
+    "place": "earlier_drafts.[].stages[halo].facts.halo_widths_sha256",
+    "kind": "bytes",
+    "subject": "fill halo widths",
+    "rule": "fill_keepout.HALO_WIDTHS_SHA_FACT"
+   },
+   {
+    "place": "earlier_drafts.[].stages[halo].facts.halo_tool_sha256",
+    "kind": "bytes",
+    "subject": "routed load tool",
+    "rule": "fill_keepout.HALO_TOOL_SHA_FACT"
+   },
+   {
+    "place": "earlier_drafts.[].stages[halo].command.[]",
+    "kind": "bytes",
+    "subject": "fill halo widths",
+    "rule": "fill_keepout halo command, --halo-source argument"
+   },
+   {
+    "place": "earlier_drafts.[].stages[halo-check].facts.halo_check_report_sha256",
+    "kind": "bytes",
+    "subject": "halo check report",
+    "rule": "fill_keepout.HALO_CHECK_REPORT_FACT"
+   },
+   {
+    "place": "earlier_drafts.[].stages[assembly-lvs].facts.input_sha256",
+    "kind": "bytes",
+    "subject": "assembly-LVS input",
+    "rule": "assembly_gate input binding"
+   },
+   {
+    "place": "earlier_drafts.[].stages[assembly-lvs].facts.limitations_sha256",
+    "kind": "canonical-json",
+    "subject": "report limitations",
+    "rule": "assembly_gate._sha256_json"
+   },
+   {
+    "place": "earlier_drafts.[].stages[assembly-lvs].facts.footprint_isolation_sha256",
+    "kind": "canonical-json",
+    "subject": "report footprint_isolation section",
+    "rule": "assembly_gate._sha256_json"
+   },
+   {
+    "place": "earlier_drafts.[].stages[assembly-lvs].facts.fill_pruning_sha256",
+    "kind": "canonical-json",
+    "subject": "report fill_pruning section",
+    "rule": "assembly_gate._sha256_json"
+   },
+   {
+    "place": "earlier_drafts.[].stages[cosim-select].facts.inputs_sha256",
+    "kind": "canonical-json",
+    "subject": "co-simulation plan",
+    "rule": "cosim plan inputs_sha256"
+   },
+   {
+    "place": "earlier_drafts.[].stages[cosim-select].facts.stdout_sha256",
+    "kind": "bytes",
+    "subject": "chiplet-cosim select output",
+    "rule": "runner._exec_cosim_select"
+   },
+   {
+    "place": "earlier_drafts.[].stages[cosim-select].facts.view_store_sha256",
+    "kind": "tree",
+    "subject": "view store",
+    "rule": "cosim plan view_store_sha256"
+   },
+   {
+    "place": "earlier_drafts.[].stages[*].key",
+    "kind": "key",
+    "subject": "row key document",
+    "rule": "row_key.key_of"
+   },
+   {
+    "place": "earlier_drafts.[].stages[*].reads",
+    "kind": "canonical-json",
+    "subject": "stage reads declaration and run-wide tables",
+    "rule": "reads.declaration_sha256"
+   },
+   {
+    "place": "earlier_drafts.[].stages[build:*].facts.config_sha256",
+    "kind": "bytes",
+    "subject": "@config",
+    "rule": "chiplet-flow build plan config bytes"
+   },
+   {
+    "place": "earlier_drafts.[].stages[build:*].facts.run_dir_digest",
+    "kind": "foreign",
+    "subject": "@run_dir",
+    "rule": "chiplet-flow LibreLaneBuilder._run_dir_digest"
+   },
+   {
+    "place": "earlier_drafts.[].stages[build:*].facts.runtime_launcher_sha256",
+    "kind": "bytes",
+    "subject": "@runtime_launcher_path",
+    "rule": "chiplet-flow LibreLaneBuilder launcher binding"
+   },
+   {
+    "place": "earlier_drafts.[].stages[*].taken_from.state",
+    "kind": "bytes",
+    "subject": "saved state index",
+    "rule": "reuse.taken_row"
+   },
+   {
+    "place": "earlier_drafts.[].stages[*].taken_from.key",
+    "kind": "key",
+    "subject": "row key document",
+    "rule": "row_key.key_of"
+   },
+   {
+    "place": "earlier_drafts.[].stages[*].taken_from.first.row_sha256",
+    "kind": "canonical-json",
+    "subject": "first producer's row record",
+    "rule": "reuse.first_of"
+   }
+  ]
+ },
+ "roots": {
+  "run": "/work/two_die_sigma_delta_gf180/runs/2026-12-27_05-56-36Z/run",
+  "project": "/work/two_die_sigma_delta_gf180",
+  "adk": "/opt/adk-tools/adk",
+  "interposer": "/opt/adk-tools/OpenIntM4TM2",
+  "interconnect_pdk": "/opt/adk-tools/IHP-Interconnect-IntM4TM2",
+  "gds_to_kicad": "/opt/adk-tools/gds_to_kicad",
+  "chiplet-spec": "/opt/adk-tools/staging/chiplet-spec",
+  "chiplet_kicad_plugin": "/opt/adk-tools/chiplet_kicad_plugin",
+  "PDK_ROOT": "/opt/adk-tools/IHP-Open-PDK"
+ },
+ "technology_packages": {
+  "carrier": {
+   "id": "intm4tm2",
+   "revision": "0.22.0",
+   "manifest": "/opt/adk-tools/OpenIntM4TM2/libs.tech/adk/technology.json",
+   "sha256": "7feb95664cdcb36fed0be8a153ba0ffe811c46b6167b0f16750cef7933fa7c36"
+  }
+ },
+ "start_trees": [
+  {
+   "trees": {
+    "adk": {
+     "sha256": "1fc7613720ffadb31e79cc3f269c4e3b00ffc085629ed49a3e909830ef838a08"
+    },
+    "chiplet-spec": {
+     "sha256": "f14b1fa201efcdacc8057f90eba402c13e2839777fe951e14b3d451823ff2d61"
+    },
+    "chiplet_kicad_plugin": {
+     "sha256": "6978aa363646ef40a79b294568ceb0191f287b09493c241f2aa78e9bbd698998"
+    },
+    "gds_to_kicad": {
+     "sha256": "b6054aee87317a0231f71f8b0db36f0adc5d5ae685811f0d1b19d59be00c5a32"
+    },
+    "interconnect_pdk": {
+     "sha256": "3066114a1c24ddb4c29bda144c5648f63c008572b2ab09ecef47fa3b080fcccd"
+    },
+    "interposer": {
+     "sha256": "893c731f8340ce4e1c2dc36cd14b7ba4aef1b0c6f3d5e99ad49e854621160e36"
+    },
+    "path:/work/two_die_sigma_delta_gf180/inputs/registry/interconnect_pdk": {
+     "sha256": "9e79a46ba5515cbf85a0ea6a5a8c55f2887d70e877882fc887d5bf623ad17951"
+    }
+   },
+   "end": {
+    "moved": [],
+    "late": false
+   }
+  }
+ ]
+}

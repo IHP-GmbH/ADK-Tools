@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" data-form="connection-sheet/1" width="2300" height="1600" viewBox="0 0 11500 8000" font-family="monospace" font-size="50">
+<style>
+.sheet{fill:#ffffff;stroke:#840000;stroke-width:6}
+.symbol,.pad{fill:#ffffc2;stroke:#840000;stroke-width:10}
+.pin-left,.pin-right{stroke:#840000;stroke-width:6}
+.wire{stroke:#008400;stroke-width:6}
+.no-connect{fill:none;stroke:#0000c8;stroke-width:6}
+.label-left rect,.label-right rect{fill:#ffffff;stroke:#840000;stroke-width:6}
+text{fill:#000000;dominant-baseline:central}
+.reference,.value,.pin-name{fill:#006464}
+.pin-number{fill:#a90000;dominant-baseline:auto}
+.reference,.value,.pin-number{text-anchor:middle}
+.label-left text,.label-right text{fill:#840000}
+.label-left text{text-anchor:end}
+</style>
+<rect class="sheet" x="0" y="0" width="11500" height="8000"/>
+<text class="title" x="1000" y="6600">cf_two_die_sigma_delta_gf180</text>
+<text class="title" x="1000" y="6700">chiplet sha256 b510ea6c1df53ee650a8358fa4e1f345c91c3309d338291e9172ce6aaf5c7076</text>
+<rect class="symbol" x="2500" y="1000" width="1600" height="1200"/>
+<text class="reference" x="3300" y="1550">U1</text>
+<text class="value" x="3300" y="1650">SD_CORE_BONDPAD</text>
+<line class="pin-left" x1="1900" y1="1100" x2="2500" y2="1100"/>
+<text class="pin-name" x="2540" y="1100" text-anchor="start">MCLK</text>
+<text class="pin-number" x="2200" y="1085">PAD_MCLK</text>
+<line class="wire" x1="1900" y1="1100" x2="1800" y2="1100"/>
+<g class="label-left"><rect x="1200" y="1050" width="600" height="100"/><text x="1775" y="1100">U1_PAD_MCLK</text></g>
+<line class="pin-left" x1="1900" y1="1200" x2="2500" y2="1200"/>
+<text class="pin-name" x="2540" y="1200" text-anchor="start">RST_N</text>
+<text class="pin-number" x="2200" y="1185">PAD_RST_N</text>
+<line class="wire" x1="1900" y1="1200" x2="1800" y2="1200"/>
+<g class="label-left"><rect x="1150" y="1150" width="650" height="100"/><text x="1775" y="1200">U1_PAD_RST_N</text></g>
+<line class="pin-left" x1="1900" y1="1300" x2="2500" y2="1300"/>
+<text class="pin-name" x="2540" y="1300" text-anchor="start">SEL</text>
+<text class="pin-number" x="2200" y="1285">PAD_SEL</text>
+<line class="wire" x1="1900" y1="1300" x2="1800" y2="1300"/>
+<g class="label-left"><rect x="1250" y="1250" width="550" height="100"/><text x="1775" y="1300">U1_PAD_SEL</text></g>
+<line class="pin-left" x1="1900" y1="1400" x2="2500" y2="1400"/>
+<text class="pin-name" x="2540" y="1400" text-anchor="start">VDD</text>
+<text class="pin-number" x="2200" y="1385">PAD_VDD_E0</text>
+<line class="wire" x1="1900" y1="1400" x2="1800" y2="1400"/>
+<g class="label-left"><rect x="1600" y="1350" width="200" height="100"/><text x="1775" y="1400">V33</text></g>
+<line class="pin-left" x1="1900" y1="1500" x2="2500" y2="1500"/>
+<text class="pin-name" x="2540" y="1500" text-anchor="start">VDD</text>
+<text class="pin-number" x="2200" y="1485">PAD_VDD_E1</text>
+<line class="wire" x1="1900" y1="1500" x2="1800" y2="1500"/>
+<g class="label-left"><rect x="1600" y="1450" width="200" height="100"/><text x="1775" y="1500">V33</text></g>
+<line class="pin-left" x1="1900" y1="1600" x2="2500" y2="1600"/>
+<text class="pin-name" x="2540" y="1600" text-anchor="start">VDD</text>
+<text class="pin-number" x="2200" y="1585">PAD_VDD_W0</text>
+<line class="wire" x1="1900" y1="1600" x2="1800" y2="1600"/>
+<g class="label-left"><rect x="1600" y="1550" width="200" height="100"/><text x="1775" y="1600">V33</text></g>
+<line class="pin-left" x1="1900" y1="1700" x2="2500" y2="1700"/>
+<text class="pin-name" x="2540" y="1700" text-anchor="start">VDD</text>
+<text class="pin-number" x="2200" y="1685">PAD_VDD_W1</text>
+<line class="wire" x1="1900" y1="1700" x2="1800" y2="1700"/>
+<g class="label-left"><rect x="1600" y="1650" width="200" height="100"/><text x="1775" y="1700">V33</text></g>
+<line class="pin-left" x1="1900" y1="1800" x2="2500" y2="1800"/>
+<text class="pin-name" x="2540" y="1800" text-anchor="start">VSS</text>
+<text class="pin-number" x="2200" y="1785">PAD_VSS_E0</text>
+<line class="wire" x1="1900" y1="1800" x2="1800" y2="1800"/>
+<g class="label-left"><rect x="1600" y="1750" width="200" height="100"/><text x="1775" y="1800">GND</text></g>
+<line class="pin-left" x1="1900" y1="1900" x2="2500" y2="1900"/>
+<text class="pin-name" x="2540" y="1900" text-anchor="start">VSS</text>
+<text class="pin-number" x="2200" y="1885">PAD_VSS_E1</text>
+<line class="wire" x1="1900" y1="1900" x2="1800" y2="1900"/>
+<g class="label-left"><rect x="1600" y="1850" width="200" height="100"/><text x="1775" y="1900">GND</text></g>
+<line class="pin-left" x1="1900" y1="2000" x2="2500" y2="2000"/>
+<text class="pin-name" x="2540" y="2000" text-anchor="start">VSS</text>
+<text class="pin-number" x="2200" y="1985">PAD_VSS_W0</text>
+<line class="wire" x1="1900" y1="2000" x2="1800" y2="2000"/>
+<g class="label-left"><rect x="1600" y="1950" width="200" height="100"/><text x="1775" y="2000">GND</text></g>
+<line class="pin-left" x1="1900" y1="2100" x2="2500" y2="2100"/>
+<text class="pin-name" x="2540" y="2100" text-anchor="start">VSS</text>
+<text class="pin-number" x="2200" y="2085">PAD_VSS_W1</text>
+<line class="wire" x1="1900" y1="2100" x2="1800" y2="2100"/>
+<g class="label-left"><rect x="1600" y="2050" width="200" height="100"/><text x="1775" y="2100">GND</text></g>
+<line class="pin-right" x1="4700" y1="1100" x2="4100" y2="1100"/>
+<text class="pin-name" x="4060" y="1100" text-anchor="end">CLK</text>
+<text class="pin-number" x="4400" y="1085">PAD_CLK</text>
+<line class="wire" x1="4700" y1="1100" x2="4800" y2="1100"/>
+<g class="label-right"><rect x="4800" y="1050" width="300" height="100"/><text x="4825" y="1100">CLK_n</text></g>
+<line class="pin-right" x1="4700" y1="1200" x2="4100" y2="1200"/>
+<text class="pin-name" x="4060" y="1200" text-anchor="end">DAC</text>
+<text class="pin-number" x="4400" y="1185">PAD_DAC</text>
+<line class="wire" x1="4700" y1="1200" x2="4800" y2="1200"/>
+<g class="label-right"><rect x="4800" y="1150" width="300" height="100"/><text x="4825" y="1200">DAC_n</text></g>
+<line class="pin-right" x1="4700" y1="1300" x2="4100" y2="1300"/>
+<text class="pin-name" x="4060" y="1300" text-anchor="end">ISHIGH</text>
+<text class="pin-number" x="4400" y="1285">PAD_ISHIGH</text>
+<line class="wire" x1="4700" y1="1300" x2="4800" y2="1300"/>
+<g class="label-right"><rect x="4800" y="1250" width="450" height="100"/><text x="4825" y="1300">ISHIGH_n</text></g>
+<line class="pin-right" x1="4700" y1="1400" x2="4100" y2="1400"/>
+<text class="pin-name" x="4060" y="1400" text-anchor="end">ISLOW</text>
+<text class="pin-number" x="4400" y="1385">PAD_ISLOW</text>
+<line class="wire" x1="4700" y1="1400" x2="4800" y2="1400"/>
+<g class="label-right"><rect x="4800" y="1350" width="400" height="100"/><text x="4825" y="1400">ISLOW_n</text></g>
+<rect class="symbol" x="7400" y="1000" width="1600" height="1200"/>
+<text class="reference" x="8200" y="1550">U2</text>
+<text class="value" x="8200" y="1650">SD_AFE_BONDPAD</text>
+<line class="pin-left" x1="6800" y1="1100" x2="7400" y2="1100"/>
+<text class="pin-name" x="7440" y="1100" text-anchor="start">CLK</text>
+<text class="pin-number" x="7100" y="1085">PAD_CLK</text>
+<line class="wire" x1="6800" y1="1100" x2="6700" y2="1100"/>
+<g class="label-left"><rect x="6400" y="1050" width="300" height="100"/><text x="6675" y="1100">CLK_n</text></g>
+<line class="pin-left" x1="6800" y1="1200" x2="7400" y2="1200"/>
+<text class="pin-name" x="7440" y="1200" text-anchor="start">DAC</text>
+<text class="pin-number" x="7100" y="1185">PAD_DAC</text>
+<line class="wire" x1="6800" y1="1200" x2="6700" y2="1200"/>
+<g class="label-left"><rect x="6400" y="1150" width="300" height="100"/><text x="6675" y="1200">DAC_n</text></g>
+<line class="pin-left" x1="6800" y1="1300" x2="7400" y2="1300"/>
+<text class="pin-name" x="7440" y="1300" text-anchor="start">ISHIGH</text>
+<text class="pin-number" x="7100" y="1285">PAD_ISHIGH</text>
+<line class="wire" x1="6800" y1="1300" x2="6700" y2="1300"/>
+<g class="label-left"><rect x="6250" y="1250" width="450" height="100"/><text x="6675" y="1300">ISHIGH_n</text></g>
+<line class="pin-left" x1="6800" y1="1400" x2="7400" y2="1400"/>
+<text class="pin-name" x="7440" y="1400" text-anchor="start">ISLOW</text>
+<text class="pin-number" x="7100" y="1385">PAD_ISLOW</text>
+<line class="wire" x1="6800" y1="1400" x2="6700" y2="1400"/>
+<g class="label-left"><rect x="6300" y="1350" width="400" height="100"/><text x="6675" y="1400">ISLOW_n</text></g>
+<line class="pin-right" x1="9600" y1="1100" x2="9000" y2="1100"/>
+<text class="pin-name" x="8960" y="1100" text-anchor="end">CM</text>
+<text class="pin-number" x="9300" y="1085">PAD_CM</text>
+<line class="wire" x1="9600" y1="1100" x2="9700" y2="1100"/>
+<g class="label-right"><rect x="9700" y="1050" width="500" height="100"/><text x="9725" y="1100">U2_PAD_CM</text></g>
+<line class="pin-right" x1="9600" y1="1200" x2="9000" y2="1200"/>
+<text class="pin-name" x="8960" y="1200" text-anchor="end">IBIAS</text>
+<text class="pin-number" x="9300" y="1185">PAD_IBIAS</text>
+<line class="wire" x1="9600" y1="1200" x2="9700" y2="1200"/>
+<g class="label-right"><rect x="9700" y="1150" width="650" height="100"/><text x="9725" y="1200">U2_PAD_IBIAS</text></g>
+<line class="pin-right" x1="9600" y1="1300" x2="9000" y2="1300"/>
+<text class="pin-name" x="8960" y="1300" text-anchor="end">IOVDD</text>
+<text class="pin-number" x="9300" y="1285">PAD_VDD_E0</text>
+<line class="wire" x1="9600" y1="1300" x2="9700" y2="1300"/>
+<g class="label-right"><rect x="9700" y="1250" width="200" height="100"/><text x="9725" y="1300">V33</text></g>
+<line class="pin-right" x1="9600" y1="1400" x2="9000" y2="1400"/>
+<text class="pin-name" x="8960" y="1400" text-anchor="end">IOVDD</text>
+<text class="pin-number" x="9300" y="1385">PAD_VDD_W0</text>
+<line class="wire" x1="9600" y1="1400" x2="9700" y2="1400"/>
+<g class="label-right"><rect x="9700" y="1350" width="200" height="100"/><text x="9725" y="1400">V33</text></g>
+<line class="pin-right" x1="9600" y1="1500" x2="9000" y2="1500"/>
+<text class="pin-name" x="8960" y="1500" text-anchor="end">VDD</text>
+<text class="pin-number" x="9300" y="1485">PAD_VDD_E1</text>
+<line class="wire" x1="9600" y1="1500" x2="9700" y2="1500"/>
+<g class="label-right"><rect x="9700" y="1450" width="200" height="100"/><text x="9725" y="1500">V12</text></g>
+<line class="pin-right" x1="9600" y1="1600" x2="9000" y2="1600"/>
+<text class="pin-name" x="8960" y="1600" text-anchor="end">VDD</text>
+<text class="pin-number" x="9300" y="1585">PAD_VDD_W1</text>
+<line class="wire" x1="9600" y1="1600" x2="9700" y2="1600"/>
+<g class="label-right"><rect x="9700" y="1550" width="200" height="100"/><text x="9725" y="1600">V12</text></g>
+<line class="pin-right" x1="9600" y1="1700" x2="9000" y2="1700"/>
+<text class="pin-name" x="8960" y="1700" text-anchor="end">VIN</text>
+<text class="pin-number" x="9300" y="1685">PAD_VIN</text>
+<line class="wire" x1="9600" y1="1700" x2="9700" y2="1700"/>
+<g class="label-right"><rect x="9700" y="1650" width="550" height="100"/><text x="9725" y="1700">U2_PAD_VIN</text></g>
+<line class="pin-right" x1="9600" y1="1800" x2="9000" y2="1800"/>
+<text class="pin-name" x="8960" y="1800" text-anchor="end">VSS</text>
+<text class="pin-number" x="9300" y="1785">PAD_VSS_E0</text>
+<line class="wire" x1="9600" y1="1800" x2="9700" y2="1800"/>
+<g class="label-right"><rect x="9700" y="1750" width="200" height="100"/><text x="9725" y="1800">GND</text></g>
+<line class="pin-right" x1="9600" y1="1900" x2="9000" y2="1900"/>
+<text class="pin-name" x="8960" y="1900" text-anchor="end">VSS</text>
+<text class="pin-number" x="9300" y="1885">PAD_VSS_W0</text>
+<line class="wire" x1="9600" y1="1900" x2="9700" y2="1900"/>
+<g class="label-right"><rect x="9700" y="1850" width="200" height="100"/><text x="9725" y="1900">GND</text></g>
+<rect class="pad" x="2000" y="2750" width="200" height="200"/>
+<text class="reference" x="2100" y="2700">J_GND</text>
+<line class="pin-left" x1="1900" y1="2850" x2="2000" y2="2850"/>
+<line class="wire" x1="1900" y1="2850" x2="1800" y2="2850"/>
+<g class="label-left"><rect x="1600" y="2800" width="200" height="100"/><text x="1775" y="2850">GND</text></g>
+<rect class="pad" x="2000" y="3050" width="200" height="200"/>
+<text class="reference" x="2100" y="3000">J_U1_PAD_MCLK</text>
+<line class="pin-left" x1="1900" y1="3150" x2="2000" y2="3150"/>
+<line class="wire" x1="1900" y1="3150" x2="1800" y2="3150"/>
+<g class="label-left"><rect x="1200" y="3100" width="600" height="100"/><text x="1775" y="3150">U1_PAD_MCLK</text></g>
+<rect class="pad" x="2000" y="3350" width="200" height="200"/>
+<text class="reference" x="2100" y="3300">J_U1_PAD_RST_N</text>
+<line class="pin-left" x1="1900" y1="3450" x2="2000" y2="3450"/>
+<line class="wire" x1="1900" y1="3450" x2="1800" y2="3450"/>
+<g class="label-left"><rect x="1150" y="3400" width="650" height="100"/><text x="1775" y="3450">U1_PAD_RST_N</text></g>
+<rect class="pad" x="2000" y="3650" width="200" height="200"/>
+<text class="reference" x="2100" y="3600">J_U1_PAD_SEL</text>
+<line class="pin-left" x1="1900" y1="3750" x2="2000" y2="3750"/>
+<line class="wire" x1="1900" y1="3750" x2="1800" y2="3750"/>
+<g class="label-left"><rect x="1250" y="3700" width="550" height="100"/><text x="1775" y="3750">U1_PAD_SEL</text></g>
+<rect class="pad" x="2000" y="3950" width="200" height="200"/>
+<text class="reference" x="2100" y="3900">J_U2_PAD_CM</text>
+<line class="pin-left" x1="1900" y1="4050" x2="2000" y2="4050"/>
+<line class="wire" x1="1900" y1="4050" x2="1800" y2="4050"/>
+<g class="label-left"><rect x="1300" y="4000" width="500" height="100"/><text x="1775" y="4050">U2_PAD_CM</text></g>
+<rect class="pad" x="2000" y="4250" width="200" height="200"/>
+<text class="reference" x="2100" y="4200">J_U2_PAD_IBIAS</text>
+<line class="pin-left" x1="1900" y1="4350" x2="2000" y2="4350"/>
+<line class="wire" x1="1900" y1="4350" x2="1800" y2="4350"/>
+<g class="label-left"><rect x="1150" y="4300" width="650" height="100"/><text x="1775" y="4350">U2_PAD_IBIAS</text></g>
+<rect class="pad" x="2000" y="4550" width="200" height="200"/>
+<text class="reference" x="2100" y="4500">J_U2_PAD_VIN</text>
+<line class="pin-left" x1="1900" y1="4650" x2="2000" y2="4650"/>
+<line class="wire" x1="1900" y1="4650" x2="1800" y2="4650"/>
+<g class="label-left"><rect x="1250" y="4600" width="550" height="100"/><text x="1775" y="4650">U2_PAD_VIN</text></g>
+<rect class="pad" x="2000" y="4850" width="200" height="200"/>
+<text class="reference" x="2100" y="4800">J_V12</text>
+<line class="pin-left" x1="1900" y1="4950" x2="2000" y2="4950"/>
+<line class="wire" x1="1900" y1="4950" x2="1800" y2="4950"/>
+<g class="label-left"><rect x="1600" y="4900" width="200" height="100"/><text x="1775" y="4950">V12</text></g>
+<rect class="pad" x="2000" y="5150" width="200" height="200"/>
+<text class="reference" x="2100" y="5100">J_V33</text>
+<line class="pin-left" x1="1900" y1="5250" x2="2000" y2="5250"/>
+<line class="wire" x1="1900" y1="5250" x2="1800" y2="5250"/>
+<g class="label-left"><rect x="1600" y="5200" width="200" height="100"/><text x="1775" y="5250">V33</text></g>
+</svg>

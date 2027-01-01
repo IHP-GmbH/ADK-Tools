@@ -1,0 +1,7 @@
+* pad_gf180: the load of die A's bondpad gf180mcu_bondpad_5lm, its capacitance
+* to the substrate, 153.19 fF, read from the pad master's GDS with the PDK's
+* Magic extract values (shielded). An ideal capacitor: no PDK device stands for
+* a bondpad.
+.subckt pad_gf180 p vss
+C1 p vss 153.19e-15
+.ends pad_gf180

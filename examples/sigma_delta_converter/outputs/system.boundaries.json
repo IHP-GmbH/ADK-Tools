@@ -1,0 +1,111 @@
+{
+  "schema": "adk-boundary-manifest",
+  "version": "1.0.0",
+  "generator": "hyp_to_gds.py",
+  "assembly_gds": "cf_two_die_sigma_delta_gf180.draft_complete.gds",
+  "dbu_um": 0.001,
+  "top_cell": "INTERPOSER",
+  "boundaries": [
+    {
+      "instance": "U1",
+      "source_die": "U1_abstract",
+      "class": "chiplet",
+      "transform": {
+        "origin_um": [
+          1500.0,
+          2000.0
+        ],
+        "rotation_deg": 0.0,
+        "mirror_x": true,
+        "magnification": 1.0
+      },
+      "polygon_dbu": [
+        [
+          500000,
+          2000000
+        ],
+        [
+          500000,
+          3000000
+        ],
+        [
+          1500000,
+          3000000
+        ],
+        [
+          1500000,
+          2000000
+        ]
+      ],
+      "polygon_um": [
+        [
+          500.0,
+          2000.0
+        ],
+        [
+          500.0,
+          3000.0
+        ],
+        [
+          1500.0,
+          3000.0
+        ],
+        [
+          1500.0,
+          2000.0
+        ]
+      ]
+    },
+    {
+      "instance": "U2",
+      "source_die": "layout",
+      "class": "chiplet",
+      "transform": {
+        "origin_um": [
+          1500.0,
+          500.0
+        ],
+        "rotation_deg": 0.0,
+        "mirror_x": true,
+        "magnification": 1.0
+      },
+      "polygon_dbu": [
+        [
+          500000,
+          500000
+        ],
+        [
+          500000,
+          1500000
+        ],
+        [
+          1500000,
+          1500000
+        ],
+        [
+          1500000,
+          500000
+        ]
+      ],
+      "polygon_um": [
+        [
+          500.0,
+          500.0
+        ],
+        [
+          500.0,
+          1500.0
+        ],
+        [
+          1500.0,
+          1500.0
+        ],
+        [
+          1500.0,
+          500.0
+        ]
+      ]
+    }
+  ],
+  "assembly_gds_sha256": "8bd6b6248fa6a1f41495ca5022f3b108e13a210fe426f6384d6f5f81a24f879c"
+}
