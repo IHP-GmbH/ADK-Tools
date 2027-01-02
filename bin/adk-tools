@@ -6,6 +6,7 @@ import shutil
 import sys
 
 MANIFEST = "/opt/adk-tools/manifest.json"
+PDK_ROOT = "/opt/adk-tools/IHP-Open-PDK"
 
 # command -> (tool key in manifest, one-line description). Refs come from the
 # "tools" map: submodules of this repository, built into the image.
@@ -66,17 +67,15 @@ DATA = [
     ("OpenIntM4TM2",              "IntM4TM2 interposer PDK   $INTERPOSER_PDK_ROOT"),
     ("IHP-Interconnect-IntM4TM2", "Interconnect PDK          $INTERCONNECT_PDK_ROOT"),
     ("IHP-Open-PDK",              "SG13G2 PCell/tech slice   $PDK_ROOT"),
-    ("gf180mcu",                  "GF180MCU sheet and decks  $GF180MCU_PDK_ROOT"),
 ]
 
-# The SG13G2 slice and the GF180 sheet are fetched by the Dockerfile rather than
-# carried as submodules, so build.sh's manifest never sees them and they would
-# print a dash. The Dockerfile writes what it actually fetched here, before
-# deleting the .git it read it from. The interposer PDK has no .shipped-ref: its
-# layouts carry its version, and the manifest records its commit.
+# The SG13G2 slice is fetched by the Dockerfile rather than carried as a
+# submodule, so build.sh's manifest never sees it and it would print a dash.
+# The Dockerfile writes what it actually fetched here, before deleting the .git
+# it read it from. The interposer PDK has no .shipped-ref: its layouts carry its
+# version, and the manifest records its commit.
 SHIPPED_REF_FILES = {
-    "IHP-Open-PDK": "/opt/adk-tools/IHP-Open-PDK/.shipped-ref",
-    "gf180mcu": "/opt/adk-tools/gf180mcu/.shipped-ref",
+    "IHP-Open-PDK": PDK_ROOT + "/.shipped-ref",
 }
 
 
@@ -89,6 +88,28 @@ def shipped_ref(key):
             return fh.read().strip()[:10] or None
     except OSError:
         return None
+
+
+def linked_kits():
+    """(folder, commit) of each design kit linked into the PDK root. A kit has a
+    pdk-source.json beside it, which states the commit its files are at; a
+    linked folder without one is no kit of its own commit."""
+    try:
+        names = sorted(n for n in os.listdir(PDK_ROOT) if os.path.islink(os.path.join(PDK_ROOT, n)))
+    except OSError:
+        return []
+    kits = []
+    for name in names:
+        # Opened through the link, so ".." is the folder that holds the kit.
+        statement = os.path.join(PDK_ROOT, name, "..", "pdk-source.json")
+        if not os.path.exists(statement):
+            continue
+        try:
+            with open(statement) as fh:
+                kits.append((name, json.load(fh)["parent"]["rev"][:10]))
+        except (OSError, ValueError, KeyError, TypeError):
+            kits.append((name, "-"))
+    return kits
 
 
 def main():
@@ -142,6 +163,8 @@ def main():
         if ref == "-":
             ref = shipped_ref(key) or "-"
         print(f"  {key:<16} {ref:<14} {desc}")
+    for name, ref in linked_kits():
+        print(f"  {name:<16} {ref:<14} Design kit                $PDK_ROOT/{name}")
     print()
     print("Work area: /work (run.sh mounts ~/adk-work there); "
           "nothing is written there unless you ask.")

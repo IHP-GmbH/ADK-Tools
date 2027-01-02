@@ -1,7 +1,8 @@
 # What the runtime image carries in its own store: the runtime closure of staging.pin's
-# NIX_OPENROAD_OUTPATH, NIX_LIBRELANE_OUTPATH, NIX_LIBRELANE_PYTHON_OUTPATH and
-# NIX_SG13G2_PDK_OUTPATH, one store path per line, sorted, each pinned by host-closure.lock.
-# build.sh refuses unless this equals nix-store --query --requisites of the four, and labels
+# NIX_OPENROAD_OUTPATH, NIX_LIBRELANE_OUTPATH, NIX_LIBRELANE_PYTHON_OUTPATH,
+# NIX_SG13G2_PDK_OUTPATH and NIX_SG13CMOS5L_PDK_OUTPATH, one store path per line, sorted, each
+# pinned by host-closure.lock.
+# build.sh refuses unless this equals nix-store --query --requisites of the five, and labels
 # the runtime image with the list, so an older run.sh binds each path on its own rather than
 # the whole host store.
 /nix/store/01sqssy0ysxwv4bgzpn4gvc2yqkkgk32-libxkbcommon-1.11.0
@@ -74,11 +75,13 @@
 /nix/store/65fq81iyvrzw8hyycfxbxvsq0h9vysfb-python3.13-semver-3.0.4
 /nix/store/691ws1brdzki5wqdh0lr25p9fx25nvsl-unbound-1.24.2-lib
 /nix/store/69z4djpm373sz0xphbsshq2l7vrkwv13-compiler-rt-libc-21.1.2-dev
+/nix/store/6ajwq4qxxykhyq7dj34ydhadwxiqj72a-ihp-sg13cmos5l-kit-cc9afba
 /nix/store/6b249f65yvn45irgjbps1s2f33i9if6w-libarchive-3.8.2-lib
 /nix/store/6g2x8240kcrzvhr4g0j1vb486vc3xrhy-libxau-1.0.12-dev
 /nix/store/6hvi64vadcp7gfbjf8nhymby44h0qz9i-libtiff-4.7.1
 /nix/store/6k53cdk93zxvx8r01z8br44c6b3pcfkh-python3.13-pycares-4.9.0
 /nix/store/6p48z0mqlj7cb3b6dwnr5vwp20g3ip1k-libx11-1.8.12
+/nix/store/6qwzxhs0y0dz41hdmq7hisxai7sq89dm-ihp-open-pdk-22f4335
 /nix/store/6rkc8a7wg89fvpvdnq2nvjk46wya6jly-abseil-cpp-20240722.1
 /nix/store/6y07blp88mrgn05wxbif8yzmd0g2ss4x-pcre2-10.46
 /nix/store/6yyr4lgjh1vlgflbjpzpq6yz71brkhw3-libxft-2.3.9
@@ -187,7 +190,6 @@
 /nix/store/hq80sg2bjrzdnimld9z1j1wzl7gv8ap1-libxft-2.3.9-dev
 /nix/store/hqvsiah013yzb17b13fn18fpqk7m13cg-zlib-1.3.1-dev
 /nix/store/hx81kmnxfg0mqnf8vbhaxc894fy4ivr6-libpulseaudio-17.0
-/nix/store/hx96lf7n4m0if0nl48m5ydj90rvga8z2-ihp-open-pdk-22f4335
 /nix/store/hxcmad417fd8ql9ylx96xpak7da06yiv-libidn2-2.3.8
 /nix/store/i1f35rcryp9fkh8k06ggp535ydq1grnk-libthai-0.1.29
 /nix/store/i6xby5mxz12d130snflsimw8dvpvi90d-curl-8.17.0

@@ -16,6 +16,14 @@ repository, or in the directory `STAGE_SIBLINGS` names), and the `die-views/`
 folder of an adk-examples checkout (`STAGE_DIE_VIEWS_DIR`). The two `--check`
 calls find a missing piece in seconds.
 
+The commands use Nix flakes. If Nix says that the feature `nix-command` or
+`flakes` is disabled, add the line `experimental-features = nix-command flakes`
+to `~/.config/nix/nix.conf`. OpenROAD and a plug-in of LibreLane come from the
+binary cache of the FOSSi Foundation, which `flake.nix` names and Nix uses only
+for a trusted user; the
+[installation page](https://ihp-open-adk-docs.readthedocs.io/en/latest/install/01_container.html)
+says how to allow it.
+
 ```bash
 # the clone lives at ADK_TOOLS_ROOT, outside ADK_WORK; the
 # die-views/ folder of the adk-examples checkout at ADK_EXAMPLES_ROOT has to
@@ -29,11 +37,11 @@ git clone --branch vYYYY.MM --recurse-submodules https://github.com/IHP-GmbH/ADK
     "$ADK_TOOLS_ROOT"
 cd "$ADK_TOOLS_ROOT"
 ./stage-sources.sh --check && ./stage-die-views.sh --check
-nix build .#openroad .#librelane .#librelane-python .#sg13g2-pdk \
+nix build .#openroad .#librelane .#librelane-python .#sg13g2-pdk .#sg13cmos5l-pdk \
     .#cosim-devshell .#mixsim-ngspice .#mixsim-iverilog .#sg13g2-osdi \
     .#gtkwave .#gaw .#xschem .#vams-devshell
-# ~1 h the first time, cached afterwards; JOBS=N overrides the default 8
-# parallel compile jobs
+# plan two to three hours for the first build, cached afterwards; JOBS=N
+# overrides the default 8 parallel compile jobs
 ./build.sh
 
 # run.sh takes the image by its ID (sha256:<64 hex>), never a tag, and has no
@@ -69,6 +77,10 @@ Maintaining this repository: `docs/MAINTAINING.md`.
 Released as part of the IHP Open ADK. The release page lists the commit of every
 repository in each release:
 https://ihp-open-adk-docs.readthedocs.io/en/latest/install/00_release.html
+
+This repository has no version number of its own: its version is the release
+tag, such as v2027.01. Each tool states its own number in its repository.
+`CITATION.cff` says how to cite this repository.
 
 ## License
 

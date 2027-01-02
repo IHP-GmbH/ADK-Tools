@@ -12,7 +12,8 @@ under a permissive licence.
 | Format | Schema | Writer | Reader that parses it |
 |--------|--------|--------|-----------------------|
 | `adk-tools-host-verify-record/v1` | `adk-tools-host-verify-record.v1.schema.json` | `host-verify.sh` (`record.json` in the record directory) | none today |
-| `adk-tools-pdk-source/v1` | `adk-tools-pdk-source.v1.schema.json` | `nix/pdk-source.nix` via `nix/sg13g2-pdk.nix` (`pdk-source.json` at the PDK tree root) | chiplet-flow `src/chiplet_die_flow/pdk_source.py` (`read_pdk_source`) |
+| `adk-tools-pdk-adapted-files/v1` | `adk-tools-pdk-adapted-files.v1.schema.json` | `nix/pdk-kit.nix` via `nix/sg13cmos5l-pdk.nix` (`adapted-files.json` at the PDK tree root) | chiplet-flow `src/chiplet_die_flow/pdk_source.py` (`adapted_files`) |
+| `adk-tools-pdk-source/v1` | `adk-tools-pdk-source.v1.schema.json` | `nix/pdk-source.nix` via `nix/sg13g2-pdk.nix` and `nix/pdk-kit.nix`, and the `Dockerfile`'s `gf180mcu-pdk` stage (`pdk-source.json` at the PDK tree root) | chiplet-flow `src/chiplet_die_flow/pdk_source.py` (`read_pdk_source`) |
 | `adk-tools-tool-identity/v1` | `adk-tools-tool-identity.v1.schema.json` | `nix/tool_identity.py` (`/opt/adk-tools/tool-identity.json` in an image, written in the runtime stage and checked by verify step 0d; `host` mode writes one from the host's store) | none today |
 
 Versioning: a change to a key or to its meaning bumps `/vN`; readers may reject keys they do not

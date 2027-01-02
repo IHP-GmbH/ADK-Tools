@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2026 IHP GmbH
-"""The exec frame of check_kind_contracts.py, on the host.
+"""The exec and decks frames of check_kind_contracts.py, on the host.
 
 packaging-flow's key module is stood in for by the few functions the frame
 calls, so the frame's own reading of argv[0] is what is under test: a tool's
 binary, the venv's python as the python row's tree names it with a script
 row's binary after it, a sh wrapper that runs the venv's python, and a
-console script that pip or uv starts through #!/bin/sh. The
-tools are sh scripts that answer as the real ones do.
+console script that pip or uv starts through #!/bin/sh, a command that a
+role a run may leave out puts behind /usr/bin/env, and the rule files a kind
+names or fails to name. The tools are sh scripts that answer as the real ones do.
 
 Usage: python3 -B ci/test_check_kind_contracts.py [-v]
 """
@@ -49,6 +50,8 @@ def stub_packaging_flow():
     key.tool_resolved = lambda entry: True
     key.shipped = lambda ref: ref
     key.entry_variables = lambda entry, env: {}
+    key.Unresolved = type("Unresolved", (), {"__init__": lambda self, why: setattr(
+        self, "why", why)})
     kinds = types.ModuleType("packaging_flow.verification.kinds")
     registry = types.ModuleType("packaging_flow.verification.registry")
     registry.ORIGINS = ("run_here",)
@@ -87,8 +90,12 @@ def row(name, binary, path=None):
             "path": str(path) if path else None}
 
 
+def role(name, optional=False):
+    return types.SimpleNamespace(name=name, optional=optional)
+
+
 def kind(tools, argv):
-    entry = types.SimpleNamespace(tools=tuple(tools),
+    entry = types.SimpleNamespace(tools=tuple(tools), options=(), roles=(),
                                   argv_builder=lambda *args, **kwargs: [str(a) for a in argv])
     return types.SimpleNamespace(ENTRY=entry)
 
@@ -214,10 +221,72 @@ class ExecFrame(unittest.TestCase):
         def argv(inputs, outputs, options, tools, *, variables, tool_places):
             return [str(tool_places["python"]["path"] / "bin" / "python3"),
                     str(tools["intm4tm2-run-drc"]), "--path", "x"]
-        entry = types.SimpleNamespace(tools=("python", "intm4tm2-run-drc"), argv_builder=argv)
+        entry = types.SimpleNamespace(tools=("python", "intm4tm2-run-drc"), options=(), roles=(),
+                                      argv_builder=argv)
         red, out = self.frame({("system.drc", "run_here"): types.SimpleNamespace(ENTRY=entry)})
         self.assertEqual(red, 0, out)
         self.assertIn(f"intm4tm2-run-drc {self.python} {self.script} --help: rc 0", out)
+
+    def test_a_builder_is_handed_a_value_for_each_option_its_kind_names(self):
+        """assembly.drc puts the adapters it reads from its options on the command."""
+        def argv(inputs, outputs, options, tools, *, variables):
+            return [str(tools["adk-drc"]), "--interposer-adapter", options["interposer_adapter"]]
+        for named, reds in ((("interposer_adapter",), 0), ((), 1)):
+            with self.subTest(named=named):
+                entry = types.SimpleNamespace(tools=("adk-drc", "klayout-python"), options=named,
+                                              roles=(), argv_builder=argv)
+                red, out = self.frame({("assembly.drc", "run_here"):
+                                       types.SimpleNamespace(ENTRY=entry)})
+                self.assertEqual(red, reds, out)
+                self.assertEqual("its argv builder raised KeyError" in out, bool(reds), out)
+
+    def registry_kind(self, argv=None):
+        """assembly.drc: a run on a carrier with its own adapters gives a role
+        more, and the builder then sets one variable for the runner."""
+        def built(inputs, outputs, options, tools, *, variables):
+            command = [str(tools["adk-drc"]), "--path", str(inputs["complete_gds"])]
+            placed = inputs.get("adapter_registry")
+            return command if placed is None else [
+                "/usr/bin/env", f"ADK_REGISTRY_DIR={placed}", *command]
+        entry = types.SimpleNamespace(
+            tools=("adk-drc", "klayout-python"), options=(), argv_builder=argv or built,
+            roles=(role("complete_gds"), role("adapter_registry", optional=True)))
+        return {("assembly.drc", "run_here"): types.SimpleNamespace(ENTRY=entry)}
+
+    def test_a_role_a_run_may_leave_out_is_tried_with_and_without(self):
+        red, out = self.frame(self.registry_kind())
+        self.assertEqual(red, 0, out)
+        self.assertIn(f"exec: assembly.drc adk-drc {self.wrapper} --help: rc 0: usage:", out)
+        self.assertIn("exec: assembly.drc with adapter_registry adk-drc /usr/bin/env "
+                      f"ADK_REGISTRY_DIR=/nonexistent/inputs/adapter_registry {self.wrapper} "
+                      "--help: rc 0: usage:", out)
+
+    def test_each_of_the_two_commands_can_be_red_alone(self):
+        def without(inputs, outputs, options, tools, *, variables):
+            return [str(tools["adk-drc"]) if "adapter_registry" in inputs else "/x/other"]
+
+        def given(inputs, outputs, options, tools, *, variables):
+            return ["/usr/bin/env", "A=b", "/x/other"] if "adapter_registry" in inputs else [
+                str(tools["adk-drc"])]
+        for argv, line in ((without, "exec: assembly.drc: argv[0] '/x/other' is no one tool"),
+                           (given, "exec: assembly.drc with adapter_registry: argv[0] '/x/other' "
+                                   "is no one tool")):
+            with self.subTest(line=line):
+                red, out = self.frame(self.registry_kind(argv))
+                self.assertEqual(red, 1, out)
+                self.assertIn(line, out)
+
+    def test_a_role_that_changes_nothing_is_not_asked_twice(self):
+        red, out = self.frame(self.registry_kind(
+            lambda inputs, *args, **kwargs: [str(self.wrapper)]))
+        self.assertEqual(red, 0, out)
+        self.assertEqual(out.count("--help"), 1, out)
+
+    def test_a_setter_with_no_program_after_it_is_red(self):
+        red, out = self.frame(self.registry_kind(
+            lambda inputs, *args, **kwargs: ["/usr/bin/env", "A=b"]))
+        self.assertEqual(red, 2, out)
+        self.assertIn("argv[0] None is no one tool it keys", out)
 
     def test_a_wrapper_with_no_python_row_is_red(self):
         table = {"tools": [r for r in self.table["tools"] if r["name"] != "python"]}
@@ -255,6 +324,75 @@ class ExecFrame(unittest.TestCase):
         self.assertEqual(red, 1, out)
         self.assertIn("-c \"import klayout.db\": rc 1: ModuleNotFoundError: "
                       "No module named 'klayout' -> red", out)
+
+
+class Decks(unittest.TestCase):
+    """Every kind that runs here answers for its rule files in one line or more."""
+
+    def setUp(self):
+        held = ckc.os.environ.get("X_PDK_ROOT")
+        self.assertIsNone(held)
+        ckc.os.environ["X_PDK_ROOT"] = "/pdks"
+        self.addCleanup(ckc.os.environ.pop, "X_PDK_ROOT", None)
+
+    def frame(self, variables=("X_PDK_ROOT",), origin="run_here", **module):
+        entry = types.SimpleNamespace(variables=variables)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            red = ckc.decks({("a.drc", origin): types.SimpleNamespace(ENTRY=entry, **module)})
+        return red, out.getvalue()
+
+    def test_each_rule_file_has_its_line(self):
+        for module in ({"file_sets": lambda root: [("p/one", ["a", "b"]), ("p/two", ["a"])]},
+                       {"deck_files": lambda folder: ["a", "b"], "DECK_FOLDER": ("p",),
+                        "DECK": "p/one"}):
+            with self.subTest(module=sorted(module)):
+                red, out = self.frame(**module)
+                self.assertEqual(red, 0, out)
+                self.assertIn("decks: a.drc p/one below $X_PDK_ROOT: 2 files", out)
+
+    def test_one_that_does_not_resolve_is_red(self):
+        red, out = self.frame(file_sets=lambda root: [
+            ("p/one", ["a"]), ("p/two", ckc.key.Unresolved("no such file"))])
+        self.assertEqual(red, 1, out)
+        self.assertIn("decks: a.drc p/two below $X_PDK_ROOT: no such file -> red", out)
+
+    def test_a_kind_this_check_cannot_read_is_red(self):
+        """Its entry names a PDK root, and nothing the check knows names its files."""
+        def raises(root):
+            raise AttributeError("moved")
+        cases = {"a.drc: reads $X_PDK_ROOT, and has neither file_sets nor deck_files": {},
+                 "a.drc: deck_files with no DECK_FOLDER": {"deck_files": lambda folder: ["a"]},
+                 "a.drc: names no rule file": {"file_sets": lambda root: []},
+                 "a.drc p/one below $X_PDK_ROOT: 0 files":
+                 {"file_sets": lambda root: [("p/one", [])]},
+                 "a.drc: its rule files cannot be asked for, AttributeError: moved":
+                 {"file_sets": raises}}
+        for line, module in cases.items():
+            with self.subTest(line=line):
+                red, out = self.frame(**module)
+                self.assertEqual(red, 1, out)
+                self.assertIn(f"decks: {line} -> red", out)
+
+    def test_rule_files_without_one_pdk_root_in_the_entry_are_red(self):
+        for variables in ((), ("X_PDK_ROOT", "Y_PDK_ROOT")):
+            with self.subTest(variables=variables):
+                red, out = self.frame(variables, file_sets=lambda root: [("p/one", ["a"])])
+                self.assertEqual(red, 1, out)
+                self.assertIn("its entry names", out)
+
+    def test_an_unset_root_is_red(self):
+        del ckc.os.environ["X_PDK_ROOT"]
+        red, out = self.frame(file_sets=lambda root: [("p/one", ["a"])])
+        self.assertEqual(red, 1, out)
+        self.assertIn("decks: a.drc: $X_PDK_ROOT is unset -> red", out)
+
+    def test_a_kind_with_no_pdk_root_says_so(self):
+        red, out = self.frame(("DEVSHELL",))
+        self.assertEqual((red, out), (0, "decks: a.drc: reads no PDK root\n"))
+
+    def test_a_declared_kind_runs_no_rules(self):
+        self.assertEqual(self.frame((), origin="declared"), (0, ""))
 
 
 class OlderPackagingFlow(unittest.TestCase):

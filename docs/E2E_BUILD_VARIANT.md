@@ -13,10 +13,12 @@ build shell holds, package by package, is in `docs/NIX.md`, "The build shell".
 
 ## What has been shown
 
-Both example cores have been built from RTL to die views in the build shell. That run stops by
-design at the KiCad step, so the package chain has not yet run on dies built this way. No die built
-here is qualified: the results have not been checked by hand, and the timing models the cores
-write are not qualified. Nothing on this page is a reproducibility claim.
+Both example cores have been built from RTL to die views in the build shell; that run stops by
+design at the KiCad step. The package chain has run on a die built this way in an image that carries
+its tools: the example `driver_from_rtl_echo_gf180` of adk-examples builds the DRIVER from its RTL,
+then routes, packages and checks it beside a ready die, in one run. No die built here is qualified:
+the results have not been checked by hand, and the timing models the cores write are not qualified.
+Nothing on this page is a reproducibility claim.
 
 ## Pins: one authority each
 
@@ -31,13 +33,17 @@ git or a build, and `nix/check-build-pins.sh` refuses any difference there.
   `LIBRELANE_PATCHED_REV`, the check's last line names it UNVERIFIED.
 - The sg13g2 PDK: the Dockerfile's `ARG SG13G2_REF`, and each copied submodule at the parent's
   gitlink at that commit.
+- The ihp-sg13cmos5l kit: the Dockerfile's `ARG SG13CMOS5L_REF`, a commit of its own, and each
+  copied submodule at the parent's gitlink at that commit.
 - The store paths: `staging.pin`'s `NIX_OPENROAD_OUTPATH`, `NIX_LIBRELANE_OUTPATH`,
-  `NIX_LIBRELANE_PYTHON_OUTPATH` and `NIX_SG13G2_PDK_OUTPATH` are derived, not chosen.
+  `NIX_LIBRELANE_PYTHON_OUTPATH`, `NIX_SG13G2_PDK_OUTPATH` and `NIX_SG13CMOS5L_PDK_OUTPATH` are
+  derived, not chosen.
   `nix/check-openroad-pin.sh` holds each to the flake's evaluation, so a lock move that changes
-  one of them fails the check rather than a die build hours later. `build.sh` writes all four
+  one of them fails the check rather than a die build hours later. `build.sh` writes the first four
   into the image's labels (the interpreter's label names the `bin/python3.<minor>` under
   `NIX_LIBRELANE_PYTHON_OUTPATH`), which is how `run.sh` finds them on the host for an image
-  that does not carry them.
+  that does not carry them. An image that carries its tools names the kit in its ENV, as
+  `ADK_NIX_SG13CMOS5L_PDK`.
 
 Moving any of these is a release decision, made in its authority, never in the flake alone.
 

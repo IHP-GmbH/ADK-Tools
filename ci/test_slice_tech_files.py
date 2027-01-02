@@ -9,6 +9,7 @@ ci/test_dockerfile.py and ci/test_leave_policy.py test the reading under it.
 Usage: python3 -B ci/test_slice_tech_files.py
 """
 
+import hashlib
 import os
 import pathlib
 import shutil
@@ -18,7 +19,7 @@ import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import check_tech_files  # noqa: E402
-from check_slice_tech_files import KNOWN, git, run  # noqa: E402
+from check_slice_tech_files import KITS, KNOWN, Kit, git, run  # noqa: E402
 
 
 cases = []
@@ -116,15 +117,16 @@ def scratch(tmp, dockerignore="", worktree=None, lyt_link=False, sheet_root="${P
         worktree(root)
         root = tmp / "wt"
 
-    def check(pdk_paths, extra_tools="", extra_pdk="", ref=None, known=KNOWN):
+    def check(pdk_paths, extra_tools="", extra_pdk="", ref=None, known=KNOWN, kits=KITS):
         return run(root, dockerfile_text(pdk_paths, ref or sha, extra_tools, extra_pdk), pf,
                    {URL: str(pdk)}, studio=("studio", "/opt/s/src/formats/ChipletFormat.cpp"),
-                   known=known)
+                   known=known, kits=kits)
     return check
 
 
-def world(tmp, pdk_paths, extra_tools="", extra_pdk="", ref=None, known=KNOWN, **setup):
-    return scratch(tmp, **setup)(pdk_paths, extra_tools, extra_pdk, ref, known)
+def world(tmp, pdk_paths, extra_tools="", extra_pdk="", ref=None, known=KNOWN, kits=KITS,
+          **setup):
+    return scratch(tmp, **setup)(pdk_paths, extra_tools, extra_pdk, ref, known, kits)
 
 
 BOTH = ["LICENSE", "t/klayout/t.lyp", "t/klayout/t.lyt"]
@@ -596,6 +598,65 @@ def _():
                                links=[("ovl", "real")])
     return failures and all("ovl is a symbolic link in the build context" in f
                             for f in failures)
+
+
+KIT_LINK = 'ln -sT "$KIT/t" "$PDK_ROOT/t"'
+
+
+def kit_world(tmp, sheet=SHEET, after="", known=KNOWN, ref=None, row=True, run_after=""):
+    """world() with t/ left out of the slice and linked in from a kit whose
+    list names sheet as the bytes of the layer sheet."""
+    texts = {"t/klayout/t.lyp": sheet, "t/klayout/t.lyt": "<technology/>\n"}
+    listing = "# the kit\n" + "".join(
+        "%s  %s\n" % (hashlib.sha256(text.encode()).hexdigest(), name)
+        for name, text in texts.items() if text is not None)
+    check = scratch(tmp, context={"kit.sha256": listing})
+    sha = git(pathlib.Path(tmp) / "pdk-clone", "rev-parse", "HEAD").stdout.strip()
+    step = "ARG KIT_REF=%s\nARG KIT\nRUN test -n \"$KIT\" && %s%s\n%s" % (
+        ref or sha, KIT_LINK, run_after, after)
+    kits = {("runtime", KIT_LINK): Kit(URL, "KIT_REF", "t", "kit.sha256")} if row else {}
+    return check(["LICENSE"], step, known=known, kits=kits)
+
+
+@case("a kit's link gives the files of its commit, each held to the kit's list")
+def _():
+    with tempfile.TemporaryDirectory() as tmp:
+        lines, _, failures = kit_world(tmp)
+    return not failures and any("/opt/pdk/t/klayout/t.lyp <- " in line for line in lines)
+
+
+@case("a kit's file its list names by another sha256, or not at all, is refused")
+def _():
+    with tempfile.TemporaryDirectory() as tmp:
+        _, _, other = kit_world(tmp, sheet=SHEET + "\n")
+    with tempfile.TemporaryDirectory() as tmp:
+        _, _, absent = kit_world(tmp, sheet=None)
+    return (len(other) == 1 and "t.lyp has the sha256" in other[0]
+            and len(absent) == 1 and "names no such file" in absent[0])
+
+
+@case("a link to a kit with no row gives no file")
+def _():
+    with tempfile.TemporaryDirectory() as tmp:
+        _, _, failures = kit_world(tmp, row=False)
+    return failures and any("t.lyp" in f for f in failures)
+
+
+@case("a kit at a branch, not a sha, is refused")
+def _():
+    with tempfile.TemporaryDirectory() as tmp:
+        _, _, failures = kit_world(tmp, ref="HEAD")
+    return failures and all("not a commit sha" in f for f in failures)
+
+
+@case("a write at a kit's link after it is refused, in its RUN or a later step")
+def _():
+    results = []
+    for write in ({"run_after": " && rm -r /opt/pdk/t"}, {"after": "RUN rm -r /opt/pdk/t\n"}):
+        with tempfile.TemporaryDirectory() as tmp:
+            results.append(any("/opt/pdk/t/klayout/t.lyp" in f and "rm -r /opt/pdk/t" in f
+                               for f in kit_world(tmp, **write)[2]))
+    return all(results)
 
 
 def main():

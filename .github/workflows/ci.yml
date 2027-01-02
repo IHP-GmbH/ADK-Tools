@@ -94,6 +94,9 @@ jobs:
       - name: Nothing late moves the tool identity table, and verify checks it first
         run: python3 -B ci/check_late_writes.py Dockerfile
 
+      - name: Self-test the chiplet-spec commit check
+        run: python3 -B ci/check_spec_commits.py --self-test
+
       - name: Self-test the layer-depth check
         run: python3 -B ci/check_layer_depth.py --self-test
 
@@ -138,6 +141,12 @@ jobs:
       - name: Self-test the gf180mcuD deck check
         run: python3 -B ci/check_gf180_deck.py --self-test
 
+      - name: Self-test the design kit file check
+        run: python3 -B ci/check_kit_files.py --self-test
+
+      - name: Self-test the LVS rule folder check
+        run: python3 -B ci/check_lvs_decks.py --self-test
+
       - name: Self-test the co-simulation mixed entries check
         run: python3 -B ci/check_cosim_mixed_entries.py --self-test
 
@@ -146,6 +155,9 @@ jobs:
 
       - name: Self-test the host closure check
         run: python3 -B ci/check_store_closure.py --self-test
+
+      - name: Self-test the PDK cells and seal ring check
+        run: python3 -B ci/check_kit_cells.py --self-test
 
       - name: Self-test the store tools check
         run: bash ci/check_store_tools.sh --self-test
@@ -226,6 +238,9 @@ jobs:
 
       - name: Every path the build reaches for exists in the pinned tree
         run: python3 ci/check_paths.py
+
+      - name: The image carries every chiplet-spec commit IHP-Open-ADK names
+        run: python3 -B ci/check_spec_commits.py
 
       - name: The pinned interposer PDK labels its layouts with its version
         # The image build's check on a copy of the submodule without .git,

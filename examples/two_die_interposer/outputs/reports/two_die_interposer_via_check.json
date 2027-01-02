@@ -6,10 +6,10 @@
   },
   "judged": {
     "kind": "hyp",
-    "sha256": "7fbaea7d156d96abcc9570f53c97f5a1c1c33eeb2f177627d4af2e8a1aa66149"
+    "sha256": "fc9220918bfadb7ffaaba433718416de0fcc668518d2eb11f0a7dcd989de57c4"
   },
   "layout": {
-    "sha256": "714e156d4be2d94217db95d5170bdd43debe216cd4caa30b4b50bc1ed4b55e65"
+    "sha256": "f77dd0a5ebaa4c982610c6700e03af9198be2344329b9e9ea6b95a4279b7f3ac"
   },
   "not_judged": [],
   "schema": "adk-via-check",

@@ -24,15 +24,23 @@ found below a PDK root the image sets. Three frames, each printed line by line:
          its own flag there too, as it does after the python row's binary.
          When that script starts KLayout runners under the interpreter it
          runs in (RUNNER_STARTERS), that interpreter imports klayout.db too,
-         whether or not the kind names klayout-python;
-  decks  every deck a shipped kind names resolves to its file set, by the
-         kind's own deck_files, below the PDK root variable the kind reads.
+         whether or not the kind names klayout-python. A kind with roles a
+         run may leave out is asked for its command twice, with all of them
+         and with none; where the two start alike, one is run. A command that
+         starts with /usr/bin/env and variables is run with them, and the
+         program after them is what this frame reads as argv[0];
+  decks  every rule file a run_here kind names resolves to its file set, by
+         the kind's own file_sets, or deck_files over its DECK_FOLDER, below
+         the PDK root variable its entry names; a kind whose entry names none
+         says so in one line.
 
 The kinds, the table reader and the deck readers are packaging-flow's own,
 imported from the staged checkout the venv runs, never a copy. A kind this
 check cannot read is a failure, never a skip: a run_here kind whose argv[0]
 is no tool it keys, a tool with no version flag below, a klayout-python kind
-whose interpreter cannot be told, a deck_files it cannot call.
+whose interpreter cannot be told, a kind whose entry names a PDK root and that
+has neither function, or whose function raises or names no file, and a kind
+with one of them whose entry names no PDK root.
 
 Usage:
     check_kind_contracts.py [--table FILE]
@@ -60,6 +68,10 @@ RUN_HERE = "run_here"
 VERSION_FLAGS = {"adk-drc": "--help", "adk-verify-carrier-drc": "--help",
                  "assembly-lvs": "--version", "chiplet-cosim": "--help",
                  "intm4tm2-run-drc": "--help", "klayout": "-v", "python": "-V"}
+# The program a kind's command starts with when it sets variables for its tool.
+SETTER = "/usr/bin/env"
+# How the variable that holds a PDK root is named in a kind's entry.
+PDK_ROOT = "PDK_ROOT"
 STAND_IN = Path("/nonexistent")
 TIMEOUT_S = 60
 # The one variable the exec frame gives a tool, which the executor also sets
@@ -94,9 +106,15 @@ TRAMPOLINE_MAX = 4096
 
 class StandIn(Mapping):
     """Inputs for an argv builder: a path below /nonexistent for every role it
-    asks for. Only argv[0] is read, and no builder opens an input."""
+    asks for but those left out. Only the start of the command is read, and no
+    builder opens an input."""
+
+    def __init__(self, left_out=()):
+        self.left_out = frozenset(left_out)
 
     def __getitem__(self, role):
+        if role in self.left_out:
+            raise KeyError(role)
         return STAND_IN / "inputs" / str(role)
 
     def __iter__(self):
@@ -197,6 +215,17 @@ def argv_tools(argv, paths, venv):
     return (named[0], None) if len(named) == 1 else (None, None)
 
 
+def set_apart(argv):
+    """What a command puts before the program it runs, /usr/bin/env and the
+    variables it sets, and the command from that program on."""
+    if argv[:1] != [SETTER]:
+        return [], argv
+    count = 1
+    while count < len(argv) and "=" in argv[count]:
+        count += 1
+    return argv[:count], argv[count:]
+
+
 def interpreter_of(tool, argv0, venv):
     """The interpreter that runs klayout.db for a kind, and why there is none."""
     if tool == PYTHON:
@@ -264,57 +293,87 @@ def exec_frame(shipped, table):
             continue
         # A builder that declares tool_places is handed it, as the executor does.
         places = key.tool_places(table, entry.tools)
-        try:
-            argv = builder(StandIn(), STAND_IN / "outputs", {}, dict(paths),
-                           variables=key.entry_variables(entry, os.environ),
-                           **key.builder_keywords(builder, places))
-        except Exception as exc:  # a builder that cannot run here is a failure
-            print(f"exec: {kind}: its argv builder raised {type(exc).__name__}: {exc}")
-            red += 1
-            continue
-        tool, script = argv_tools(argv, paths, venv)
-        if tool is None:
-            print(f"exec: {kind}: argv[0] {argv[0] if argv else None!r} is no one tool it keys")
-            red += 1
-            continue
-        red += version_answer(kind, tool, argv[:1])
-        if script is not None:
-            red += version_answer(kind, script, argv[:2])
-            if script in RUNNER_STARTERS:
-                red += runners_import_klayout(kind, script, argv[0])
-        if KLAYOUT_PYTHON in entry.tools:
-            red += imports_klayout(kind, tool, argv[0], venv)
+        # So is each option the kind names, whose value a run gives (an adapter file, say).
+        options = {name: str(STAND_IN / "options" / name) for name in entry.options}
+        may_lack = sorted(role.name for role in entry.roles if role.optional)
+        started = []
+        for left_out in ([may_lack, []] if may_lack else [[]]):
+            name = kind if left_out == may_lack else f"{kind} with {', '.join(may_lack)}"
+            try:
+                argv = builder(StandIn(left_out), STAND_IN / "outputs", options, dict(paths),
+                               variables=key.entry_variables(entry, os.environ),
+                               **key.builder_keywords(builder, places))
+            except Exception as exc:  # a builder that cannot run here is a failure
+                print(f"exec: {name}: its argv builder raised {type(exc).__name__}: {exc}")
+                red += 1
+                continue
+            before, argv = set_apart(argv)
+            tool, script = argv_tools(argv, paths, venv)
+            if tool is None:
+                print(f"exec: {name}: argv[0] {argv[0] if argv else None!r} is no one tool it keys")
+                red += 1
+                continue
+            start = (before, argv[:1], script and argv[1])
+            if start in started:
+                continue
+            started.append(start)
+            red += version_answer(name, tool, before + argv[:1])
+            if script is not None:
+                red += version_answer(name, script, before + argv[:2])
+                if script in RUNNER_STARTERS:
+                    red += runners_import_klayout(name, script, argv[0])
+            if KLAYOUT_PYTHON in entry.tools:
+                red += imports_klayout(name, tool, argv[0], venv)
     return red
+
+
+def rule_files(module):
+    """The PDK root variable a kind's rule files lie below, or None for a kind
+    that reads no PDK root, and the (name, files) of each; ValueError when this
+    check cannot read them."""
+    reads = [name for name in module.ENTRY.variables if name.endswith(PDK_ROOT)]
+    asked = [name for name in ("file_sets", "deck_files") if hasattr(module, name)]
+    if not reads and not asked:
+        return None, []
+    if len(reads) != 1:
+        raise ValueError(f"its entry names {', '.join(reads) or 'no PDK root'}, not one PDK root")
+    variable = reads[0]
+    if not asked:
+        raise ValueError(f"reads ${variable}, and has neither file_sets nor deck_files")
+    if asked == ["deck_files"] and not hasattr(module, "DECK_FOLDER"):
+        raise ValueError("deck_files with no DECK_FOLDER")
+    if not os.environ.get(variable):
+        raise ValueError(f"${variable} is unset")
+    root = Path(os.environ[variable])
+    try:
+        found = (module.file_sets(root) if "file_sets" in asked else
+                 [(module.DECK, module.deck_files(root.joinpath(*module.DECK_FOLDER)))])
+    except Exception as exc:  # a reader that cannot run here is a failure
+        raise ValueError(f"its rule files cannot be asked for, {type(exc).__name__}: {exc}")
+    if not found:
+        raise ValueError("names no rule file")
+    return variable, found
 
 
 def decks(shipped):
     red = 0
     for (kind, origin), module in sorted(shipped.items()):
-        if not hasattr(module, "deck_files"):
+        if origin != RUN_HERE:
             continue
-        variable = getattr(module, "PDK_ROOT", None)
-        value = os.environ.get(variable) if isinstance(variable, str) else None
-        if value is None:
-            print(f"decks: {kind}: its PDK root variable {variable!r} is unset")
+        try:
+            variable, found = rule_files(module)
+        except ValueError as exc:
+            print(f"decks: {kind}: {exc} -> red")
             red += 1
             continue
-        root = Path(value)
-        if hasattr(module, "DECKS"):
-            found = [(f"{pdk} {deck}", module.deck_files(root.joinpath(pdk, *module.DECK_TREE),
-                                                          deck))
-                     for pdk, deck in sorted(module.DECKS.items())]
-        elif hasattr(module, "DECK_FOLDER"):
-            found = [(module.DECK, module.deck_files(root.joinpath(*module.DECK_FOLDER)))]
-        else:
-            print(f"decks: {kind}: deck_files with neither DECKS nor DECK_FOLDER")
-            red += 1
-            continue
+        if variable is None:
+            print(f"decks: {kind}: reads no PDK root")
         for name, files in found:
-            if isinstance(files, key.Unresolved):
-                print(f"decks: {kind} {name} below ${variable}: {files.why} -> red")
-                red += 1
-            else:
-                print(f"decks: {kind} {name} below ${variable}: {len(files)} files")
+            unresolved = isinstance(files, key.Unresolved)
+            ok = not unresolved and len(files) > 0
+            print(f"decks: {kind} {name} below ${variable}: "
+                  f"{files.why if unresolved else f'{len(files)} files'}{'' if ok else ' -> red'}")
+            red += not ok
     return red
 
 

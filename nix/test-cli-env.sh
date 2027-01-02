@@ -1099,6 +1099,7 @@ case "$*" in
     *.librelane.outPath) printf '%s' "$STUB_NIX_LIBRELANE" ;;
     *.librelane-python.outPath) printf '%s' "$STUB_NIX_LIBRELANE_PYTHON" ;;
     *.sg13g2-pdk.outPath) printf '%s' "$STUB_NIX_PDK" ;;
+    *.sg13cmos5l-pdk.outPath) printf '%s' "$STUB_NIX_KIT" ;;
     *.python.outPath) printf '%s' "$STUB_NIX_LANE_PYTHON" ;;
     *.cosim-iverilog.outPath) printf '%s' "$STUB_NIX_IVERILOG" ;;
     *.cosim-cocotb.outPath) printf '%s' "$STUB_NIX_COCOTB" ;;
@@ -1121,8 +1122,10 @@ lgood=/nix/store/8bj13r4a4wwmsdgpf47z5v93fhm5jyjl-python3.13-librelane-3.0.0rc0
 lother=/nix/store/5yvwlj88pk4rg9nc1grfq01lz1kpgyqx-python3.13-librelane-3.0.0rc0
 lpgood=/nix/store/jys2hxxpx11x2nbv3rvmhaks224nixmq-python3-3.13.9-env
 lpother=/nix/store/0000000000000000000000000000000f-python3-3.13.9-env
-pgood=/nix/store/hx96lf7n4m0if0nl48m5ydj90rvga8z2-ihp-open-pdk-22f4335
+pgood=/nix/store/6qwzxhs0y0dz41hdmq7hisxai7sq89dm-ihp-open-pdk-22f4335
 pother=/nix/store/1kqgb61618s1lcdggdzbwbabpxz0yhy6-ihp-open-pdk-1111111
+kgood=/nix/store/6ajwq4qxxykhyq7dj34ydhadwxiqj72a-ihp-sg13cmos5l-kit-cc9afba
+kother=/nix/store/00000000000000000000000000000010-ihp-sg13cmos5l-kit-1111111
 xgood=/nix/store/brfq48k67ziycvjr0kk1991acrfqri69-python3-3.13.9-env
 igood=/nix/store/nknbcs56x54kqhbv0slfca6v4gmi724v-iverilog-s20250103-60-gdb82380ce
 cgood=/nix/store/yk336mn39lfjiawz9zq4qbgq29vhd694-python3.13-cocotb-2.0.0
@@ -1132,7 +1135,7 @@ dgood=/nix/store/kcxwxk9fj86r0l2ih49hk3gihk6la9sk-cosim-devshell
 dother=/nix/store/0000000000000000000000000000000c-cosim-devshell
 ngood=/nix/store/mjipfrxz15vc3ls2m9yiy0zw987vp38m-ngspice-45
 vgood=/nix/store/r95n1sqiyfmpnw4jy3znxb91a8khy84g-iverilog-libvvp-s20250103-60-gdb82380ce
-ogood=/nix/store/anybmg3w0nlzrl57xms9r9hpai93x4sl-sg13g2-osdi-22f4335
+ogood=/nix/store/bqybbdzg654w8zs64fkvhb17jznpjjnn-sg13g2-osdi-22f4335
 oother=/nix/store/0000000000000000000000000000000b-sg13g2-osdi-22f4335
 wgood=/nix/store/8kygk1ymkq6dqym0xv6hy08bxw3px6dv-gtkwave-3.3.121
 agood=/nix/store/7gjgfdhglwb682gdv0qmqqxsskkdqlh4-gaw3-20250128
@@ -1143,12 +1146,13 @@ ggood=/nix/store/yawvmxraq2bapnsapsb5c2j6j0c856b4-gnucap-b6678fe-modelgen-verilo
 gother=/nix/store/0000000000000000000000000000000e-gnucap-b6678fe-modelgen-verilog-100e746
 sgood=/nix/store/1dlfq2bbq2db4dc3bx897zxacf7jbkga-vams-devshell
 # pin_line <line...>: a staging.pin holding a staged entry, these lines, and
-# the LibreLane, its interpreter, PDK, lane interpreter, engine and viewer lines
-# (LL_LINE, LP_LINE, PDK_LINE, PY_LINE, COSIM_LINES, MIXSIM_LINES, VIEWER_LINES and VAMS_LINES;
+# the LibreLane, its interpreter, PDK, kit, lane interpreter, engine and viewer lines
+# (LL_LINE, LP_LINE, PDK_LINE, KIT_LINE, PY_LINE, COSIM_LINES, MIXSIM_LINES, VIEWER_LINES and VAMS_LINES;
 # empty leaves them out).
 LL_LINE="NIX_LIBRELANE_OUTPATH=\"$lgood\""
 LP_LINE="NIX_LIBRELANE_PYTHON_OUTPATH=\"$lpgood\""
 PDK_LINE="NIX_SG13G2_PDK_OUTPATH=\"$pgood\""
+KIT_LINE="NIX_SG13CMOS5L_PDK_OUTPATH=\"$kgood\""
 PY_LINE="NIX_PYTHON_OUTPATH=\"$xgood\""
 COSIM_LINES="NIX_COSIM_IVERILOG_OUTPATH=\"$igood\""$'\n'"NIX_COSIM_COCOTB_OUTPATH=\"$cgood\""$'\n'"NIX_COSIM_PYTHON_OUTPATH=\"$ygood\""$'\n'"NIX_COSIM_DEVSHELL_OUTPATH=\"$dgood\""
 MIXSIM_LINES="NIX_MIXSIM_NGSPICE_OUTPATH=\"$ngood\""$'\n'"NIX_MIXSIM_IVERILOG_OUTPATH=\"$vgood\""$'\n'"NIX_SG13G2_OSDI_OUTPATH=\"$ogood\""
@@ -1159,6 +1163,7 @@ pin_line() {
       [ -z "$LL_LINE" ] || printf '%s\n' "$LL_LINE"
       [ -z "$LP_LINE" ] || printf '%s\n' "$LP_LINE"
       [ -z "$PDK_LINE" ] || printf '%s\n' "$PDK_LINE"
+      [ -z "$KIT_LINE" ] || printf '%s\n' "$KIT_LINE"
       [ -z "$PY_LINE" ] || printf '%s\n' "$PY_LINE"
       [ -z "$COSIM_LINES" ] || printf '%s\n' "$COSIM_LINES"
       [ -z "$MIXSIM_LINES" ] || printf '%s\n' "$MIXSIM_LINES"
@@ -1170,6 +1175,7 @@ check_pin() {
     PATH="$orp/bin:$PATH" STUB_NIX_ARGS="$orp/args" STUB_NIX_OUT="${STUB_NIX_OUT-$good}" \
         STUB_NIX_LIBRELANE="${STUB_NIX_LIBRELANE-$lgood}" STUB_NIX_PDK="${STUB_NIX_PDK-$pgood}" \
         STUB_NIX_LIBRELANE_PYTHON="${STUB_NIX_LIBRELANE_PYTHON-$lpgood}" \
+        STUB_NIX_KIT="${STUB_NIX_KIT-$kgood}" \
         STUB_NIX_LANE_PYTHON="${STUB_NIX_LANE_PYTHON-$xgood}" \
         STUB_NIX_IVERILOG="${STUB_NIX_IVERILOG-$igood}" STUB_NIX_COCOTB="${STUB_NIX_COCOTB-$cgood}" \
         STUB_NIX_PYTHON="${STUB_NIX_PYTHON-$ygood}" STUB_NIX_DEVSHELL="${STUB_NIX_DEVSHELL-$dgood}" \
@@ -1188,7 +1194,8 @@ pin_line "NIX_OPENROAD_OUTPATH=\"$good\""
 expect 0 "openroad pin: the flake's paths pass" check_pin
 expect_eq "openroad pin: each asked by evaluation only, of the outPath, on the committed lock" \
     "$(cat "$orp/args")" \
-    "$(asked openroad; asked librelane; asked librelane-python; asked sg13g2-pdk; asked python
+    "$(asked openroad; asked librelane; asked librelane-python; asked sg13g2-pdk
+       asked sg13cmos5l-pdk; asked python
        asked cosim-iverilog; asked cosim-cocotb; asked cosim-python
        asked cosim-devshell; asked mixsim-ngspice; asked mixsim-iverilog; asked sg13g2-osdi
        asked gtkwave; asked gaw; asked xschem; asked vams-gnucap; asked vams-devshell)"
@@ -1247,6 +1254,15 @@ LL_LINE="$LL_LINE"$'\nNIX_LIBRELANE_OUTPATH+=x' pin_line "NIX_OPENROAD_OUTPATH=\
 expect 1 "librelane pin: a later append the literal does not show refuses" check_pin
 expect 0 "librelane pin: that refusal names the shell reading" \
     grep -q "librelane pin: .* sets NIX_LIBRELANE_OUTPATH to something other than its literal" "$orp/err"
+pin_line "NIX_OPENROAD_OUTPATH=\"$good\""
+expect 1 "sg13cmos5l-pdk pin: another store path refuses" with_env STUB_NIX_KIT="$kother" check_pin
+expect 0 "sg13cmos5l-pdk pin: the refusal names both paths" \
+    grep -q "sg13cmos5l-pdk pin: staging.pin names $kgood, the flake's packages.x86_64-linux.sg13cmos5l-pdk.outPath is $kother" "$orp/err"
+KIT_LINE= pin_line "NIX_OPENROAD_OUTPATH=\"$good\""
+expect 1 "sg13cmos5l-pdk pin: no pin line refuses" check_pin
+expect 0 "sg13cmos5l-pdk pin: that refusal counts the lines" grep -q "0 NIX_SG13CMOS5L_PDK_OUTPATH lines" "$orp/err"
+KIT_LINE="NIX_SG13CMOS5L_PDK_OUTPATH=\"$pgood\"" pin_line "NIX_OPENROAD_OUTPATH=\"$good\""
+expect 1 "sg13cmos5l-pdk pin: the ihp-sg13g2 tree in its place refuses" check_pin
 
 # LibreLane's interpreter: the lane's and the co-simulation engine's envs have
 # the same store name at other hashes, so the evaluation tells them apart.

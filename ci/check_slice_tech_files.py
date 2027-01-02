@@ -32,7 +32,11 @@ stage, its ARGs, ENV and WORKDIR are read, ci/shell_reader.py a RUN's shell):
     naming paths, or fed them by `cut -c67- F` or `grep -v '^#' F | awk
     '{print $2}'` over a file of the stage; REF a full commit sha, from an ARG
     or read by `v="$(cat F)"` from a file `git -C D rev-parse FETCH_HEAD > F`
-    wrote; each URL is read from the local clone --clone names, never fetched.
+    wrote; each URL is read from the local clone --clone names, never fetched;
+  - in a RUN, a link KITS names, to a design kit in the image's store: a file
+    below it is the one at the kit's commit in its repository, and has to be the
+    one the kit's list of files names by its sha256. A file that is a link in
+    that repository is refused, though the kit holds it as a file.
 
 Every step after the one that put the file in its stage, and every step of a
 stage a COPY took from that holds no such file, must be shown to leave it
@@ -43,7 +47,9 @@ and a ref that is not a sha are refused, never passed. KNOWN waives one exact
 command of one stage for a file outside what it says the command writes, with
 the reason.
 
-Not seen, by the bound of a closed reader: what a program does beyond the
+Not seen, by the bound of a closed reader: that the store path a kit's link
+leads to holds the kit (the verify stage holds each of its files to the list,
+and the link to the kit); what a program does beyond the
 words, options and environment the reader models; a program run under
 another's name (a link or a PATH entry that shadows one); a program that
 writes the file by its own logic, from a script or code it is given (a sed `w`
@@ -71,6 +77,7 @@ ci/test_slice_tech_files.py is its test.
 """
 
 import argparse
+import hashlib
 import os
 import pathlib
 import posixpath
@@ -82,6 +89,7 @@ import tempfile
 from dataclasses import dataclass, field
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import check_kit_files  # noqa: E402
 import check_tech_files  # noqa: E402
 from dockerfile import (UNSETTLED, Dockerfile, Unmodelled as Refused,  # noqa: E402
                         copy_step, norm, resolve, run_text, under)
@@ -126,6 +134,23 @@ KNOWN = {
         ((), "ci/check_die_views.py reads its listing, tree, manifest and the staged "
              "packaging-flow's example dies and writes nothing "
              "outside its self-test"),
+}
+
+
+@dataclass(frozen=True)
+class Kit:
+    """A design kit of the image's store that a link puts below an image root."""
+    url: str  # the repository its files are from
+    ref: str  # the ARG that holds the commit
+    folder: str  # the folder of the repository the link stands for
+    listing: str  # in the build context: '<sha256>  <path>' for each file of the kit
+
+
+# The one exact command of a stage that links a kit in. A kit is one row here.
+KITS = {
+    ("runtime", 'ln -sT "$NIX_SG13CMOS5L_PDK_OUTPATH/ihp-sg13cmos5l" "$PDK_ROOT/ihp-sg13cmos5l"'):
+        Kit("https://github.com/IHP-GmbH/IHP-Open-PDK.git", "SG13CMOS5L_REF", "ihp-sg13cmos5l",
+            "nix/sg13cmos5l-pdk.sha256"),
 }
 # Scripts a RUN mounts and runs with sh, by the path it runs them at, that write
 # only below leave_policy.SYSTEM_DIRS, with the reason.
@@ -493,8 +518,9 @@ class Links:
 
 
 class Reader:
-    def __init__(self, df, context, clones, known=KNOWN):
+    def __init__(self, df, context, clones, known=KNOWN, kits=KITS):
         self.df, self.context, self.clones, self.known = df, context, clones, known
+        self.kits = kits
         self.models, self.lists, self.links, self.steered = {}, {}, {}, {}
 
     def waived(self, stage, raw, path):
@@ -558,7 +584,11 @@ class Reader:
             if step.word in ("COPY", "ADD"):
                 got, later = self.copy(stage, reads[i], path, want), reads[i + 1:]
             elif step.word == "RUN":
-                got, later = self.checkout(stage, reads[i], path, want), reads[i:]
+                got, rest = self.kit(stage, reads[i], path, want)
+                if got is None:
+                    got, later = self.checkout(stage, reads[i], path, want), reads[i:]
+                else:
+                    later = [rest, *reads[i + 1:]]
             if got is not None:
                 self.links[stage, path] = self.after(stage, later, path, got[1],
                                                      got[2] if len(got) > 2 else None)
@@ -643,20 +673,60 @@ class Reader:
             if info.url is None or info.ref is None:
                 raise Refused("the checkout into %s in stage %s has no stated remote and ref"
                               % (d, stage))
-            if not SHA.fullmatch(info.ref):
-                raise Refused("the checkout into %s in stage %s is at %s, not a commit sha; "
-                              "a branch or tag in a local clone need not be what a build fetches"
-                              % (d, stage, info.ref))
-            clone = self.clones.get(info.url)
-            if clone is None:
-                raise Refused("no --clone for %s, which stage %s checks out at %s"
-                              % (info.url, stage, info.ref))
-            if git(clone, "cat-file", "-e", info.ref + "^{commit}").returncode != 0:
-                raise Refused("the clone %s does not hold %s; this check never fetches"
-                              % (clone, info.ref))
-            source = Source(clone, info.ref, rel)
+            source = self.pinned("the checkout into %s in stage %s" % (d, stage),
+                                 info.url, info.ref, rel)
             return (source, d, info) if source.kind() == want else None
         return None
+
+    def pinned(self, what, url, ref, rel):
+        """The Source of rel in the repository url at the commit ref."""
+        if not SHA.fullmatch(ref or ""):
+            raise Refused("%s is at %s, not a commit sha; a branch or tag in a local clone need "
+                          "not be what a build fetches" % (what, ref))
+        clone = self.clones.get(url)
+        if clone is None:
+            raise Refused("no --clone for %s, where %s is at %s" % (url, what, ref))
+        if git(clone, "cat-file", "-e", ref + "^{commit}").returncode != 0:
+            raise Refused("the clone %s does not hold %s; this check never fetches" % (clone, ref))
+        return Source(clone, ref, rel)
+
+    def kit(self, stage, read, path, want):
+        """((Source, the link), the Read of the RUN's commands after it) when a
+        kit's link in this RUN puts path there, else (None, None)."""
+        for n, cmd in enumerate(read.commands):
+            kit = self.kits.get((stage, " ".join(cmd.raw.split())))
+            if kit is None:
+                continue
+            links = made_links(cmd)
+            at = links[0][1] if len(links) == 1 else None
+            if at is None:
+                raise Refused("stage %s: %r links a kit where this reader cannot settle"
+                              % (stage, cmd.raw))
+            if not under(path, at[0]):
+                continue
+            rel = posixpath.join(kit.folder, path[len(at[0]):].lstrip("/")).rstrip("/")
+            source = self.pinned("the kit linked at %s in stage %s" % (at[0], stage),
+                                 kit.url, read.step.lookup(kit.ref), rel)
+            if source.kind() != want:
+                raise Refused("%s holds no %s, which %s stands for" % (source, want, path))
+            if want == "blob":
+                self.listed_in_kit(kit, source)
+            return (source, at[0]), Read(read.step, read.commands[n + 1:], read.dirs)
+        return None, None
+
+    def listed_in_kit(self, kit, source):
+        """Refuse a file the kit's list names by another sha256, or not at all."""
+        listing = self.context.source(kit.listing)
+        if listing is None or listing.kind() != "blob":
+            raise Refused("the build context has no %s, the list of a kit's files" % kit.listing)
+        try:
+            rows = check_kit_files.rows_in(listing.blob().decode(), kit.listing)
+        except ValueError as exc:
+            raise Refused(str(exc)) from None
+        got = hashlib.sha256(source.blob()).hexdigest()
+        if rows.get(source.rel) != got:
+            raise Refused("%s has the sha256 %s, and %s names %s"
+                          % (source, got, kit.listing, rows.get(source.rel, "no such file")))
 
     def listed(self, stage, info):
         """The paths a checkout names, its manifests read once."""
@@ -765,7 +835,7 @@ class Reader:
 
 def run(root, dockerfile_text, pf_tree, clones, target="runtime", build_args=(),
         studio=STUDIO_SOURCE, importer=check_tech_files.import_technologies, rev="HEAD",
-        known=KNOWN):
+        known=KNOWN, kits=KITS):
     """(report lines, notes, failures)."""
     try:
         df = Dockerfile(dockerfile_text, build_args)
@@ -783,7 +853,7 @@ def run(root, dockerfile_text, pf_tree, clones, target="runtime", build_args=(),
     if failures:
         return [], [], failures
     try:
-        reader = Reader(df, BuildContext(root, rev), clones, known)
+        reader = Reader(df, BuildContext(root, rev), clones, known, kits)
     except Refused as exc:
         return [], [], [str(exc)]
     env = {k: v for k, v in df.stages[target].env.items() if v is not None}

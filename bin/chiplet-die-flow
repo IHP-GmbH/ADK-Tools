@@ -21,10 +21,12 @@
 # test_the_pdk_root_given_replaces_the_environment_for_the_build), so this
 # reads no argument; PDK and LIBRELANE_CHECKOUT stay as set here. The die's
 # PDK still comes from its configuration's PDK key, and that tree holds
-# ihp-sg13g2 only: a die configured for another PDK, gf180mcuD among them,
-# finds no such PDK under that root and its build fails, rather than building
-# against the wrong PDK. With no ADK_NIX_SG13G2_PDK (an
-# image without its own tools, launched without the host's store) nothing changes here.
+# ihp-sg13g2 only (nix/sg13g2-pdk.nix): LibreLane finds no other PDK there and
+# stops before the first stage. Such a die is given its own root with
+# --pdk-root. A note says so before the build, and names the root of each other
+# PDK the image has one for: the variables its ENV lists in ADK_DIE_PDK_ROOTS,
+# and the PDKs LibreLane finds below each. With no ADK_NIX_SG13G2_PDK (an image without
+# its own tools, launched without the host's store) nothing changes here.
 #
 # Only build-die is switched. A die-view of a die built here reads the same
 # tree when asked: PDK_ROOT="$ADK_NIX_SG13G2_PDK" chiplet-die-flow die-view ...
@@ -36,6 +38,32 @@
 # is not the one the image's launcher was written for; build-die would then ask
 # for a LibreLane checkout, which is not the cause, so this names it first.
 IMAGE_PDK_ROOT=/opt/adk-tools/IHP-Open-PDK
+
+# The PDKs below root $1 that LibreLane can build with, one per line.
+pdks_below() {
+    local tech
+    for tech in "$1"/*/libs.tech/librelane; do
+        [ -d "$tech" ] || continue
+        tech="${tech%/libs.tech/librelane}"
+        echo "${tech##*/}"
+    done
+}
+
+# The note on the root this script chose, $1.
+note_the_root() {
+    local held name pdk others=
+    held="$(pdks_below "$1")"
+    for name in ${ADK_DIE_PDK_ROOTS:-}; do
+        [ -n "${!name:-}" ] || continue
+        while read -r pdk; do
+            grep -qxF -- "$pdk" <<< "$held" || others+="${others:+, }--pdk-root \"\$$name\" for $pdk"
+        done < <(pdks_below "${!name}")
+    done
+    if [ -n "$others" ]; then others=": $others"; else others=" with --pdk-root"; fi
+    echo "chiplet-die-flow: note: without --pdk-root, build-die reads the PDK in $1, which holds" \
+        "${held//$'\n'/, }. For a die of another PDK give its root$others" >&2
+}
+
 if [ "${1:-}" = build-die ]; then
     if [ -n "${ADK_NIX_LIBRELANE:-}" ] && [ -z "${CHIPLET_FLOW_LIBRELANE_LAUNCHER:-}" ]; then
         echo "chiplet-die-flow: note: ADK_NIX_LIBRELANE is set and no" \
@@ -50,10 +78,13 @@ if [ "${1:-}" = build-die ]; then
                 "reads it, not ADK_NIX_SG13G2_PDK ($ADK_NIX_SG13G2_PDK)" >&2
         else
             ADK_NIX_LIB_ONLY=1 . "${ADK_TOOLS:-/opt/adk-tools}/nix/build-env.sh" || exit 1
-            adk_nix_die_build_env "$ADK_NIX_SG13G2_PDK" || \
+            if adk_nix_die_build_env "$ADK_NIX_SG13G2_PDK"; then
+                note_the_root "$ADK_NIX_SG13G2_PDK"
+            else
                 echo "chiplet-die-flow: note: ADK_NIX_SG13G2_PDK ($ADK_NIX_SG13G2_PDK) has no" \
                     "ihp-sg13g2/libs.tech/librelane; build-die reads the root its --pdk-root" \
                     "names, else the image's PDK_ROOT, which holds no LibreLane files" >&2
+            fi
         fi
     fi
 fi

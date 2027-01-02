@@ -2,12 +2,13 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2026 IHP GmbH
 #
-# Tests for nix/pdk-source.nix and nix/sg13g2-pdk.nix on stub inputs: stand-in
-# parent and submodule trees with made-up revs and narHashes, never the real
-# PDK, so nothing is fetched.
+# Tests for nix/pdk-source.nix, nix/sg13g2-pdk.nix and nix/pdk-kit.nix, the
+# last through nix/sg13cmos5l-pdk.nix, on stub inputs: stand-in parent and
+# submodule trees with made-up revs and narHashes, never the real PDK, so
+# nothing is fetched.
 #
 # The first part evaluates the statement with nix-instantiate alone. The
-# second builds nix/sg13g2-pdk.nix on those stubs with the nixpkgs flake.lock
+# second builds the two packages on those stubs with the nixpkgs flake.lock
 # names, which must already be in the store: before evaluating anything that
 # imports it, it refuses to run when that store path is not valid, and then
 # when a dry run would fetch or build anything but its own stub derivations.
@@ -83,6 +84,11 @@ parent_tree() {
     local d="$work/$1"
     mkdir -p "$d/ihp-sg13g2/libs.tech/klayout/python"
     echo "parent file" >"$d/ihp-sg13g2/README"
+    # Beside it: what every PDK shares, and another PDK, which only a tree of
+    # its own holds.
+    mkdir -p "$d/ihp-common" "$d/ihp-other/libs.tech"
+    echo "shared file" >"$d/ihp-common/README"
+    echo "other PDK" >"$d/ihp-other/libs.tech/file"
     if [ $# -gt 1 ]; then printf '%s' "$2" >"$d/.gitmodules"; else gitmodules >"$d/.gitmodules"; fi
     echo "$d"
 }
@@ -248,6 +254,8 @@ if ! nix-store --check-validity "$nixpkgs" 2>/dev/null; then
     echo "FAIL: the locked nixpkgs ($nixpkgs) is not in the store; not fetching it"
     exit 1
 fi
+# The package a build is of; the parts below set the others.
+package="$here/sg13g2-pdk.nix"
 build_expr() {
     cat <<NIX
 { parent, args }:
@@ -258,7 +266,7 @@ let
   a = builtins.fromJSON args;
   store = name: src: src // { outPath = builtins.path { path = src.outPath; inherit name; }; };
 in
-pkgs.callPackage $here/sg13g2-pdk.nix {
+pkgs.callPackage $package {
   parent = a.parent // { src = store "stub-parent" (a.parent.src // { outPath = parent; }); };
   submodules = builtins.mapAttrs (p: s: s // { src = store "stub-sub" s.src; }) a.submodules;
 }
@@ -275,19 +283,23 @@ build() {
 
 # Refuse to go on when anything but the stub trees would be built or fetched:
 # a nixpkgs or stdenv that is not in the store would mean a bootstrap.
-build_expr >"$work/build.nix"
-if ! nix-build --dry-run --option substitute false --argstr parent "$good_parent" \
-    --argstr args "$(case_json /unused)" "$work/build.nix" >"$work/dry.out" 2>&1; then
-    echo "FAIL: the dry run of the stub build failed"
-    sed 's/^/    /' "$work/dry.out"
-    exit 1
-fi
-if grep -q "will be fetched" "$work/dry.out" \
-    || grep -E '^ +/nix/store/' "$work/dry.out" | grep -v -q -E -- '-ihp-open-pdk-1111111\.drv$'; then
-    echo "FAIL: the stub build would fetch or build more than its own tree; not running it"
-    sed 's/^/    /' "$work/dry.out"
-    exit 1
-fi
+# only_its_own <parent dir> <the name of its tree>
+only_its_own() {
+    build_expr >"$work/build.nix"
+    if ! nix-build --dry-run --option substitute false --argstr parent "$1" \
+        --argstr args "$(case_json /unused)" "$work/build.nix" >"$work/dry.out" 2>&1; then
+        echo "FAIL: the dry run of the stub build of $2 failed"
+        sed 's/^/    /' "$work/dry.out"
+        exit 1
+    fi
+    if grep -q "will be fetched" "$work/dry.out" \
+        || grep -E '^ +/nix/store/' "$work/dry.out" | grep -v -q -E -- "-$2-1111111\.drv\$"; then
+        echo "FAIL: the stub build of $2 would fetch or build more than its own tree; not running it"
+        sed 's/^/    /' "$work/dry.out"
+        exit 1
+    fi
+}
+only_its_own "$good_parent" ihp-open-pdk
 
 check_tree() {
     python3 - "$1" <<'PY'
@@ -309,6 +321,8 @@ assert len(s["not_fetched"]) == 3
 for m in s["submodules"]:
     assert open(os.path.join(out, m["path"], "marker")).read().strip() in ("sub-a", "sub-b")
 assert open(os.path.join(out, "ihp-sg13g2", "README")).read() == "parent file\n"
+assert open(os.path.join(out, "ihp-common", "README")).read() == "shared file\n"
+assert not os.path.lexists(os.path.join(out, "ihp-other")), "another PDK is in the tree"
 PY
 }
 
@@ -332,10 +346,143 @@ link="$(parent_tree link)"
 ln -s nowhere "$link/pdk-source.json"
 expect 1 "a parent with a dangling pdk-source.json symlink" build "$link"
 expect_out "... named" "pdk-source.json: already in the parent tree"
+reaches="$(parent_tree reaches)"
+ln -s ../ihp-other/libs.tech/file "$reaches/ihp-sg13g2/shared"
+expect 1 "a file of ihp-sg13g2 that is a link into the other PDK" build "$reaches"
+expect_out "... named" "a link in the tree leads to nothing, and the other PDKs are left out of it: .*/ihp-sg13g2/shared"
 full="$(parent_tree full)"
 mkdir -p "$full/$sub_a" && echo x >"$full/$sub_a/f"
 expect 1 "a submodule path not empty in the parent" build "$full"
 expect_out "... named" "$sub_a: not empty in the parent tree"
+
+# ---- the ihp-sg13cmos5l kit ------------------------------------------------
+
+package="$here/sg13cmos5l-pdk.nix"
+kit=ihp-sg13cmos5l
+tcl="$kit/libs.tech/librelane/config.tcl"
+cell_tcl="$kit/libs.tech/librelane/sg13cmos5l_stdcell/config.tcl"
+io_tcl="$kit/libs.tech/librelane/sg13cmos5l_io/config.tcl"
+shared=ihp-sg13g2/libs.tech/klayout/python/sg13g2_pycell_lib/callbacks/parameters.tcl
+placed="$kit/libs.tech/klayout/python/sg13cmos5l_pycell_lib/callbacks/parameters.tcl"
+
+# A stub parent the kit can be cut from: a file in each part it takes, the
+# links it follows, what it leaves out, and one folder it does not name.
+kit_parent() {
+    local d lib view tool
+    d="$(parent_tree "$1")"
+    echo licence >"$d/LICENSE"
+    echo authors >"$d/AUTHORS"
+    mkdir -p "$d/ihp-sg13g2/libs.tech/klayout/tech/drc/rule_decks" "$d/$sub_a" "$d/$sub_b" \
+        "$d/$(dirname "$shared")"
+    echo 'set currentInst "dummy"' >"$d/$shared"
+    echo '{"rule": 1}' >"$d/ihp-sg13g2/libs.tech/klayout/tech/drc/rule_decks/sg13g2_tech_default.json"
+    for lib in stdcell io; do
+        for view in cdl gds lef lib spice verilog; do
+            mkdir -p "$d/$kit/libs.ref/sg13cmos5l_$lib/$view"
+            echo "$lib $view" >"$d/$kit/libs.ref/sg13cmos5l_$lib/$view/cells"
+        done
+    done
+    mkdir -p "$d/$kit/libs.tech/"{klayout/{python,sg13cmos5l_tests,tech/drc/{docs,testing}},librelane/{sg13cmos5l_stdcell,sg13cmos5l_io},magic,netgen,xschem}
+    for tool in klayout/tech/drc klayout/sg13cmos5l_tests klayout/tech/drc/docs klayout/tech/drc/testing magic netgen xschem; do
+        echo "$tool" >"$d/$kit/libs.tech/$tool/file"
+    done
+    echo readme >"$d/$kit/libs.tech/klayout/README.md"
+    ln -s ../../../ihp-sg13g2/README "$d/$kit/libs.tech/klayout/shared.lym"
+    ln -s "../../../../$sub_a" "../../../../$sub_b" "$d/$kit/libs.tech/klayout/python/"
+    printf 'set ::env(KLAYOUT_%s_DEFINES) x\n' DRC DENSITY ANTENNA LVS >"$d/$tcl"
+    echo 'set ::env(CELL_LIBS) y' >"$d/$cell_tcl"
+    printf '%s\n' 'set ::env(PAD_LIBS) [dict create]' 'dict set ::env(PAD_LIBS) "*_typ" "typ.lib"' >"$d/$io_tcl"
+    echo "$d"
+}
+kit_good="$(kit_parent kit)"
+export kit tcl cell_tcl io_tcl shared placed kit_good
+only_its_own "$kit_good" ihp-sg13cmos5l-kit
+
+check_kit() {
+    python3 - "$1" <<'PY'
+import hashlib, json, os, sys
+e, out = os.environ, sys.argv[1]
+kit, parent = e["kit"], e["kit_good"]
+read = lambda root, path: open(os.path.join(root, path), "rb").read()
+files = {os.path.relpath(os.path.join(at, name), out) for at, _, names in os.walk(out) for name in names}
+assert not [p for p in files if os.path.islink(os.path.join(out, p))]
+assert len(files) == 29, sorted(files)
+assert read(out, e["placed"]) == read(parent, e["shared"])
+assert e["shared"] not in files
+assert read(out, kit + "/libs.tech/klayout/shared.lym") == b"parent file\n"
+for left_out in ("klayout/README.md", "klayout/sg13cmos5l_tests", "klayout/tech/drc/docs",
+                 "klayout/tech/drc/testing", "xschem"):
+    assert not os.path.lexists(os.path.join(out, kit, "libs.tech", left_out)), left_out
+for path, want in ((e["sub_a"], b"sub-a\n"), (e["sub_b"], b"sub-b\n")):
+    linked = path.replace("ihp-sg13g2", kit, 1)
+    assert read(out, path + "/marker") == read(out, linked + "/marker") == want
+listed = json.loads(read(out, "adapted-files.json"))
+assert listed["parent_rev"] == e["rev_p"] == json.loads(read(out, "pdk-source.json"))["parent"]["rev"]
+assert [row["path"] for row in listed["files"]] == [e["tcl"], e["io_tcl"], e["cell_tcl"]]
+assert listed["files"][1]["renamed"] == {"PAD_LIBS": "PAD_LIBS_BY_CORNER"}
+for row in listed["files"]:
+    before, after = read(parent, row["path"]), read(out, row["path"])
+    first, rest = after.split(b"\n", 1)
+    assert first.startswith(b"# Changed from IHP-Open-PDK " + e["rev_p"].encode()), first
+    for in_parent, written in row["renamed"].items():
+        before = before.replace(in_parent.encode(), written.encode())
+        assert ("%s -> %s" % (in_parent, written)).encode() in first, first
+    assert rest == before
+    assert hashlib.sha256(read(parent, row["path"])).hexdigest() == row["parent_sha256"]
+    assert hashlib.sha256(after).hexdigest() == row["sha256"]
+PY
+}
+expect 0 "the stub ihp-sg13cmos5l kit builds" build "$kit_good"
+out="$(tail -n 1 "$work/last.out")"
+expect 0 "... with its parts, no link, and the three settings files with changed names" check_kit "$out"
+for name in pdk-source adapted-files; do
+    expect 0 "... its $name.json conforms to its schema" python3 "$here/../tests/formats/check_format.py" \
+        "$here/../formats/adk-tools-pdk-${name#pdk-}.v1.schema.json" "$out/$name.json"
+done
+
+# refuse_kit <name> <description> <pattern> <command run in the parent>
+refuse_kit() {
+    local d
+    d="$(kit_parent "$1")"
+    ( cd "$d" && eval "$4" )
+    expect 1 "$2" build "$d"
+    expect_out "... named" "$3"
+}
+refuse_kit kit-new "a parent without a setting name to change" "config.tcl: no KLAYOUT_LVS_DEFINES to rename" \
+    'sed -i /LVS/d "$tcl"'
+refuse_kit kit-old "a parent that has the older name already" "config.tcl: LIB is already there" \
+    'echo "set ::env(LIB) z" >>"$cell_tcl"'
+refuse_kit kit-placed "a parent that has a file where the kit places one" "callbacks/parameters.tcl: is already there" \
+    'mkdir -p "$(dirname "$placed")" && echo x >"$placed"'
+refuse_kit kit-shared "a parent without the file the kit places" "sg13g2_pycell_lib/callbacks/parameters.tcl.*No such file" \
+    'rm "$shared"'
+refuse_kit kit-prune "a parent without a folder the kit leaves out" "tech/drc/docs: nothing there to leave out" \
+    'rm -r "$kit/libs.tech/klayout/tech/drc/docs"'
+refuse_kit kit-sub "a parent whose submodule folder holds files" "pycell4klayout-api: not the empty folder of a submodule" \
+    'echo x >"$sub_a/file"'
+refuse_kit kit-link "a parent with a link that leads nowhere" "magic/broken.*No such file" \
+    'ln -s nowhere "$kit/libs.tech/magic/broken"'
+refuse_kit kit-empty "a parent with nothing beside the folders the kit leaves out" "an empty folder is left: .*tech/drc" \
+    'rm "$kit/libs.tech/klayout/tech/drc/file"'
+
+# A kit that leaves out, links and renames nothing.
+package="$work/plain-kit.nix"
+cat >"$package" <<NIX
+{ callPackage, parent, submodules }:
+callPackage $here/pdk-kit.nix {
+  inherit parent submodules;
+  pdk = "$kit";
+  parts = [ "LICENSE" ];
+  pruned = [ ];
+  linkedSubmodules = { };
+  placed = { };
+  renamed = { };
+}
+NIX
+expect 0 "a kit that renames no setting builds" build "$kit_good"
+out="$(tail -n 1 "$work/last.out")"
+expect 0 "... with its part and its statement" test -s "$out/LICENSE" -a -s "$out/pdk-source.json"
+expect 1 "... and no list of adapted files" test -e "$out/adapted-files.json"
 
 echo "pdk-source: $passed passed, $failed failed"
 [ "$failed" -eq 0 ]

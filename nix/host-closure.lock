@@ -1,6 +1,6 @@
 # The store paths nix/host-closure.txt lists, each with its narHash (the sha256 of its NAR
-# serialisation, hex): the closure of OpenROAD, LibreLane, its interpreter and the sg13g2 PDK the
-# runtime image carries in its own /nix/store. build.sh refuses to pack unless every path is on the
+# serialisation, hex): the closure of OpenROAD, LibreLane, its interpreter, the sg13g2 PDK and
+# the ihp-sg13cmos5l kit the runtime image carries in its own /nix/store. build.sh refuses to pack unless every path is on the
 # build host with this narHash; the verify stage recomputes each one in the image. Written from
 # nix-store --query --hash, a store read; regenerate it with host-closure.txt.
 /nix/store/01sqssy0ysxwv4bgzpn4gvc2yqkkgk32-libxkbcommon-1.11.0 6ca444b73e94f9f1c5265b9f6a5a3669b18243cd497404e0ad9e786a95091f16
@@ -73,11 +73,13 @@
 /nix/store/65fq81iyvrzw8hyycfxbxvsq0h9vysfb-python3.13-semver-3.0.4 1508a2d9761cccee515fbcdefdabcd17c358cd2f8971aa4cd8084dacd4010f15
 /nix/store/691ws1brdzki5wqdh0lr25p9fx25nvsl-unbound-1.24.2-lib a9973e88dde69f3697b808d276d59f5a93f337eddbf5562a2acf81805ab02cdd
 /nix/store/69z4djpm373sz0xphbsshq2l7vrkwv13-compiler-rt-libc-21.1.2-dev 2ca2e13ac42860e978b001ad13c14305c1cd4d7fabdb81e362e0d2580f97a3d6
+/nix/store/6ajwq4qxxykhyq7dj34ydhadwxiqj72a-ihp-sg13cmos5l-kit-cc9afba 357161bba51453509d4f7c4d5389f58858a7b3873858b1cc744dcb8bbe2810f6
 /nix/store/6b249f65yvn45irgjbps1s2f33i9if6w-libarchive-3.8.2-lib b6fe3df9fb75e88e009031ee7074135fcce7574f5794a4812a1da634da7e4fa3
 /nix/store/6g2x8240kcrzvhr4g0j1vb486vc3xrhy-libxau-1.0.12-dev da324876509684e4cd60a7f7816aa7ed599286b5d88d1306ac7ad3250b0b3c35
 /nix/store/6hvi64vadcp7gfbjf8nhymby44h0qz9i-libtiff-4.7.1 f5452f8dacf1312d14dc95dbe1f678acd1335a6095a2ae76732360902256d324
 /nix/store/6k53cdk93zxvx8r01z8br44c6b3pcfkh-python3.13-pycares-4.9.0 b6e539e112249b8a3bb7174f643adb20f8a935d7573b01be5ef72877ccd45bc0
 /nix/store/6p48z0mqlj7cb3b6dwnr5vwp20g3ip1k-libx11-1.8.12 ae27a784a4763954e628ec84f21e2f9949fb127c803ca87dd38c4246f525bc04
+/nix/store/6qwzxhs0y0dz41hdmq7hisxai7sq89dm-ihp-open-pdk-22f4335 65ac77d7a41e579e01fe3611b57fc713e5fa653a68b1add339d922ac2ad7031c
 /nix/store/6rkc8a7wg89fvpvdnq2nvjk46wya6jly-abseil-cpp-20240722.1 b52145c4b0567420e30215a36056ebfa9c4d0b2705c87563b9976ce9eca52df8
 /nix/store/6y07blp88mrgn05wxbif8yzmd0g2ss4x-pcre2-10.46 7741f7a7d99c23334946169eb306a458f47933d2350c7bd83930673cea60b3cd
 /nix/store/6yyr4lgjh1vlgflbjpzpq6yz71brkhw3-libxft-2.3.9 d784efc43205a5fc865646adefb6805607dfe1727afd61d41234c8ec932990ff
@@ -186,7 +188,6 @@
 /nix/store/hq80sg2bjrzdnimld9z1j1wzl7gv8ap1-libxft-2.3.9-dev 346947b7fbf84bdae7b9b0f85331d3faf7c48e03d1353fb1dccab1af6b041638
 /nix/store/hqvsiah013yzb17b13fn18fpqk7m13cg-zlib-1.3.1-dev 37d4258bec0a0b4321069e38699065cd6d2fb860631e1b2e29dea905ec60b400
 /nix/store/hx81kmnxfg0mqnf8vbhaxc894fy4ivr6-libpulseaudio-17.0 3c3a1b7d8c5bf0e824a783237ab0e2fc044e7f729487552d91938d45351df16f
-/nix/store/hx96lf7n4m0if0nl48m5ydj90rvga8z2-ihp-open-pdk-22f4335 3e52e8fcbd70370ada68c9b239e01386edb314e385eb910717e89c8974525bd2
 /nix/store/hxcmad417fd8ql9ylx96xpak7da06yiv-libidn2-2.3.8 2c8535000089cc133ffbd88e5a4cec2479e944c9db70af3d99cd601e86f13516
 /nix/store/i1f35rcryp9fkh8k06ggp535ydq1grnk-libthai-0.1.29 8b6dd5745cdaaff7c61c1aa6a80b9082290d2b6f8fe2798201ac959f594e885e
 /nix/store/i6xby5mxz12d130snflsimw8dvpvi90d-curl-8.17.0 208ceb2e4c9f780a9cef738bc46bd7cb02aea0c098a9598f4ec75e2bec4ad5f6

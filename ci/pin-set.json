@@ -9,11 +9,13 @@
       "GF180MCU_DRC_TREE_SHA256": "23044fc3905f9eca7f5e25d51b0deab231ef653265c6be79d9e78d7952288d4f",
       "GF180MCU_LVS_TREE_SHA256": "56f55fda31bc915102d5d463ae8d6ceb79110d5abee0b3afd379e81835ee838d",
       "GF180MCU_LYP_SHA256": "4d0e42a66b16f598bc4c401c193e60b8aeabc45bba7ff96d2f93e84cf6acb31f",
+      "GF180MCU_NAR_HASH": "sha256-lHvHfZ4k5nzrYWwGV08emdn2ObRpqG6no1feElnI/fg=",
       "GF180MCU_REF": "77cb86086e6bcded39e5e3f2d25ab234b6cdee65",
       "GF180MCU_SM141064_NGSPICE_SHA256": "6edba54d23b38a2c60f8ffdbaa3eb75a7568c615e4820808969bd1121b77b1aa",
       "KICAD_LIBS_TAG": "9.0.9.1",
       "PYCELL_API_REF": "99f469aa348201536b2f3b55c69e58969bd4847b",
       "PYPREPROCESSOR_REF": "cf1ff9bad0fb5338cf1c5b990b2b816b1ea01a64",
+      "SG13CMOS5L_REF": "cc9afba57e0ec1b5ba77e6bbb638ba9dbe5866b8",
       "SG13G2_REF": "22f43352dd8219f9007eb659e422e0d5fe28c5fb"
     },
     "staging_pin": {
@@ -35,8 +37,9 @@
       "NIX_MIXSIM_NGSPICE_OUTPATH": "/nix/store/mjipfrxz15vc3ls2m9yiy0zw987vp38m-ngspice-45",
       "NIX_OPENROAD_OUTPATH": "/nix/store/ihqbw193x4qgdal58v4fczbaq1j3pc03-openroad-2026-02-17",
       "NIX_PYTHON_OUTPATH": "/nix/store/w2333a98nw88y34dgxlnh7wx7k206zq3-python3-3.13.9-env",
-      "NIX_SG13G2_OSDI_OUTPATH": "/nix/store/anybmg3w0nlzrl57xms9r9hpai93x4sl-sg13g2-osdi-22f4335",
-      "NIX_SG13G2_PDK_OUTPATH": "/nix/store/hx96lf7n4m0if0nl48m5ydj90rvga8z2-ihp-open-pdk-22f4335",
+      "NIX_SG13CMOS5L_PDK_OUTPATH": "/nix/store/6ajwq4qxxykhyq7dj34ydhadwxiqj72a-ihp-sg13cmos5l-kit-cc9afba",
+      "NIX_SG13G2_OSDI_OUTPATH": "/nix/store/bqybbdzg654w8zs64fkvhb17jznpjjnn-sg13g2-osdi-22f4335",
+      "NIX_SG13G2_PDK_OUTPATH": "/nix/store/6qwzxhs0y0dz41hdmq7hisxai7sq89dm-ihp-open-pdk-22f4335",
       "NIX_VAMS_DEVSHELL_OUTPATH": "/nix/store/1dlfq2bbq2db4dc3bx897zxacf7jbkga-vams-devshell",
       "NIX_VAMS_GNUCAP_OUTPATH": "/nix/store/yawvmxraq2bapnsapsb5c2j6j0c856b4-gnucap-b6678fe-modelgen-verilog-100e746",
       "NIX_XSCHEM_OUTPATH": "/nix/store/af01dvh78hfmxljwq4v4lm56apxp25hh-xschem-3.4.8RC-8d2088e",
@@ -69,7 +72,7 @@
       "roots": [
         "eb1409ef76760cb56b971ff98d5078da43a9655b"
       ],
-      "sha": "30f7e13726298aed754b5862b40dca1cee4a5ada",
+      "sha": "34528580962692af0cd3526d213d8a42aeca557c",
       "source": "gitlink",
       "stage_name": null
     },
@@ -83,7 +86,7 @@
       "roots": [
         "a211c2975baa41c2c21f9be2dd2e6a68025ab8f1"
       ],
-      "sha": "3529962fae52edca29a8ab975078e786a0dfed24",
+      "sha": "6db90cd14e331348706000252a0e55010a08519e",
       "source": "integration",
       "stage_name": null
     },
@@ -95,9 +98,9 @@
       "reachable": "local-only",
       "remote": null,
       "roots": [
-        "3480016e7afc5fe6ff58c6caba451679400afdcf"
+        "1ba96b6bc59940fdba4955b1030dbf9037e8737f"
       ],
-      "sha": "c9ce76cdf5f37e7946c80cb22ddabde6253eb48c",
+      "sha": "1ba96b6bc59940fdba4955b1030dbf9037e8737f",
       "source": "staged",
       "stage_name": "assembly-lvs"
     },
@@ -109,9 +112,9 @@
       "reachable": "local-only",
       "remote": null,
       "roots": [
-        "49bc22e80acf1af35bf767a28eab9fcb19bec2c9"
+        "d50cc39f8161344bb97fa6ade1b14369b3b1e702"
       ],
-      "sha": "f810b91826a364e7ff722f304f61ac6cfee0e6e2",
+      "sha": "d50cc39f8161344bb97fa6ade1b14369b3b1e702",
       "source": "staged",
       "stage_name": "chiplet-cosim"
     },
@@ -123,9 +126,9 @@
       "reachable": "local-only",
       "remote": null,
       "roots": [
-        "d22efd3d4e1ba349e7f254bdf2ce280d6a5fc6f1"
+        "e3f2e87b133c9c556237b9d83ce5bdc2be3c0843"
       ],
-      "sha": "71ae8b1a135731213ac2a2d0571181e9c481d68c",
+      "sha": "e3f2e87b133c9c556237b9d83ce5bdc2be3c0843",
       "source": "staged",
       "stage_name": "chiplet-flow"
     },
@@ -134,14 +137,15 @@
         "kind": "sibling"
       },
       "extra": [
-        "6236891bbcd894c3690096f2f95848b0bd38c783"
+        "6236891bbcd894c3690096f2f95848b0bd38c783",
+        "73e474996071cfaf58be1be532cac3554cb3c115"
       ],
       "reachable": "remote",
       "remote": "https://github.com/IHP-GmbH/chiplet-system-spec.git",
       "roots": [
         "8a782eb10dfea9c351320308c69010239838eb95"
       ],
-      "sha": "3ee25a3e743f8617794fbc9227a17f9894fdde06",
+      "sha": "52e08c5ef112853c30bec6ea54e1d1f8cba16423",
       "source": "staged",
       "stage_name": "chiplet-spec"
     },
@@ -155,7 +159,7 @@
       "roots": [
         "ad532d2e689cd72e5a9483f3be5e96345948d29b"
       ],
-      "sha": "4c7abee1529add2205aa61aae1288de1802c881b",
+      "sha": "26b4faa38e6107c6981fa4d9aa278c7352c1300b",
       "source": "gitlink",
       "stage_name": null
     },
@@ -169,7 +173,7 @@
       "roots": [
         "8f87581a1d7390f4ce56c14fe583012a97d73614"
       ],
-      "sha": "f574bb72a72ee62e7489f6add3273821f4e765bd",
+      "sha": "7da3e967368d3115a15b359c3cee20d843433dbc",
       "source": "gitlink",
       "stage_name": null
     },
@@ -183,7 +187,7 @@
       "roots": [
         "03af0dc85d4528b13b05989fa7c1f4b85e9daa1a"
       ],
-      "sha": "27fafb334f3e0f0ccd4334ac5af2278c50d0b996",
+      "sha": "7919770c0e391e8cdd080b1aab1a260d4ef0d64a",
       "source": "gitlink",
       "stage_name": null
     },
@@ -197,7 +201,7 @@
       "roots": [
         "3d69357d9594a11eea425efd0a7e669195e04f7d"
       ],
-      "sha": "e258d13ae04b58d8c808a2166a85f41945ba6592",
+      "sha": "787602e1205ee96af1531e4662ce079c169da16a",
       "source": "gitlink",
       "stage_name": null
     },
@@ -211,7 +215,7 @@
       "roots": [
         "577c4e180cf419b62840ce9d3b1fea929591603a"
       ],
-      "sha": "90c258ba5a57677aa1427a387f20b0633a1c5ce8",
+      "sha": "1ccdd26e66840bc0d63b3975482c4d59becb987d",
       "source": "gitlink",
       "stage_name": null
     },
@@ -223,9 +227,9 @@
       "reachable": "local-only",
       "remote": null,
       "roots": [
-        "07a36d25574d640be9ff51ffaf6655748aedaadb"
+        "2eb026ae9dcc086b538574a82791fb69d3d9ac6c"
       ],
-      "sha": "b343bc4dfe4119519124ec4ac2dca0ada4273ffb",
+      "sha": "2eb026ae9dcc086b538574a82791fb69d3d9ac6c",
       "source": "staged",
       "stage_name": "interposer-pnr"
     },
@@ -252,9 +256,9 @@
       "reachable": "local-only",
       "remote": null,
       "roots": [
-        "7e0160f4c889583ebb018c66a171f41eaf4dae3a"
+        "58c033a482b566b7c56a852df0134c58171540e7"
       ],
-      "sha": "86e26d19504f45742bedcab9f498dc9bf699aa2e",
+      "sha": "58c033a482b566b7c56a852df0134c58171540e7",
       "source": "staged",
       "stage_name": "packaging-flow"
     }

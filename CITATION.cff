@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 IHP Open ADK Authors
+cff-version: 1.2.0
+message: If you use this software, please cite it as below.
+type: software
+title: ADK-Tools
+abstract: "One Docker image that carries every tool of the IHP Open ADK flow, pinned together and callable by name."
+authors:
+  - family-names: Montanares
+    given-names: Mauricio
+    affiliation: "IHP - Leibniz-Institut für innovative Mikroelektronik, Frankfurt (Oder), Germany"
+  - family-names: Sethu
+    given-names: Yegappan
+    affiliation: "IHP - Leibniz-Institut für innovative Mikroelektronik, Frankfurt (Oder), Germany"
+  - family-names: Yazici
+    given-names: Melik
+    affiliation: "IHP - Leibniz-Institut für innovative Mikroelektronik, Frankfurt (Oder), Germany"
+  - family-names: Vater
+    given-names: Frank
+    affiliation: "IHP - Leibniz-Institut für innovative Mikroelektronik, Frankfurt (Oder), Germany"
+  - family-names: Scholz
+    given-names: Rene
+    affiliation: "IHP - Leibniz-Institut für innovative Mikroelektronik, Frankfurt (Oder), Germany"
+  - family-names: Ibne Jamal
+    given-names: Farabi
+    affiliation: "IHP - Leibniz-Institut für innovative Mikroelektronik, Frankfurt (Oder), Germany"
+repository-code: "https://github.com/IHP-GmbH/ADK-Tools"
+license: GPL-3.0-or-later
+version: "v2027.01"
+date-released: "2027-01-02"

@@ -7,8 +7,6 @@ is none. The exit status stays the deck's verdict whatever the tool does.
 """
 
 import contextlib
-from importlib.machinery import SourceFileLoader
-from importlib.util import module_from_spec, spec_from_loader
 import io
 import json
 import os
@@ -17,23 +15,7 @@ import sys
 import tempfile
 import unittest
 
-
-ROOT = Path(__file__).resolve().parents[2]
-SCRIPT = ROOT / "bin" / "adk-verify-carrier-drc"
-
-# The deck runner: one report with RUN_DRC_RULES' markers (comma separated),
-# the deck's completion line, and the runner's summary; exit 1 when it found any.
-RUN_DRC = '''import os, sys
-from pathlib import Path
-args = sys.argv[1:]
-run_dir = Path(args[args.index("--run_dir") + 1])
-rules = [r for r in os.environ.get("RUN_DRC_RULES", "").split(",") if r]
-items = "".join("<item><category>'%s'</category></item>" % r for r in rules)
-(run_dir / "deck.lyrdb").write_text("<report-database><items>%s</items></report-database>" % items)
-print("DRC check complete for interposer backend layers")
-print("Violated rules: %r" % sorted(set(rules)))
-sys.exit(1 if rules else 0)
-'''
+from carrier_gate import load, put_klayout_on_path, runner
 
 # drc_margins.py: records its argv, says something on each stream, writes the
 # report on exit 0, else exits MARGINS_EXIT with its cause on stderr.
@@ -51,13 +33,6 @@ if code:
 '''
 
 
-def load():
-    loader = SourceFileLoader("adk_verify_carrier_drc_margins", str(SCRIPT))
-    module = module_from_spec(spec_from_loader(loader.name, loader))
-    loader.exec_module(module)
-    return module
-
-
 class MarginsFlag(unittest.TestCase):
 
     def setUp(self):
@@ -65,9 +40,9 @@ class MarginsFlag(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.base = Path(tmp.name)
         self.pdk = self.base / "pdk"
-        drc = self.pdk / "libs.tech" / "klayout" / "tech" / "drc"
-        drc.mkdir(parents=True)
-        (drc / "run_drc.py").write_text(RUN_DRC)
+        self.deck = self.pdk / "libs.tech" / "klayout" / "tech" / "drc" / "run_drc.py"
+        self.deck.parent.mkdir(parents=True)
+        self.put_deck("M1.a")
         self.tool = self.pdk / "libs.tech" / "klayout" / "python" / "drc_margins.py"
         self.tool.parent.mkdir(parents=True)
         self.tool.write_text(DRC_MARGINS)
@@ -75,26 +50,14 @@ class MarginsFlag(unittest.TestCase):
         self.gds.write_text("")
         self.baseline = self.base / "baseline.json"
         self.baseline.write_text(json.dumps({"expected": {"M1.a": {"count": 1}}}))
-        # The gate wants a klayout on PATH; the deck runner here needs none.
-        bindir = self.base / "bin"
-        bindir.mkdir()
-        (bindir / "klayout").write_text("#!/bin/sh\n")
-        (bindir / "klayout").chmod(0o755)
-        self.saved = {k: os.environ.get(k) for k in ("PATH", "RUN_DRC_RULES", "MARGINS_EXIT")}
-        self.addCleanup(self.restore)
-        os.environ["PATH"] = "%s:%s" % (bindir, os.environ.get("PATH", "/usr/bin:/bin"))
-        os.environ["RUN_DRC_RULES"] = "M1.a"
+        put_klayout_on_path(self, self.base)
         os.environ.pop("MARGINS_EXIT", None)
         self.drc = load()
         self.drc.PY = sys.executable
         self.runs = 0
 
-    def restore(self):
-        for k, v in self.saved.items():
-            if v is None:
-                os.environ.pop(k, None)
-            else:
-                os.environ[k] = v
+    def put_deck(self, *rules):
+        self.deck.write_text(runner(rules, reports=("deck.lyrdb",), ran=("M1.a",)))
 
     def gate(self, *extra):
         self.runs += 1
@@ -117,7 +80,7 @@ class MarginsFlag(unittest.TestCase):
         self.assertNotIn("margins", text)
         self.assertEqual(text.splitlines()[:4], [
             "carrier DRC on %s" % self.gds,
-            "  deck    : %s" % (self.pdk / "libs.tech/klayout/tech/drc/run_drc.py"),
+            "  deck    : %s" % self.deck,
             "  reports : <run>/deck.lyrdb",
             "  total   : 1 marker(s) across 1 rule(s)"])
         self.assertEqual(text.splitlines()[-1], "carrier DRC OK: no rule exceeds its baseline.")
@@ -141,9 +104,9 @@ class MarginsFlag(unittest.TestCase):
 
     def test_a_failing_tool_is_named_and_the_deck_stays_the_verdict(self):
         os.environ["MARGINS_EXIT"] = "1"
-        for rules, verdict in (("M1.a", 0), ("M1.a,M1.a,V1.b", 1)):
+        for rules, verdict in ((["M1.a"], 0), (["M1.a", "M1.a", "V1.b"], 1)):
             with self.subTest(rules=rules):
-                os.environ["RUN_DRC_RULES"] = rules
+                self.put_deck(*rules)
                 margins = self.base / ("margins-%d" % verdict)
                 code, text = self.gate("--margins-dir", str(margins))
                 self.assertEqual(code, verdict)
