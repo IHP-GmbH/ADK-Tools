@@ -31,13 +31,16 @@
       "a211c2975baa41c2c21f9be2dd2e6a68025ab8f1"
     ],
     "assembly-lvs": [
+      "1ba96b6bc59940fdba4955b1030dbf9037e8737f",
       "3480016e7afc5fe6ff58c6caba451679400afdcf"
     ],
     "chiplet-cosim": [
-      "49bc22e80acf1af35bf767a28eab9fcb19bec2c9"
+      "49bc22e80acf1af35bf767a28eab9fcb19bec2c9",
+      "d50cc39f8161344bb97fa6ade1b14369b3b1e702"
     ],
     "chiplet-flow": [
-      "d22efd3d4e1ba349e7f254bdf2ce280d6a5fc6f1"
+      "d22efd3d4e1ba349e7f254bdf2ce280d6a5fc6f1",
+      "e3f2e87b133c9c556237b9d83ce5bdc2be3c0843"
     ],
     "chiplet-spec": [
       "8a782eb10dfea9c351320308c69010239838eb95"
@@ -59,13 +62,15 @@
       "577c4e180cf419b62840ce9d3b1fea929591603a"
     ],
     "interposer-pnr": [
-      "07a36d25574d640be9ff51ffaf6655748aedaadb"
+      "07a36d25574d640be9ff51ffaf6655748aedaadb",
+      "2eb026ae9dcc086b538574a82791fb69d3d9ac6c"
     ],
     "kicad": [
       "23c40f7e8698b54e0dd497942ff4ae9f755333d2",
       "c878e96ffc34e4e84cae3a0d7c55099c3d58476c"
     ],
     "packaging-flow": [
+      "58c033a482b566b7c56a852df0134c58171540e7",
       "7e0160f4c889583ebb018c66a171f41eaf4dae3a"
     ]
   }
