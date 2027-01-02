@@ -1,12 +1,22 @@
-# interposer-pnr live route cases that must have run and passed in the image
-# verify stage, step 0g of the Dockerfile: the single-layer rdl_route backend
-# on the image's OpenROAD. They skip when no openroad binary is found, so
-# check_required_tests.py treats a skip here as a failure.
+# interposer-pnr live route cases that must run and pass in the image verify
+# stage, step 0g of the Dockerfile, on the image's OpenROAD. The step runs the
+# cases named here and no others. They skip when no openroad binary is found,
+# so check_required_tests.py treats a skip here as a failure.
 #
-# The ids belong to the staged interposer-pnr pin (tests/test_router.py). A
-# case added, renamed or removed there changes this list in the same commit
-# as the pin.
+# The ids belong to the staged interposer-pnr pin. A case added, renamed or
+# removed there changes this list in the same commit as the pin.
 
 interposer-pnr tests/test_router.py::test_live_two_die_fully_routed
 interposer-pnr tests/test_router.py::test_live_routes_only_on_pin_layer
 interposer-pnr tests/test_router.py::test_live_routed_def_parses_back
+interposer-pnr tests/test_route_view.py::TestLive::test_a_widened_net_enters_each_pad_at_its_width
+interposer-pnr tests/test_route_view.py::TestLive::test_the_routed_def_holds_the_traces_on_todays_floorplan
+interposer-pnr tests/test_route_view.py::TestLive::test_a_straight_wire_that_is_gone_refuses_the_route
+interposer-pnr tests/test_straight_wires.py::TestLive::test_a_design_with_nothing_but_straight_wires_is_routed
+interposer-pnr tests/test_straight_wires.py::TestLive::test_straight_wires_alone_beside_a_reserved_rail_are_routed
+interposer-pnr tests/test_straight_wires.py::TestLive::test_a_wire_laid_over_another_nets_pad_is_refused_and_routed_again
+interposer-pnr tests/test_straight_wires.py::TestLive::test_openroads_check_refuses_a_straight_wire_beside_bent_nets
+interposer-pnr tests/test_straight_wires.py::TestLive::test_a_straight_wire_that_was_not_checked_is_refused
+interposer-pnr tests/test_straight_wires.py::TestLive::test_a_straight_wire_is_as_wide_as_its_net_asks
+interposer-pnr tests/test_straight_wires.py::TestLive::test_a_second_pass_leaves_the_straight_wires
+interposer-pnr tests/test_power_check_live.py::test_a_routed_wide_supply_is_solved_with_a_load_at_each_pad

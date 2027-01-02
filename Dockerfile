@@ -1351,17 +1351,19 @@ RUN k=/opt/adk-tools/chiplet-studio/extern/klayout/bin-release/klayout; \
     if [ "$today" != "$want" ] && grep -qaF "$today" "$k"; then echo "$k carries today's date $today, a build day" >&2; exit 1; fi; \
     echo "klayout carries $want, its commit's day"
 
-# 0g. interposer-pnr's single-layer route on this image's OpenROAD. Nothing else
-#     in this stage runs interposer-pnr, so an OpenROAD whose rdl_route drops
-#     nets given by name (dcf36133 does, see interposer-pnr's router.py) shipped
-#     unnoticed. Three live cases route the two-die fixture with the staged
-#     interposer-pnr and $OPENROAD; a skip (no binary found) is a failure, via
-#     the required-tests list. The cases take under a minute, so the timeout
-#     ends a hang (rdl_route has spun for minutes on another build) in five.
+# 0g. interposer-pnr's routes on this image's OpenROAD. Nothing else in this
+#     stage runs interposer-pnr, so an OpenROAD whose rdl_route drops nets given
+#     by name (dcf36133 does, see interposer-pnr's router.py) shipped unnoticed.
+#     The required-tests list names the live cases, and exactly these are run
+#     with the staged interposer-pnr and $OPENROAD; a skip (no binary found) or
+#     a name that is gone is a failure. The cases take a little over a minute,
+#     so the timeout ends a hang (rdl_route has spun for minutes on another
+#     build) in ten.
 RUN cd /opt/adk-tools/staging/interposer-pnr \
     && out=$(mktemp -d) \
-    && TMPDIR="$out" PYTHONDONTWRITEBYTECODE=1 timeout -k 10 300 \
-           /opt/adk-tools/venv/bin/python3 -m pytest tests/test_router.py \
+    && sed -n 's/^interposer-pnr //p' /opt/adk-tools/ci/ipnr-route-tests.txt \
+       | TMPDIR="$out" PYTHONDONTWRITEBYTECODE=1 timeout -k 10 600 \
+           xargs -r -d '\n' /opt/adk-tools/venv/bin/python3 -m pytest \
            -m live_openroad -p no:cacheprovider -q -rfEsxX \
            -o junit_family=xunit1 --junitxml="$out/ipnr-route.xml" \
     && /opt/adk-tools/venv/bin/python3 -B /opt/adk-tools/ci/check_required_tests.py \
