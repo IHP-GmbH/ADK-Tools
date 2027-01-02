@@ -70,7 +70,7 @@ STAGE_ASSEMBLY_LVS_REF=b76234308196b5a24db187ce9468a67605259bf8
 # plugin and gds2kicad. When it changes, their pins move with this one, each to a commit that
 # carries the new copy; no check in this repository compares the copies.
 STAGE_INTERPOSER_PNR_PATH=interposer-pnr
-STAGE_INTERPOSER_PNR_REF=94cff1b180a9a1af5826d4e51915fbf89465cbf2
+STAGE_INTERPOSER_PNR_REF=42f266117e326f14235bcd72334f25e4e0b629a4
 
 # The flow that builds an assembly from one design file: distribution and command
 # `packaging-flow`. It runs the die flow, interposer-pnr, assembly-lvs, chiplet-cosim and the
@@ -95,7 +95,7 @@ STAGE_INTERPOSER_PNR_REF=94cff1b180a9a1af5826d4e51915fbf89465cbf2
 # packaging_flow.technologies names a KLayout layer sheet and a stackup for each technology.
 # Chiplet Studio opens them, and ci/check_tech_files.py checks that the image has every one.
 STAGE_PACKAGING_FLOW_PATH=packaging-flow
-STAGE_PACKAGING_FLOW_REF=894861c0025790f3ecac16b783d7f3a43369ea00
+STAGE_PACKAGING_FLOW_REF=3da74e74ddb50228e9ffb177465316dedd3f66f4
 
 # The die flow, which builds one die with LibreLane: distribution and command `chiplet-die-flow`,
 # with the LibreLane plugin librelane_plugin_chiplet. The tree, its folder and the names here say

@@ -40,8 +40,8 @@ cd "$ADK_TOOLS_ROOT"
 nix build .#openroad .#librelane .#librelane-python .#sg13g2-pdk .#sg13cmos5l-pdk \
     .#cosim-devshell .#mixsim-ngspice .#mixsim-iverilog .#sg13g2-osdi \
     .#gtkwave .#gaw .#xschem .#vams-devshell
-# ~1 h the first time, cached afterwards; JOBS=N overrides the default 8
-# parallel compile jobs
+# plan two to three hours for the first build, cached afterwards; JOBS=N
+# overrides the default 8 parallel compile jobs
 ./build.sh
 
 # run.sh takes the image by its ID (sha256:<64 hex>), never a tag, and has no
